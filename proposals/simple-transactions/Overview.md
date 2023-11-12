@@ -119,6 +119,67 @@ overheads, with the effects of possibly increasing false transaction
 concurrency control conflicts and in some cases increasing the volume of
 rollback data.
 
+### Hardware Transactional Memory and More on Transactional Abort
+
+Existing HTM support (considering Intel RTM and Power transactional memory)
+detects conflicts and accomplishes rollback.  It tends to be limited both in
+the size of transactions (essentially the size of read and write sets and how
+they fit into caches) and in what operations are allowed (e.g., no system
+calls).  It further limits the information that can be passed out of a
+transaction.  In particular, existing hardware allows a few bits of explicit
+cause information for explicit aborts and a few bits of hardware generated
+cause for hardware generated implicit aborts.  Intel allows suspension of
+adding loads to read sets and Power allows suspension of the effects of all
+instructions.  We observe, however, that an implementation of the simple
+trsansactions proposed here need not use such suspension and may just include
+non-transactional loads and stores as part of a hardware transaction.  If the
+transaction fails, if can be viewed as having failed before any
+non-transactional operation occurred, and if it succeeds there will not be any
+difference.
+
+Since existing HTM allows a few bits to be provided with explicit aborts, we
+could consider adding an integer argument to the `tfail` instruction.  We can
+also supply a handful of host functions to help interpret the code provide to
+a `tblock`'s `else` handler.
+
+One can argue for the possible use of HTM only in certain limited cases, not
+least because an implementation must provide a software-only fallback.  Thus
+HTM is just an accelerator, not a standalone implementation of simple
+transactions.
+
+So, we could add a notion of failing throws with these semantics:
+
+* The state of objects existing before the transaction began is rolled back,
+  along with modifications to transactional tables, memories, and variables.
+* The state of newly allocated objects (tranactional or not) is not rolled back.
+* The state of non-transactional objects, tables, memories, and variables is
+  not rolled back.
+
+These semantics allow a failing transaction to return details of the failure
+by allocating suitable new objects and throwing a reference to them.  They
+also allow non-transactional data to have pointers to transactional data.
+
+An alternative that is possibly a bit cleaner is to roll back the state of all
+transactional objects, including newly allocated ones.  In this case we would
+need to disallow references from non-transaction to transactional objects
+since otherwise we could store in a non-tranactional location a reference to a
+new transactional object that then disappears.  Another solution to the
+problem of references to possibly disappearing objects is to turn such
+references into nulls.  Doing so would require some tracking (a write barrier
+of some kind).  However, if new allocations happen in a transaction-local
+buffer that is evacuated on commit, then that write barrier is already
+required.  Therefore, it would seem that we can choose which of these two
+semantics we prefer in the aborting throw case since the performance is about
+the same.  We observe that the write barrier is required for semantics
+purposes (as opposed to storage management purposes) only when storing a
+`tref` into a non-transactional location.
+
+Note, though, that if non-transactional stores of `tref` values are allowed we
+have the same issue of possible escape of reference to disappearing objects
+upon transaction failure.  Making this work correctly when using HTM seems to
+require including non-transactional stores occurring during a hardware
+transaction as part of the transaction, in order to avoid such escape.
+
 ### Evaluation
 
 Existing languages do not generally support transactions directly, so this

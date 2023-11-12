@@ -311,6 +311,10 @@ separately.  Likewise transaction tables and memories may be tracked on a
 granule basis.  Global variables are more likely tracked individually, but the
 spec does not require that.
 
+While local variables do not require tracking for conflicts, since they are
+not visible outside of their thread, it is useful to have transactional local
+variables for purpose of atomic state change / state rollback.
+
 A thread is *running a transaction* if the thread's execution is within a
 `tblock` or `tfunc`, and the transaction is also said to be *running*.  If two
 running transaction's read and write sets are such that the write set of one
