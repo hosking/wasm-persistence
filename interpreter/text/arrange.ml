@@ -72,8 +72,22 @@ let ref_type t =
   | (Null, ArrayHT) -> "arrayref"
   | (Null, FuncHT) -> "funcref"
   | t -> string_of_ref_type t
+let tref_type t =
+  match t with
+  | (Null, _, TAnyHT) -> "tanyref"
+  | (Null, _, TEqHT) -> "teqref"
+  | (Null, _, TI31HT) -> "ti31ref"
+  | (Null, _, TStructHT) -> "tstructref"
+  | (Null, _, TArrayHT) -> "tarrayref"
+  | (Null, _, TFuncHT) -> "tfuncref"
+  | t -> string_of_tref_type t
 
-let heap_type t = string_of_heap_type t
+let heap_type  t = string_of_heap_type  t
+let theap_type t = string_of_theap_type t
+let all_heap_type = function
+  | HT  t -> heap_type  t
+  | THT t -> theap_type t
+  | _ -> "error"
 let val_type t = string_of_val_type t
 let storage_type t = string_of_storage_type t
 
@@ -95,17 +109,37 @@ let array_type (ArrayT ft) =
 let func_type (FuncT (ts1, ts2)) =
   Node ("func", decls "param" ts1 @ decls "result" ts2)
 
+let tstruct_type (TStructT fts) =
+  Node ("tstruct", list (fun ft -> Node ("field", [field_type ft])) fts)
+
+let tarray_type (TArrayT ft) =
+  Node ("tarray", [field_type ft])
+
+let tfunc_type (TFuncT (ts1, ts2)) =
+  Node ("tfunc", decls "param" ts1 @ decls "result" ts2)
+
 let str_type st =
   match st with
   | DefStructT st -> struct_type st
   | DefArrayT at -> array_type at
   | DefFuncT ft -> func_type ft
 
+let tstr_type st =
+  match st with
+  | DefTStructT st -> tstruct_type st
+  | DefTArrayT at -> tarray_type at
+  | DefTFuncT ft -> tfunc_type ft
+
+let all_str_type st =
+  match st with
+  | ST  st -> str_type st
+  | TST st -> tstr_type st
+
 let sub_type = function
-  | SubT (Final, [], st) -> str_type st
+  | SubT (Final, [], st) -> all_str_type st
   | SubT (fin, xs, st) ->
     Node (String.concat " "
-      (("sub" ^ final fin ):: List.map heap_type xs), [str_type st])
+      (("sub" ^ final fin ):: List.map all_heap_type xs), [all_str_type st])
 
 let rec_type i j st =
   Node ("type $" ^ nat (i + j), [sub_type st])
@@ -539,6 +573,7 @@ let rec instr e =
     | MemoryInit x -> "memory.init " ^ var x, []
     | DataDrop x -> "data.drop " ^ var x, []
     | RefNull t -> "ref.null", [Atom (heap_type t)]
+    | TRefNull t -> "tref.null", [Atom (theap_type t)]
     | RefFunc x -> "ref.func " ^ var x, []
     | RefIsNull -> "ref.is_null", []
     | RefAsNonNull -> "ref.as_non_null", []
@@ -752,11 +787,17 @@ let ref_ = function
   | Extern.ExternRef (Script.HostRef n) -> Node ("ref.extern " ^ nat32 n, [])
   | _ -> assert false
 
+let tref_ = function
+  | NullTRef t -> Node ("tref.null " ^ theap_type t, [])
+  | Extern.ExternTRef (Script.HostRef n) -> Node ("tref.extern " ^ nat32 n, [])
+  | _ -> assert false
+
 let literal mode lit =
   match lit.it with
   | Num n -> Node (constop n ^ " " ^ num mode n, [])
   | Vec v -> Node (vec_constop v ^ " " ^ vec mode v, [])
-  | Ref r -> ref_ r
+  | Ref  r -> ref_  r
+  | TRef r -> tref_ r
 
 let definition mode x_opt def =
   try

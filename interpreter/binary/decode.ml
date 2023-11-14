@@ -152,6 +152,13 @@ let mutability s =
   | 1 -> Var
   | _ -> error s (pos s - 1) "malformed mutability"
 
+let tperm s =
+  match byte s with
+  | 0 -> TPermNone
+  | 1 -> TPermRead
+  | 2 -> TPermWrite
+  | _ -> error s (pos s - 1) "malformed permission"
+
 let var_type var s =
   let pos = pos s in
   match var s with
@@ -173,23 +180,41 @@ let vec_type s =
 
 let heap_type s =
   let pos = pos s in
+  match s7 s with
+  | -0x0d -> NoFuncHT
+  | -0x0e -> NoExternHT
+  | -0x0f -> NoneHT
+  | -0x10 -> FuncHT
+  | -0x11 -> ExternHT
+  | -0x12 -> AnyHT
+  | -0x13 -> EqHT
+  | -0x14 -> I31HT
+  | -0x15 -> StructHT
+  | -0x16 -> ArrayHT
+  | _ -> error s pos "malformed heap type"
+
+let theap_type s =
+  let pos = pos s in
+  match s7 s with
+  | -0x17 -> TNoFuncHT
+  | -0x18 -> TNoneHT
+  | -0x19 -> TFuncHT
+  | -0x1a -> TAnyHT
+  | -0x1b -> TEqHT
+  | -0x1c -> TI31HT
+  | -0x1d -> TStructHT
+  | -0x1e -> TArrayHT
+  | _ -> error s pos "malformed theap type"
+
+(*
+let all_heap_type s =
+  let pos = pos s in
   either [
     (fun s -> VarHT (var_type s33 s));
-    (fun s ->
-      match s7 s with
-      | -0x0d -> NoFuncHT
-      | -0x0e -> NoExternHT
-      | -0x0f -> NoneHT
-      | -0x10 -> FuncHT
-      | -0x11 -> ExternHT
-      | -0x12 -> AnyHT
-      | -0x13 -> EqHT
-      | -0x14 -> I31HT
-      | -0x15 -> StructHT
-      | -0x16 -> ArrayHT
-      | _ -> error s pos "malformed heap type"
-    )
+    (fun s -> HT  (heap_type  s));
+    (fun s -> THT (theap_type s))
   ] s
+*)
 
 let ref_type s =
   let pos = pos s in
@@ -208,11 +233,29 @@ let ref_type s =
   | -0x1d -> (Null, heap_type s)
   | _ -> error s pos "malformed reference type"
 
+let tref_type s =
+  let pos = pos s in
+  match s7 s with
+  | -0x1e -> (Null, tperm s, TNoFuncHT)
+  | -0x1f -> (Null, tperm s, TNoExternHT)
+  | -0x20 -> (Null, tperm s, TNoneHT)
+  | -0x21 -> (Null, tperm s, TFuncHT)
+  | -0x22 -> (Null, tperm s, TExternHT)
+  | -0x23 -> (Null, tperm s, TAnyHT)
+  | -0x24 -> (Null, tperm s, TEqHT)
+  | -0x25 -> (Null, tperm s, TI31HT)
+  | -0x26 -> (Null, tperm s, TStructHT)
+  | -0x27 -> (Null, tperm s, TArrayHT)
+  | -0x28 -> let t = theap_type s in (NoNull, tperm s, t)
+  | -0x29 -> let t = theap_type s in (Null  , tperm s, t)
+  | _ -> error s pos "malformed treference type"
+
 let val_type s =
   either [
     (fun s -> NumT (num_type s));
     (fun s -> VecT (vec_type s));
     (fun s -> RefT (ref_type s));
+    (fun s -> TRefT (tref_type s));
   ] s
 
 let result_type s = vec val_type s
@@ -253,17 +296,41 @@ let str_type s =
   | -0x22 -> DefArrayT (array_type s)
   | _ -> error s (pos s - 1) "malformed definition type"
 
+let tstruct_type s =
+  TStructT (vec field_type s)
+
+let tarray_type s =
+  TArrayT (field_type s)
+
+let tfunc_type s =
+  let ts1 = result_type s in
+  let ts2 = result_type s in
+  TFuncT (ts1, ts2)
+
+let tstr_type s =
+  match s7 s with
+  | -0x23 -> DefTFuncT (tfunc_type s)
+  | -0x24 -> DefTStructT (tstruct_type s)
+  | -0x25 -> DefTArrayT (tarray_type s)
+  | _ -> error s (pos s - 1) "malformed tdefinition type"
+
+let all_str_type s =
+  match s7 s with
+  | -0x20 | -0x21 | -0x22 -> ST  (str_type  s)
+  | -0x23 | -0x24 | -0x25 -> TST (tstr_type s)
+  | _ -> error s (pos s - 1) "malformed all_str_type"
+
 let sub_type s =
   match peek s with
   | Some i when i = -0x30 land 0x7f ->
     skip 1 s;
     let xs = vec (var_type u32) s in
-    SubT (NoFinal, List.map (fun x -> VarHT x) xs, str_type s)
+    SubT (NoFinal, List.map (fun x -> XHT (VarHT x)) xs, all_str_type s)
   | Some i when i = -0x31 land 0x7f ->
     skip 1 s;
     let xs = vec (var_type u32) s in
-    SubT (Final, List.map (fun x -> VarHT x) xs, str_type s)
-  | _ -> SubT (Final, [], str_type s)
+    SubT (Final, List.map (fun x -> XHT (VarHT x)) xs, all_str_type s)
+  | _ -> SubT (Final, [], all_str_type s)
 
 let rec_type s =
   match peek s with
@@ -291,8 +358,24 @@ let global_type s =
   let mut = mutability s in
   GlobalT (mut, t)
 
+let ttable_type s =
+  let t = tref_type s in
+  let lim = limits u32 s in
+  TTableT (lim, t)
+
+let tmemory_type s =
+  let lim = limits u32 s in
+  TMemoryT lim
+
+let tglobal_type s =
+  let t = val_type s in
+  let mut = mutability s in
+  TGlobalT (mut, t)
+
 
 (* Instructions *)
+
+(* XXX *)
 
 open Ast
 open Operators
@@ -977,6 +1060,13 @@ let id s =
     | 10 -> `CodeSection
     | 11 -> `DataSection
     | 12 -> `DataCountSection
+    | 13 -> `TImportSection
+    | 14 -> `TFuncSection
+    | 15 -> `TTableSection
+    | 16 -> `TMemorySection
+    | 17 -> `TGlobalSection
+    | 18 -> `TExportSection
+    | 19 -> `TDataSection
     | _ -> error s (pos s) "malformed section id"
     ) bo
 
@@ -1017,10 +1107,36 @@ let import_section s =
   section `ImportSection (vec (at import)) [] s
 
 
+(* TImport section *)
+
+let timport_desc s =
+  match byte s with
+  | 0x00 -> TFuncImport (at var s)
+  | 0x01 -> TTableImport (ttable_type s)
+  | 0x02 -> TMemoryImport (tmemory_type s)
+  | 0x03 -> TGlobalImport (tglobal_type s)
+  | _ -> error s (pos s - 1) "malformed timport kind"
+
+let timport s =
+  let module_name = name s in
+  let item_name = name s in
+  let tidesc = at timport_desc s in
+  {module_name; item_name; tidesc}
+
+let timport_section s =
+  section `TImportSection (vec (at timport)) [] s
+
+
 (* Function section *)
 
 let func_section s =
   section `FuncSection (vec (at var)) [] s
+
+
+(* TFunction section *)
+
+let tfunc_section s =
+  section `TFuncSection (vec (at var)) [] s
 
 
 (* Table section *)
@@ -1045,6 +1161,28 @@ let table_section s =
   section `TableSection (vec (at table)) [] s
 
 
+(* TTable section *)
+
+let ttable s =
+  either [
+    (fun s ->
+      expect 0x40 s "";
+      zero s;
+      let tttype = ttable_type s in
+      let tinit = const s in
+      {tttype; tinit}
+    );
+    (fun s ->
+      let at = region s (pos s) (pos s) in
+      let TTableT (_, (_, _, ht)) as tttype = ttable_type s in
+      {tttype; tinit = [TRefNull ht @@ at] @@ at}
+    );
+  ] s
+
+let ttable_section s =
+  section `TTableSection (vec (at ttable)) [] s
+
+
 (* Memory section *)
 
 let memory s =
@@ -1053,6 +1191,16 @@ let memory s =
 
 let memory_section s =
   section `MemorySection (vec (at memory)) [] s
+
+
+(* TMemory section *)
+
+let tmemory s =
+  let tmtype = tmemory_type s in
+  {tmtype}
+
+let tmemory_section s =
+  section `TMemorySection (vec (at tmemory)) [] s
 
 
 (* Global section *)
@@ -1064,6 +1212,17 @@ let global s =
 
 let global_section s =
   section `GlobalSection (vec (at global)) [] s
+
+
+(* TGlobal section *)
+
+let tglobal s =
+  let tgtype = tglobal_type s in
+  let ginit = const s in
+  {tgtype; ginit}
+
+let tglobal_section s =
+  section `TGlobalSection (vec (at tglobal)) [] s
 
 
 (* Export section *)
@@ -1083,6 +1242,25 @@ let export s =
 
 let export_section s =
   section `ExportSection (vec (at export)) [] s
+
+
+(* TExport section *)
+
+let texport_desc s =
+  match byte s with
+  | 0x00 -> TFuncExport (at var s)
+  | 0x01 -> TTableExport (at var s)
+  | 0x02 -> TMemoryExport (at var s)
+  | 0x03 -> TGlobalExport (at var s)
+  | _ -> error s (pos s - 1) "malformed texport kind"
+
+let texport s =
+  let name = name s in
+  let tedesc = at texport_desc s in
+  {name; tedesc}
+
+let texport_section s =
+  section `TExportSection (vec (at texport)) [] s
 
 
 (* Start section *)
@@ -1105,6 +1283,18 @@ let code _ s =
 
 let code_section s =
   section `CodeSection (vec (at (sized code))) [] s
+
+
+(* TCode section *)
+
+let tcode _ s =
+  let locals = locals s in
+  let body = instr_block s in
+  end_ s;
+  {locals; body; tftype = -1l @@ no_region}
+
+let tcode_section s =
+  section `TCodeSection (vec (at (sized tcode))) [] s
 
 
 (* Element section *)
@@ -1202,6 +1392,28 @@ let data_section s =
   section `DataSection (vec (at data)) [] s
 
 
+(* TData section *)
+
+let tdata s =
+  match u32 s with
+  | 0x00l ->
+    let dmode = at active_zero s in
+    let dinit = string s in
+    {dinit; dmode}
+  | 0x01l ->
+    let dmode = at passive s in
+    let dinit = string s in
+    {dinit; dmode}
+  | 0x02l ->
+    let dmode = at active s in
+    let dinit = string s in
+    {dinit; dmode}
+  | _ -> error s (pos s - 1) "malformed data segment kind"
+
+let tdata_section s =
+  section `TDataSection (vec (at tdata)) [] s
+
+
 (* DataCount section *)
 
 let data_count s =
@@ -1244,15 +1456,27 @@ let module_ s =
   iterate custom_section s;
   let imports = import_section s in
   iterate custom_section s;
+  let timports = timport_section s in
+  iterate custom_section s;
   let func_types = func_section s in
+  iterate custom_section s;
+  let tfunc_types = tfunc_section s in
   iterate custom_section s;
   let tables = table_section s in
   iterate custom_section s;
+  let ttables = ttable_section s in
+  iterate custom_section s;
   let memories = memory_section s in
+  iterate custom_section s;
+  let tmemories = tmemory_section s in
   iterate custom_section s;
   let globals = global_section s in
   iterate custom_section s;
+  let tglobals = tglobal_section s in
+  iterate custom_section s;
   let exports = export_section s in
+  iterate custom_section s;
+  let texports = texport_section s in
   iterate custom_section s;
   let start = start_section s in
   iterate custom_section s;
@@ -1262,7 +1486,11 @@ let module_ s =
   iterate custom_section s;
   let func_bodies = code_section s in
   iterate custom_section s;
+  let tfunc_bodies = tcode_section s in
+  iterate custom_section s;
   let datas = data_section s in
+  iterate custom_section s;
+  let tdatas = tdata_section s in
   iterate custom_section s;
   require (pos s = len s) s (len s) "unexpected content after last section";
   require (List.length func_types = List.length func_bodies)
@@ -1273,8 +1501,11 @@ let module_ s =
     List.for_all Free.(fun f -> (func f).datas = Set.empty) func_bodies)
     s (len s) "data count section required";
   let funcs =
-    List.map2 (fun t f -> {f.it with ftype = t} @@ f.at) func_types func_bodies
-  in {types; tables; memories; globals; funcs; imports; exports; elems; datas; start}
+    List.map2 (fun t f -> {f.it with ftype = t} @@ f.at) func_types func_bodies in
+  let tfuncs =
+    List.map2 (fun t f -> {f.it with tftype = t} @@ f.at) tfunc_types tfunc_bodies
+  in {types; tables; ttables; memories; tmemories; globals; tglobals; funcs; tfuncs;
+      imports; exports; timports; texports; elems; datas; tdatas; start}
 
 
 let decode name bs = at module_ (stream name bs)

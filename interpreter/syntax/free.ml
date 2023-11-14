@@ -72,22 +72,42 @@ let num_type = function
 let vec_type = function
   | V128T -> empty
 
+let idx_heap_type = function
+  | VarHT x -> var_type x
+  | DefHT _ct -> empty  (* assume closed *)
+
 let heap_type = function
   | AnyHT | NoneHT | EqHT
   | I31HT | StructHT | ArrayHT -> empty
   | FuncHT | NoFuncHT -> empty
   | ExternHT | NoExternHT -> empty
-  | VarHT x -> var_type x
-  | DefHT _ct -> empty  (* assume closed *)
+  | IHT i -> idx_heap_type i
   | BotHT -> empty
+
+let theap_type = function
+  | TAnyHT | TNoneHT | TEqHT
+  | TI31HT | TStructHT | TArrayHT -> empty
+  | TFuncHT | TNoFuncHT -> empty
+  | TExternHT | TNoExternHT -> empty
+  | TIHT i -> idx_heap_type i
+  | TBotHT -> empty
+
+let all_heap_type = function
+  | HT  t -> heap_type  t
+  | THT t -> theap_type t
+  | XHT t -> idx_heap_type t
 
 let ref_type = function
   | (_, t) -> heap_type t
 
+let tref_type = function
+  | (_, _, t) -> theap_type t
+
 let val_type = function
   | NumT t -> num_type t
   | VecT t -> vec_type t
-  | RefT t -> ref_type t
+  | RefT  t -> ref_type  t
+  | TRefT t -> tref_type t
   | BotT -> empty
 
 let pack_type t = empty
@@ -107,8 +127,21 @@ let str_type = function
   | DefArrayT at -> array_type at
   | DefFuncT ft -> func_type ft
 
+let tstruct_type (TStructT fts) = list field_type fts
+let tarray_type (TArrayT ft) = field_type ft
+let tfunc_type (TFuncT (ts1, ts2)) = list val_type ts1 ++ list val_type ts2
+
+let tstr_type = function
+  | DefTStructT st -> tstruct_type st
+  | DefTArrayT at -> tarray_type at
+  | DefTFuncT ft -> tfunc_type ft
+
+let all_str_type = function
+  | ST  st -> str_type  st
+  | TST st -> tstr_type st
+
 let sub_type = function
-  | SubT (_fin, hts, st) -> list heap_type hts ++ str_type st
+  | SubT (_fin, hts, st) -> list all_heap_type hts ++ all_str_type st
 
 let rec_type = function
   | RecT sts -> list sub_type sts
@@ -126,6 +159,18 @@ let extern_type = function
   | ExternMemoryT mt -> memory_type mt
   | ExternGlobalT gt -> global_type gt
 
+(*
+let tglobal_type (TGlobalT (_mut, t)) = val_type t
+let ttable_type (TTableT (_lim, t)) = tref_type t
+let tmemory_type (TMemoryT (_lim)) = empty
+
+let textern_type = function
+  | ExternTFuncT dt -> def_type dt
+  | ExternTTableT tt -> ttable_type tt
+  | ExternTMemoryT mt -> tmemory_type mt
+  | ExternTGlobalT gt -> tglobal_type gt
+*)
+
 let block_type = function
   | VarBlockType x -> types (idx x)
   | ValBlockType t -> opt val_type t
@@ -138,6 +183,7 @@ let rec instr (e : instr) =
   | RefTest t | RefCast t -> ref_type t
   | RefEq -> empty
   | RefNull t -> heap_type t
+  | TRefNull t -> theap_type t
   | RefFunc x -> funcs (idx x)
   | RefI31 | I31Get _ -> empty
   | StructNew (x, _) | ArrayNew (x, _) | ArrayNewFixed (x, _) -> types (idx x)

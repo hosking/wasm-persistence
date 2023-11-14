@@ -64,18 +64,35 @@ let init_locals (c : context) xs =
 
 let func_type (c : context) x =
   match expand_def_type (type_ c x) with
-  | DefFuncT ft -> ft
+  | ST DefFuncT ft -> ft
   | _ -> error x.at ("non-function type " ^ I32.to_string_u x.it)
 
 let struct_type (c : context) x =
   match expand_def_type (type_ c x) with
-  | DefStructT st -> st
+  | ST DefStructT st -> st
   | _ -> error x.at ("non-structure type " ^ I32.to_string_u x.it)
 
 let array_type (c : context) x =
   match expand_def_type (type_ c x) with
-  | DefArrayT at -> at
+  | ST DefArrayT at -> at
   | _ -> error x.at ("non-array type " ^ I32.to_string_u x.it)
+
+(*
+let tfunc_type (c : context) x =
+  match expand_def_type (type_ c x) with
+  | TST DefTFuncT ft -> ft
+  | _ -> error x.at ("non-tfunction type " ^ I32.to_string_u x.it)
+
+let tstruct_type (c : context) x =
+  match expand_def_type (type_ c x) with
+  | TST DefTStructT st -> st
+  | _ -> error x.at ("non-tstructure type " ^ I32.to_string_u x.it)
+
+let tarray_type (c : context) x =
+  match expand_def_type (type_ c x) with
+  | TST DefTArrayT at -> at
+  | _ -> error x.at ("non-tarray type " ^ I32.to_string_u x.it)
+*)
 
 let refer category (s : Free.Set.t) x =
   if not (Free.Set.mem x.it s) then
@@ -102,24 +119,47 @@ let check_num_type (c : context) (t : num_type) at =
 let check_vec_type (c : context) (t : vec_type) at =
   ()
 
+let check_idx_heap_type (c : context) (t : idx_heap_type) at =
+  match t with
+  | VarHT (StatX x) -> let _dt = type_ c (x @@ at) in ()
+  | VarHT (RecX _) | DefHT _ -> assert false
+
 let check_heap_type (c : context) (t : heap_type) at =
   match t with
   | AnyHT | NoneHT | EqHT | I31HT | StructHT | ArrayHT
   | FuncHT | NoFuncHT
-  | ExternHT | NoExternHT -> ()
-  | VarHT (StatX x) -> let _dt = type_ c (x @@ at) in ()
-  | VarHT (RecX _) | DefHT _ -> assert false
+  | ExternHT | NoExternHT
   | BotHT -> ()
+  | IHT i -> check_idx_heap_type c i at
+
+let check_theap_type (c : context) (t : theap_type) at =
+  match t with
+  | TAnyHT | TNoneHT | TEqHT | TI31HT | TStructHT | TArrayHT
+  | TFuncHT | TNoFuncHT
+  | TExternHT | TNoExternHT
+  | TBotHT -> ()
+  | TIHT i -> check_idx_heap_type c i at
+
+let check_all_heap_type (c : context) (t : all_heap_type) at =
+  match t with
+  | HT  t -> check_heap_type  c t at
+  | THT t -> check_theap_type c t at
+  | XHT t -> check_idx_heap_type c t at
 
 let check_ref_type (c : context) (t : ref_type) at =
   match t with
   | (_nul, ht) -> check_heap_type c ht at
 
+let check_tref_type (c : context) (t : tref_type) at =
+  match t with
+  | (_nul, _perm, ht) -> check_theap_type c ht at
+
 let check_val_type (c : context) (t : val_type) at =
   match t with
-  | NumT t' -> check_num_type c t' at
-  | VecT t' -> check_vec_type c t' at
-  | RefT t' -> check_ref_type c t' at
+  | NumT t'  -> check_num_type  c t' at
+  | VecT t'  -> check_vec_type  c t' at
+  | RefT t'  -> check_ref_type  c t' at
+  | TRefT t' -> check_tref_type c t' at
   | BotT -> assert false
 
 let check_result_type (c : context) (ts : result_type) at =
@@ -147,19 +187,52 @@ let check_func_type (c : context) (ft : func_type) at =
   check_result_type c ts1 at;
   check_result_type c ts2 at
 
+let check_tstruct_type (c : context) (st : tstruct_type) at =
+  match st with
+  | TStructT fts -> List.iter (fun ft -> check_field_type c ft at) fts
+
+let check_tarray_type (c : context) (rt : tarray_type) at =
+  match rt with
+  | TArrayT ft -> check_field_type c ft at
+
+let check_tfunc_type (c : context) (ft : tfunc_type) at =
+  let TFuncT (ts1, ts2) = ft in
+  check_result_type c ts1 at;
+  check_result_type c ts2 at
+
 let check_table_type (c : context) (tt : table_type) at =
   let TableT (lim, t) = tt in
   check_limits lim 0xffff_ffffl at "table size must be at most 2^32-1";
   check_ref_type c t at
+
+(*
+let check_ttable_type (c : context) (tt : ttable_type) at =
+  let TTableT (lim, t) = tt in
+  check_limits lim 0xffff_ffffl at "ttable size must be at most 2^32-1";
+  check_tref_type c t at
+*)
 
 let check_memory_type (c : context) (mt : memory_type) at =
   let MemoryT lim = mt in
   check_limits lim 0x1_0000l at
     "memory size must be at most 65536 pages (4GiB)"
 
+(*
+let check_tmemory_type (c : context) (mt : tmemory_type) at =
+  let TMemoryT lim = mt in
+  check_limits lim 0x1_0000l at
+    "tmemory size must be at most 65536 pages (4GiB)"
+*)
+
 let check_global_type (c : context) (gt : global_type) at =
   let GlobalT (_mut, t) = gt in
   check_val_type c t at
+
+(*
+let check_tglobal_type (c : context) (gt : tglobal_type) at =
+  let TGlobalT (_mut, t) = gt in
+  check_val_type c t at
+*)
 
 
 let check_str_type (c : context) (st : str_type) at =
@@ -168,21 +241,32 @@ let check_str_type (c : context) (st : str_type) at =
   | DefArrayT rt -> check_array_type c rt at
   | DefFuncT ft -> check_func_type c ft at
 
+let check_tstr_type (c : context) (st : tstr_type) at =
+  match st with
+  | DefTStructT st -> check_tstruct_type c st at
+  | DefTArrayT rt -> check_tarray_type c rt at
+  | DefTFuncT ft -> check_tfunc_type c ft at
+
+let check_all_str_type (c : context) (st : all_str_type) at =
+  match st with
+  | ST  t -> check_str_type  c t at
+  | TST t -> check_tstr_type c t at
+
 let check_sub_type (c : context) (sut : sub_type) at =
   let SubT (_fin, hts, st) = sut in
-  List.iter (fun ht -> check_heap_type c ht at) hts;
-  check_str_type c st at
+  List.iter (fun ht -> check_all_heap_type c ht at) hts;
+  check_all_str_type c st at
 
 let check_sub_type_sub (c : context) (sut : sub_type) x at =
   let SubT (_fin, hts, st) = sut in
   List.iter (fun hti ->
-    let xi = match hti with VarHT (StatX xi) -> xi | _ -> assert false in
+    let xi = match hti with HT (IHT (VarHT (StatX xi))) -> xi | _ -> assert false in
     let SubT (fini, _, sti) = unroll_def_type (type_ c (xi @@ at)) in
     require (xi < x) at ("forward use of type " ^ I32.to_string_u xi ^
       " in sub type definition");
     require (fini = NoFinal) at ("sub type " ^ I32.to_string_u x ^
       " has final super type " ^ I32.to_string_u xi);
-    require (match_str_type c.types st sti) at ("sub type " ^ I32.to_string_u x ^
+    require (match_all_str_type c.types st sti) at ("sub type " ^ I32.to_string_u x ^
       " does not match super type " ^ I32.to_string_u xi)
   ) hts
 
@@ -491,12 +575,12 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     c.results -->... [], []
 
   | Call x ->
-    let FuncT (ts1, ts2) = as_func_str_type (expand_def_type (func c x)) in
+    let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (func c x))) in
     ts1 --> ts2, []
 
   | CallRef x ->
     let FuncT (ts1, ts2) = func_type c x in
-    (ts1 @ [RefT (Null, DefHT (type_ c x))]) --> ts2, []
+    (ts1 @ [RefT (Null, IHT (DefHT (type_ c x)))]) --> ts2, []
 
   | CallIndirect (x, y) ->
     let TableT (lim, t) = table c x in
@@ -507,7 +591,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [NumT I32T]) --> ts2, []
 
   | ReturnCall x ->
-    let FuncT (ts1, ts2) = as_func_str_type (expand_def_type (func c x)) in
+    let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (func c x))) in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current function requires result type " ^
        string_of_result_type c.results ^
@@ -520,7 +604,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
       ("type mismatch: current function requires result type " ^
        string_of_result_type c.results ^
        " but callee returns " ^ string_of_result_type ts2);
-    (ts1 @ [RefT (Null, DefHT (type_ c x))]) -->... [], []
+    (ts1 @ [RefT (Null, IHT (DefHT (type_ c x)))]) -->... [], []
 
   | ReturnCallIndirect (x, y) ->
     let TableT (_lim, t) = table c x in
@@ -650,10 +734,14 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     check_heap_type c ht e.at;
     [] --> [RefT (Null, ht)], []
 
+  | TRefNull tht ->
+    check_theap_type c tht e.at;
+    [] --> [TRefT (Null, TPermNone, tht)], []
+
   | RefFunc x ->
     let dt = func c x in
     refer_func c x;
-    [] --> [RefT (NoNull, DefHT dt)], []
+    [] --> [RefT (NoNull, IHT (DefHT dt))], []
 
   | RefIsNull ->
     let (_nul, ht) = peek_ref 0 s e.at in
@@ -689,7 +777,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
           defaultable (unpacked_field_type ft)) fts ) x.at
       "field type is not defaultable";
     let ts = if initop = Implicit then [] else List.map unpacked_field_type fts in
-    ts --> [RefT (NoNull, DefHT (type_ c x))], []
+    ts --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | StructGet (x, y, exto) ->
     let StructT fts = struct_type c x in
@@ -699,7 +787,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require ((exto <> None) == is_packed_storage_type st) y.at
       ("field is " ^ (if exto = None then "packed" else "unpacked"));
     let t = unpacked_storage_type st in
-    [RefT (Null, DefHT (type_ c x))] --> [t], []
+    [RefT (Null, IHT (DefHT (type_ c x)))] --> [t], []
 
   | StructSet (x, y) ->
     let StructT fts = struct_type c x in
@@ -708,7 +796,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let FieldT (mut, st) = Lib.List32.nth fts y.it in
     require (mut == Var) y.at "field is immutable";
     let t = unpacked_storage_type st in
-    [RefT (Null, DefHT (type_ c x)); t] --> [], []
+    [RefT (Null, IHT (DefHT (type_ c x))); t] --> [], []
 
   | ArrayNew (x, initop) ->
     let ArrayT ft = array_type c x in
@@ -716,12 +804,12 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
       (initop = Explicit || defaultable (unpacked_field_type ft)) x.at
       "array type is not defaultable";
     let ts = if initop = Implicit then [] else [unpacked_field_type ft] in
-    (ts @ [NumT I32T]) --> [RefT (NoNull, DefHT (type_ c x))], []
+    (ts @ [NumT I32T]) --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | ArrayNewFixed (x, n) ->
     let ArrayT ft = array_type c x in
     let ts = Lib.List32.make n (unpacked_field_type ft) in
-    ts --> [RefT (NoNull, DefHT (type_ c x))], []
+    ts --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | ArrayNewElem (x, y) ->
     let ArrayT ft = array_type c x in
@@ -729,7 +817,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require (match_val_type c.types (RefT rt) (unpacked_field_type ft)) x.at
       ("type mismatch: element segment's type " ^ string_of_ref_type rt ^
        " does not match array's field type " ^ string_of_field_type ft);
-    [NumT I32T; NumT I32T] --> [RefT (NoNull, DefHT (type_ c x))], []
+    [NumT I32T; NumT I32T] --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | ArrayNewData (x, y) ->
     let ArrayT ft = array_type c x in
@@ -737,20 +825,20 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let t = unpacked_field_type ft in
     require (is_num_type t || is_vec_type t) x.at
       "array type is not numeric or vector";
-    [NumT I32T; NumT I32T] --> [RefT (NoNull, DefHT (type_ c x))], []
+    [NumT I32T; NumT I32T] --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | ArrayGet (x, exto) ->
     let ArrayT (FieldT (_mut, st)) = array_type c x in
     require ((exto <> None) == is_packed_storage_type st) e.at
       ("array is " ^ (if exto = None then "packed" else "unpacked"));
     let t = unpacked_storage_type st in
-    [RefT (Null, DefHT (type_ c x)); NumT I32T] --> [t], []
+    [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T] --> [t], []
 
   | ArraySet x ->
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut == Var) e.at "array is immutable";
     let t = unpacked_storage_type st in
-    [RefT (Null, DefHT (type_ c x)); NumT I32T; t] --> [], []
+    [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; t] --> [], []
 
   | ArrayLen ->
     [RefT (Null, ArrayHT)] --> [NumT I32T], []
@@ -760,13 +848,13 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let ArrayT (FieldT (_muts, sts)) = array_type c y in
     require (mutd = Var) e.at "destination array is immutable";
     require (match_storage_type c.types sts std) e.at "array types do not match";
-    [RefT (Null, DefHT (type_ c x)); NumT I32T; RefT (Null, DefHT (type_ c y)); NumT I32T; NumT I32T] --> [], []
+    [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; RefT (Null, IHT (DefHT (type_ c y))); NumT I32T; NumT I32T] --> [], []
 
   | ArrayFill x ->
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";
     let t = unpacked_storage_type st in
-    [RefT (Null, DefHT (type_ c x)); NumT I32T; t; NumT I32T] --> [], []
+    [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; t; NumT I32T] --> [], []
 
   | ArrayInitData (x, y) ->
     let ArrayT (FieldT (mut, st)) = array_type c x in
@@ -775,7 +863,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let t = unpacked_storage_type st in
     require (is_num_type t || is_vec_type t) x.at
       "array type is not numeric or vector";
-    [RefT (Null, DefHT (type_ c x)); NumT I32T; NumT I32T; NumT I32T] --> [], []
+    [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | ArrayInitElem (x, y) ->
     let ArrayT (FieldT (mut, st)) = array_type c x in
@@ -784,7 +872,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require (match_val_type c.types (RefT rt) (unpacked_storage_type st)) x.at
       ("type mismatch: element segment's type " ^ string_of_ref_type rt ^
        " does not match array's field type " ^ string_of_field_type (FieldT (mut, st)));
-    [RefT (Null, DefHT (type_ c x)); NumT I32T; NumT I32T; NumT I32T] --> [], []
+    [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | ExternConvert op ->
     let ht1, ht2 = type_externop op in
@@ -1011,7 +1099,7 @@ let check_data (c : context) (seg : data_segment) : context =
 
 let check_start (c : context) (start : start) =
   let {sfunc} = start.it in
-  let ft = as_func_str_type (expand_def_type (func c sfunc)) in
+  let ft = as_func_str_type (as_str_type (expand_def_type (func c sfunc))) in
   require (ft = FuncT ([], [])) start.at
     "start function must not have parameters or results"
 

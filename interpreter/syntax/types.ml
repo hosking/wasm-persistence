@@ -9,20 +9,39 @@ type mut = Cons | Var
 type init = Set | Unset
 type final = NoFinal | Final
 type 'a limits = {min : 'a; max : 'a option}
+type tperm = TPermNone | TPermRead | TPermWrite
 
 type var = StatX of type_idx | RecX of int32
 
 type num_type = I32T | I64T | F32T | F64T
 type vec_type = V128T
-type heap_type =
+type idx_heap_type =
+  | VarHT of var
+  | DefHT of def_type
+and heap_type =
   | AnyHT | NoneHT | EqHT | I31HT | StructHT | ArrayHT
   | FuncHT | NoFuncHT
   | ExternHT | NoExternHT
-  | VarHT of var
-  | DefHT of def_type
   | BotHT
+  | IHT of idx_heap_type
+and theap_type =
+  | TAnyHT | TNoneHT | TEqHT | TI31HT | TStructHT | TArrayHT
+  | TFuncHT | TNoFuncHT
+  | TExternHT | TNoExternHT
+  | TBotHT
+  | TIHT of idx_heap_type
+and all_heap_type =
+  | HT  of heap_type
+  | THT of theap_type
+  | XHT of idx_heap_type (* use when IHT vs TIHT is not known *)
 and ref_type = null * heap_type
-and val_type = NumT of num_type | VecT of vec_type | RefT of ref_type | BotT
+and tref_type = null * tperm * theap_type
+and val_type =
+  | NumT of num_type
+  | VecT of vec_type
+  | RefT  of ref_type
+  | TRefT of tref_type
+  | BotT
 
 and result_type = val_type list
 and instr_type = InstrT of result_type * result_type * local_idx list
@@ -39,7 +58,20 @@ and str_type =
   | DefArrayT of array_type
   | DefFuncT of func_type
 
-and sub_type = SubT of final * heap_type list * str_type
+and tstruct_type = TStructT of field_type list
+and tarray_type = TArrayT of field_type
+and tfunc_type = TFuncT of result_type * result_type
+
+and tstr_type =
+  | DefTStructT of tstruct_type
+  | DefTArrayT of tarray_type
+  | DefTFuncT of tfunc_type
+
+and all_str_type =
+  | ST  of str_type
+  | TST of tstr_type
+
+and sub_type = SubT of final * all_heap_type list * all_str_type
 and rec_type = RecT of sub_type list
 and def_type = DefT of rec_type * int32
 
@@ -47,15 +79,30 @@ type table_type = TableT of Int32.t limits * ref_type
 type memory_type = MemoryT of Int32.t limits
 type global_type = GlobalT of mut * val_type
 type local_type = LocalT of init * val_type
+
+type ttable_type = TTableT of Int32.t limits * tref_type
+type tmemory_type = TMemoryT of Int32.t limits
+type tglobal_type = TGlobalT of mut * val_type
+type tlocal_type = TLocalT of init * val_type
+
 type extern_type =
   | ExternFuncT of def_type
   | ExternTableT of table_type
   | ExternMemoryT of memory_type
   | ExternGlobalT of global_type
 
+type textern_type =
+  | ExternTFuncT of def_type
+  | ExternTTableT of ttable_type
+  | ExternTMemoryT of tmemory_type
+  | ExternTGlobalT of tglobal_type
+
 type export_type = ExportT of extern_type * name
 type import_type = ImportT of extern_type * name * name
-type module_type = ModuleT of import_type list * export_type list
+type texport_type = TExportT of textern_type * name
+type timport_type = TImportT of textern_type * name * name
+type module_type = ModuleT of import_type list * export_type list *
+                              timport_type list * texport_type list
 
 
 (* Attributes *)
@@ -70,17 +117,17 @@ let vec_size = function
 let val_size = function
   | NumT t -> num_size t
   | VecT t -> vec_size t
-  | RefT _ | BotT -> failwith "val_size"
+  | RefT _ | TRefT _ | BotT -> failwith "val_size"
 
 let storage_size = function
   | ValStorageT t -> val_size t
   | PackStorageT p -> Pack.packed_size p
 
 let is_stat_var = function StatX _ -> true | _ -> false
-let is_rec_var = function RecX _ -> true | _ -> false
+let is_rec_var  = function RecX  _ -> true | _ -> false
 
 let as_stat_var = function StatX x -> x | _ -> assert false
-let as_rec_var = function RecX x -> x | _ -> assert false
+let as_rec_var  = function RecX  x -> x | _ -> assert false
 
 
 let is_num_type = function
@@ -95,6 +142,10 @@ let is_ref_type = function
   | RefT _ | BotT -> true
   | _ -> false
 
+let is_tref_type = function
+  | TRefT _ | BotT -> true
+  | _ -> false
+
 let is_packed_storage_type = function
   | ValStorageT _ -> false
   | PackStorageT _ -> true
@@ -103,7 +154,8 @@ let is_packed_storage_type = function
 let defaultable = function
   | NumT _ -> true
   | VecT _ -> true
-  | RefT (nul, _) -> nul = Null
+  | RefT (nul, _)     -> nul = Null
+  | TRefT (nul, _, _) -> nul = Null
   | BotT -> assert false
 
 
@@ -115,10 +167,24 @@ let unpacked_storage_type = function
 
 let unpacked_field_type (FieldT (_mut, t)) = unpacked_storage_type t
 
+let as_str_type (st : all_str_type) : str_type =
+  match st with
+  | ST t -> t
+  | _ -> assert false
+
+let as_tstr_type (st : all_str_type) : tstr_type =
+  match st with
+  | TST t -> t
+  | _ -> assert false
 
 let as_func_str_type (st : str_type) : func_type =
   match st with
   | DefFuncT ft -> ft
+  | _ -> assert false
+
+let as_tfunc_str_type (st : tstr_type) : tfunc_type =
+  match st with
+  | DefTFuncT ft -> ft
   | _ -> assert false
 
 let as_struct_str_type (st : str_type) : struct_type =
@@ -126,13 +192,35 @@ let as_struct_str_type (st : str_type) : struct_type =
   | DefStructT st -> st
   | _ -> assert false
 
+let as_tstruct_str_type (st : tstr_type) : tstruct_type =
+  match st with
+  | DefTStructT st -> st
+  | _ -> assert false
+
 let as_array_str_type (st : str_type) : array_type =
   match st with
   | DefArrayT at -> at
   | _ -> assert false
 
+let as_tarray_str_type (st : tstr_type) : tarray_type =
+  match st with
+  | DefTArrayT at -> at
+  | _ -> assert false
+
+let as_heap_type (t : all_heap_type) : heap_type =
+  match t with
+  | HT ht -> ht
+  | _ -> assert false
+
+let as_theap_type (t : all_heap_type) : theap_type =
+  match t with
+  | THT tht -> tht
+  | _ -> assert false
+
 let extern_type_of_import_type (ImportT (et, _, _)) = et
 let extern_type_of_export_type (ExportT (et, _)) = et
+let textern_type_of_timport_type (TImportT (et, _, _)) = et
+let textern_type_of_texport_type (TExportT (et, _)) = et
 
 
 (* Filters *)
@@ -142,10 +230,15 @@ let tables = List.filter_map (function ExternTableT tt -> Some tt | _ -> None)
 let memories = List.filter_map (function ExternMemoryT mt -> Some mt | _ -> None)
 let globals = List.filter_map (function ExternGlobalT gt -> Some gt | _ -> None)
 
+let tfuncs = List.filter_map (function ExternTFuncT ft -> Some ft | _ -> None)
+let ttables = List.filter_map (function ExternTTableT tt -> Some tt | _ -> None)
+let tmemories = List.filter_map (function ExternTMemoryT mt -> Some mt | _ -> None)
+let tglobals = List.filter_map (function ExternTGlobalT gt -> Some gt | _ -> None)
+
 
 (* Substitution *)
 
-type subst = var -> heap_type
+type subst = var -> all_heap_type
 
 let subst_of dts = function
   | StatX x -> DefHT (Lib.List32.nth dts x)
@@ -155,6 +248,10 @@ let subst_of dts = function
 let subst_num_type s t = t
 
 let subst_vec_type s t = t
+
+let subst_idx_heap_type s = function
+  | VarHT x -> s x
+  | DefHT dt -> DefHT dt (* assume closed *)
 
 let subst_heap_type s = function
   | AnyHT -> AnyHT
@@ -167,17 +264,39 @@ let subst_heap_type s = function
   | NoFuncHT -> NoFuncHT
   | ExternHT -> ExternHT
   | NoExternHT -> NoExternHT
-  | VarHT x -> s x
-  | DefHT dt -> DefHT dt  (* assume closed *)
   | BotHT -> BotHT
+  | IHT t -> IHT (subst_idx_heap_type s t)
+
+let subst_theap_type s = function
+  | TAnyHT -> TAnyHT
+  | TNoneHT -> TNoneHT
+  | TEqHT -> TEqHT
+  | TI31HT -> TI31HT
+  | TStructHT -> TStructHT
+  | TArrayHT -> TArrayHT
+  | TFuncHT -> TFuncHT
+  | TNoFuncHT -> TNoFuncHT
+  | TExternHT -> TExternHT
+  | TNoExternHT -> TNoExternHT
+  | TBotHT -> TBotHT
+  | TIHT t -> TIHT (subst_idx_heap_type s t)
+
+let subst_all_heap_type s = function
+  | HT  t -> HT  (subst_heap_type  s t)
+  | THT t -> THT (subst_theap_type s t)
+  | XHT t -> XHT (subst_idx_heap_type s t)
 
 let subst_ref_type s = function
   | (nul, t) -> (nul, subst_heap_type s t)
 
+let subst_tref_type s = function
+  | (nul, p, t) -> (nul, p, subst_theap_type s t)
+
 let subst_val_type s = function
   | NumT t -> NumT (subst_num_type s t)
   | VecT t -> VecT (subst_vec_type s t)
-  | RefT t -> RefT (subst_ref_type s t)
+  | RefT  t -> RefT  (subst_ref_type  s t)
+  | TRefT t -> TRefT (subst_tref_type s t)
   | BotT -> BotT
 
 let subst_result_type s = function
@@ -205,9 +324,27 @@ let subst_str_type s = function
   | DefArrayT at -> DefArrayT (subst_array_type s at)
   | DefFuncT ft -> DefFuncT (subst_func_type s ft)
 
+let subst_tstruct_type s = function
+  | TStructT ts -> TStructT (List.map (subst_field_type s) ts)
+
+let subst_tarray_type s = function
+  | TArrayT t -> TArrayT (subst_field_type s t)
+
+let subst_tfunc_type s = function
+  | TFuncT (ts1, ts2) -> TFuncT (subst_result_type s ts1, subst_result_type s ts2)
+
+let subst_tstr_type s = function
+  | DefTStructT st -> DefTStructT (subst_tstruct_type s st)
+  | DefTArrayT at -> DefTArrayT (subst_tarray_type s at)
+  | DefTFuncT ft -> DefTFuncT (subst_tfunc_type s ft)
+
+let subst_all_str_type s = function
+  | ST  st -> ST  (subst_str_type  s st)
+  | TST st -> TST (subst_tstr_type s st)
+
 let subst_sub_type s = function
   | SubT (fin, hts, st) ->
-    SubT (fin, List.map (subst_heap_type s) hts, subst_str_type s st)
+    SubT (fin, List.map (subst_all_heap_type s) hts, subst_all_str_type s st)
 
 let subst_rec_type s = function
   | RecT sts -> RecT (List.map (subst_sub_type s) sts)
@@ -225,11 +362,26 @@ let subst_table_type s = function
 let subst_global_type s = function
   | GlobalT (mut, t) ->  GlobalT (mut, subst_val_type s t)
 
+let subst_tmemory_type s = function
+  | TMemoryT lim -> TMemoryT lim
+
+let subst_ttable_type s = function
+  | TTableT (lim, t) -> TTableT (lim, subst_tref_type s t)
+
+let subst_tglobal_type s = function
+  | TGlobalT (mut, t) ->  TGlobalT (mut, subst_val_type s t)
+
 let subst_extern_type s = function
   | ExternFuncT dt -> ExternFuncT (subst_def_type s dt)
   | ExternTableT tt -> ExternTableT (subst_table_type s tt)
   | ExternMemoryT mt -> ExternMemoryT (subst_memory_type s mt)
   | ExternGlobalT gt -> ExternGlobalT (subst_global_type s gt)
+
+let subst_textern_type s = function
+  | ExternTFuncT dt -> ExternTFuncT (subst_def_type s dt)
+  | ExternTTableT tt -> ExternTTableT (subst_ttable_type s tt)
+  | ExternTMemoryT mt -> ExternTMemoryT (subst_tmemory_type s mt)
+  | ExternTGlobalT gt -> ExternTGlobalT (subst_tglobal_type s gt)
 
 
 let subst_export_type s = function
@@ -239,11 +391,20 @@ let subst_import_type s = function
   | ImportT (et, module_name, name) ->
     ImportT (subst_extern_type s et, module_name, name)
 
+let subst_texport_type s = function
+  | TExportT (et, name) -> TExportT (subst_textern_type s et, name)
+
+let subst_timport_type s = function
+  | TImportT (et, module_name, name) ->
+    TImportT (subst_textern_type s et, module_name, name)
+
 let subst_module_type s = function
-  | ModuleT (its, ets) ->
+  | ModuleT (its, ets, tits, tets) ->
     ModuleT (
       List.map (subst_import_type s) its,
-      List.map (subst_export_type s) ets
+      List.map (subst_export_type s) ets,
+      List.map (subst_timport_type s) tits,
+      List.map (subst_texport_type s) tets
     )
 
 
@@ -275,7 +436,7 @@ let unroll_def_type (dt : def_type) : sub_type =
   let RecT sts = unroll_rec_type rt in
   Lib.List32.nth sts i
 
-let expand_def_type (dt : def_type) : str_type =
+let expand_def_type (dt : def_type) : all_str_type =
   let SubT (_, _, st) = unroll_def_type dt in
   st
 
@@ -315,6 +476,10 @@ let string_of_mut s = function
   | Cons -> s
   | Var -> "(mut " ^ s ^ ")"
 
+let string_of_perm = function
+  | TPermNone -> ""
+  | TPermRead -> "read "
+  | TPermWrite -> "write "
 
 let string_of_num_type = function
   | I32T -> "i32"
@@ -325,7 +490,11 @@ let string_of_num_type = function
 let string_of_vec_type = function
   | V128T -> "v128"
 
-let rec string_of_heap_type = function
+let rec string_of_idx_heap_type = function
+  | VarHT x -> string_of_var x
+  | DefHT dt -> "(" ^ string_of_def_type dt ^ ")"
+
+and string_of_heap_type = function
   | AnyHT -> "any"
   | NoneHT -> "none"
   | EqHT -> "eq"
@@ -336,17 +505,39 @@ let rec string_of_heap_type = function
   | NoFuncHT -> "nofunc"
   | ExternHT -> "extern"
   | NoExternHT -> "noextern"
-  | VarHT x -> string_of_var x
-  | DefHT dt -> "(" ^ string_of_def_type dt ^ ")"
   | BotHT -> "something"
+  | IHT t -> string_of_idx_heap_type t
+
+and string_of_theap_type = function
+  | TAnyHT -> "tany"
+  | TNoneHT -> "tnone"
+  | TEqHT -> "teq"
+  | TI31HT -> "ti31"
+  | TStructHT -> "tstruct"
+  | TArrayHT -> "tarray"
+  | TFuncHT -> "tfunc"
+  | TNoFuncHT -> "tnofunc"
+  | TExternHT -> "textern"
+  | TNoExternHT -> "tnoextern"
+  | TBotHT -> "tsomething"
+  | TIHT t -> string_of_idx_heap_type t
+
+and string_of_all_heap_type = function
+  | HT  t -> string_of_heap_type  t
+  | THT t -> string_of_theap_type t
+  | XHT t -> string_of_idx_heap_type t
 
 and string_of_ref_type = function
   | (nul, t) -> "(ref " ^ string_of_null nul ^ string_of_heap_type t ^ ")"
+
+and string_of_tref_type = function
+  | (nul, p, t) -> "(tref " ^ string_of_null nul ^ string_of_perm p ^ string_of_theap_type t ^ ")"
 
 and string_of_val_type = function
   | NumT t -> string_of_num_type t
   | VecT t -> string_of_vec_type t
   | RefT t -> string_of_ref_type t
+  | TRefT t -> string_of_tref_type t
   | BotT -> "bot"
 
 
@@ -377,12 +568,32 @@ and string_of_str_type = function
   | DefArrayT at -> "array " ^ string_of_array_type at
   | DefFuncT ft -> "func " ^ string_of_func_type ft
 
+and string_of_tstruct_type = function
+  | TStructT fts ->
+    String.concat " " (List.map (fun ft -> "(field " ^ string_of_field_type ft ^ ")") fts)
+
+and string_of_tarray_type = function
+  | TArrayT ft -> string_of_field_type ft
+
+and string_of_tfunc_type = function
+  | TFuncT (ts1, ts2) ->
+    string_of_result_type ts1 ^ " -> " ^ string_of_result_type ts2
+
+and string_of_tstr_type = function
+  | DefTStructT st -> "tstruct " ^ string_of_tstruct_type st
+  | DefTArrayT at -> "tarray " ^ string_of_tarray_type at
+  | DefTFuncT ft -> "tfunc " ^ string_of_tfunc_type ft
+
+and string_of_all_str_type = function
+  | ST  t -> string_of_str_type  t
+  | TST t -> string_of_tstr_type t
+
 and string_of_sub_type = function
-  | SubT (Final, [], st) -> string_of_str_type st
+  | SubT (Final, [], st) -> string_of_all_str_type st
   | SubT (fin, hts, st) ->
     String.concat " "
-      (("sub" ^ string_of_final fin) :: List.map string_of_heap_type hts) ^
-    " (" ^ string_of_str_type st ^ ")"
+      (("sub" ^ string_of_final fin) :: List.map string_of_all_heap_type hts) ^
+    " (" ^ string_of_all_str_type st ^ ")"
 
 and string_of_rec_type = function
   | RecT [st] -> string_of_sub_type st
@@ -413,11 +624,30 @@ let string_of_local_type = function
   | LocalT (Set, t) -> string_of_val_type t
   | LocalT (Unset, t) -> "(unset " ^ string_of_val_type t ^ ")"
 
+let string_of_tmemory_type = function
+  | TMemoryT lim -> string_of_limits lim
+
+let string_of_ttable_type = function
+  | TTableT (lim, t) -> string_of_limits lim ^ " " ^ string_of_tref_type t
+
+let string_of_tglobal_type = function
+  | TGlobalT (mut, t) -> string_of_mut (string_of_val_type t) mut
+
+let string_of_tlocal_type = function
+  | TLocalT (Set, t) -> string_of_val_type t
+  | TLocalT (Unset, t) -> "(unset " ^ string_of_val_type t ^ ")"
+
 let string_of_extern_type = function
   | ExternFuncT dt -> "func " ^ string_of_def_type dt
   | ExternTableT tt -> "table " ^ string_of_table_type tt
   | ExternMemoryT mt -> "memory " ^ string_of_memory_type mt
   | ExternGlobalT gt -> "global " ^ string_of_global_type gt
+
+let string_of_textern_type = function
+  | ExternTFuncT dt -> "tfunc " ^ string_of_def_type dt
+  | ExternTTableT tt -> "ttable " ^ string_of_ttable_type tt
+  | ExternTMemoryT mt -> "tmemory " ^ string_of_tmemory_type mt
+  | ExternTGlobalT gt -> "tglobal " ^ string_of_tglobal_type gt
 
 
 let string_of_export_type = function
@@ -429,9 +659,20 @@ let string_of_import_type = function
     "\"" ^ string_of_name module_name ^ "\" \"" ^
       string_of_name name ^ "\" : " ^ string_of_extern_type et
 
+let string_of_texport_type = function
+  | TExportT (et, name) ->
+    "\"" ^ string_of_name name ^ "\" : " ^ string_of_textern_type et
+
+let string_of_timport_type = function
+  | TImportT (et, module_name, name) ->
+    "\"" ^ string_of_name module_name ^ "\" \"" ^
+      string_of_name name ^ "\" : " ^ string_of_textern_type et
+
 let string_of_module_type = function
-  | ModuleT (its, ets) ->
+  | ModuleT (its, ets, tits, tets) ->
     String.concat "" (
       List.map (fun it -> "import " ^ string_of_import_type it ^ "\n") its @
-      List.map (fun et -> "export " ^ string_of_export_type et ^ "\n") ets
+      List.map (fun et -> "export " ^ string_of_export_type et ^ "\n") ets @
+      List.map (fun it -> "timport " ^ string_of_timport_type it ^ "\n") tits @
+      List.map (fun et -> "texport " ^ string_of_texport_type et ^ "\n") tets
     )

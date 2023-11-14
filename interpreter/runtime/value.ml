@@ -15,7 +15,15 @@ type vec = (V128.t) vecop
 type ref_ = ..
 type ref_ += NullRef of heap_type
 
-type value = Num of num | Vec of vec | Ref of ref_
+type tref_ = ..
+type tref_ += NullTRef of theap_type
+
+type value =
+  | Num of num
+  | Vec of vec
+  | Ref of ref_
+  | TRef of tref_
+
 type t = value
 
 
@@ -32,6 +40,10 @@ let as_vec = function
 let as_ref = function
   | Ref r -> r
   | _ -> failwith "as_ref"
+
+let as_tref = function
+  | TRef r -> r
+  | _ -> failwith "as_tref"
 
 
 exception TypeError of int * num * num_type
@@ -89,6 +101,10 @@ let is_null_ref = function
   | NullRef _ -> true
   | _ -> false
 
+let is_null_tref = function
+  | NullTRef _ -> true
+  | _ -> false
+
 
 (* Typing *)
 
@@ -115,10 +131,17 @@ let type_of_ref = function
   | NullRef t -> (Null, Match.bot_of_heap_type [] t)
   | r -> (NoNull, !type_of_ref' r)
 
+let type_of_tref' = ref (function _ -> assert false)
+let type_of_tref = function
+  | NullTRef t -> (Null, TPermNone, Match.bot_of_theap_type [] t)
+  | r -> (NoNull, TPermNone, !type_of_tref' r)
+(* EBM: is the TPermNone right? *)
+
 let type_of_value = function
   | Num n -> NumT (type_of_num n)
   | Vec i -> VecT (type_of_vec i)
   | Ref r -> RefT (type_of_ref r)
+  | TRef r -> TRefT (type_of_tref r)
 
 
 (* Comparison *)
@@ -135,11 +158,20 @@ let eq_ref' = ref (fun r1 r2 ->
 
 let eq_ref r1 r2 = !eq_ref' r1 r2
 
+let eq_tref' = ref (fun t1 t2 ->
+  match t1, t2 with
+  | NullTRef _, NullTRef _ -> true
+  | _, _ -> t1 == t2
+)
+
+let eq_tref t1 t2 = !eq_tref' t1 t2
+
 let eq v1 v2 =
   match v1, v2 with
   | Num n1, Num n2 -> eq_num n1 n2
   | Vec v1, Vec v2 -> eq_vec v1 v2
   | Ref r1, Ref r2 -> eq_ref r1 r2
+  | TRef t1, TRef t2 -> eq_tref t1 t2
   | _, _ -> false
 
 
@@ -158,10 +190,15 @@ let default_ref = function
   | (Null, t) -> Some (Ref (NullRef t))
   | (NoNull, _) -> None
 
+let default_tref = function
+  | (Null, p, t) -> Some (TRef (NullTRef t))
+  | (NoNull, _, _) -> None
+
 let default_value = function
   | NumT t -> default_num t
   | VecT t -> default_vec t
   | RefT t -> default_ref t
+  | TRefT t -> default_tref t
   | BotT -> assert false
 
 
@@ -191,6 +228,7 @@ let val_of_bits t bs =
   | NumT nt -> Num (num_of_bits nt bs)
   | VecT vt -> Vec (vec_of_bits vt bs)
   | RefT _ -> raise Type
+  | TRefT _ -> raise Type
   | BotT -> assert false
 
 let extend n ext x =
@@ -261,6 +299,7 @@ let bits_of_val v =
   | Num n -> bits_of_num n
   | Vec v -> bits_of_vec v
   | Ref _ -> raise Type
+  | TRef _ -> raise Type
 
 let wrap n x =
   let sh = 64 - 8 * n in Int64.(shift_right_logical (shift_left x sh) sh)
@@ -307,10 +346,14 @@ let hex_string_of_vec = function
 let string_of_ref' = ref (function NullRef t -> "null" | _ -> "ref")
 let string_of_ref r = !string_of_ref' r
 
+let string_of_tref' = ref (function NullTRef t -> "tnull" | _ -> "tref")
+let string_of_tref r = !string_of_tref' r
+
 let string_of_value = function
   | Num n -> string_of_num n
   | Vec i -> string_of_vec i
   | Ref r -> string_of_ref r
+  | TRef r -> string_of_tref r
 
 let string_of_values = function
   | [v] -> string_of_value v
