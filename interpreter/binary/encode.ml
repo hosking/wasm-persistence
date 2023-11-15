@@ -114,6 +114,10 @@ struct
   let vec_type = function
     | V128T -> s7 (-0x05)
 
+  let idx_heap_type = function
+    | VarHT x -> var_type s33 x
+    | DefHT _ -> assert false
+
   let heap_type = function
     | AnyHT -> s7 (-0x12)
     | EqHT -> s7 (-0x13)
@@ -125,11 +129,25 @@ struct
     | NoFuncHT -> s7 (-0x0d)
     | ExternHT -> s7 (-0x11)
     | NoExternHT -> s7 (-0x0e)
-    | VarHT x -> var_type s33 x
-    | DefHT _ | BotHT -> assert false
+    | IHT i -> idx_heap_type i
+    | BotHT -> assert false
+
+  let theap_type = function
+    | TAnyHT -> s7 (-0x1c)
+    | TEqHT -> s7 (-0x1d)
+    | TI31HT -> s7 (-0x1e)
+    | TStructHT -> s7 (-0x1f)
+    | TArrayHT -> s7 (-0x20)
+    | TNoneHT -> s7 (-0x19)
+    | TFuncHT -> s7 (-0x1a)
+    | TNoFuncHT -> s7 (-0x17)
+    | TExternHT -> s7 (-0x1b)
+    | TNoExternHT -> s7 (-0x18)
+    | TIHT i -> idx_heap_type i
+    | TBotHT -> assert false
 
   let var_heap_type = function
-    | VarHT x -> var_type u32 x
+    | XHT (VarHT x) -> var_type u32 x
     | _ -> assert false
 
   let ref_type = function
@@ -150,6 +168,7 @@ struct
     | NumT t -> num_type t
     | VecT t -> vec_type t
     | RefT t -> ref_type t
+    | TRefT t -> assert false
     | BotT -> assert false
 
   let pack_type = function
@@ -178,10 +197,14 @@ struct
     | DefArrayT at -> s7 (-0x22); array_type at
     | DefFuncT ft -> s7 (-0x20); func_type ft
 
+  let all_str_type = function
+    | ST  st -> str_type st
+    | TST st -> assert false
+
   let sub_type = function
-    | SubT (Final, [], st) -> str_type st
-    | SubT (Final, hts, st) -> s7 (-0x31); vec var_heap_type hts; str_type st
-    | SubT (NoFinal, hts, st) -> s7 (-0x30); vec var_heap_type hts; str_type st
+    | SubT (Final, [], st) -> all_str_type st
+    | SubT (Final, hts, st) -> s7 (-0x31); vec var_heap_type hts; all_str_type st
+    | SubT (NoFinal, hts, st) -> s7 (-0x30); vec var_heap_type hts; all_str_type st
 
   let rec_type = function
     | RecT [st] -> sub_type st
@@ -384,6 +407,8 @@ struct
     | RefTest (Null, t) -> op 0xfb; op 0x15; heap_type t
     | RefCast (NoNull, t) -> op 0xfb; op 0x16; heap_type t
     | RefCast (Null, t) -> op 0xfb; op 0x17; heap_type t
+
+    | TRefNull t -> op 0xd7; theap_type t
 
     | RefI31 -> op 0xfb; op 0x1c
     | I31Get SX -> op 0xfb; op 0x1d

@@ -197,13 +197,15 @@ let theap_type s =
   let pos = pos s in
   match s7 s with
   | -0x17 -> TNoFuncHT
-  | -0x18 -> TNoneHT
-  | -0x19 -> TFuncHT
-  | -0x1a -> TAnyHT
-  | -0x1b -> TEqHT
-  | -0x1c -> TI31HT
-  | -0x1d -> TStructHT
-  | -0x1e -> TArrayHT
+  | -0x18 -> TNoExternHT
+  | -0x19 -> TNoneHT
+  | -0x1a -> TFuncHT
+  | -0x1b -> TExternHT
+  | -0x1c -> TAnyHT
+  | -0x1d -> TEqHT
+  | -0x1e -> TI31HT
+  | -0x1f -> TStructHT
+  | -0x20 -> TArrayHT
   | _ -> error s pos "malformed theap type"
 
 (*
@@ -668,6 +670,8 @@ let rec instr s =
   | 0xd4 -> ref_as_non_null
   | 0xd5 -> br_on_null (at var s)
   | 0xd6 -> br_on_non_null (at var s)
+
+  | 0xd7 -> tref_null (theap_type s)
 
   | 0xfb as b ->
     (match u32 s with

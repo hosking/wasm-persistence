@@ -15,6 +15,8 @@ let v128_const n = VecConst (V128 n.it @@ n.at)
 let ref_null t = RefNull t
 let ref_func x = RefFunc x
 
+let tref_null t = TRefNull t
+
 let unreachable = Unreachable
 let nop = Nop
 let drop = Drop

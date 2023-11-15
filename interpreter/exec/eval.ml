@@ -59,6 +59,7 @@ and admin_instr = admin_instr' phrase
 and admin_instr' =
   | Plain of instr'
   | Refer of ref_
+  | TRefer of tref_
   | Invoke of func_inst
   | Trapping of string
   | Returning of value stack
@@ -85,6 +86,7 @@ let admin_instr_of_value (v : value) at : admin_instr' =
   | Num n -> Plain (Const (n @@ at))
   | Vec v -> Plain (VecConst (v @@ at))
   | Ref r -> Refer r
+  | TRef r -> TRefer r
 
 let is_jumping e =
   match e.it with
@@ -104,10 +106,10 @@ let elem (inst : module_inst) x = lookup "element segment" inst.elems x
 let data (inst : module_inst) x = lookup "data segment" inst.datas x
 let local (frame : frame) x = lookup "local" frame.locals x
 
-let str_type (inst : module_inst) x = expand_def_type (type_ inst x)
-let func_type (inst : module_inst) x = as_func_str_type (str_type inst x)
-let struct_type (inst : module_inst) x = as_struct_str_type  (str_type inst x)
-let array_type (inst : module_inst) x = as_array_str_type (str_type inst x)
+let all_str_type (inst : module_inst) x = expand_def_type (type_ inst x)
+let func_type (inst : module_inst) x = as_func_str_type (as_str_type (all_str_type inst x))
+let struct_type (inst : module_inst) x = as_struct_str_type  (as_str_type (all_str_type inst x))
+let array_type (inst : module_inst) x = as_array_str_type (as_str_type (all_str_type inst x))
 
 let subst_of (inst : module_inst) = function
   | StatX x when x < Lib.List32.length inst.types ->
@@ -755,7 +757,7 @@ let rec step (c : config) : config =
           vs', []
         else
         let exto =
-          match as_array_str_type (expand_def_type (Aggr.type_of_array sa)) with
+          match as_array_str_type (as_str_type (expand_def_type (Aggr.type_of_array sa))) with
           | ArrayT (FieldT (_, PackStorageT _)) -> Some ZX
           | _ -> None
         in
@@ -1006,7 +1008,7 @@ let rec step (c : config) : config =
       take n vs0 e.at @ vs, []
 
     | Frame (n, frame', (vs', {it = ReturningInvoke (vs0, f); at} :: es')), vs ->
-      let FuncT (ts1, _ts2) = as_func_str_type (expand_def_type (Func.type_of f)) in
+      let FuncT (ts1, _ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of f))) in
       take (List.length ts1) vs0 e.at @ vs, [Invoke f @@ at]
 
     | Frame (n, frame', code'), vs ->
@@ -1017,7 +1019,7 @@ let rec step (c : config) : config =
       Exhaustion.error e.at "call stack exhausted"
 
     | Invoke f, vs ->
-      let FuncT (ts1, ts2) = as_func_str_type (expand_def_type (Func.type_of f)) in
+      let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of f))) in
       let n1, n2 = List.length ts1, List.length ts2 in
       let args, vs' = split n1 vs e.at in
       (match f with
