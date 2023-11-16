@@ -126,26 +126,66 @@ type context =
   { types : types; tables : space; memories : space;
     funcs : space; locals : space; globals : space;
     datas : space; elems : space; labels : space;
-    deferred_locals : (unit -> unit) list ref
+    deferred_locals : (unit -> unit) list ref;
+(*
+    ttables : space; tmemories : space;
+    tfuncs : space;
+*)
+(*
+    tlocals : space;
+*)
+(*
+    tglobals : space;
+    tdatas : space;
+*)
+(*
+    deferred_tlocals : (unit -> unit) list ref
+*)
   }
 
 let empty_context () =
   { types = empty_types (); tables = empty (); memories = empty ();
     funcs = empty (); locals = empty (); globals = empty ();
     datas = empty (); elems = empty (); labels = empty ();
-    deferred_locals = ref []
+    deferred_locals = ref [];
+(*
+    ttables = empty (); tmemories = empty ();
+    tfuncs = empty ();
+*)
+(*
+    tlocals = empty ();
+*)
+(*
+    tglobals = empty ();
+    tdatas = empty ();
+*)
+(*
+    deferred_tlocals = ref []
+*)
   }
 
 let enter_block (c : context) at = {c with labels = scoped "label" 1l c.labels at}
-let enter_let (c : context) at = {c with locals = empty (); deferred_locals = ref []}
+let enter_let (c : context) at = {c with locals  = empty (); deferred_locals  = ref [];
+                                         (* tlocals = empty (); deferred_tlocals = ref [] *)}
 let enter_func (c : context) at = {(enter_let c at) with labels = empty ()}
 
 let defer_locals (c : context) f =
   c.deferred_locals := (fun () -> ignore (f ())) :: !(c.deferred_locals)
 
+(*
+let defer_tlocals (c : context) f =
+  c.deferred_tlocals := (fun () -> ignore (f ())) :: !(c.deferred_tlocals)
+*)
+
 let force_locals (c : context) =
   List.fold_right Stdlib.(@@) !(c.deferred_locals) ();
   c.deferred_locals := []
+
+(*
+let force_tlocals (c : context) =
+  List.fold_right Stdlib.(@@) !(c.deferred_tlocals) ();
+  c.deferred_tlocals := []
+*)
 
 
 let lookup category space x =
@@ -158,8 +198,16 @@ let local (c : context) x = lookup "local" c.locals x
 let global (c : context) x = lookup "global" c.globals x
 let table (c : context) x = lookup "table" c.tables x
 let memory (c : context) x = lookup "memory" c.memories x
-let elem (c : context) x = lookup "elem segment" c.elems x
 let data (c : context) x = lookup "data segment" c.datas x
+let elem (c : context) x = lookup "elem segment" c.elems x
+(*
+let tfunc (c : context) x = lookup "tfunction" c.tfuncs x
+let tlocal (c : context) x = lookup "tlocal" c.tlocals x
+let tglobal (c : context) x = lookup "tglobal" c.tglobals x
+let ttable (c : context) x = lookup "ttable" c.ttables x
+let tmemory (c : context) x = lookup "tmemory" c.tmemories x
+let tdata (c : context) x = lookup "tdata segment" c.tdatas x
+*)
 let label (c : context) x = lookup "label " c.labels x
 let field x (c : context) y =
   lookup "field " (Lib.List32.nth c.types.fields x) y
@@ -169,6 +217,14 @@ let func_type (c : context) x =
   | ST (DefFuncT ft) -> ft
   | _ -> error x.at ("non-function type " ^ Int32.to_string x.it)
   | exception Failure _ -> error x.at ("unknown type " ^ Int32.to_string x.it)
+
+(*
+let tfunc_type (c : context) x =
+  match expand_def_type (Lib.List32.nth c.types.ctx x.it) with
+  | TST (DefTFuncT ft) -> ft
+  | _ -> error x.at ("non-function type " ^ Int32.to_string x.it)
+  | exception Failure _ -> error x.at ("unknown type " ^ Int32.to_string x.it)
+*)
 
 
 let bind_abs category space x =
@@ -194,6 +250,14 @@ let bind_table (c : context) x = bind_abs "table" c.tables x
 let bind_memory (c : context) x = bind_abs "memory" c.memories x
 let bind_elem (c : context) x = bind_abs "elem segment" c.elems x
 let bind_data (c : context) x = bind_abs "data segment" c.datas x
+(*
+let bind_tfunc (c : context) x = bind_abs "tfunction" c.tfuncs x
+let bind_tlocal (c : context) x = force_tlocals c; bind_abs "tlocal" c.tlocals x
+let bind_tglobal (c : context) x = bind_abs "tglobal" c.tglobals x
+let bind_ttable (c : context) x = bind_abs "ttable" c.ttables x
+let bind_tmemory (c : context) x = bind_abs "tmemory" c.tmemories x
+let bind_tdata (c : context) x = bind_abs "tdata segment" c.tdatas x
+*)
 let bind_label (c : context) x = bind_rel "label" c.labels x
 let bind_field (c : context) x y =
   bind_abs "field" (Lib.List32.nth c.types.fields x) y
@@ -214,6 +278,15 @@ let anon_table (c : context) at = bind "table" c.tables 1l at
 let anon_memory (c : context) at = bind "memory" c.memories 1l at
 let anon_elem (c : context) at = bind "elem segment" c.elems 1l at
 let anon_data (c : context) at = bind "data segment" c.datas 1l at
+(*
+let anon_tfunc (c : context) at = bind "tfunction" c.tfuncs 1l at
+let anon_tlocals (c : context) n at =
+  defer_tlocals c (fun () -> bind "tlocal" c.tlocals n at)
+let anon_tglobal (c : context) at = bind "tglobal" c.tglobals 1l at
+let anon_ttable (c : context) at = bind "ttable" c.ttables 1l at
+let anon_tmemory (c : context) at = bind "tmemory" c.tmemories 1l at
+let anon_tdata (c : context) at = bind "tdata segment" c.tdatas 1l at
+*)
 let anon_label (c : context) at = bind "label" c.labels 1l at
 let anon_fields (c : context) x n at =
   bind "field" (Lib.List32.nth c.types.fields x) n at
@@ -246,6 +319,35 @@ let inline_func_type_explicit (c : context) x ft at =
     error at "inline function type does not match explicit type";
   x
 
+(*
+let inline_tfunc_type (c : context) ft at =
+  let st = SubT (Final, [], TST (DefTFuncT ft)) in
+  match
+    Lib.List.index_where (function
+      | DefT (RecT [st'], 0l) -> st = st'
+      | _ -> false
+      ) c.types.ctx
+  with
+  | Some i -> Int32.of_int i @@ at
+  | None ->
+    let i = anon_type c at in
+    define_type c (RecT [st] @@ at);
+    define_def_type c (DefT (RecT [st], 0l));
+    i @@ at
+
+let inline_tfunc_type_explicit (c : context) x ft at =
+  if ft = TFuncT ([], []) then
+    (* Deferring ensures that type lookup is only triggered when
+       symbolic identifiers are used, and not for desugared functions *)
+    defer_tlocals c (fun () ->
+      let TFuncT (ts1, _ts2) = tfunc_type c x in
+      bind "tlocal" c.tlocals (Lib.List32.length ts1) at
+    )
+  else if ft <> tfunc_type c x then
+    error at "inline function type does not match explicit type";
+  x
+*)
+
 %}
 
 %token LPAR RPAR
@@ -258,8 +360,13 @@ let inline_func_type_explicit (c : context) x ft at =
 %token FUNCREF NULLFUNCREF EXTERNREF NULLEXTERNREF
 %token ANY NONE EQ I31 REF NOFUNC EXTERN NOEXTERN NULL
 %token MUT FIELD STRUCT ARRAY SUB FINAL REC
+%token TANYREF TNULLREF TEQREF TI31REF TSTRUCTREF TARRAYREF
+%token TFUNCREF TNULLFUNCREF EXTERNTREF NULLEXTERNTREF
+%token TANY TNONE TEQ TI31 TREF TNOFUNC TEXTERN TNOEXTERN TNULL
+%token TSTRUCT TARRAY
+%token READ WRITE
 %token UNREACHABLE NOP DROP SELECT
-%token BLOCK END IF THEN ELSE LOOP
+%token BLOCK TBLOCK END IF THEN ELSE LOOP
 %token BR BR_IF BR_TABLE
 %token<Ast.idx -> Ast.instr'> BR_ON_NULL
 %token<Ast.idx -> Types.ref_type -> Types.ref_type -> Ast.instr'> BR_ON_CAST
@@ -291,8 +398,8 @@ let inline_func_type_explicit (c : context) x ft at =
 %token<Ast.instr'> VEC_SHIFT VEC_BITMASK VEC_SPLAT
 %token VEC_SHUFFLE
 %token<int -> Ast.instr'> VEC_EXTRACT VEC_REPLACE
-%token FUNC START TYPE PARAM RESULT LOCAL GLOBAL
-%token TABLE ELEM MEMORY DATA DECLARE OFFSET ITEM IMPORT EXPORT
+%token FUNC TFUNC START TYPE PARAM RESULT LOCAL TLOCAL GLOBAL TGLOBAL
+%token TABLE TTABLE ELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM IMPORT TIMPORT EXPORT TEXPORT
 %token MODULE BIN QUOTE
 %token SCRIPT REGISTER INVOKE GET
 %token ASSERT_MALFORMED ASSERT_INVALID ASSERT_UNLINKABLE
@@ -324,6 +431,12 @@ null_opt :
   | /* empty */ { NoNull }
   | NULL { Null }
 
+perm_opt :
+  | /* empty */ { TPermNone }
+  | NONE  { TPermNone  }
+  | READ  { TPermRead  }
+  | WRITE { TPermWrite }
+
 heap_type :
   | ANY { fun c -> AnyHT }
   | NONE { fun c -> NoneHT }
@@ -338,6 +451,20 @@ heap_type :
   | var { fun c -> IHT (VarHT (StatX ($1 c type_).it)) }
 /* EBM: Above is not quite right yet ... */
 
+theap_type :
+  | TANY { fun c -> TAnyHT }
+  | TNONE { fun c -> TNoneHT }
+  | TEQ { fun c -> TEqHT }
+  | TI31 { fun c -> TI31HT }
+  | TSTRUCT { fun c -> TStructHT }
+  | TARRAY { fun c -> TArrayHT }
+  | TFUNC { fun c -> TFuncHT }
+  | TNOFUNC { fun c -> TNoFuncHT }
+  | TEXTERN { fun c -> TExternHT }
+  | TNOEXTERN { fun c -> TNoExternHT }
+  | var { fun c -> TIHT (VarHT (StatX ($1 c type_).it)) }
+/* EBM: Above is not quite right yet ... */
+
 ref_type :
   | LPAR REF null_opt heap_type RPAR { fun c -> ($3, $4 c) }
   | ANYREF { fun c -> (Null, AnyHT) }  /* Sugar */
@@ -350,6 +477,19 @@ ref_type :
   | NULLFUNCREF { fun c -> (Null, NoFuncHT) }  /* Sugar */
   | EXTERNREF { fun c -> (Null, ExternHT) }  /* Sugar */
   | NULLEXTERNREF { fun c -> (Null, NoExternHT) }  /* Sugar */
+
+tref_type :
+  | LPAR TREF null_opt perm_opt theap_type RPAR { fun c -> ($3, $4, $5 c) }
+  | TANYREF { fun c -> (Null, TPermNone, TAnyHT) }  /* Sugar */
+  | TNULLREF { fun c -> (Null, TPermNone, TNoneHT) }  /* Sugar */
+  | TEQREF { fun c -> (Null, TPermNone, TEqHT) }  /* Sugar */
+  | TI31REF { fun c -> (Null, TPermNone, TI31HT) }  /* Sugar */
+  | TSTRUCTREF { fun c -> (Null, TPermNone, TStructHT) }  /* Sugar */
+  | TARRAYREF { fun c -> (Null, TPermNone, TArrayHT) }  /* Sugar */
+  | TFUNCREF { fun c -> (Null, TPermNone, TFuncHT) }  /* Sugar */
+  | TNULLFUNCREF { fun c -> (Null, TPermNone, TNoFuncHT) }  /* Sugar */
+//  | EXTERNREF { fun c -> (Null, ExternHT) }  /* Sugar */
+//  | NULLEXTERNREF { fun c -> (Null, NoExternHT) }  /* Sugar */
 
 val_type :
   | NUM_TYPE { fun c -> NumT $1 }
@@ -388,8 +528,14 @@ struct_field_list :
 struct_type :
   | struct_field_list { fun c x -> StructT ($1 c x) }
 
+tstruct_type :
+  | struct_field_list { fun c x -> TStructT ($1 c x) }
+
 array_type :
   | field_type { fun c -> ArrayT ($1 c) }
+
+tarray_type :
+  | field_type { fun c -> TArrayT ($1 c) }
 
 func_type :
   | func_type_result
@@ -400,6 +546,16 @@ func_type :
   | LPAR PARAM bind_var val_type RPAR func_type  /* Sugar */
     { fun c -> let FuncT (ts1, ts2) = $6 c in
       FuncT ($4 c :: ts1, ts2) }
+
+tfunc_type :
+  | func_type_result
+    { fun c -> TFuncT ([], $1 c) }
+  | LPAR PARAM val_type_list RPAR tfunc_type
+    { fun c -> let TFuncT (ts1, ts2) = $5 c in
+      TFuncT (snd $3 c @ ts1, ts2) }
+  | LPAR PARAM bind_var val_type RPAR tfunc_type  /* Sugar */
+    { fun c -> let TFuncT (ts1, ts2) = $6 c in
+      TFuncT ($4 c :: ts1, ts2) }
 
 func_type_result :
   | /* empty */
@@ -412,20 +568,38 @@ str_type :
   | LPAR ARRAY array_type RPAR { fun c x -> DefArrayT ($3 c) }
   | LPAR FUNC func_type RPAR { fun c x -> DefFuncT ($3 c) }
 
+tstr_type :
+  | LPAR TSTRUCT tstruct_type RPAR { fun c x -> DefTStructT ($3 c x) }
+  | LPAR TARRAY tarray_type RPAR { fun c x -> DefTArrayT ($3 c) }
+  | LPAR TFUNC tfunc_type RPAR { fun c x -> DefTFuncT ($3 c) }
+
 sub_type :
-  | str_type { fun c x -> SubT (Final, [], ST ($1 c x)) }
+  | str_type  { fun c x -> SubT (Final, [], ST  ($1 c x)) }
+  | tstr_type { fun c x -> SubT (Final, [], TST ($1 c x)) }
   | LPAR SUB var_list str_type RPAR
     { fun c x -> SubT (NoFinal,
         List.map (fun y -> HT (IHT (VarHT (StatX y.it)))) ($3 c type_), ST ($4 c x)) }
   | LPAR SUB FINAL var_list str_type RPAR
     { fun c x -> SubT (Final,
         List.map (fun y -> HT (IHT (VarHT (StatX y.it)))) ($4 c type_), ST ($5 c x)) }
+  | LPAR SUB var_list tstr_type RPAR
+    { fun c x -> SubT (NoFinal,
+        List.map (fun y -> THT (TIHT (VarHT (StatX y.it)))) ($3 c type_), TST ($4 c x)) }
+  | LPAR SUB FINAL var_list tstr_type RPAR
+    { fun c x -> SubT (Final,
+        List.map (fun y -> THT (TIHT (VarHT (StatX y.it)))) ($4 c type_), TST ($5 c x)) }
 
 table_type :
   | limits ref_type { fun c -> TableT ($1, $2 c) }
 
+ttable_type :
+  | limits tref_type { fun c -> TTableT ($1, $2 c) }
+
 memory_type :
   | limits { fun c -> MemoryT $1 }
+
+tmemory_type :
+  | limits { fun c -> TMemoryT $1 }
 
 limits :
   | NAT { {min = nat32 $1 (ati 1); max = None} }

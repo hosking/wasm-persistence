@@ -170,8 +170,35 @@ rule token = parse
       | "ref" -> REF
       | "null" -> NULL
 
+      | "tany" -> TANY
+      | "tanyref" -> TANYREF
+      | "tnone" -> TNONE
+      | "tnullref" -> TNULLREF
+      | "teq" -> TEQ
+      | "teqref" -> TEQREF
+      | "ti31" -> TI31
+      | "ti31ref" -> TI31REF
+      | "tstructref" -> TSTRUCTREF
+      | "tarrayref" -> TARRAYREF
+      | "tnofunc" -> TNOFUNC
+      | "tfuncref" -> TFUNCREF
+      | "tnullfuncref" -> TNULLFUNCREF
+      | "textern" -> TEXTERN
+(*
+      | "tnoextern" -> NOEXTERN
+      | "texternref" -> EXTERNREF
+      | "tnullexternref" -> NULLEXTERNREF
+*)
+      | "tref" -> TREF
+      | "tnull" -> TNULL
+
+      | "read" -> READ
+      | "write" -> WRITE
+
       | "array" -> ARRAY
       | "struct" -> STRUCT
+      | "tarray" -> TARRAY
+      | "tstruct" -> TSTRUCT
       | "field" -> FIELD
       | "mut" -> MUT
       | "sub" -> SUB
@@ -182,6 +209,7 @@ rule token = parse
       | "unreachable" -> UNREACHABLE
       | "drop" -> DROP
       | "block" -> BLOCK
+      | "tblock" -> TBLOCK
       | "loop" -> LOOP
       | "end" -> END
       | "br" -> BR
@@ -726,6 +754,7 @@ rule token = parse
 
       | "type" -> TYPE
       | "func" -> FUNC
+      | "tfunc" -> TFUNC
       | "param" -> PARAM
       | "result" -> RESULT
       | "start" -> START
@@ -735,11 +764,17 @@ rule token = parse
       | "memory" -> MEMORY
       | "elem" -> ELEM
       | "data" -> DATA
+      | "tglobal" -> TGLOBAL
+      | "ttable" -> TTABLE
+      | "tmemory" -> TMEMORY
+      | "tdata" -> TDATA
       | "declare" -> DECLARE
       | "offset" -> OFFSET
       | "item" -> ITEM
       | "import" -> IMPORT
       | "export" -> EXPORT
+      | "timport" -> TIMPORT
+      | "texport" -> TEXPORT
 
       | "module" -> MODULE
       | "binary" -> BIN
