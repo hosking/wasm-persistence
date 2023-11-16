@@ -972,6 +972,9 @@ let rec step (c : config) : config =
     | Refer r, vs ->
       Ref r :: vs, []
 
+    | TRefer r, vs ->
+      TRef r :: vs, []
+
     | Trapping _, vs ->
       assert false
 
@@ -1060,7 +1063,7 @@ let at_func = function
 
 let invoke (func : func_inst) (vs : value list) : value list =
   let at = at_func func in
-  let FuncT (ts1, _ts2) = as_func_str_type (expand_def_type (Func.type_of func)) in
+  let FuncT (ts1, _ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of func))) in
   if List.length vs <> List.length ts1 then
     Crash.error at "wrong number of arguments";
   if not (List.for_all2 (fun v -> Match.match_val_type [] (type_of_value v)) vs ts1) then

@@ -166,7 +166,7 @@ let field x (c : context) y =
 
 let func_type (c : context) x =
   match expand_def_type (Lib.List32.nth c.types.ctx x.it) with
-  | DefFuncT ft -> ft
+  | ST (DefFuncT ft) -> ft
   | _ -> error x.at ("non-function type " ^ Int32.to_string x.it)
   | exception Failure _ -> error x.at ("unknown type " ^ Int32.to_string x.it)
 
@@ -220,7 +220,7 @@ let anon_fields (c : context) x n at =
 
 
 let inline_func_type (c : context) ft at =
-  let st = SubT (Final, [], DefFuncT ft) in
+  let st = SubT (Final, [], ST (DefFuncT ft)) in
   match
     Lib.List.index_where (function
       | DefT (RecT [st'], 0l) -> st = st'
@@ -335,7 +335,8 @@ heap_type :
   | NOFUNC { fun c -> NoFuncHT }
   | EXTERN { fun c -> ExternHT }
   | NOEXTERN { fun c -> NoExternHT }
-  | var { fun c -> VarHT (StatX ($1 c type_).it) }
+  | var { fun c -> IHT (VarHT (StatX ($1 c type_).it)) }
+/* EBM: Above is not quite right yet ... */
 
 ref_type :
   | LPAR REF null_opt heap_type RPAR { fun c -> ($3, $4 c) }
@@ -412,13 +413,13 @@ str_type :
   | LPAR FUNC func_type RPAR { fun c x -> DefFuncT ($3 c) }
 
 sub_type :
-  | str_type { fun c x -> SubT (Final, [], $1 c x) }
+  | str_type { fun c x -> SubT (Final, [], ST ($1 c x)) }
   | LPAR SUB var_list str_type RPAR
     { fun c x -> SubT (NoFinal,
-        List.map (fun y -> VarHT (StatX y.it)) ($3 c type_), $4 c x) }
+        List.map (fun y -> HT (IHT (VarHT (StatX y.it)))) ($3 c type_), ST ($4 c x)) }
   | LPAR SUB FINAL var_list str_type RPAR
     { fun c x -> SubT (Final,
-        List.map (fun y -> VarHT (StatX y.it)) ($4 c type_), $5 c x) }
+        List.map (fun y -> HT (IHT (VarHT (StatX y.it)))) ($4 c type_), ST ($5 c x)) }
 
 table_type :
   | limits ref_type { fun c -> TableT ($1, $2 c) }

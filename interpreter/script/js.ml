@@ -206,7 +206,7 @@ type exports = extern_type NameMap.t
 type modules = {mutable env : exports Map.t; mutable current : int}
 
 let exports m : exports =
-  let ModuleT (_, ets) = module_type_of m in
+  let ModuleT (_, ets, _, _) = module_type_of m in
   List.fold_left (fun map (ExportT (et, name)) -> NameMap.add name et map)
     NameMap.empty ets
 
@@ -273,9 +273,11 @@ let value v =
   | Ref (Extern.ExternRef (HostRef n)) ->
     [Const (I32 n @@ v.at) @@ v.at; Call (hostref_idx @@ v.at) @@ v.at]
   | Ref _ -> assert false
+  | TRef (NullTRef ht) -> [TRefNull (Match.bot_of_theap_type [] ht) @@ v.at]
+  | TRef _ -> assert false
 
 let invoke ft vs at =
-  let dt = RecT [SubT (Final, [], DefFuncT ft)] in
+  let dt = RecT [SubT (Final, [], ST (DefFuncT ft))] in
   [dt @@ at], FuncImport (subject_type_idx @@ at) @@ at,
   List.concat (List.map value vs) @ [Call (subject_idx @@ at) @@ at]
 
@@ -386,7 +388,7 @@ let i32 = NumT I32T
 let anyref = RefT (Null, AnyHT)
 let eqref = RefT (Null, EqHT)
 let func_rec_type ts1 ts2 at =
-  RecT [SubT (Final, [], DefFuncT (FuncT (ts1, ts2)))] @@ at
+  RecT [SubT (Final, [], ST (DefFuncT (FuncT (ts1, ts2))))] @@ at
 
 let wrap item_name wrap_action wrap_assertion at =
   let itypes, idesc, action = wrap_action at in
@@ -429,7 +431,8 @@ let is_js_num_type = function
 let is_js_val_type = function
   | NumT t -> is_js_num_type t
   | VecT _ -> false
-  | RefT _ -> true
+  | RefT  _ -> true
+  | TRefT _ -> true
   | BotT -> assert false
 
 let is_js_global_type = function
@@ -493,11 +496,21 @@ let of_ref r =
   | HostRef n | Extern.ExternRef (HostRef n) -> "hostref(" ^ Int32.to_string n ^ ")"
   | _ -> assert false
 
+let of_tref r =
+  let open Value in
+  match r with
+  | NullTRef _ -> "tnull"
+(*
+  | HostRef n | Extern.ExternRef (HostRef n) -> "hostref(" ^ Int32.to_string n ^ ")"
+*)
+  | _ -> assert false
+
 let of_value v =
   match v.it with
   | Num n -> of_num n
   | Vec v -> of_vec v
-  | Ref r -> of_ref r
+  | Ref  r -> of_ref  r
+  | TRef r -> of_tref r
 
 let of_nan = function
   | CanonicalNan -> "\"nan:canonical\""
@@ -546,7 +559,7 @@ let of_action mods act =
       "[" ^ String.concat ", " (List.map of_value vs) ^ "])",
     (match lookup mods x_opt name act.at with
     | ExternFuncT dt ->
-      let FuncT (_, out) as ft = as_func_str_type (expand_def_type dt) in
+      let FuncT (_, out) as ft = as_func_str_type (as_str_type (expand_def_type dt)) in
       if is_js_func_type ft then
         None
       else

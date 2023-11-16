@@ -272,7 +272,7 @@ type tfunc = tfunc' Source.phrase
 and tfunc' =
 {
   tftype : idx;
-  locals : local list;
+  tlocals : local list;
   body : instr list;
 }
 

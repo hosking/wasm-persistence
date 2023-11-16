@@ -16,6 +16,7 @@ let global (GlobalT (_, t) as gt) =
     | NumT F64T -> Num (F64 (F64.of_float 666.6))
     | VecT V128T -> Vec (V128 (V128.I32x4.of_lanes [666l; 666l; 666l; 666l]))
     | RefT (_, t) -> Ref (NullRef t)
+    | TRefT (_, _, t) -> TRef (NullTRef t)
     | BotT -> assert false
   in ExternGlobal (Global.alloc gt v)
 
@@ -28,7 +29,7 @@ let memory =
   ExternMemory (Memory.alloc mt)
 
 let func f ft =
-  let dt = DefT (RecT [SubT (Final, [], DefFuncT ft)], 0l) in
+  let dt = DefT (RecT [SubT (Final, [], ST (DefFuncT ft))], 0l) in
   ExternFunc (Func.alloc_host dt (f ft))
 
 let print_value v =

@@ -1292,10 +1292,10 @@ let code_section s =
 (* TCode section *)
 
 let tcode _ s =
-  let locals = locals s in
+  let tlocals = locals s in
   let body = instr_block s in
   end_ s;
-  {locals; body; tftype = -1l @@ no_region}
+  {tlocals; body; tftype = -1l @@ no_region}
 
 let tcode_section s =
   section `TCodeSection (vec (at (sized tcode))) [] s

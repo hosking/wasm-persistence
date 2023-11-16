@@ -72,6 +72,7 @@ let ref_type t =
   | (Null, ArrayHT) -> "arrayref"
   | (Null, FuncHT) -> "funcref"
   | t -> string_of_ref_type t
+(*
 let tref_type t =
   match t with
   | (Null, _, TAnyHT) -> "tanyref"
@@ -81,6 +82,7 @@ let tref_type t =
   | (Null, _, TArrayHT) -> "tarrayref"
   | (Null, _, TFuncHT) -> "tfuncref"
   | t -> string_of_tref_type t
+*)
 
 let heap_type  t = string_of_heap_type  t
 let theap_type t = string_of_theap_type t
@@ -789,7 +791,9 @@ let ref_ = function
 
 let tref_ = function
   | NullTRef t -> Node ("tref.null " ^ theap_type t, [])
+(*
   | Extern.ExternTRef (Script.HostRef n) -> Node ("tref.extern " ^ nat32 n, [])
+*)
   | _ -> assert false
 
 let literal mode lit =

@@ -326,7 +326,7 @@ let run_action act : Value.t list =
     (match Instance.export inst name with
     | Some (Instance.ExternFunc f) ->
       let Types.FuncT (ts1, _ts2) =
-        Types.(as_func_str_type (expand_def_type (Func.type_of f))) in
+        Types.(as_func_str_type (as_str_type (expand_def_type (Func.type_of f)))) in
       if List.length vs <> List.length ts1 then
         Script.error act.at "wrong number of arguments";
       List.iter2 (fun v t ->
