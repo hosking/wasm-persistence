@@ -319,6 +319,14 @@ and elem_segment' =
   emode : segment_mode;
 }
 
+type telem_segment = telem_segment' Source.phrase
+and telem_segment' =
+{
+  tetype : tref_type;
+  teinit : const list;
+  temode : segment_mode;
+}
+
 type data_segment = data_segment' Source.phrase
 and data_segment' =
 {
@@ -409,6 +417,7 @@ and module_' =
   tfuncs : tfunc list;
   start : start option;
   elems : elem_segment list;
+  telems : telem_segment list;
   datas : data_segment list;
   tdatas : data_segment list;
   imports : import list;
@@ -433,6 +442,7 @@ let empty_module =
   tfuncs = [];
   start = None;
   elems = [];
+  telems = [];
   datas = [];
   tdatas = [];
   imports = [];

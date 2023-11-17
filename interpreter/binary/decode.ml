@@ -1070,7 +1070,8 @@ let id s =
     | 16 -> `TMemorySection
     | 17 -> `TGlobalSection
     | 18 -> `TExportSection
-    | 19 -> `TDataSection
+    | 19 -> `TElemSection
+    | 20 -> `TDataSection
     | _ -> error s (pos s) "malformed section id"
     ) bo
 
@@ -1374,6 +1375,59 @@ let elem_section s =
   section `ElemSection (vec (at elem)) [] s
 
 
+(* TElement section *)
+
+let telem_kind s =
+  match byte s with
+  | 0x00 -> (NoNull, TPermNone, TFuncHT)
+  | _ -> error s (pos s - 1) "malformed telement kind"
+
+let telem s =
+  match u32 s with
+  | 0x00l ->
+    let temode = at active_zero s in
+    let teinit = vec (at elem_index) s in
+    {tetype = (NoNull, TPermNone, TFuncHT); teinit; temode}
+  | 0x01l ->
+    let temode = at passive s in
+    let tetype = telem_kind s in
+    let teinit = vec (at elem_index) s in
+    {tetype; teinit; temode}
+  | 0x02l ->
+    let temode = at active s in
+    let tetype = telem_kind s in
+    let teinit = vec (at elem_index) s in
+    {tetype; teinit; temode}
+  | 0x03l ->
+    let temode = at declarative s in
+    let tetype = telem_kind s in
+    let teinit = vec (at elem_index) s in
+    {tetype; teinit; temode}
+  | 0x04l ->
+    let temode = at active_zero s in
+    let teinit = vec const s in
+    {tetype = (NoNull, TPermNone, TFuncHT); teinit; temode}
+  | 0x05l ->
+    let temode = at passive s in
+    let tetype = tref_type s in
+    let teinit = vec const s in
+    {tetype; teinit; temode}
+  | 0x06l ->
+    let temode = at active s in
+    let tetype = tref_type s in
+    let teinit = vec const s in
+    {tetype; teinit; temode}
+  | 0x07l ->
+    let temode = at declarative s in
+    let tetype = tref_type s in
+    let teinit = vec const s in
+    {tetype; teinit; temode}
+  | _ -> error s (pos s - 1) "malformed elements segment kind"
+
+let telem_section s =
+  section `TElemSection (vec (at telem)) [] s
+
+
 (* Data section *)
 
 let data s =
@@ -1486,6 +1540,8 @@ let module_ s =
   iterate custom_section s;
   let elems = elem_section s in
   iterate custom_section s;
+  let telems = telem_section s in
+  iterate custom_section s;
   let data_count = data_count_section s in
   iterate custom_section s;
   let func_bodies = code_section s in
@@ -1509,7 +1565,7 @@ let module_ s =
   let tfuncs =
     List.map2 (fun t f -> {f.it with tftype = t} @@ f.at) tfunc_types tfunc_bodies
   in {types; tables; ttables; memories; tmemories; globals; tglobals; funcs; tfuncs;
-      imports; exports; timports; texports; elems; datas; tdatas; start}
+      imports; exports; timports; texports; elems; telems; datas; tdatas; start}
 
 
 let decode name bs = at module_ (stream name bs)

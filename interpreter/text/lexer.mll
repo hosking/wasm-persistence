@@ -763,6 +763,7 @@ rule token = parse
       | "table" -> TABLE
       | "memory" -> MEMORY
       | "elem" -> ELEM
+      | "telem" -> TELEM
       | "data" -> DATA
       | "tglobal" -> TGLOBAL
       | "ttable" -> TTABLE
@@ -771,6 +772,7 @@ rule token = parse
       | "declare" -> DECLARE
       | "offset" -> OFFSET
       | "item" -> ITEM
+      | "titem" -> TITEM
       | "import" -> IMPORT
       | "export" -> EXPORT
       | "timport" -> TIMPORT

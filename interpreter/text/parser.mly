@@ -127,20 +127,10 @@ type context =
     funcs : space; locals : space; globals : space;
     datas : space; elems : space; labels : space;
     deferred_locals : (unit -> unit) list ref;
-(*
     ttables : space; tmemories : space;
-    tfuncs : space;
-*)
-(*
-    tlocals : space;
-*)
-(*
-    tglobals : space;
-    tdatas : space;
-*)
-(*
+    tfuncs : space; tlocals : space; tglobals : space;
+    tdatas : space; telems : space;
     deferred_tlocals : (unit -> unit) list ref
-*)
   }
 
 let empty_context () =
@@ -148,20 +138,10 @@ let empty_context () =
     funcs = empty (); locals = empty (); globals = empty ();
     datas = empty (); elems = empty (); labels = empty ();
     deferred_locals = ref [];
-(*
     ttables = empty (); tmemories = empty ();
-    tfuncs = empty ();
-*)
-(*
-    tlocals = empty ();
-*)
-(*
-    tglobals = empty ();
-    tdatas = empty ();
-*)
-(*
+    tfuncs = empty (); tlocals = empty (); tglobals = empty ();
+    tdatas = empty (); telems = empty ();
     deferred_tlocals = ref []
-*)
   }
 
 let enter_block (c : context) at = {c with labels = scoped "label" 1l c.labels at}
@@ -169,23 +149,23 @@ let enter_let (c : context) at = {c with locals  = empty (); deferred_locals  = 
                                          (* tlocals = empty (); deferred_tlocals = ref [] *)}
 let enter_func (c : context) at = {(enter_let c at) with labels = empty ()}
 
+let enter_tlet (c : context) at = {c with locals  = empty (); deferred_locals  = ref [];
+                                          tlocals = empty (); deferred_tlocals = ref []}
+let enter_tfunc (c : context) at = {(enter_tlet c at) with labels = empty ()}
+
 let defer_locals (c : context) f =
   c.deferred_locals := (fun () -> ignore (f ())) :: !(c.deferred_locals)
 
-(*
 let defer_tlocals (c : context) f =
   c.deferred_tlocals := (fun () -> ignore (f ())) :: !(c.deferred_tlocals)
-*)
 
 let force_locals (c : context) =
   List.fold_right Stdlib.(@@) !(c.deferred_locals) ();
   c.deferred_locals := []
 
-(*
 let force_tlocals (c : context) =
   List.fold_right Stdlib.(@@) !(c.deferred_tlocals) ();
   c.deferred_tlocals := []
-*)
 
 
 let lookup category space x =
@@ -200,13 +180,16 @@ let table (c : context) x = lookup "table" c.tables x
 let memory (c : context) x = lookup "memory" c.memories x
 let data (c : context) x = lookup "data segment" c.datas x
 let elem (c : context) x = lookup "elem segment" c.elems x
-(*
 let tfunc (c : context) x = lookup "tfunction" c.tfuncs x
+(*
 let tlocal (c : context) x = lookup "tlocal" c.tlocals x
+*)
 let tglobal (c : context) x = lookup "tglobal" c.tglobals x
 let ttable (c : context) x = lookup "ttable" c.ttables x
 let tmemory (c : context) x = lookup "tmemory" c.tmemories x
+(*
 let tdata (c : context) x = lookup "tdata segment" c.tdatas x
+let telem (c : context) x = lookup "telem segment" c.telems x
 *)
 let label (c : context) x = lookup "label " c.labels x
 let field x (c : context) y =
@@ -218,13 +201,11 @@ let func_type (c : context) x =
   | _ -> error x.at ("non-function type " ^ Int32.to_string x.it)
   | exception Failure _ -> error x.at ("unknown type " ^ Int32.to_string x.it)
 
-(*
 let tfunc_type (c : context) x =
   match expand_def_type (Lib.List32.nth c.types.ctx x.it) with
   | TST (DefTFuncT ft) -> ft
   | _ -> error x.at ("non-function type " ^ Int32.to_string x.it)
   | exception Failure _ -> error x.at ("unknown type " ^ Int32.to_string x.it)
-*)
 
 
 let bind_abs category space x =
@@ -250,14 +231,13 @@ let bind_table (c : context) x = bind_abs "table" c.tables x
 let bind_memory (c : context) x = bind_abs "memory" c.memories x
 let bind_elem (c : context) x = bind_abs "elem segment" c.elems x
 let bind_data (c : context) x = bind_abs "data segment" c.datas x
-(*
 let bind_tfunc (c : context) x = bind_abs "tfunction" c.tfuncs x
 let bind_tlocal (c : context) x = force_tlocals c; bind_abs "tlocal" c.tlocals x
 let bind_tglobal (c : context) x = bind_abs "tglobal" c.tglobals x
 let bind_ttable (c : context) x = bind_abs "ttable" c.ttables x
 let bind_tmemory (c : context) x = bind_abs "tmemory" c.tmemories x
+let bind_telem (c : context) x = bind_abs "telem segment" c.telems x
 let bind_tdata (c : context) x = bind_abs "tdata segment" c.tdatas x
-*)
 let bind_label (c : context) x = bind_rel "label" c.labels x
 let bind_field (c : context) x y =
   bind_abs "field" (Lib.List32.nth c.types.fields x) y
@@ -278,15 +258,14 @@ let anon_table (c : context) at = bind "table" c.tables 1l at
 let anon_memory (c : context) at = bind "memory" c.memories 1l at
 let anon_elem (c : context) at = bind "elem segment" c.elems 1l at
 let anon_data (c : context) at = bind "data segment" c.datas 1l at
-(*
 let anon_tfunc (c : context) at = bind "tfunction" c.tfuncs 1l at
 let anon_tlocals (c : context) n at =
   defer_tlocals c (fun () -> bind "tlocal" c.tlocals n at)
 let anon_tglobal (c : context) at = bind "tglobal" c.tglobals 1l at
 let anon_ttable (c : context) at = bind "ttable" c.ttables 1l at
 let anon_tmemory (c : context) at = bind "tmemory" c.tmemories 1l at
+let anon_telem (c : context) at = bind "telem segment" c.telems 1l at
 let anon_tdata (c : context) at = bind "tdata segment" c.tdatas 1l at
-*)
 let anon_label (c : context) at = bind "label" c.labels 1l at
 let anon_fields (c : context) x n at =
   bind "field" (Lib.List32.nth c.types.fields x) n at
@@ -319,7 +298,6 @@ let inline_func_type_explicit (c : context) x ft at =
     error at "inline function type does not match explicit type";
   x
 
-(*
 let inline_tfunc_type (c : context) ft at =
   let st = SubT (Final, [], TST (DefTFuncT ft)) in
   match
@@ -346,7 +324,6 @@ let inline_tfunc_type_explicit (c : context) x ft at =
   else if ft <> tfunc_type c x then
     error at "inline function type does not match explicit type";
   x
-*)
 
 %}
 
@@ -399,7 +376,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token VEC_SHUFFLE
 %token<int -> Ast.instr'> VEC_EXTRACT VEC_REPLACE
 %token FUNC TFUNC START TYPE PARAM RESULT LOCAL TLOCAL GLOBAL TGLOBAL
-%token TABLE TTABLE ELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM IMPORT TIMPORT EXPORT TEXPORT
+%token TABLE TTABLE ELEM TELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM TITEM IMPORT TIMPORT EXPORT TEXPORT
 %token MODULE BIN QUOTE
 %token SCRIPT REGISTER INVOKE GET
 %token ASSERT_MALFORMED ASSERT_INVALID ASSERT_UNLINKABLE
@@ -503,6 +480,10 @@ val_type_list :
 global_type :
   | val_type { fun c -> GlobalT (Cons, $1 c) }
   | LPAR MUT val_type RPAR { fun c -> GlobalT (Var, $3 c) }
+
+tglobal_type :
+  | val_type { fun c -> TGlobalT (Cons, $1 c) }
+  | LPAR MUT val_type RPAR { fun c -> TGlobalT (Var, $3 c) }
 
 storage_type :
   | val_type { fun c -> ValStorageT ($1 c) }
@@ -1063,13 +1044,103 @@ local_type_list :
   | local_type local_type_list { I32.add (fst $2) 1l, fun c -> $1 c :: snd $2 c }
 
 
+tfunc :
+  | LPAR TFUNC bind_var_opt tfunc_fields RPAR
+    { let at = at () in
+      fun c -> let x = $3 c anon_tfunc bind_tfunc @@ at in fun () -> $4 c x at }
+
+tfunc_fields :
+  | type_use tfunc_fields_body
+    { fun c x at ->
+      let c' = enter_tfunc c at in
+      let y = inline_tfunc_type_explicit c' ($1 c') (fst $2 c') at in
+      [{(snd $2 c') with tftype = y} @@ at], [], [] }
+  | tfunc_fields_body  /* Sugar */
+    { fun c x at ->
+      let c' = enter_tfunc c at in
+      let y = inline_tfunc_type c' (fst $1 c') at in
+      [{(snd $1 c') with tftype = y} @@ at], [], [] }
+  | inline_timport type_use tfunc_fields_import  /* Sugar */
+    { fun c x at ->
+      let y = inline_tfunc_type_explicit c ($2 c) ($3 c) at in
+      [],
+      [{ module_name = fst $1; item_name = snd $1;
+         tidesc = TFuncImport y @@ at } @@ at ], [] }
+  | inline_timport tfunc_fields_import  /* Sugar */
+    { fun c x at ->
+      let y = inline_tfunc_type c ($2 c) at in
+      [],
+      [{ module_name = fst $1; item_name = snd $1;
+         tidesc = TFuncImport y @@ at } @@ at ], [] }
+  | inline_texport tfunc_fields  /* Sugar */
+    { fun c x at ->
+      let fns, tims, texs = $2 c x at in fns, tims, $1 (TFuncExport x) c :: texs }
+
+tfunc_fields_import :  /* Sugar */
+  | tfunc_fields_import_result { $1 }
+  | LPAR PARAM val_type_list RPAR tfunc_fields_import
+    { fun c -> let TFuncT (ts1, ts2) = $5 c in TFuncT (snd $3 c @ ts1, ts2) }
+  | LPAR PARAM bind_var val_type RPAR tfunc_fields_import  /* Sugar */
+    { fun c -> let TFuncT (ts1, ts2) = $6 c in TFuncT ($4 c :: ts1, ts2) }
+
+tfunc_fields_import_result :  /* Sugar */
+  | /* empty */ { fun c -> TFuncT ([], []) }
+  | LPAR RESULT val_type_list RPAR tfunc_fields_import_result
+    { fun c -> let TFuncT (ts1, ts2) = $5 c in TFuncT (ts1, snd $3 c @ ts2) }
+
+tfunc_fields_body :
+  | tfunc_result_body { $1 }
+  | LPAR PARAM val_type_list RPAR tfunc_fields_body
+    { let at3 = ati 3 in
+      (fun c -> let TFuncT (ts1, ts2) = fst $5 c in
+        TFuncT (snd $3 c @ ts1, ts2)),
+      (fun c -> anon_tlocals c (fst $3) at3; snd $5 c) }
+  | LPAR PARAM bind_var val_type RPAR tfunc_fields_body  /* Sugar */
+    { (fun c -> let TFuncT (ts1, ts2) = fst $6 c in
+        TFuncT ($4 c :: ts1, ts2)),
+      (fun c -> ignore (bind_tlocal c $3); snd $6 c) }
+
+tfunc_result_body :
+  | tfunc_body { (fun c -> TFuncT ([], [])), $1 }
+  | LPAR RESULT val_type_list RPAR tfunc_result_body
+    { (fun c -> let TFuncT (ts1, ts2) = fst $5 c in
+        TFuncT (ts1, snd $3 c @ ts2)),
+      snd $5 }
+
+tfunc_body :
+  | instr_list
+    { let at = at () in
+      fun c -> ignore (anon_label c at);
+      {tftype = -1l @@ at; tlocals = []; body = $1 c} }
+  | LPAR TLOCAL tlocal_type_list RPAR tfunc_body
+    { let at3 = ati 3 in
+      fun c -> anon_tlocals c (fst $3) at3; let f = $5 c in
+      {f with tlocals = snd $3 c @ f.tlocals} }
+  | LPAR TLOCAL bind_var tlocal_type RPAR tfunc_body  /* Sugar */
+    { fun c -> ignore (bind_tlocal c $3); let f = $6 c in
+      {f with tlocals = $4 c :: f.tlocals} }
+
+tlocal_type :
+  | val_type { let at = at () in fun c -> {ltype = $1 c} @@ at }
+
+tlocal_type_list :
+  | /* empty */ { 0l, fun c -> [] }
+  | tlocal_type tlocal_type_list { I32.add (fst $2) 1l, fun c -> $1 c :: snd $2 c }
+
+
 /* Tables, Memories & Globals */
 
 table_use :
   | LPAR TABLE var RPAR { fun c -> $3 c }
 
+ttable_use :
+  | LPAR TTABLE var RPAR { fun c -> $3 c }
+
 memory_use :
   | LPAR MEMORY var RPAR { fun c -> $3 c }
+
+tmemory_use :
+  | LPAR TMEMORY var RPAR { fun c -> $3 c }
 
 offset :
   | LPAR OFFSET const_expr RPAR { $3 }
@@ -1128,6 +1199,59 @@ elem :
       { etype = (NoNull, FuncHT); einit = $5 c;
         emode = Active {index = 0l @@ at; offset = $4 c} @@ at } @@ at }
 
+telem_kind :
+  | TFUNC { (NoNull, TPermNone, TFuncHT) }
+
+telem_expr :
+  | LPAR TITEM const_expr RPAR { $3 }
+  | expr { let at = at () in fun c -> $1 c @@ at }  /* Sugar */
+
+telem_expr_list :
+  | /* empty */ { fun c -> [] }
+  | telem_expr telem_expr_list { fun c -> $1 c :: $2 c }
+
+telem_var_list :
+  | var_list
+    { let f = function {at; _} as x -> [ref_func x @@ at] @@ at in
+      fun c -> List.map f ($1 c func) }
+
+telem_list :
+  | telem_kind telem_var_list
+    { fun c -> $1, $2 c }
+  | tref_type telem_expr_list
+    { fun c -> $1 c, $2 c }
+
+
+telem :
+  | LPAR TELEM bind_var_opt telem_list RPAR
+    { let at = at () in
+      fun c -> ignore ($3 c anon_telem bind_telem);
+      fun () -> let tetype, teinit = $4 c in
+      { tetype; teinit; temode = Passive @@ at } @@ at }
+  | LPAR TELEM bind_var_opt ttable_use offset telem_list RPAR
+    { let at = at () in
+      fun c -> ignore ($3 c anon_telem bind_telem);
+      fun () -> let tetype, teinit = $6 c in
+      { tetype; teinit;
+        temode = Active {index = $4 c ttable; offset = $5 c} @@ at } @@ at }
+  | LPAR TELEM bind_var_opt DECLARE telem_list RPAR
+    { let at = at () in
+      fun c -> ignore ($3 c anon_telem bind_telem);
+      fun () -> let tetype, teinit = $5 c in
+      { tetype; teinit; temode = Declarative @@ at } @@ at }
+  | LPAR TELEM bind_var_opt offset telem_list RPAR  /* Sugar */
+    { let at = at () in
+      fun c -> ignore ($3 c anon_telem bind_telem);
+      fun () -> let tetype, teinit = $5 c in
+      { tetype; teinit;
+        temode = Active {index = 0l @@ at; offset = $4 c} @@ at } @@ at }
+  | LPAR TELEM bind_var_opt offset telem_var_list RPAR  /* Sugar */
+    { let at = at () in
+      fun c -> ignore ($3 c anon_telem bind_telem);
+      fun () ->
+      { tetype = (NoNull, TPermNone, TFuncHT); teinit = $5 c;
+        temode = Active {index = 0l @@ at; offset = $4 c} @@ at } @@ at }
+
 table :
   | LPAR TABLE bind_var_opt table_fields RPAR
     { let at = at () in
@@ -1171,6 +1295,49 @@ table_fields :
       [{etype; einit; emode} @@ at],
       [], [] }
 
+ttable :
+  | LPAR TTABLE bind_var_opt ttable_fields RPAR
+    { let at = at () in
+      fun c -> let x = $3 c anon_ttable bind_ttable @@ at in
+      fun () -> $4 c x at }
+
+ttable_fields :
+  | ttable_type const_expr1
+    { fun c x at -> [{tttype = $1 c; tinit = $2 c} @@ at], [], [], [] }
+  | ttable_type  /* Sugar */
+    { fun c x at -> let TTableT (_, (_, _, ht)) as tttype = $1 c in
+      [{tttype; tinit = [TRefNull ht @@ at] @@ at} @@ at], [], [], [] }
+  | inline_timport ttable_type  /* Sugar */
+    { fun c x at ->
+      [], [],
+      [{ module_name = fst $1; item_name = snd $1;
+        tidesc = TTableImport ($2 c) @@ at } @@ at], [] }
+  | inline_texport ttable_fields  /* Sugar */
+    { fun c x at -> let ttabs, telems, tims, texs = $2 c x at in
+      ttabs, telems, tims, $1 (TTableExport x) c :: texs }
+  | tref_type LPAR TELEM telem_expr telem_expr_list RPAR  /* Sugar */
+    { fun c x at ->
+      let offset = [i32_const (0l @@ at) @@ at] @@ at in
+      let teinit = $4 c :: $5 c in
+      let size = Lib.List32.length teinit in
+      let temode = Active {index = x; offset} @@ at in
+      let (_, _, ht) as tetype = $1 c in
+      let tinit = [TRefNull ht @@ at] @@ at in
+      [{tttype = TTableT ({min = size; max = Some size}, tetype); tinit} @@ at],
+      [{tetype; teinit; temode} @@ at],
+      [], [] }
+  | tref_type LPAR TELEM telem_var_list RPAR  /* Sugar */
+    { fun c x at ->
+      let offset = [i32_const (0l @@ at) @@ at] @@ at in
+      let teinit = $4 c in
+      let size = Lib.List32.length teinit in
+      let temode = Active {index = x; offset} @@ at in
+      let (_, _, ht) as tetype = $1 c in
+      let tinit = [TRefNull ht @@ at] @@ at in
+      [{tttype = TTableT ({min = size; max = Some size}, tetype); tinit} @@ at],
+      [{tetype; teinit; temode} @@ at],
+      [], [] }
+
 data :
   | LPAR DATA bind_var_opt string_list RPAR
     { let at = at () in
@@ -1184,6 +1351,22 @@ data :
   | LPAR DATA bind_var_opt offset string_list RPAR  /* Sugar */
     { let at = at () in
       fun c -> ignore ($3 c anon_data bind_data);
+      fun () ->
+      {dinit = $5; dmode = Active {index = 0l @@ at; offset = $4 c} @@ at} @@ at }
+
+tdata :
+  | LPAR TDATA bind_var_opt string_list RPAR
+    { let at = at () in
+      fun c -> ignore ($3 c anon_tdata bind_tdata);
+      fun () -> {dinit = $4; dmode = Passive @@ at} @@ at }
+  | LPAR TDATA bind_var_opt tmemory_use offset string_list RPAR
+    { let at = at () in
+      fun c -> ignore ($3 c anon_tdata bind_tdata);
+      fun () ->
+      {dinit = $6; dmode = Active {index = $4 c tmemory; offset = $5 c} @@ at} @@ at }
+  | LPAR TDATA bind_var_opt offset string_list RPAR  /* Sugar */
+    { let at = at () in
+      fun c -> ignore ($3 c anon_tdata bind_tdata);
       fun () ->
       {dinit = $5; dmode = Active {index = 0l @@ at; offset = $4 c} @@ at} @@ at }
 
@@ -1212,6 +1395,30 @@ memory_fields :
       [{dinit = $3; dmode = Active {index = x; offset} @@ at} @@ at],
       [], [] }
 
+tmemory :
+  | LPAR TMEMORY bind_var_opt tmemory_fields RPAR
+    { let at = at () in
+      fun c -> let x = $3 c anon_tmemory bind_tmemory @@ at in
+      fun () -> $4 c x at }
+
+tmemory_fields :
+  | tmemory_type
+    { fun c x at -> [{tmtype = $1 c} @@ at], [], [], [] }
+  | inline_timport tmemory_type  /* Sugar */
+    { fun c x at ->
+      [], [],
+      [{ module_name = fst $1; item_name = snd $1;
+         tidesc = TMemoryImport ($2 c) @@ at } @@ at], [] }
+  | inline_texport tmemory_fields  /* Sugar */
+    { fun c x at -> let tmems, tdata, tims, texs = $2 c x at in
+      tmems, tdata, tims, $1 (TMemoryExport x) c :: texs }
+  | LPAR TDATA string_list RPAR  /* Sugar */
+    { fun c x at ->
+      let offset = [i32_const (0l @@ at) @@ at] @@ at in
+      let size = Int32.(div (add (of_int (String.length $3)) 65535l) 65536l) in
+      [{tmtype = TMemoryT {min = size; max = Some size}} @@ at],
+      [{dinit = $3; dmode = Active {index = x; offset} @@ at} @@ at],
+      [], [] }
 global :
   | LPAR GLOBAL bind_var_opt global_fields RPAR
     { let at = at () in
@@ -1220,15 +1427,34 @@ global :
 
 global_fields :
   | global_type const_expr
-    { fun c x at -> [{gtype = $1 c; ginit = $2 c} @@ at], [], [] }
+    { fun c x at -> [{gtype = $1 c; ginit = $2 c} @@ at], [], [], [], [] }
   | inline_import global_type  /* Sugar */
     { fun c x at ->
       [],
       [{ module_name = fst $1; item_name = snd $1;
-         idesc = GlobalImport ($2 c) @@ at } @@ at], [] }
+         idesc = GlobalImport ($2 c) @@ at } @@ at], [], [], [] }
   | inline_export global_fields  /* Sugar */
-    { fun c x at -> let globs, ims, exs = $2 c x at in
-      globs, ims, $1 (GlobalExport x) c :: exs }
+    { fun c x at -> let globs, ims, exs, tims, texs = $2 c x at in
+      globs, ims, $1 (GlobalExport x) c :: exs, tims, texs }
+
+tglobal :
+  | LPAR TGLOBAL bind_var_opt tglobal_fields RPAR
+    { let at = at () in
+      fun c -> let x = $3 c anon_tglobal bind_tglobal @@ at in
+      fun () -> $4 c x at }
+
+tglobal_fields :
+  | tglobal_type const_expr
+    { fun c x at -> [{tgtype = $1 c; ginit = $2 c} @@ at], [], [], [], [] }
+  | inline_timport tglobal_type  /* Sugar */
+    { fun c x at ->
+      [],
+      [], [],
+      [{ module_name = fst $1; item_name = snd $1;
+         tidesc = TGlobalImport ($2 c) @@ at } @@ at], [] }
+  | inline_texport tglobal_fields  /* Sugar */
+    { fun c x at -> let tglobs, ims, exs, tims, texs = $2 c x at in
+      tglobs, ims, exs, tims, $1 (TGlobalExport x) c :: texs }
 
 
 /* Imports & Exports */
@@ -1274,6 +1500,48 @@ export :
 inline_export :
   | LPAR EXPORT name RPAR
     { let at = at () in fun d c -> {name = $3; edesc = d @@ at} @@ at }
+
+timport_desc :
+  | LPAR TFUNC bind_var_opt type_use RPAR
+    { fun c -> ignore ($3 c anon_tfunc bind_tfunc);
+      fun () -> TFuncImport ($4 c) }
+  | LPAR TFUNC bind_var_opt tfunc_type RPAR  /* Sugar */
+    { let at4 = ati 4 in
+      fun c -> ignore ($3 c anon_tfunc bind_tfunc);
+      fun () -> TFuncImport (inline_tfunc_type c ($4 c) at4) }
+  | LPAR TTABLE bind_var_opt ttable_type RPAR
+    { fun c -> ignore ($3 c anon_ttable bind_ttable);
+      fun () -> TTableImport ($4 c) }
+  | LPAR TMEMORY bind_var_opt tmemory_type RPAR
+    { fun c -> ignore ($3 c anon_tmemory bind_tmemory);
+      fun () -> TMemoryImport ($4 c) }
+  | LPAR TGLOBAL bind_var_opt tglobal_type RPAR
+    { fun c -> ignore ($3 c anon_tglobal bind_tglobal);
+      fun () -> TGlobalImport ($4 c) }
+
+timport :
+  | LPAR TIMPORT name name timport_desc RPAR
+    { let at = at () and at5 = ati 5 in
+      fun c -> let df = $5 c in
+      fun () -> {module_name = $3; item_name = $4; tidesc = df () @@ at5} @@ at }
+
+inline_timport :
+  | LPAR TIMPORT name name RPAR { $3, $4 }
+
+texport_desc :
+  | LPAR TFUNC var RPAR { fun c -> TFuncExport ($3 c tfunc) }
+  | LPAR TTABLE var RPAR { fun c -> TTableExport ($3 c ttable) }
+  | LPAR TMEMORY var RPAR { fun c -> TMemoryExport ($3 c tmemory) }
+  | LPAR TGLOBAL var RPAR { fun c -> TGlobalExport ($3 c tglobal) }
+
+texport :
+  | LPAR TEXPORT name texport_desc RPAR
+    { let at = at () and at4 = ati 4 in
+      fun c -> {name = $3; tedesc = $4 c @@ at4} @@ at }
+
+inline_texport :
+  | LPAR TEXPORT name RPAR
+    { let at = at () in fun d c -> {name = $3; tedesc = d @@ at} @@ at }
 
 
 /* Modules */
@@ -1324,11 +1592,25 @@ module_fields1 :
   | global module_fields
     { fun c -> let gf = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
-      fun () -> let globs, ims, exs = gf () in let m = mf () in
+      fun () -> let globs, ims, exs, tims, texs = gf () in let m = mf () in
       if globs <> [] && m.imports <> [] then
         error (List.hd m.imports).at "import after global definition";
+      if globs <> [] && m.timports <> [] then
+        error (List.hd m.timports).at "timport after global definition";
       { m with globals = globs @ m.globals;
-        imports = ims @ m.imports; exports = exs @ m.exports } }
+        imports = ims @ m.imports; exports = exs @ m.exports;
+        timports = tims @ m.timports; texports = texs @ m.texports } }
+  | tglobal module_fields
+    { fun c -> let gf = $1 c in let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let tglobs, ims, exs, tims, texs = gf () in let m = mf () in
+      if tglobs <> [] && m.imports <> [] then
+        error (List.hd m.imports).at "import after tglobal definition";
+      if tglobs <> [] && m.timports <> [] then
+        error (List.hd m.timports).at "timport after tglobal definition";
+      { m with tglobals = tglobs @ m.tglobals;
+        imports = ims @ m.imports; exports = exs @ m.exports;
+        timports = tims @ m.timports; texports = texs @ m.texports} }
   | table module_fields
     { fun c -> let tf = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
@@ -1337,14 +1619,36 @@ module_fields1 :
         error (List.hd m.imports).at "import after table definition";
       { m with tables = tabs @ m.tables; elems = elems @ m.elems;
         imports = ims @ m.imports; exports = exs @ m.exports } }
+  | ttable module_fields
+    { fun c -> let tf = $1 c in let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let ttabs, telems, tims, texs = tf () in let m = mf () in
+      if ttabs <> [] && m.imports <> [] then
+        error (List.hd m.imports).at "import after ttable definition";
+      if ttabs <> [] && m.timports <> [] then
+        error (List.hd m.timports).at "timport after table definition";
+      { m with ttables = ttabs @ m.ttables; telems = telems @ m.telems;
+        timports = tims @ m.timports; texports = texs @ m.texports} }
   | memory module_fields
     { fun c -> let mmf = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
       fun () -> let mems, data, ims, exs = mmf () in let m = mf () in
       if mems <> [] && m.imports <> [] then
         error (List.hd m.imports).at "import after memory definition";
+      if mems <> [] && m.timports <> [] then
+        error (List.hd m.timports).at "timport after memory definition";
       { m with memories = mems @ m.memories; datas = data @ m.datas;
         imports = ims @ m.imports; exports = exs @ m.exports } }
+  | tmemory module_fields
+    { fun c -> let mmf = $1 c in let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let tmems, tdata, tims, texs = mmf () in let m = mf () in
+      if tmems <> [] && m.imports <> [] then
+        error (List.hd m.imports).at "import after tmemory definition";
+      if tmems <> [] && m.timports <> [] then
+        error (List.hd m.timports).at "timport after tmemory definition";
+      { m with tmemories = tmems @ m.tmemories; tdatas = tdata @ m.tdatas;
+        timports = tims @ m.timports; texports = texs @ m.texports } }
   | func module_fields
     { fun c -> let ff = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
@@ -1353,16 +1657,36 @@ module_fields1 :
         error (List.hd m.imports).at "import after function definition";
       { m with funcs = funcs @ m.funcs;
         imports = ims @ m.imports; exports = exs @ m.exports } }
+  | tfunc module_fields
+    { fun c -> let ff = $1 c in let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let tfuncs, tims, texs = ff () in let m = mf () in
+      if tfuncs <> [] && m.imports <> [] then
+        error (List.hd m.imports).at "import after tfunction definition";
+      if tfuncs <> [] && m.timports <> [] then
+        error (List.hd m.timports).at "timport after tfunction definition";
+      { m with tfuncs = tfuncs @ m.tfuncs;
+        timports = tims @ m.timports; texports = texs @ m.texports} }
   | elem module_fields
     { fun c -> let ef = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
       fun () -> let elems = ef () in let m = mf () in
       {m with elems = elems :: m.elems} }
+  | telem module_fields
+    { fun c -> let ef = $1 c in let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let telems = ef () in let m = mf () in
+      {m with telems = telems :: m.telems} }
   | data module_fields
     { fun c -> let df = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
       fun () -> let data = df () in let m = mf () in
       {m with datas = data :: m.datas} }
+  | tdata module_fields
+    { fun c -> let df = $1 c in let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let tdata = df () in let m = mf () in
+      {m with tdatas = tdata :: m.tdatas} }
   | start module_fields
     { fun c -> let mff = $2 c in
       fun () -> let mf = mff () in
