@@ -7,50 +7,84 @@ module Set = Set.Make(Int32)
 type t =
 {
   types : Set.t;
-  globals : Set.t;
-  tables : Set.t;
-  memories : Set.t;
-  funcs : Set.t;
-  elems : Set.t;
-  datas : Set.t;
-  locals : Set.t;
+  globals  : Set.t;
+  tglobals : Set.t;
+  tables  : Set.t;
+  ttables : Set.t;
+  memories  : Set.t;
+  tmemories : Set.t;
+  funcs  : Set.t;
+  tfuncs : Set.t;
+  elems  : Set.t;
+  telems : Set.t;
+  datas  : Set.t;
+  tdatas : Set.t;
+  locals  : Set.t;
+  tlocals : Set.t;
   labels : Set.t;
 }
 
 let empty : t =
 {
   types = Set.empty;
-  globals = Set.empty;
-  tables = Set.empty;
-  memories = Set.empty;
-  funcs = Set.empty;
-  elems = Set.empty;
-  datas = Set.empty;
-  locals = Set.empty;
+  globals  = Set.empty;
+  tglobals = Set.empty;
+  tables  = Set.empty;
+  ttables = Set.empty;
+  memories  = Set.empty;
+  tmemories = Set.empty;
+  funcs  = Set.empty;
+  tfuncs = Set.empty;
+  elems  = Set.empty;
+  telems = Set.empty;
+  datas  = Set.empty;
+  tdatas = Set.empty;
+  locals  = Set.empty;
+  tlocals = Set.empty;
   labels = Set.empty;
 }
 
 let union (s1 : t) (s2 : t) : t =
 {
   types = Set.union s1.types s2.types;
-  globals = Set.union s1.globals s2.globals;
-  tables = Set.union s1.tables s2.tables;
-  memories = Set.union s1.memories s2.memories;
-  funcs = Set.union s1.funcs s2.funcs;
-  elems = Set.union s1.elems s2.elems;
-  datas = Set.union s1.datas s2.datas;
-  locals = Set.union s1.locals s2.locals;
+  globals  = Set.union s1.globals  s2.globals;
+  tglobals = Set.union s1.tglobals s2.tglobals;
+  tables  = Set.union s1.tables  s2.tables;
+  ttables = Set.union s1.ttables s2.ttables;
+  memories  = Set.union s1.memories  s2.memories;
+  tmemories = Set.union s1.tmemories s2.tmemories;
+  funcs  = Set.union s1.funcs  s2.funcs;
+  tfuncs = Set.union s1.tfuncs s2.tfuncs;
+  elems  = Set.union s1.elems  s2.elems;
+  telems = Set.union s1.telems s2.telems;
+  datas  = Set.union s1.datas  s2.datas;
+  tdatas = Set.union s1.tdatas s2.tdatas;
+  locals  = Set.union s1.locals  s2.locals;
+  tlocals = Set.union s1.tlocals s2.tlocals;
   labels = Set.union s1.labels s2.labels;
 }
 
 let types s = {empty with types = s}
-let globals s = {empty with globals = s}
-let tables s = {empty with tables = s}
-let memories s = {empty with memories = s}
-let funcs s = {empty with funcs = s}
-let elems s = {empty with elems = s}
-let datas s = {empty with datas = s}
-let locals s = {empty with locals = s}
+let globals  s = {empty with globals  = s}
+let tglobals s = {empty with tglobals = s}
+let tables  s = {empty with tables  = s}
+let ttables s = {empty with ttables = s}
+let memories  s = {empty with memories  = s}
+let tmemories s = {empty with tmemories = s}
+let funcs  s = {empty with funcs  = s}
+let tfuncs s = {empty with tfuncs = s}
+let elems  s = {empty with elems  = s}
+(*
+let telems s = {empty with telems = s}
+*)
+let datas  s = {empty with datas  = s}
+(*
+let tdatas s = {empty with tdatas = s}
+*)
+let locals  s = {empty with locals  = s}
+(*
+let tlocals s = {empty with tlocals = s}
+*)
 let labels s = {empty with labels = s}
 
 let idx' x' = Set.singleton x'
@@ -159,7 +193,6 @@ let extern_type = function
   | ExternMemoryT mt -> memory_type mt
   | ExternGlobalT gt -> global_type gt
 
-(*
 let tglobal_type (TGlobalT (_mut, t)) = val_type t
 let ttable_type (TTableT (_lim, t)) = tref_type t
 let tmemory_type (TMemoryT (_lim)) = empty
@@ -169,7 +202,6 @@ let textern_type = function
   | ExternTTableT tt -> ttable_type tt
   | ExternTMemoryT mt -> tmemory_type mt
   | ExternTGlobalT gt -> tglobal_type gt
-*)
 
 let block_type = function
   | VarBlockType x -> types (idx x)
@@ -239,6 +271,12 @@ let func (f : func) =
 let table (t : table) = table_type t.it.ttype ++ const t.it.tinit
 let memory (m : memory) = memory_type m.it.mtype
 
+let tglobal (g : tglobal) = tglobal_type g.it.tgtype ++ const g.it.tginit
+let tfunc (f : tfunc) =
+  {(types (idx f.it.tftype) ++ block f.it.tbody) with tlocals = Set.empty}
+let ttable (t : ttable) = ttable_type t.it.tttype ++ const t.it.ttinit
+let tmemory (m : tmemory) = tmemory_type m.it.tmtype
+
 let segment_mode f (m : segment_mode) =
   match m.it with
   | Passive | Declarative -> empty
@@ -249,6 +287,12 @@ let elem (s : elem_segment) =
 
 let data (s : data_segment) =
   segment_mode memories s.it.dmode
+
+let telem (s : telem_segment) =
+  list const s.it.teinit ++ segment_mode ttables s.it.temode
+
+let tdata (s : tdata_segment) =
+  segment_mode tmemories s.it.tdmode
 
 let type_ (t : type_) = rec_type t.it
 
@@ -269,16 +313,41 @@ let import_desc (d : import_desc) =
 let export (e : export) = export_desc e.it.edesc
 let import (i : import) = import_desc i.it.idesc
 
+let texport_desc (d : texport_desc) =
+  match d.it with
+  | TFuncExport x -> tfuncs (idx x)
+  | TTableExport x -> ttables (idx x)
+  | TMemoryExport x -> tmemories (idx x)
+  | TGlobalExport x -> tglobals (idx x)
+
+let timport_desc (d : timport_desc) =
+  match d.it with
+  | TFuncImport x -> types (idx x)
+  | TTableImport tt -> ttable_type tt
+  | TMemoryImport mt -> tmemory_type mt
+  | TGlobalImport gt -> tglobal_type gt
+
+let texport (e : texport) = texport_desc e.it.tedesc
+let timport (i : timport) = timport_desc i.it.tidesc
+
 let start (s : start) = funcs (idx s.it.sfunc)
 
 let module_ (m : module_) =
   list type_ m.it.types ++
-  list global m.it.globals ++
-  list table m.it.tables ++
-  list memory m.it.memories ++
-  list func m.it.funcs ++
+  list global  m.it.globals  ++
+  list tglobal m.it.tglobals ++
+  list table  m.it.tables  ++
+  list ttable m.it.ttables ++
+  list memory  m.it.memories  ++
+  list tmemory m.it.tmemories ++
+  list func  m.it.funcs  ++
+  list tfunc m.it.tfuncs ++
   opt start m.it.start ++
-  list elem m.it.elems ++
-  list data m.it.datas ++
-  list import m.it.imports ++
-  list export m.it.exports
+  list elem  m.it.elems  ++
+  list telem m.it.telems ++
+  list data  m.it.datas  ++
+  list tdata m.it.tdatas ++
+  list import  m.it.imports  ++
+  list timport m.it.timports ++
+  list export  m.it.exports  ++
+  list texport m.it.texports

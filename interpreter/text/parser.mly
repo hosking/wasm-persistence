@@ -145,8 +145,7 @@ let empty_context () =
   }
 
 let enter_block (c : context) at = {c with labels = scoped "label" 1l c.labels at}
-let enter_let (c : context) at = {c with locals  = empty (); deferred_locals  = ref [];
-                                         (* tlocals = empty (); deferred_tlocals = ref [] *)}
+let enter_let (c : context) at = {c with locals  = empty (); deferred_locals  = ref []}
 let enter_func (c : context) at = {(enter_let c at) with labels = empty ()}
 
 let enter_tlet (c : context) at = {c with locals  = empty (); deferred_locals  = ref [];
@@ -1064,13 +1063,13 @@ tfunc_fields :
     { fun c x at ->
       let y = inline_tfunc_type_explicit c ($2 c) ($3 c) at in
       [],
-      [{ module_name = fst $1; item_name = snd $1;
+      [{ module_name = fst $1; titem_name = snd $1;
          tidesc = TFuncImport y @@ at } @@ at ], [] }
   | inline_timport tfunc_fields_import  /* Sugar */
     { fun c x at ->
       let y = inline_tfunc_type c ($2 c) at in
       [],
-      [{ module_name = fst $1; item_name = snd $1;
+      [{ module_name = fst $1; titem_name = snd $1;
          tidesc = TFuncImport y @@ at } @@ at ], [] }
   | inline_texport tfunc_fields  /* Sugar */
     { fun c x at ->
@@ -1111,7 +1110,7 @@ tfunc_body :
   | instr_list
     { let at = at () in
       fun c -> ignore (anon_label c at);
-      {tftype = -1l @@ at; tlocals = []; body = $1 c} }
+      {tftype = -1l @@ at; tlocals = []; tbody = $1 c} }
   | LPAR TLOCAL tlocal_type_list RPAR tfunc_body
     { let at3 = ati 3 in
       fun c -> anon_tlocals c (fst $3) at3; let f = $5 c in
@@ -1121,7 +1120,7 @@ tfunc_body :
       {f with tlocals = $4 c :: f.tlocals} }
 
 tlocal_type :
-  | val_type { let at = at () in fun c -> {ltype = $1 c} @@ at }
+  | val_type { let at = at () in fun c -> {tltype = $1 c} @@ at }
 
 tlocal_type_list :
   | /* empty */ { 0l, fun c -> [] }
@@ -1303,14 +1302,14 @@ ttable :
 
 ttable_fields :
   | ttable_type const_expr1
-    { fun c x at -> [{tttype = $1 c; tinit = $2 c} @@ at], [], [], [] }
+    { fun c x at -> [{tttype = $1 c; ttinit = $2 c} @@ at], [], [], [] }
   | ttable_type  /* Sugar */
     { fun c x at -> let TTableT (_, (_, _, ht)) as tttype = $1 c in
-      [{tttype; tinit = [TRefNull ht @@ at] @@ at} @@ at], [], [], [] }
+      [{tttype; ttinit = [TRefNull ht @@ at] @@ at} @@ at], [], [], [] }
   | inline_timport ttable_type  /* Sugar */
     { fun c x at ->
       [], [],
-      [{ module_name = fst $1; item_name = snd $1;
+      [{ module_name = fst $1; titem_name = snd $1;
         tidesc = TTableImport ($2 c) @@ at } @@ at], [] }
   | inline_texport ttable_fields  /* Sugar */
     { fun c x at -> let ttabs, telems, tims, texs = $2 c x at in
@@ -1322,8 +1321,8 @@ ttable_fields :
       let size = Lib.List32.length teinit in
       let temode = Active {index = x; offset} @@ at in
       let (_, _, ht) as tetype = $1 c in
-      let tinit = [TRefNull ht @@ at] @@ at in
-      [{tttype = TTableT ({min = size; max = Some size}, tetype); tinit} @@ at],
+      let ttinit = [TRefNull ht @@ at] @@ at in
+      [{tttype = TTableT ({min = size; max = Some size}, tetype); ttinit} @@ at],
       [{tetype; teinit; temode} @@ at],
       [], [] }
   | tref_type LPAR TELEM telem_var_list RPAR  /* Sugar */
@@ -1333,8 +1332,8 @@ ttable_fields :
       let size = Lib.List32.length teinit in
       let temode = Active {index = x; offset} @@ at in
       let (_, _, ht) as tetype = $1 c in
-      let tinit = [TRefNull ht @@ at] @@ at in
-      [{tttype = TTableT ({min = size; max = Some size}, tetype); tinit} @@ at],
+      let ttinit = [TRefNull ht @@ at] @@ at in
+      [{tttype = TTableT ({min = size; max = Some size}, tetype); ttinit} @@ at],
       [{tetype; teinit; temode} @@ at],
       [], [] }
 
@@ -1358,17 +1357,17 @@ tdata :
   | LPAR TDATA bind_var_opt string_list RPAR
     { let at = at () in
       fun c -> ignore ($3 c anon_tdata bind_tdata);
-      fun () -> {dinit = $4; dmode = Passive @@ at} @@ at }
+      fun () -> {tdinit = $4; tdmode = Passive @@ at} @@ at }
   | LPAR TDATA bind_var_opt tmemory_use offset string_list RPAR
     { let at = at () in
       fun c -> ignore ($3 c anon_tdata bind_tdata);
       fun () ->
-      {dinit = $6; dmode = Active {index = $4 c tmemory; offset = $5 c} @@ at} @@ at }
+      {tdinit = $6; tdmode = Active {index = $4 c tmemory; offset = $5 c} @@ at} @@ at }
   | LPAR TDATA bind_var_opt offset string_list RPAR  /* Sugar */
     { let at = at () in
       fun c -> ignore ($3 c anon_tdata bind_tdata);
       fun () ->
-      {dinit = $5; dmode = Active {index = 0l @@ at; offset = $4 c} @@ at} @@ at }
+      {tdinit = $5; tdmode = Active {index = 0l @@ at; offset = $4 c} @@ at} @@ at }
 
 memory :
   | LPAR MEMORY bind_var_opt memory_fields RPAR
@@ -1407,7 +1406,7 @@ tmemory_fields :
   | inline_timport tmemory_type  /* Sugar */
     { fun c x at ->
       [], [],
-      [{ module_name = fst $1; item_name = snd $1;
+      [{ module_name = fst $1; titem_name = snd $1;
          tidesc = TMemoryImport ($2 c) @@ at } @@ at], [] }
   | inline_texport tmemory_fields  /* Sugar */
     { fun c x at -> let tmems, tdata, tims, texs = $2 c x at in
@@ -1417,8 +1416,9 @@ tmemory_fields :
       let offset = [i32_const (0l @@ at) @@ at] @@ at in
       let size = Int32.(div (add (of_int (String.length $3)) 65535l) 65536l) in
       [{tmtype = TMemoryT {min = size; max = Some size}} @@ at],
-      [{dinit = $3; dmode = Active {index = x; offset} @@ at} @@ at],
+      [{tdinit = $3; tdmode = Active {index = x; offset} @@ at} @@ at],
       [], [] }
+
 global :
   | LPAR GLOBAL bind_var_opt global_fields RPAR
     { let at = at () in
@@ -1445,12 +1445,12 @@ tglobal :
 
 tglobal_fields :
   | tglobal_type const_expr
-    { fun c x at -> [{tgtype = $1 c; ginit = $2 c} @@ at], [], [], [], [] }
+    { fun c x at -> [{tgtype = $1 c; tginit = $2 c} @@ at], [], [], [], [] }
   | inline_timport tglobal_type  /* Sugar */
     { fun c x at ->
       [],
       [], [],
-      [{ module_name = fst $1; item_name = snd $1;
+      [{ module_name = fst $1; titem_name = snd $1;
          tidesc = TGlobalImport ($2 c) @@ at } @@ at], [] }
   | inline_texport tglobal_fields  /* Sugar */
     { fun c x at -> let tglobs, ims, exs, tims, texs = $2 c x at in
@@ -1523,7 +1523,7 @@ timport :
   | LPAR TIMPORT name name timport_desc RPAR
     { let at = at () and at5 = ati 5 in
       fun c -> let df = $5 c in
-      fun () -> {module_name = $3; item_name = $4; tidesc = df () @@ at5} @@ at }
+      fun () -> {module_name = $3; titem_name = $4; tidesc = df () @@ at5} @@ at }
 
 inline_timport :
   | LPAR TIMPORT name name RPAR { $3, $4 }

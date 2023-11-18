@@ -414,6 +414,18 @@ let locals s =
     s pos "too many locals";
   List.flatten (List.map (Lib.Fun.uncurry Lib.List32.make) nts)
 
+let tlocal s =
+  let n = u32 s in
+  let t = at val_type s in
+  n, {tltype = t.it} @@ t.at
+
+let tlocals s =
+  let pos = pos s in
+  let nts = vec tlocal s in
+  let ns = List.map (fun (n, _) -> I64_convert.extend_i32_u n) nts in
+  require (I64.lt_u (List.fold_left I64.add 0L ns) 0x1_0000_0000L)
+    s pos "too many tlocals";
+  List.flatten (List.map (Lib.Fun.uncurry Lib.List32.make) nts)
 
 let rec instr s =
   let pos = pos s in
@@ -1072,6 +1084,7 @@ let id s =
     | 18 -> `TExportSection
     | 19 -> `TElemSection
     | 20 -> `TDataSection
+    | 21 -> `TDataCountSection
     | _ -> error s (pos s) "malformed section id"
     ) bo
 
@@ -1124,9 +1137,9 @@ let timport_desc s =
 
 let timport s =
   let module_name = name s in
-  let item_name = name s in
+  let titem_name = name s in
   let tidesc = at timport_desc s in
-  {module_name; item_name; tidesc}
+  {module_name; titem_name; tidesc}
 
 let timport_section s =
   section `TImportSection (vec (at timport)) [] s
@@ -1174,13 +1187,13 @@ let ttable s =
       expect 0x40 s "";
       zero s;
       let tttype = ttable_type s in
-      let tinit = const s in
-      {tttype; tinit}
+      let ttinit = const s in
+      {tttype; ttinit}
     );
     (fun s ->
       let at = region s (pos s) (pos s) in
       let TTableT (_, (_, _, ht)) as tttype = ttable_type s in
-      {tttype; tinit = [TRefNull ht @@ at] @@ at}
+      {tttype; ttinit = [TRefNull ht @@ at] @@ at}
     );
   ] s
 
@@ -1223,8 +1236,8 @@ let global_section s =
 
 let tglobal s =
   let tgtype = tglobal_type s in
-  let ginit = const s in
-  {tgtype; ginit}
+  let tginit = const s in
+  {tgtype; tginit}
 
 let tglobal_section s =
   section `TGlobalSection (vec (at tglobal)) [] s
@@ -1293,10 +1306,10 @@ let code_section s =
 (* TCode section *)
 
 let tcode _ s =
-  let tlocals = locals s in
-  let body = instr_block s in
+  let tlocals = tlocals s in
+  let tbody = instr_block s in
   end_ s;
-  {tlocals; body; tftype = -1l @@ no_region}
+  {tlocals; tbody; tftype = -1l @@ no_region}
 
 let tcode_section s =
   section `TCodeSection (vec (at (sized tcode))) [] s
@@ -1455,17 +1468,17 @@ let data_section s =
 let tdata s =
   match u32 s with
   | 0x00l ->
-    let dmode = at active_zero s in
-    let dinit = string s in
-    {dinit; dmode}
+    let tdmode = at active_zero s in
+    let tdinit = string s in
+    {tdinit; tdmode}
   | 0x01l ->
-    let dmode = at passive s in
-    let dinit = string s in
-    {dinit; dmode}
+    let tdmode = at passive s in
+    let tdinit = string s in
+    {tdinit; tdmode}
   | 0x02l ->
-    let dmode = at active s in
-    let dinit = string s in
-    {dinit; dmode}
+    let tdmode = at active s in
+    let tdinit = string s in
+    {tdinit; tdmode}
   | _ -> error s (pos s - 1) "malformed data segment kind"
 
 let tdata_section s =
@@ -1479,6 +1492,15 @@ let data_count s =
 
 let data_count_section s =
   section `DataCountSection data_count None s
+
+
+(* TDataCount section *)
+
+let tdata_count s =
+  Some (u32 s)
+
+let tdata_count_section s =
+  section `TDataCountSection tdata_count None s
 
 
 (* Custom section *)
@@ -1544,6 +1566,8 @@ let module_ s =
   iterate custom_section s;
   let data_count = data_count_section s in
   iterate custom_section s;
+  let tdata_count = tdata_count_section s in
+  iterate custom_section s;
   let func_bodies = code_section s in
   iterate custom_section s;
   let tfunc_bodies = tcode_section s in
@@ -1555,11 +1579,18 @@ let module_ s =
   require (pos s = len s) s (len s) "unexpected content after last section";
   require (List.length func_types = List.length func_bodies)
     s (len s) "function and code section have inconsistent lengths";
+  require (List.length tfunc_types = List.length tfunc_bodies)
+    s (len s) "tfunction and code section have inconsistent lengths";
   require (data_count = None || data_count = Some (Lib.List32.length datas))
     s (len s) "data count and data section have inconsistent lengths";
   require (data_count <> None ||
     List.for_all Free.(fun f -> (func f).datas = Set.empty) func_bodies)
     s (len s) "data count section required";
+  require (tdata_count = None || tdata_count = Some (Lib.List32.length tdatas))
+    s (len s) "tdata count and tdata section have inconsistent lengths";
+  require (tdata_count <> None ||
+    List.for_all Free.(fun f -> (tfunc f).tdatas = Set.empty) tfunc_bodies)
+    s (len s) "tdata count section required";
   let funcs =
     List.map2 (fun t f -> {f.it with ftype = t} @@ f.at) func_types func_bodies in
   let tfuncs =

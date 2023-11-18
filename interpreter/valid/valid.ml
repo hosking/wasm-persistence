@@ -18,22 +18,37 @@ let require b at s = if not b then error at s
 type context =
 {
   types : def_type list;
-  funcs : def_type list;
-  tables : table_type list;
-  memories : memory_type list;
-  globals : global_type list;
-  elems : ref_type list;
-  datas : unit list;
-  locals : local_type list;
+  funcs  : def_type list;
+  tfuncs : def_type list;
+  tables  : table_type  list;
+  ttables : ttable_type list;
+  memories  : memory_type  list;
+  tmemories : tmemory_type list;
+  globals  : global_type  list;
+  tglobals : tglobal_type list;
+  elems  : ref_type  list;
+  telems : tref_type list;
+  datas  : unit list;
+  tdatas : unit list;
+  locals  : local_type  list;
+(*
+  tlocals : tlocal_type list;
+*)
   results : val_type list;
   labels : result_type list;
   refs : Free.t;
 }
 
 let empty_context =
-  { types = []; funcs = []; globals = []; tables = []; memories = [];
-    elems = []; datas = [];
-    locals = []; results = []; labels = [];
+  { types = [];
+    funcs = []; globals = []; tables = []; memories = [];
+    elems = []; datas = []; locals = [];
+    tfuncs = []; tglobals = []; ttables = []; tmemories = [];
+    telems = []; tdatas = [];
+(*
+    tlocals = [];
+*)
+    results = []; labels = [];
     refs = Free.empty
   }
 
@@ -49,6 +64,15 @@ let global (c : context) x = lookup "global" c.globals x
 let elem (c : context) x = lookup "elem segment" c.elems x
 let data (c : context) x = lookup "data segment" c.datas x
 let local (c : context) x = lookup "local" c.locals x
+let tfunc (c : context) x = lookup "tfunction" c.tfuncs x
+let ttable (c : context) x = lookup "ttable" c.ttables x
+let tmemory (c : context) x = lookup "tmemory" c.tmemories x
+let tglobal (c : context) x = lookup "tglobal" c.tglobals x
+(*
+let telem (c : context) x = lookup "telem segment" c.telems x
+let tdata (c : context) x = lookup "tdata segment" c.tdatas x
+let tlocal (c : context) x = lookup "tlocal" c.tlocals x
+*)
 let label (c : context) x = lookup "label" c.labels x
 
 let replace category list x y =
@@ -61,6 +85,15 @@ let init_local (c : context) x =
 
 let init_locals (c : context) xs =
   List.fold_left init_local c xs
+
+(*
+let init_tlocal (c : context) x =
+  let TLocalT (_init, t) = tlocal c x in
+  {c with tlocals = replace "tlocal" c.tlocals x (TLocalT (Set, t))}
+
+let init_tlocals (c : context) xs =
+  List.fold_left init_tlocal c xs
+*)
 
 let func_type (c : context) x =
   match expand_def_type (type_ c x) with
@@ -77,12 +110,12 @@ let array_type (c : context) x =
   | ST DefArrayT at -> at
   | _ -> error x.at ("non-array type " ^ I32.to_string_u x.it)
 
-(*
 let tfunc_type (c : context) x =
   match expand_def_type (type_ c x) with
   | TST DefTFuncT ft -> ft
   | _ -> error x.at ("non-tfunction type " ^ I32.to_string_u x.it)
 
+(*
 let tstruct_type (c : context) x =
   match expand_def_type (type_ c x) with
   | TST DefTStructT st -> st
@@ -205,34 +238,28 @@ let check_table_type (c : context) (tt : table_type) at =
   check_limits lim 0xffff_ffffl at "table size must be at most 2^32-1";
   check_ref_type c t at
 
-(*
 let check_ttable_type (c : context) (tt : ttable_type) at =
   let TTableT (lim, t) = tt in
   check_limits lim 0xffff_ffffl at "ttable size must be at most 2^32-1";
   check_tref_type c t at
-*)
 
 let check_memory_type (c : context) (mt : memory_type) at =
   let MemoryT lim = mt in
   check_limits lim 0x1_0000l at
     "memory size must be at most 65536 pages (4GiB)"
 
-(*
 let check_tmemory_type (c : context) (mt : tmemory_type) at =
   let TMemoryT lim = mt in
   check_limits lim 0x1_0000l at
     "tmemory size must be at most 65536 pages (4GiB)"
-*)
 
 let check_global_type (c : context) (gt : global_type) at =
   let GlobalT (_mut, t) = gt in
   check_val_type c t at
 
-(*
 let check_tglobal_type (c : context) (gt : tglobal_type) at =
   let TGlobalT (_mut, t) = gt in
   check_val_type c t at
-*)
 
 
 let check_str_type (c : context) (st : str_type) at =
@@ -990,6 +1017,14 @@ and check_block (c : context) (es : instr list) (it : instr_type) at =
     ("type mismatch: block requires " ^ string_of_result_type ts2 ^
      " but stack has " ^ string_of_result_type (snd s))
 
+and check_tblock (c : context) (es : instr list) (it : instr_type) at =
+  let InstrT (ts1, ts2, _xs) = it in
+  let s, xs' = check_seq c (stack ts1) es in
+  let s' = pop c (stack ts2) s at in
+  require (snd s' = []) at
+    ("type mismatch: block requires " ^ string_of_result_type ts2 ^
+     " but stack has " ^ string_of_result_type (snd s))
+
 
 (* Functions & Constants *)
 
@@ -1010,10 +1045,20 @@ let check_local (c : context) (loc : local) : local_type =
   let init = if defaultable loc.it.ltype then Set else Unset in
   LocalT (init, loc.it.ltype)
 
+let check_tlocal (c : context) (loc : tlocal) : tlocal_type =
+  check_val_type c loc.it.tltype loc.at;
+  let init = if defaultable loc.it.tltype then Set else Unset in
+  TLocalT (init, loc.it.tltype)
+
 let check_func (c : context) (f : func) : context =
   let {ftype; locals; body} = f.it in
   let _ft = func_type c ftype in
   {c with funcs = c.funcs @ [type_ c ftype]}
+
+let check_tfunc (c : context) (tf : tfunc) : context =
+  let {tftype; tlocals; tbody} = tf.it in
+  let _ft = tfunc_type c tftype in
+  {c with tfuncs = c.tfuncs @ [type_ c tftype]}
 
 let check_func_body (c : context) (f : func) =
   let {ftype; locals; body} = f.it in
@@ -1026,6 +1071,23 @@ let check_func_body (c : context) (f : func) =
       labels = [ts2]
     }
   in check_block c' body (InstrT ([], ts2, [])) f.at
+
+let check_tfunc_body (c : context) (f : tfunc) =
+  let {tftype; tlocals; tbody} = f.it in
+  let TFuncT (ts1, ts2) = tfunc_type c tftype in
+(*
+  let lts = List.map (check_tlocal c) tlocals in
+*)
+  let _ = List.map (check_tlocal c) tlocals in
+  let c' =
+    { c with
+(*
+      tlocals = List.map (fun t -> TLocalT (Set, t)) ts1 @ lts;
+*)
+      results = ts2;
+      labels = [ts2]
+    }
+  in check_tblock c' tbody (InstrT ([], ts2, [])) f.at
 
 
 let is_const (c : context) (e : instr) =
@@ -1051,6 +1113,13 @@ let check_global (c : context) (glob : global) : context =
   check_const c ginit t;
   {c with globals = c.globals @ [gtype]}
 
+let check_tglobal (c : context) (glob : tglobal) : context =
+  let {tgtype; tginit} = glob.it in
+  let TGlobalT (_mut, t) = tgtype in
+  check_tglobal_type c tgtype glob.at;
+  check_const c tginit t;
+  {c with tglobals = c.tglobals @ [tgtype]}
+
 let check_table (c : context) (tab : table) : context =
   let {ttype; tinit} = tab.it in
   let TableT (_lim, rt) = ttype in
@@ -1058,10 +1127,22 @@ let check_table (c : context) (tab : table) : context =
   check_const c tinit (RefT rt);
   {c with tables = c.tables @ [ttype]}
 
+let check_ttable (c : context) (ttab : ttable) : context =
+  let {tttype; ttinit} = ttab.it in
+  let TTableT (_lim, rt) = tttype in
+  check_ttable_type c tttype ttab.at;
+  check_const c ttinit (TRefT rt);
+  {c with ttables = c.ttables @ [tttype]}
+
 let check_memory (c : context) (mem : memory) : context =
   let {mtype} = mem.it in
   check_memory_type c mtype mem.at;
   {c with memories = c.memories @ [mtype]}
+
+let check_tmemory (c : context) (tmem : tmemory) : context =
+  let {tmtype} = tmem.it in
+  check_tmemory_type c tmtype tmem.at;
+  {c with tmemories = c.tmemories @ [tmtype]}
 
 let check_elem_mode (c : context) (t : ref_type) (mode : segment_mode) =
   match mode.it with
@@ -1081,6 +1162,24 @@ let check_elem (c : context) (seg : elem_segment) : context =
   check_elem_mode c etype emode;
   {c with elems = c.elems @ [etype]}
 
+let check_telem_mode (c : context) (t : tref_type) (mode : segment_mode) =
+  match mode.it with
+  | Passive -> ()
+  | Active {index; offset} ->
+    let TTableT (_lim, et) = ttable c index in
+    require (match_tref_type c.types t et) mode.at
+      ("type mismatch: telement segment's type " ^ string_of_tref_type t ^
+       " does not match ttable's telement type " ^ string_of_tref_type et);
+    check_const c offset (NumT I32T)
+  | Declarative -> ()
+
+let check_telem (c : context) (seg : telem_segment) : context =
+  let {tetype; teinit; temode} = seg.it in
+  check_tref_type c tetype seg.at;
+  List.iter (fun const -> check_const c const (TRefT tetype)) teinit;
+  check_telem_mode c tetype temode;
+  {c with telems = c.telems @ [tetype]}
+
 let check_data_mode (c : context) (mode : segment_mode) =
   match mode.it with
   | Passive -> ()
@@ -1093,6 +1192,11 @@ let check_data (c : context) (seg : data_segment) : context =
   let {dinit; dmode} = seg.it in
   check_data_mode c dmode;
   {c with datas = c.datas @ [()]}
+
+let check_tdata (c : context) (seg : tdata_segment) : context =
+  let {tdinit; tdmode} = seg.it in
+  check_data_mode c tdmode;
+  {c with tdatas = c.tdatas @ [()]}
 
 
 (* Modules *)
@@ -1119,6 +1223,22 @@ let check_import (c : context) (im : import) : context =
     check_memory_type c mt idesc.at;
     {c with memories = c.memories @ [mt]}
 
+let check_timport (c : context) (tim : timport) : context =
+  let {module_name = _; titem_name = _; tidesc} = tim.it in
+  match tidesc.it with
+  | TFuncImport x ->
+    let _ = tfunc_type c x in
+    {c with tfuncs = c.tfuncs @ [type_ c x]}
+  | TGlobalImport gt ->
+    check_tglobal_type c gt tidesc.at;
+    {c with tglobals = c.tglobals @ [gt]}
+  | TTableImport tt ->
+    check_ttable_type c tt tidesc.at;
+    {c with ttables = c.ttables @ [tt]}
+  | TMemoryImport mt ->
+    check_tmemory_type c mt tidesc.at;
+    {c with tmemories = c.tmemories @ [mt]}
+
 module NameSet = Set.Make(struct type t = Ast.name let compare = compare end)
 
 let check_export (c : context) (set : NameSet.t) (ex : export) : NameSet.t =
@@ -1132,6 +1252,17 @@ let check_export (c : context) (set : NameSet.t) (ex : export) : NameSet.t =
   require (not (NameSet.mem name set)) ex.at "duplicate export name";
   NameSet.add name set
 
+let check_texport (c : context) (set : NameSet.t) (ex : texport) : NameSet.t =
+  let {name; tedesc} = ex.it in
+  (match tedesc.it with
+  | TFuncExport x -> ignore (tfunc c x)
+  | TGlobalExport x -> ignore (tglobal c x)
+  | TTableExport x -> ignore (ttable c x)
+  | TMemoryExport x -> ignore (tmemory c x)
+  );
+  require (not (NameSet.mem name set)) ex.at "duplicate texport name";
+  NameSet.add name set
+
 
 let check_list f xs (c : context) : context =
   List.fold_left f c xs
@@ -1142,15 +1273,24 @@ let check_module (m : module_) =
     {empty_context with refs}
     |> check_list check_type m.it.types
     |> check_list check_import m.it.imports
+    |> check_list check_timport m.it.timports
     |> check_list check_func m.it.funcs
+    |> check_list check_tfunc m.it.tfuncs
     |> check_list check_table m.it.tables
+    |> check_list check_ttable m.it.ttables
     |> check_list check_memory m.it.memories
+    |> check_list check_tmemory m.it.tmemories
     |> check_list check_global m.it.globals
+    |> check_list check_tglobal m.it.tglobals
     |> check_list check_elem m.it.elems
+    |> check_list check_telem m.it.telems
     |> check_list check_data m.it.datas
+    |> check_list check_tdata m.it.tdatas
   in
   require (List.length c.memories <= 1) m.at
     "multiple memories are not allowed (yet)";
   List.iter (check_func_body c) m.it.funcs;
+  List.iter (check_tfunc_body c) m.it.tfuncs;
   Option.iter (check_start c) m.it.start;
-  ignore (List.fold_left (check_export c) NameSet.empty m.it.exports)
+  ignore (List.fold_left (check_export c) NameSet.empty m.it.exports);
+  ignore (List.fold_left (check_texport c) NameSet.empty m.it.texports)

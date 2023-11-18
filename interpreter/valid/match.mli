@@ -29,6 +29,8 @@ val match_num_type : context -> num_type -> num_type -> bool
 val match_ref_type : context -> ref_type -> ref_type -> bool
 val match_val_type : context -> val_type -> val_type -> bool
 
+val match_tref_type : context -> tref_type -> tref_type -> bool
+
 val match_result_type : context -> result_type -> result_type -> bool
 
 val match_storage_type : context -> storage_type -> storage_type -> bool

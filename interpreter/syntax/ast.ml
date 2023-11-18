@@ -246,6 +246,12 @@ and local' =
   ltype : val_type;
 }
 
+type tlocal = tlocal' Source.phrase
+and tlocal' =
+{
+  tltype : val_type;
+}
+
 type global = global' Source.phrase
 and global' =
 {
@@ -257,7 +263,7 @@ type tglobal = tglobal' Source.phrase
 and tglobal' =
 {
   tgtype : tglobal_type;
-  ginit : const;
+  tginit : const;
 }
 
 type func = func' Source.phrase
@@ -272,8 +278,8 @@ type tfunc = tfunc' Source.phrase
 and tfunc' =
 {
   tftype : idx;
-  tlocals : local list;
-  body : instr list;
+  tlocals : tlocal list;
+  tbody : instr list;
 }
 
 
@@ -290,7 +296,7 @@ type ttable = ttable' Source.phrase
 and ttable' =
 {
   tttype : ttable_type;
-  tinit : const;
+  ttinit : const;
 }
 
 type memory = memory' Source.phrase
@@ -332,6 +338,13 @@ and data_segment' =
 {
   dinit : string;
   dmode : segment_mode;
+}
+
+type tdata_segment = tdata_segment' Source.phrase
+and tdata_segment' =
+{
+  tdinit : string;
+  tdmode : segment_mode;
 }
 
 
@@ -393,7 +406,7 @@ type timport = timport' Source.phrase
 and timport' =
 {
   module_name : name;
-  item_name : name;
+  titem_name : name;
   tidesc : timport_desc;
 }
 
@@ -419,7 +432,7 @@ and module_' =
   elems : elem_segment list;
   telems : telem_segment list;
   datas : data_segment list;
-  tdatas : data_segment list;
+  tdatas : tdata_segment list;
   imports : import list;
   exports : export list;
   timports : timport list;
@@ -472,7 +485,7 @@ let import_type_of (m : module_) (im : import) : import_type =
   in ImportT (subst_extern_type (subst_of dts) et, module_name, item_name)
 
 let timport_type_of (m : module_) (im : timport) : timport_type =
-  let {tidesc; module_name; item_name} = im.it in
+  let {tidesc; module_name; titem_name} = im.it in
   let dts = def_types_of m in
   let et =
     match tidesc.it with
@@ -480,7 +493,7 @@ let timport_type_of (m : module_) (im : timport) : timport_type =
     | TTableImport tt -> ExternTTableT tt
     | TMemoryImport mt -> ExternTMemoryT mt
     | TGlobalImport gt -> ExternTGlobalT gt
-  in TImportT (subst_textern_type (subst_of dts) et, module_name, item_name)
+  in TImportT (subst_textern_type (subst_of dts) et, module_name, titem_name)
 
 let export_type_of (m : module_) (ex : export) : export_type =
   let {edesc; name} = ex.it in
