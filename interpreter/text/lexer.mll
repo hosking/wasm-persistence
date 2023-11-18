@@ -209,7 +209,6 @@ rule token = parse
       | "unreachable" -> UNREACHABLE
       | "drop" -> DROP
       | "block" -> BLOCK
-      | "tblock" -> TBLOCK
       | "loop" -> LOOP
       | "end" -> END
       | "br" -> BR

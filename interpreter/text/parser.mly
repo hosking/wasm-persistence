@@ -128,9 +128,8 @@ type context =
     datas : space; elems : space; labels : space;
     deferred_locals : (unit -> unit) list ref;
     ttables : space; tmemories : space;
-    tfuncs : space; tlocals : space; tglobals : space;
-    tdatas : space; telems : space;
-    deferred_tlocals : (unit -> unit) list ref
+    tfuncs : space; tglobals : space;
+    tdatas : space; telems : space
   }
 
 let empty_context () =
@@ -139,32 +138,23 @@ let empty_context () =
     datas = empty (); elems = empty (); labels = empty ();
     deferred_locals = ref [];
     ttables = empty (); tmemories = empty ();
-    tfuncs = empty (); tlocals = empty (); tglobals = empty ();
-    tdatas = empty (); telems = empty ();
-    deferred_tlocals = ref []
+    tfuncs = empty (); tglobals = empty ();
+    tdatas = empty (); telems = empty ()
   }
 
 let enter_block (c : context) at = {c with labels = scoped "label" 1l c.labels at}
 let enter_let (c : context) at = {c with locals  = empty (); deferred_locals  = ref []}
 let enter_func (c : context) at = {(enter_let c at) with labels = empty ()}
 
-let enter_tlet (c : context) at = {c with locals  = empty (); deferred_locals  = ref [];
-                                          tlocals = empty (); deferred_tlocals = ref []}
+let enter_tlet (c : context) at = {c with locals  = empty (); deferred_locals  = ref []}
 let enter_tfunc (c : context) at = {(enter_tlet c at) with labels = empty ()}
 
 let defer_locals (c : context) f =
   c.deferred_locals := (fun () -> ignore (f ())) :: !(c.deferred_locals)
 
-let defer_tlocals (c : context) f =
-  c.deferred_tlocals := (fun () -> ignore (f ())) :: !(c.deferred_tlocals)
-
 let force_locals (c : context) =
   List.fold_right Stdlib.(@@) !(c.deferred_locals) ();
   c.deferred_locals := []
-
-let force_tlocals (c : context) =
-  List.fold_right Stdlib.(@@) !(c.deferred_tlocals) ();
-  c.deferred_tlocals := []
 
 
 let lookup category space x =
@@ -180,9 +170,6 @@ let memory (c : context) x = lookup "memory" c.memories x
 let data (c : context) x = lookup "data segment" c.datas x
 let elem (c : context) x = lookup "elem segment" c.elems x
 let tfunc (c : context) x = lookup "tfunction" c.tfuncs x
-(*
-let tlocal (c : context) x = lookup "tlocal" c.tlocals x
-*)
 let tglobal (c : context) x = lookup "tglobal" c.tglobals x
 let ttable (c : context) x = lookup "ttable" c.ttables x
 let tmemory (c : context) x = lookup "tmemory" c.tmemories x
@@ -231,7 +218,6 @@ let bind_memory (c : context) x = bind_abs "memory" c.memories x
 let bind_elem (c : context) x = bind_abs "elem segment" c.elems x
 let bind_data (c : context) x = bind_abs "data segment" c.datas x
 let bind_tfunc (c : context) x = bind_abs "tfunction" c.tfuncs x
-let bind_tlocal (c : context) x = force_tlocals c; bind_abs "tlocal" c.tlocals x
 let bind_tglobal (c : context) x = bind_abs "tglobal" c.tglobals x
 let bind_ttable (c : context) x = bind_abs "ttable" c.ttables x
 let bind_tmemory (c : context) x = bind_abs "tmemory" c.tmemories x
@@ -258,8 +244,6 @@ let anon_memory (c : context) at = bind "memory" c.memories 1l at
 let anon_elem (c : context) at = bind "elem segment" c.elems 1l at
 let anon_data (c : context) at = bind "data segment" c.datas 1l at
 let anon_tfunc (c : context) at = bind "tfunction" c.tfuncs 1l at
-let anon_tlocals (c : context) n at =
-  defer_tlocals c (fun () -> bind "tlocal" c.tlocals n at)
 let anon_tglobal (c : context) at = bind "tglobal" c.tglobals 1l at
 let anon_ttable (c : context) at = bind "ttable" c.ttables 1l at
 let anon_tmemory (c : context) at = bind "tmemory" c.tmemories 1l at
@@ -316,9 +300,9 @@ let inline_tfunc_type_explicit (c : context) x ft at =
   if ft = TFuncT ([], []) then
     (* Deferring ensures that type lookup is only triggered when
        symbolic identifiers are used, and not for desugared functions *)
-    defer_tlocals c (fun () ->
+    defer_locals c (fun () ->
       let TFuncT (ts1, _ts2) = tfunc_type c x in
-      bind "tlocal" c.tlocals (Lib.List32.length ts1) at
+      bind "local" c.locals (Lib.List32.length ts1) at
     )
   else if ft <> tfunc_type c x then
     error at "inline function type does not match explicit type";
@@ -342,7 +326,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token TSTRUCT TARRAY
 %token READ WRITE
 %token UNREACHABLE NOP DROP SELECT
-%token BLOCK TBLOCK END IF THEN ELSE LOOP
+%token BLOCK END IF THEN ELSE LOOP
 %token BR BR_IF BR_TABLE
 %token<Ast.idx -> Ast.instr'> BR_ON_NULL
 %token<Ast.idx -> Types.ref_type -> Types.ref_type -> Ast.instr'> BR_ON_CAST
@@ -374,7 +358,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token<Ast.instr'> VEC_SHIFT VEC_BITMASK VEC_SPLAT
 %token VEC_SHUFFLE
 %token<int -> Ast.instr'> VEC_EXTRACT VEC_REPLACE
-%token FUNC TFUNC START TYPE PARAM RESULT LOCAL TLOCAL GLOBAL TGLOBAL
+%token FUNC TFUNC START TYPE PARAM RESULT LOCAL GLOBAL TGLOBAL
 %token TABLE TTABLE ELEM TELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM TITEM IMPORT TIMPORT EXPORT TEXPORT
 %token MODULE BIN QUOTE
 %token SCRIPT REGISTER INVOKE GET
@@ -1093,11 +1077,11 @@ tfunc_fields_body :
     { let at3 = ati 3 in
       (fun c -> let TFuncT (ts1, ts2) = fst $5 c in
         TFuncT (snd $3 c @ ts1, ts2)),
-      (fun c -> anon_tlocals c (fst $3) at3; snd $5 c) }
+      (fun c -> anon_locals c (fst $3) at3; snd $5 c) }
   | LPAR PARAM bind_var val_type RPAR tfunc_fields_body  /* Sugar */
     { (fun c -> let TFuncT (ts1, ts2) = fst $6 c in
         TFuncT ($4 c :: ts1, ts2)),
-      (fun c -> ignore (bind_tlocal c $3); snd $6 c) }
+      (fun c -> ignore (bind_local c $3); snd $6 c) }
 
 tfunc_result_body :
   | tfunc_body { (fun c -> TFuncT ([], [])), $1 }
@@ -1110,21 +1094,14 @@ tfunc_body :
   | instr_list
     { let at = at () in
       fun c -> ignore (anon_label c at);
-      {tftype = -1l @@ at; tlocals = []; tbody = $1 c} }
-  | LPAR TLOCAL tlocal_type_list RPAR tfunc_body
+      {tftype = -1l @@ at; locals = []; tbody = $1 c} }
+  | LPAR LOCAL local_type_list RPAR tfunc_body
     { let at3 = ati 3 in
-      fun c -> anon_tlocals c (fst $3) at3; let f = $5 c in
-      {f with tlocals = snd $3 c @ f.tlocals} }
-  | LPAR TLOCAL bind_var tlocal_type RPAR tfunc_body  /* Sugar */
-    { fun c -> ignore (bind_tlocal c $3); let f = $6 c in
-      {f with tlocals = $4 c :: f.tlocals} }
-
-tlocal_type :
-  | val_type { let at = at () in fun c -> {tltype = $1 c} @@ at }
-
-tlocal_type_list :
-  | /* empty */ { 0l, fun c -> [] }
-  | tlocal_type tlocal_type_list { I32.add (fst $2) 1l, fun c -> $1 c :: snd $2 c }
+      fun c -> anon_locals c (fst $3) at3; let f = $5 c in
+      {f with locals = snd $3 c @ f.locals} }
+  | LPAR LOCAL bind_var local_type RPAR tfunc_body  /* Sugar */
+    { fun c -> ignore (bind_local c $3); let f = $6 c in
+      {f with locals = $4 c :: f.locals} }
 
 
 /* Tables, Memories & Globals */

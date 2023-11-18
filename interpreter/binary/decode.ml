@@ -193,19 +193,25 @@ let heap_type s =
   | -0x16 -> ArrayHT
   | _ -> error s pos "malformed heap type"
 
+let theap_type' s =
+  let pos = pos s in
+  match s7 s with
+  | -0x0d -> TNoFuncHT
+  | -0x0e -> TNoExternHT
+  | -0x0f -> TNoneHT
+  | -0x10 -> TFuncHT
+  | -0x11 -> TExternHT
+  | -0x12 -> TAnyHT
+  | -0x13 -> TEqHT
+  | -0x14 -> TI31HT
+  | -0x15 -> TStructHT
+  | -0x16 -> TArrayHT
+  | _ -> error s pos "malformed theap type"
+
 let theap_type s =
   let pos = pos s in
   match s7 s with
-  | -0x17 -> TNoFuncHT
-  | -0x18 -> TNoExternHT
-  | -0x19 -> TNoneHT
-  | -0x1a -> TFuncHT
-  | -0x1b -> TExternHT
-  | -0x1c -> TAnyHT
-  | -0x1d -> TEqHT
-  | -0x1e -> TI31HT
-  | -0x1f -> TStructHT
-  | -0x20 -> TArrayHT
+  | -0x17 -> theap_type' s
   | _ -> error s pos "malformed theap type"
 
 (*
@@ -235,7 +241,7 @@ let ref_type s =
   | -0x1d -> (Null, heap_type s)
   | _ -> error s pos "malformed reference type"
 
-let tref_type s =
+let tref_type' s =
   let pos = pos s in
   match s7 s with
   | -0x1e -> (Null, tperm s, TNoFuncHT)
@@ -252,11 +258,17 @@ let tref_type s =
   | -0x29 -> let t = theap_type s in (Null  , tperm s, t)
   | _ -> error s pos "malformed treference type"
 
+let tref_type s =
+  let pos = pos s in
+  match s7 s with
+  | -0x17 -> tref_type' s
+  | _ -> error s pos "malformed treference type"
+
 let val_type s =
   either [
     (fun s -> NumT (num_type s));
     (fun s -> VecT (vec_type s));
-    (fun s -> RefT (ref_type s));
+    (fun s -> RefT  (ref_type  s));
     (fun s -> TRefT (tref_type s));
   ] s
 
@@ -309,17 +321,22 @@ let tfunc_type s =
   let ts2 = result_type s in
   TFuncT (ts1, ts2)
 
-let tstr_type s =
+let tstr_type' s =
   match s7 s with
   | -0x23 -> DefTFuncT (tfunc_type s)
   | -0x24 -> DefTStructT (tstruct_type s)
   | -0x25 -> DefTArrayT (tarray_type s)
   | _ -> error s (pos s - 1) "malformed tdefinition type"
 
+let tstr_type s =
+  match s7 s with
+  | -0x17 -> tstr_type' s
+  | _ -> error s (pos s - 1) "malformed tdefinition type"
+
 let all_str_type s =
   match s7 s with
   | -0x20 | -0x21 | -0x22 -> ST  (str_type  s)
-  | -0x23 | -0x24 | -0x25 -> TST (tstr_type s)
+  | -0x17                 -> TST (tstr_type s)
   | _ -> error s (pos s - 1) "malformed all_str_type"
 
 let sub_type s =
@@ -377,8 +394,6 @@ let tglobal_type s =
 
 (* Instructions *)
 
-(* XXX *)
-
 open Ast
 open Operators
 
@@ -412,19 +427,6 @@ let locals s =
   let ns = List.map (fun (n, _) -> I64_convert.extend_i32_u n) nts in
   require (I64.lt_u (List.fold_left I64.add 0L ns) 0x1_0000_0000L)
     s pos "too many locals";
-  List.flatten (List.map (Lib.Fun.uncurry Lib.List32.make) nts)
-
-let tlocal s =
-  let n = u32 s in
-  let t = at val_type s in
-  n, {tltype = t.it} @@ t.at
-
-let tlocals s =
-  let pos = pos s in
-  let nts = vec tlocal s in
-  let ns = List.map (fun (n, _) -> I64_convert.extend_i32_u n) nts in
-  require (I64.lt_u (List.fold_left I64.add 0L ns) 0x1_0000_0000L)
-    s pos "too many tlocals";
   List.flatten (List.map (Lib.Fun.uncurry Lib.List32.make) nts)
 
 let rec instr s =
@@ -683,7 +685,12 @@ let rec instr s =
   | 0xd5 -> br_on_null (at var s)
   | 0xd6 -> br_on_non_null (at var s)
 
-  | 0xd7 -> tref_null (theap_type s)
+  (* Transactional instructions: generally just add 0xfa as prefix *)
+  | 0xfa as b ->
+    (match u32 s with
+    | 0xd0l -> tref_null (theap_type s)
+    | n -> illegal2 s pos b n
+    )
 
   | 0xfb as b ->
     (match u32 s with
@@ -1306,10 +1313,10 @@ let code_section s =
 (* TCode section *)
 
 let tcode _ s =
-  let tlocals = tlocals s in
+  let locals = locals s in
   let tbody = instr_block s in
   end_ s;
-  {tlocals; tbody; tftype = -1l @@ no_region}
+  {locals; tbody; tftype = -1l @@ no_region}
 
 let tcode_section s =
   section `TCodeSection (vec (at (sized tcode))) [] s

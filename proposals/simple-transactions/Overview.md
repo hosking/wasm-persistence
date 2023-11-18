@@ -140,7 +140,7 @@ difference.
 Since existing HTM allows a few bits to be provided with explicit aborts, we
 could consider adding an integer argument to the `tfail` instruction.  We can
 also supply a handful of host functions to help interpret the code provide to
-a `tblock`'s `else` handler.
+a `tcall`'s `else` handler.
 
 One can argue for the possible use of HTM only in certain limited cases, not
 least because an implementation must provide a software-only fallback.  Thus

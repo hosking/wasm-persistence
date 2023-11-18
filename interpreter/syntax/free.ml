@@ -20,7 +20,6 @@ type t =
   datas  : Set.t;
   tdatas : Set.t;
   locals  : Set.t;
-  tlocals : Set.t;
   labels : Set.t;
 }
 
@@ -40,7 +39,6 @@ let empty : t =
   datas  = Set.empty;
   tdatas = Set.empty;
   locals  = Set.empty;
-  tlocals = Set.empty;
   labels = Set.empty;
 }
 
@@ -60,7 +58,6 @@ let union (s1 : t) (s2 : t) : t =
   datas  = Set.union s1.datas  s2.datas;
   tdatas = Set.union s1.tdatas s2.tdatas;
   locals  = Set.union s1.locals  s2.locals;
-  tlocals = Set.union s1.tlocals s2.tlocals;
   labels = Set.union s1.labels s2.labels;
 }
 
@@ -82,9 +79,6 @@ let datas  s = {empty with datas  = s}
 let tdatas s = {empty with tdatas = s}
 *)
 let locals  s = {empty with locals  = s}
-(*
-let tlocals s = {empty with tlocals = s}
-*)
 let labels s = {empty with labels = s}
 
 let idx' x' = Set.singleton x'
@@ -273,7 +267,7 @@ let memory (m : memory) = memory_type m.it.mtype
 
 let tglobal (g : tglobal) = tglobal_type g.it.tgtype ++ const g.it.tginit
 let tfunc (f : tfunc) =
-  {(types (idx f.it.tftype) ++ block f.it.tbody) with tlocals = Set.empty}
+  {(types (idx f.it.tftype) ++ block f.it.tbody) with locals = Set.empty}
 let ttable (t : ttable) = ttable_type t.it.tttype ++ const t.it.ttinit
 let tmemory (m : tmemory) = tmemory_type m.it.tmtype
 

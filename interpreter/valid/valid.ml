@@ -31,9 +31,6 @@ type context =
   datas  : unit list;
   tdatas : unit list;
   locals  : local_type  list;
-(*
-  tlocals : tlocal_type list;
-*)
   results : val_type list;
   labels : result_type list;
   refs : Free.t;
@@ -45,9 +42,6 @@ let empty_context =
     elems = []; datas = []; locals = [];
     tfuncs = []; tglobals = []; ttables = []; tmemories = [];
     telems = []; tdatas = [];
-(*
-    tlocals = [];
-*)
     results = []; labels = [];
     refs = Free.empty
   }
@@ -71,7 +65,6 @@ let tglobal (c : context) x = lookup "tglobal" c.tglobals x
 (*
 let telem (c : context) x = lookup "telem segment" c.telems x
 let tdata (c : context) x = lookup "tdata segment" c.tdatas x
-let tlocal (c : context) x = lookup "tlocal" c.tlocals x
 *)
 let label (c : context) x = lookup "label" c.labels x
 
@@ -85,15 +78,6 @@ let init_local (c : context) x =
 
 let init_locals (c : context) xs =
   List.fold_left init_local c xs
-
-(*
-let init_tlocal (c : context) x =
-  let TLocalT (_init, t) = tlocal c x in
-  {c with tlocals = replace "tlocal" c.tlocals x (TLocalT (Set, t))}
-
-let init_tlocals (c : context) xs =
-  List.fold_left init_tlocal c xs
-*)
 
 let func_type (c : context) x =
   match expand_def_type (type_ c x) with
@@ -1017,14 +1001,6 @@ and check_block (c : context) (es : instr list) (it : instr_type) at =
     ("type mismatch: block requires " ^ string_of_result_type ts2 ^
      " but stack has " ^ string_of_result_type (snd s))
 
-and check_tblock (c : context) (es : instr list) (it : instr_type) at =
-  let InstrT (ts1, ts2, _xs) = it in
-  let s, xs' = check_seq c (stack ts1) es in
-  let s' = pop c (stack ts2) s at in
-  require (snd s' = []) at
-    ("type mismatch: block requires " ^ string_of_result_type ts2 ^
-     " but stack has " ^ string_of_result_type (snd s))
-
 
 (* Functions & Constants *)
 
@@ -1045,18 +1021,13 @@ let check_local (c : context) (loc : local) : local_type =
   let init = if defaultable loc.it.ltype then Set else Unset in
   LocalT (init, loc.it.ltype)
 
-let check_tlocal (c : context) (loc : tlocal) : tlocal_type =
-  check_val_type c loc.it.tltype loc.at;
-  let init = if defaultable loc.it.tltype then Set else Unset in
-  TLocalT (init, loc.it.tltype)
-
 let check_func (c : context) (f : func) : context =
   let {ftype; locals; body} = f.it in
   let _ft = func_type c ftype in
   {c with funcs = c.funcs @ [type_ c ftype]}
 
 let check_tfunc (c : context) (tf : tfunc) : context =
-  let {tftype; tlocals; tbody} = tf.it in
+  let {tftype; locals; tbody} = tf.it in
   let _ft = tfunc_type c tftype in
   {c with tfuncs = c.tfuncs @ [type_ c tftype]}
 
@@ -1073,21 +1044,16 @@ let check_func_body (c : context) (f : func) =
   in check_block c' body (InstrT ([], ts2, [])) f.at
 
 let check_tfunc_body (c : context) (f : tfunc) =
-  let {tftype; tlocals; tbody} = f.it in
+  let {tftype; locals; tbody} = f.it in
   let TFuncT (ts1, ts2) = tfunc_type c tftype in
-(*
-  let lts = List.map (check_tlocal c) tlocals in
-*)
-  let _ = List.map (check_tlocal c) tlocals in
+  let lts = List.map (check_local c) locals in
   let c' =
     { c with
-(*
-      tlocals = List.map (fun t -> TLocalT (Set, t)) ts1 @ lts;
-*)
+      locals = List.map (fun t -> LocalT (Set, t)) ts1 @ lts;
       results = ts2;
       labels = [ts2]
     }
-  in check_tblock c' tbody (InstrT ([], ts2, [])) f.at
+  in check_block c' tbody (InstrT ([], ts2, [])) f.at
 
 
 let is_const (c : context) (e : instr) =

@@ -83,7 +83,6 @@ type local_type = LocalT of init * val_type
 type ttable_type = TTableT of Int32.t limits * tref_type
 type tmemory_type = TMemoryT of Int32.t limits
 type tglobal_type = TGlobalT of mut * val_type
-type tlocal_type = TLocalT of init * val_type
 
 type extern_type =
   | ExternFuncT of def_type
@@ -632,10 +631,6 @@ let string_of_ttable_type = function
 
 let string_of_tglobal_type = function
   | TGlobalT (mut, t) -> string_of_mut (string_of_val_type t) mut
-
-let string_of_tlocal_type = function
-  | TLocalT (Set, t) -> string_of_val_type t
-  | TLocalT (Unset, t) -> "(unset " ^ string_of_val_type t ^ ")"
 
 let string_of_extern_type = function
   | ExternFuncT dt -> "func " ^ string_of_def_type dt

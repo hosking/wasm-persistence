@@ -246,12 +246,6 @@ and local' =
   ltype : val_type;
 }
 
-type tlocal = tlocal' Source.phrase
-and tlocal' =
-{
-  tltype : val_type;
-}
-
 type global = global' Source.phrase
 and global' =
 {
@@ -278,7 +272,7 @@ type tfunc = tfunc' Source.phrase
 and tfunc' =
 {
   tftype : idx;
-  tlocals : tlocal list;
+  locals : local list;
   tbody : instr list;
 }
 

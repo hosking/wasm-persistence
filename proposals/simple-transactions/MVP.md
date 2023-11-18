@@ -285,7 +285,7 @@ since transactional and non-transactional types are distinct.  We preferred
 not to require a further case analysis on types when executing these instructions.
 
 Certain instructions may be executed only within the body of a transactional
-block (`tblock`) or tranactional function (`tfunc`).  They are: instructions
+transactional function (`tfunc`).  They are: instructions
 that may add to the read or write set of a transaction, i.e., that access
 mutable data during a transaction, and `tfail` (which causes a transaction to
 fail).
@@ -313,7 +313,7 @@ not visible outside of their thread, it is useful to have transactional local
 variables for purpose of atomic state change / state rollback.
 
 A thread is *running a transaction* if the thread's execution is within a
-`tblock` or `tfunc`, and the transaction is also said to be *running*.  If two
+`tfunc`, and the transaction is also said to be *running*.  If two
 running transaction's read and write sets are such that the write set of one
 has a non-empty intersection with the read or write set of the other, that are
 said to *conflict*.  When two transactions conflict, at least one of them must
@@ -344,7 +344,7 @@ using failure of a hardware transactional memory transaction.
 
 An exception that allows a transaction to succeed may convey any legal values
 and from the standpoint of the transaction mechanism is no different from
-successfully exiting ` tblock` or returning from a `tfunc`.
+successfully returning from a `tfunc`.
 
 #### Equality
 
@@ -616,11 +616,10 @@ otherwise.
 
 #### Locals
 
-To locals are added `tlocal` variable definitions, analogous to `local`
-variables.  `tlocal.get`, `tlocal.set`, and `tlocal.tee` act similarly to the
-corresponding `local` instructions except that they behave transactionally.
-No read or write set changes are necessary, but `tlocal.set` and `tlocal.tee`
-will be rolled back in case of transaction failure.
+Since transactional function invocation succeed or fail as a whole, no notion
+of rolling back local variables is required.  Likewise, since locals are
+entirey private to a thread, they require no transactional concurrency
+control.  Thus there is no need of something like "transactional local variables".
 
 #### Tables
 
@@ -727,17 +726,16 @@ since they can be discriminated statically.
 A new transactional block instruction is added, as well as an instruction to
 caue a transaction to fail explicitly.
 
-* *instr* ::= ... | `tblock` *blocktype* *instr1\** `else` *instr2\** `end`
-  - Analogous to `block` this executes *instr1\** transactionally.  On
-    failure, if the `tblock` is not itself executed within a transaction, the
-    `else` instructions *instr2\** are executed after effects of the
-    transaction have been undone.  Thus they are not executed "in" the
-    transaction.
+* *instr* ::= ... | `tcall <tfuncidx> else` *instr\** `end` |
+  - Analogous to `call`, this calls a `tfunc`, in a new transaction if the
+    thread is not already running a transaction.  If this is a new transaction
+    and it fails, then the `else` instructions are executed, not within a
+    transaction and after the effects of the failing transaction have been undone.
   - The failure instructions are started with no values given on the stack,
-    but must produce a result that matches the *blocktype* result (or branch
-    to some outer control structure).
-  - Since it is easy to nest a call within a `tblock`, transactional forms of
-    function call are not provided.
+    but must produce a result that matches the *resulttype* of the `tfunc`.
+
+* *instr* ::= ... | `tcall_indirect <typeidx> <tableidx> else` *instr\** `end` |
+  - Transactional version of `call_indirect`, extending it as `tcall` extends `call`.
 
 * *instr* ::= ... | `tfail`
   - Causes the current transaction to fail.  The `i32` on the top of the stack
@@ -892,10 +890,9 @@ The opcode for heap types is encoded as an `s33`.
 | 0xfb44 | `tmemory.copyt` |  |
 | 0xfb45 | `memory.copyt` |  |
 | 0xfb46 | `tmemory.init` |  |
-| 0xfb50 | `tblock` |  |
-| 0xfb51 | `tfail`  |  |
-| 0xfb52 | `throw_fail      | .. |
-| 0xfb53 | `throw_fail_ref` | .. |
+| 0xfb50 | `tfail`  |  |
+| 0xfb51 | `throw_fail      | .. |
+| 0xfb52 | `throw_fail_ref` | .. |
 
 Flag byte encoding for `tbr_on_cast(_fail)?`:
 

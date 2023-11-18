@@ -16,7 +16,6 @@ type t =
   datas  : Set.t;
   tdatas : Set.t;
   locals  : Set.t;
-  tlocals : Set.t;
   labels : Set.t;
 }
 
