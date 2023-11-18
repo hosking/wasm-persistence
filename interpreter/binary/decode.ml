@@ -244,18 +244,18 @@ let ref_type s =
 let tref_type' s =
   let pos = pos s in
   match s7 s with
-  | -0x1e -> (Null, tperm s, TNoFuncHT)
-  | -0x1f -> (Null, tperm s, TNoExternHT)
-  | -0x20 -> (Null, tperm s, TNoneHT)
-  | -0x21 -> (Null, tperm s, TFuncHT)
-  | -0x22 -> (Null, tperm s, TExternHT)
-  | -0x23 -> (Null, tperm s, TAnyHT)
-  | -0x24 -> (Null, tperm s, TEqHT)
-  | -0x25 -> (Null, tperm s, TI31HT)
-  | -0x26 -> (Null, tperm s, TStructHT)
-  | -0x27 -> (Null, tperm s, TArrayHT)
-  | -0x28 -> let t = theap_type s in (NoNull, tperm s, t)
-  | -0x29 -> let t = theap_type s in (Null  , tperm s, t)
+  | -0x0d -> (Null, tperm s, TNoFuncHT)
+  | -0x0e -> (Null, tperm s, TNoExternHT)
+  | -0x0f -> (Null, tperm s, TNoneHT)
+  | -0x10 -> (Null, tperm s, TFuncHT)
+  | -0x11 -> (Null, tperm s, TExternHT)
+  | -0x12 -> (Null, tperm s, TAnyHT)
+  | -0x13 -> (Null, tperm s, TEqHT)
+  | -0x14 -> (Null, tperm s, TI31HT)
+  | -0x15 -> (Null, tperm s, TStructHT)
+  | -0x16 -> (Null, tperm s, TArrayHT)
+  | -0x1c -> let t = theap_type s in (NoNull, tperm s, t)
+  | -0x1d -> let t = theap_type s in (Null  , tperm s, t)
   | _ -> error s pos "malformed treference type"
 
 let tref_type s =
@@ -323,9 +323,9 @@ let tfunc_type s =
 
 let tstr_type' s =
   match s7 s with
-  | -0x23 -> DefTFuncT (tfunc_type s)
-  | -0x24 -> DefTStructT (tstruct_type s)
-  | -0x25 -> DefTArrayT (tarray_type s)
+  | -0x20 -> DefTFuncT (tfunc_type s)
+  | -0x21 -> DefTStructT (tstruct_type s)
+  | -0x22 -> DefTArrayT (tarray_type s)
   | _ -> error s (pos s - 1) "malformed tdefinition type"
 
 let tstr_type s =

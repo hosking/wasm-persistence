@@ -772,41 +772,45 @@ This extends the [encodings](https://github.com/WebAssembly/function-references/
 
 #### Transactional Reference Types
 
+These are prefixed by `-0x17`:
+
 | Opcode | Type                   | Parameters       | Note      |
 | ------ | ---------------------- | ---------------- | --------- |
-| -0x1e  | `tnullref`             |                  | shorthand |
-| -0x1f  | `tanyref`              |                  | shorthand |
-| -0x20  | `teqref`               |                  | shorthand |
-| -0x21  | `ti31ref`              |                  | shorthand |
-| -0x22  | `tstructref`           |                  | shorthand |
-| -0x23  | `tarrayref`            |                  | shorthand |
-| -0x24  | `(tref none ht)`       | `ht : theaptype` |           |
-| -0x25  | `(tref read ht)`       | `ht : theaptype` |           |
-| -0x26  | `(tref write ht)`      | `ht : theaptype` |           |
-| -0x27  | `(tref none null ht)`  | `ht : theaptype` |           |
-| -0x28  | `(tref read null ht)`  | `ht : theaptype` |           |
-| -0x29  | `(tref write null ht)` | `ht : theaptype` |           |
+| -0x0d  | `tnullref`             |                  | shorthand |
+| -0x0e  | `tanyref`              |                  | shorthand |
+| -0x0f  | `teqref`               |                  | shorthand |
+| -0x10  | `ti31ref`              |                  | shorthand |
+| -0x11  | `tstructref`           |                  | shorthand |
+| -0x12  | `tarrayref`            |                  | shorthand |
+| -0x13  | `(tref none ht)`       | `ht : theaptype` |           |
+| -0x14  | `(tref read ht)`       | `ht : theaptype` |           |
+| -0x15  | `(tref write ht)`      | `ht : theaptype` |           |
+| -0x16  | `(tref none null ht)`  | `ht : theaptype` |           |
+| -0x1c  | `(tref read null ht)`  | `ht : theaptype` |           |
+| -0x1d  | `(tref write null ht)` | `ht : theaptype` |           |
 
 #### Transactional Heap Types
 
-The opcode for heap types is encoded as an `s33`.
+The opcode for heap types is encoded as an `s33`, preceded by a prefix of `-0x17`:
 
 | Opcode | Type            | Parameters | Note |
 | ------ | --------------- | ---------- | ---- |
-| -0x17  | `tnone`         |            | |
-| -0x18  | `tany`          |            | |
-| -0x19  | `teq`           |            | |
-| -0x1a  | `ti31`          |            | |
-| -0x1b  | `tstruct`       |            | |
-| -0x1c  | `tarray`        |            | |
+| -0x0f  | `tnone`         |            | |
+| -0x12  | `tany`          |            | |
+| -0x13  | `teq`           |            | |
+| -0x14  | `ti31`          |            | |
+| -0x15  | `tstruct`       |            | |
+| -0x16  | `tarray`        |            | |
 
 #### Transactional Composite Types
 
+These are preceded by a `-0x17` prefix:
+
 | Opcode | Type             | Parameters | Note |
 | ------ | ---------------- | ---------- | ---- |
-| -0x23  | `tfunc t1* t2*`  | `t1* : vec(valtype)`, `t2* : vec(valtype)` | from Wasm 1.0 |
-| -0x24  | `tstruct ft*`    | `ft* : vec(fieldtype)` | |
-| -0x25  | `tarray ft`      | `ft : fieldtype`       | |
+| -0x20  | `tfunc t1* t2*`  | `t1* : vec(valtype)`, `t2* : vec(valtype)` | from Wasm 1.0 |
+| -0x21  | `tstruct ft*`    | `ft* : vec(fieldtype)` | |
+| -0x22  | `tarray ft`      | `ft : fieldtype`       | |
 
 #### Transactional Subtypes
 
@@ -835,64 +839,64 @@ The opcode for heap types is encoded as an `s33`.
 
 | Opcode | Type            | Parameters | Note |
 | ------ | --------------- | ---------- | ---- |
-| 0xd7   | `tref.null ht`   | `ht : heap_type` | from Wasm 2.0 |
-| 0xd8   | `tref.is_null`   |            | from Wasm 2.0 |
-| 0xd9   | `tref.func $f`   | `$f : funcidx` | from Wasm 2.0 |
-| 0xda   | `tref.eq`        |            |
-| 0xdb   | `tref.as_non_null` |          | from funcref proposal |
-| 0xdc   | `tbr_on_null $l` | `$l : u32` | from funcref proposal |
-| 0xdd   | `tbr_on_non_null $l` | `$l : u32` | from funcref proposal |
-| 0xfb00 | `tstruct.new $t` | `$t : typeidx` |
-| 0xfb01 | `tstruct.new_default $t` | `$t : typeidx` |
-| 0xfb02 | `tstruct.get $t i` | `$t : typeidx`, `i : fieldidx` |
-| 0xfb03 | `tstruct.get_s $t i` | `$t : typeidx`, `i : fieldidx` |
-| 0xfb04 | `tstruct.get_u $t i` | `$t : typeidx`, `i : fieldidx` |
-| 0xfb05 | `tstruct.set $t i` | `$t : typeidx`, `i : fieldidx` |
-| 0xfb06 | `tarray.new $t` | `$t : typeidx` |
-| 0xfb07 | `tarray.new_default $t` | `$t : typeidx` |
-| 0xfb08 | `tarray.new_fixed $t N` | `$t : typeidx`, `N : u32` |
-| 0xfb09 | `tarray.new_data $t $d` | `$t : typeidx`, `$d : dataidx` |
-| 0xfb0a | `tarray.new_elem $t $e` | `$t : typeidx`, `$e : elemidx` |
-| 0xfb0b | `tarray.get $t` | `$t : typeidx` |
-| 0xfb0c | `tarray.get_s $t` | `$t : typeidx` |
-| 0xfb0d | `tarray.get_u $t` | `$t : typeidx` |
-| 0xfb0e | `tarray.set $t` | `$t : typeidx` |
-| 0xfb0f | `tarray.len` |
-| 0xfb10 | `tarray.fill $t` | `$t : typeidx` |
-| 0xfb11 | `tarray.copy $t1 $t2` | `$t1 : typeidx`, `$t2 : typeidx` |
-| 0xfb12 | `tarray.init_data $t $d` | `$t : typeidx`, `$d : dataidx` |
-| 0xfb13 | `tarray.init_elem $t $e` | `$t : typeidx`, `$e : elemidx` |
-| 0xfb14 | `tref.test (tref ht)` | `ht : theaptype` |
-| 0xfb15 | `tref.test (tref null ht)` | `ht : theaptype` |
-| 0xfb16 | `tref.cast (tref ht)` | `ht : theaptype` |
-| 0xfb17 | `tref.cast (tref null ht)` | `ht : theaptype` |
-| 0xfb18 | `tbr_on_cast $l (tref null1? ht1) (tref null2? ht2)` | `flags : u8`, `$l : labelidx`, `ht1 : theaptype`, `ht2 : theaptype` |
-| 0xfb19 | `tbr_on_cast_fail $l (tref null1? ht1) (tref null2? ht2)` | `flags : u8`, `$l : labelidx`, `ht1 : theaptype`, `ht2 : theaptype` |
-| 0xfb1a | `tref.cast_read (tref none null ht)` | `ht : theaptype` |
-| 0xfb1a | `tref.cast_write (tref none null ht)` | `ht : theaptype` |
-| 0xfb1c | `tref.i31` |  |
-| 0xfb1d | `ti31.get_s` |  |
-| 0xfb1e | `ti31.get_u` |  |
-| 0xfb20 | `tarray.copyt $t1 $t2` |  |
-| 0xfb21 | `array.copyt $t1 $t2` |  |
-| 0xfb30 | `ttable.get (tref none null ht)` | `ht : theaptype` |
-| 0xfb31 | `ttable.set (tref none null ht)` | `ht : theaptype` |
-| 0xfb32 | `ttable.size (tref none null ht)` | `ht : theaptype` |
-| 0xfb33 | `ttable.grow (tref none null ht)` | `ht : theaptype` |
-| 0xfb34 | `ttable.fill (tref none null ht)` | `ht : theaptype` |
-| 0xfb35 | `ttable.copyt (tref none null ht)` | `ht : theaptype` |
-| 0xfb36 | `ttable.copy (tref none null ht)` | `ht : theaptype` |
-| 0xfb37 | `ttable.init (tref none null ht)` | `ht : theaptype` |
-| 0xfb40 | `tmemory.size` |  |
-| 0xfb41 | `tmemory.grow` |  |
-| 0xfb42 | `tmemory.fill` |  |
-| 0xfb43 | `tmemory.copy` |  |
-| 0xfb44 | `tmemory.copyt` |  |
-| 0xfb45 | `memory.copyt` |  |
-| 0xfb46 | `tmemory.init` |  |
-| 0xfb50 | `tfail`  |  |
-| 0xfb51 | `throw_fail      | .. |
-| 0xfb52 | `throw_fail_ref` | .. |
+| 0xfad0 | `tref.null ht`   | `ht : heap_type` | from Wasm 2.0 |
+| 0xfad1 | `tref.is_null`   |            | from Wasm 2.0 |
+| 0xfad2 | `tref.func $f`   | `$f : funcidx` | from Wasm 2.0 |
+| 0xfad3 | `tref.eq`        |            |
+| 0xfad4 | `tref.as_non_null` |          | from funcref proposal |
+| 0xfad5 | `tbr_on_null $l` | `$l : u32` | from funcref proposal |
+| 0xfad6 | `tbr_on_non_null $l` | `$l : u32` | from funcref proposal |
+| 0xfa00 | `tstruct.new $t` | `$t : typeidx` |
+| 0xfa01 | `tstruct.new_default $t` | `$t : typeidx` |
+| 0xfa02 | `tstruct.get $t i` | `$t : typeidx`, `i : fieldidx` |
+| 0xfa03 | `tstruct.get_s $t i` | `$t : typeidx`, `i : fieldidx` |
+| 0xfa04 | `tstruct.get_u $t i` | `$t : typeidx`, `i : fieldidx` |
+| 0xfa05 | `tstruct.set $t i` | `$t : typeidx`, `i : fieldidx` |
+| 0xfa06 | `tarray.new $t` | `$t : typeidx` |
+| 0xfa07 | `tarray.new_default $t` | `$t : typeidx` |
+| 0xfa08 | `tarray.new_fixed $t N` | `$t : typeidx`, `N : u32` |
+| 0xfa09 | `tarray.new_data $t $d` | `$t : typeidx`, `$d : dataidx` |
+| 0xfa0a | `tarray.new_elem $t $e` | `$t : typeidx`, `$e : elemidx` |
+| 0xfa0b | `tarray.get $t` | `$t : typeidx` |
+| 0xfa0c | `tarray.get_s $t` | `$t : typeidx` |
+| 0xfa0d | `tarray.get_u $t` | `$t : typeidx` |
+| 0xfa0e | `tarray.set $t` | `$t : typeidx` |
+| 0xfa0f | `tarray.len` |
+| 0xfa10 | `tarray.fill $t` | `$t : typeidx` |
+| 0xfa11 | `tarray.copy $t1 $t2` | `$t1 : typeidx`, `$t2 : typeidx` |
+| 0xfa12 | `tarray.init_data $t $d` | `$t : typeidx`, `$d : dataidx` |
+| 0xfa13 | `tarray.init_elem $t $e` | `$t : typeidx`, `$e : elemidx` |
+| 0xfa14 | `tref.test (tref ht)` | `ht : theaptype` |
+| 0xfa15 | `tref.test (tref null ht)` | `ht : theaptype` |
+| 0xfa16 | `tref.cast (tref ht)` | `ht : theaptype` |
+| 0xfa17 | `tref.cast (tref null ht)` | `ht : theaptype` |
+| 0xfa18 | `tbr_on_cast $l (tref null1? ht1) (tref null2? ht2)` | `flags : u8`, `$l : labelidx`, `ht1 : theaptype`, `ht2 : theaptype` |
+| 0xfa19 | `tbr_on_cast_fail $l (tref null1? ht1) (tref null2? ht2)` | `flags : u8`, `$l : labelidx`, `ht1 : theaptype`, `ht2 : theaptype` |
+| 0xfa1a | `tref.cast_read (tref none null ht)` | `ht : theaptype` |
+| 0xfa1a | `tref.cast_write (tref none null ht)` | `ht : theaptype` |
+| 0xfa1c | `tref.i31` |  |
+| 0xfa1d | `ti31.get_s` |  |
+| 0xfa1e | `ti31.get_u` |  |
+| 0xfa20 | `tarray.copyt $t1 $t2` |  |
+| 0xfa21 | `array.copyt $t1 $t2` |  |
+| 0xfa30 | `ttable.get (tref none null ht)` | `ht : theaptype` |
+| 0xfa31 | `ttable.set (tref none null ht)` | `ht : theaptype` |
+| 0xfa32 | `ttable.size (tref none null ht)` | `ht : theaptype` |
+| 0xfa33 | `ttable.grow (tref none null ht)` | `ht : theaptype` |
+| 0xfa34 | `ttable.fill (tref none null ht)` | `ht : theaptype` |
+| 0xfa35 | `ttable.copyt (tref none null ht)` | `ht : theaptype` |
+| 0xfa36 | `ttable.copy (tref none null ht)` | `ht : theaptype` |
+| 0xfa37 | `ttable.init (tref none null ht)` | `ht : theaptype` |
+| 0xfa40 | `tmemory.size` |  |
+| 0xfa41 | `tmemory.grow` |  |
+| 0xfa42 | `tmemory.fill` |  |
+| 0xfa43 | `tmemory.copy` |  |
+| 0xfa44 | `tmemory.copyt` |  |
+| 0xfa45 | `memory.copyt` |  |
+| 0xfa46 | `tmemory.init` |  |
+| 0xfa50 | `tfail`  |  |
+| 0xfa51 | `throw_fail      | .. |
+| 0xfa52 | `throw_fail_ref` | .. |
 
 Flag byte encoding for `tbr_on_cast(_fail)?`:
 
