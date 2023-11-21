@@ -211,6 +211,7 @@ let rec instr (e : instr) =
   | RefNull t -> heap_type t
   | TRefNull t -> theap_type t
   | RefFunc x -> funcs (idx x)
+  | TRefFunc x -> tfuncs (idx x)
   | RefI31 | I31Get _ -> empty
   | StructNew (x, _) | ArrayNew (x, _) | ArrayNewFixed (x, _) -> types (idx x)
   | ArrayNewElem (x, y) -> types (idx x) ++ elems (idx y)

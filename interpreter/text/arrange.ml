@@ -577,6 +577,7 @@ let rec instr e =
     | RefNull t -> "ref.null", [Atom (heap_type t)]
     | TRefNull t -> "tref.null", [Atom (theap_type t)]
     | RefFunc x -> "ref.func " ^ var x, []
+    | TRefFunc x -> "tref.func " ^ var x, []
     | RefIsNull -> "ref.is_null", []
     | RefAsNonNull -> "ref.as_non_null", []
     | RefTest t -> "ref.test", [Atom (ref_type t)]

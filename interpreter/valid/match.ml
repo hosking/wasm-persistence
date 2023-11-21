@@ -124,6 +124,7 @@ let rec match_heap_type c t1 t2 =
   | NoFuncHT, t -> match_heap_type c t FuncHT
   | NoExternHT, t -> match_heap_type c t ExternHT
   | IHT t', t -> match_idx_heap_type c t' (HT t)
+  | BotHT, t -> true
   | _, _ -> t1 = t2
 
 and match_theap_type c t1 t2 =
@@ -140,6 +141,7 @@ and match_theap_type c t1 t2 =
   | TNoFuncHT, t -> match_theap_type c t TFuncHT
   | TNoExternHT, t -> match_theap_type c t TExternHT
   | TIHT t', t -> match_idx_heap_type c t' (THT t)
+  | TBotHT, t -> true
   | _, _ -> t1 = t2
 
 and match_idx_heap_type c t1 t2 =

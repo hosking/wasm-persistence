@@ -132,7 +132,9 @@ struct
     | IHT i -> idx_heap_type i
     | BotHT -> assert false
 
-  let theap_type = function
+  let theap_type t =
+    s7 (-0x17);
+    match t with
     | TAnyHT -> s7 (-0x1c)
     | TEqHT -> s7 (-0x1d)
     | TI31HT -> s7 (-0x1e)
@@ -163,6 +165,27 @@ struct
     | (Null, NoExternHT) -> s7 (-0x0e)
     | (Null, t) -> s7 (-0x1d); heap_type t
     | (NoNull, t) -> s7 (-0x1c); heap_type t
+
+  let tperm = function
+    | TPermNone  -> s7 0
+    | TPermRead  -> s7 1
+    | TPermWrite -> s7 2
+
+  let tref_type t =
+    s7 (-0x17);
+    match t with
+    | (Null, p, TAnyHT) -> s7 (-0x12); tperm p
+    | (Null, p, TEqHT) -> s7 (-0x13); tperm p
+    | (Null, p, TI31HT) -> s7 (-0x14); tperm p
+    | (Null, p, TStructHT) -> s7 (-0x15); tperm p
+    | (Null, p, TArrayHT) -> s7 (-0x16); tperm p
+    | (Null, p, TNoneHT) -> s7 (-0x0f); tperm p
+    | (Null, p, TFuncHT) -> s7 (-0x10); tperm p
+    | (Null, p, TNoFuncHT) -> s7 (-0x0d); tperm p
+    | (Null, p, TExternHT) -> s7 (-0x11); tperm p
+    | (Null, p, TNoExternHT) -> s7 (-0x0e); tperm p
+    | (Null, p, t) -> s7 (-0x1d); theap_type t; tperm p
+    | (NoNull, p, t) -> s7 (-0x1c); theap_type t; tperm p
 
   let val_type = function
     | NumT t -> num_type t
@@ -216,11 +239,20 @@ struct
   let table_type = function
     | TableT (lim, t) -> ref_type t; limits u32 lim
 
+  let ttable_type = function
+    | TTableT (lim, t) -> tref_type t; limits u32 lim
+
   let memory_type = function
     | MemoryT lim -> limits u32 lim
 
+  let tmemory_type = function
+    | TMemoryT lim -> limits u32 lim
+
   let global_type = function
     | GlobalT (mut, t) -> val_type t; mutability mut
+
+  let tglobal_type = function
+    | TGlobalT (mut, t) -> val_type t; mutability mut
 
 
   (* Instructions *)
@@ -409,6 +441,7 @@ struct
     | RefCast (Null, t) -> op 0xfb; op 0x17; heap_type t
 
     | TRefNull t -> op 0xd7; theap_type t
+    | TRefFunc x -> op 0xd7; op 0xd2; var x
 
     | RefI31 -> op 0xfb; op 0x1c
     | I31Get SX -> op 0xfb; op 0x1d
@@ -908,12 +941,37 @@ struct
     section 2 (vec import) ims (ims <> [])
 
 
+  (* TImport section *)
+
+  let timport_desc d =
+    match d.it with
+    | TFuncImport x -> byte 0x00; var x
+    | TTableImport t -> byte 0x01; ttable_type t
+    | TMemoryImport t -> byte 0x02; tmemory_type t
+    | TGlobalImport t -> byte 0x03; tglobal_type t
+
+  let timport im =
+    let {module_name; titem_name; tidesc} = im.it in
+    name module_name; name titem_name; timport_desc tidesc
+
+  let timport_section ims =
+    section 13 (vec timport) ims (ims <> [])
+
+
   (* Function section *)
 
   let func f = var f.it.ftype
 
   let func_section fs =
     section 3 (vec func) fs (fs <> [])
+
+
+  (* TFunction section *)
+
+  let tfunc f = var f.it.tftype
+
+  let tfunc_section fs =
+    section 14 (vec tfunc) fs (fs <> [])
 
 
   (* Table section *)
@@ -929,6 +987,19 @@ struct
     section 4 (vec table) tabs (tabs <> [])
 
 
+  (* TTable section *)
+
+  let ttable tab =
+    let {tttype; ttinit} = tab.it in
+    match tttype, ttinit.it with
+    | TTableT (_, (_, _, ht1)), [{it = TRefNull ht2; _}] when ht1 = ht2 ->
+      ttable_type tttype
+    | _ -> op 0x40; op 0x00; ttable_type tttype; const ttinit
+
+  let ttable_section tabs =
+    section 15 (vec ttable) tabs (tabs <> [])
+
+
   (* Memory section *)
 
   let memory mem =
@@ -939,6 +1010,16 @@ struct
     section 5 (vec memory) mems (mems <> [])
 
 
+  (* TMemory section *)
+
+  let tmemory mem =
+    let {tmtype} = mem.it in
+    tmemory_type tmtype
+
+  let tmemory_section mems =
+    section 16 (vec tmemory) mems (mems <> [])
+
+
   (* Global section *)
 
   let global g =
@@ -947,6 +1028,16 @@ struct
 
   let global_section gs =
     section 6 (vec global) gs (gs <> [])
+
+
+  (* TGlobal section *)
+
+  let tglobal g =
+    let {tgtype; tginit} = g.it in
+    tglobal_type tgtype; const tginit
+
+  let tglobal_section gs =
+    section 17 (vec tglobal) gs (gs <> [])
 
 
   (* Export section *)
@@ -964,6 +1055,23 @@ struct
 
   let export_section exs =
     section 7 (vec export) exs (exs <> [])
+
+
+  (* TExport section *)
+
+  let texport_desc d =
+    match d.it with
+    | TFuncExport x -> byte 0; var x
+    | TTableExport x -> byte 1; var x
+    | TMemoryExport x -> byte 2; var x
+    | TGlobalExport x -> byte 3; var x
+
+  let texport ex =
+    let {name = n; tedesc} = ex.it in
+    name n; texport_desc tedesc
+
+  let texport_section exs =
+    section 18 (vec texport) exs (exs <> [])
 
 
   (* Start section *)
@@ -989,6 +1097,21 @@ struct
 
   let code_section fs =
     section 10 (vec code) fs (fs <> [])
+
+
+  (* TCode section *)
+
+  let tcode f =
+    let {locals = locs; tbody; _} = f.it in
+    let g = gap32 () in
+    let p = pos s in
+    locals locs;
+    list instr tbody;
+    end_ ();
+    patch_gap32 g (pos s - p)
+
+  let tcode_section fs =
+    section 20 (vec tcode) fs (fs <> [])
 
 
   (* Element section *)
@@ -1039,6 +1162,54 @@ struct
     section 9 (vec elem) elems (elems <> [])
 
 
+  (* TElement section *)
+
+  let is_telem_kind = function
+    | (NoNull, TPermNone, TFuncHT) -> true
+    | _ -> false
+
+  let telem_kind = function
+    | (NoNull, TPermNone, TFuncHT) -> byte 0x00
+    | _ -> assert false
+
+  let is_telem_index e =
+    match e.it with
+    | [{it = TRefFunc _; _}] -> true
+    | _ -> false
+
+  let telem_index e =
+    match e.it with
+    | [{it = TRefFunc x; _}] -> var x
+    | _ -> assert false
+
+  let telem seg =
+    let {tetype; teinit; temode} = seg.it in
+    if is_telem_kind tetype && List.for_all is_telem_index teinit then
+      match temode.it with
+      | Passive ->
+        u32 0x01l; telem_kind tetype; vec telem_index teinit
+      | Active {index; offset} when index.it = 0l && is_telem_kind tetype ->
+        u32 0x00l; const offset; vec telem_index teinit
+      | Active {index; offset} ->
+        u32 0x02l;
+        var index; const offset; telem_kind tetype; vec telem_index teinit
+      | Declarative ->
+        u32 0x03l; telem_kind tetype; vec telem_index teinit
+    else
+      match temode.it with
+      | Passive ->
+        u32 0x05l; tref_type tetype; vec const teinit
+      | Active {index; offset} when index.it = 0l && is_telem_kind tetype ->
+        u32 0x04l; const offset; vec const teinit
+      | Active {index; offset} ->
+        u32 0x06l; var index; const offset; tref_type tetype; vec const teinit
+      | Declarative ->
+        u32 0x07l; tref_type tetype; vec const teinit
+
+  let telem_section elems =
+    section 19 (vec telem) elems (elems <> [])
+
+
   (* Data section *)
 
   let data seg =
@@ -1057,10 +1228,34 @@ struct
     section 11 (vec data) datas (datas <> [])
 
 
+  (* TData section *)
+
+  let tdata seg =
+    let {tdinit; tdmode} = seg.it in
+    match tdmode.it with
+    | Passive ->
+      u32 0x01l; string tdinit
+    | Active {index; offset} when index.it = 0l ->
+      u32 0x00l; const offset; string tdinit
+    | Active {index; offset} ->
+      u32 0x02l; var index; const offset; string tdinit
+    | Declarative ->
+      error tdmode.at "illegal declarative tdata segment"
+
+  let tdata_section datas =
+    section 21 (vec tdata) datas (datas <> [])
+
+
   (* Data count section *)
 
   let data_count_section datas m =
     section 12 len (List.length datas) Free.((module_ m).datas <> Set.empty)
+
+
+  (* TData count section *)
+
+  let tdata_count_section datas m =
+    section 22 len (List.length datas) Free.((module_ m).tdatas <> Set.empty)
 
 
   (* Custom section *)
@@ -1080,16 +1275,26 @@ struct
     word32 version;
     type_section m.it.types;
     import_section m.it.imports;
+    timport_section m.it.timports;
     func_section m.it.funcs;
+    tfunc_section m.it.tfuncs;
     table_section m.it.tables;
+    ttable_section m.it.ttables;
     memory_section m.it.memories;
+    tmemory_section m.it.tmemories;
     global_section m.it.globals;
+    tglobal_section m.it.tglobals;
     export_section m.it.exports;
+    texport_section m.it.texports;
     start_section m.it.start;
     elem_section m.it.elems;
+    telem_section m.it.telems;
     data_count_section m.it.datas m;
+    tdata_count_section m.it.tdatas m;
     code_section m.it.funcs;
-    data_section m.it.datas
+    tcode_section m.it.tfuncs;
+    data_section m.it.datas;
+    tdata_section m.it.tdatas
 end
 
 

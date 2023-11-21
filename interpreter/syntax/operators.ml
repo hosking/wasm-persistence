@@ -16,6 +16,7 @@ let ref_null t = RefNull t
 let ref_func x = RefFunc x
 
 let tref_null t = TRefNull t
+let tref_func x = TRefFunc x
 
 let unreachable = Unreachable
 let nop = Nop

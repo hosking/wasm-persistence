@@ -110,6 +110,11 @@ let f32 s = F32.of_bits (word32 s)
 let f64 s = F64.of_bits (word64 s)
 let v128 s = V128.of_bits (get_string 16 s)
 
+let peek_s7 s =
+  let p = pos s in
+  let i = s7 s in
+  reset s p; i
+
 let len32 s =
   let pos = pos s in
   let n = u32 s in
@@ -334,10 +339,10 @@ let tstr_type s =
   | _ -> error s (pos s - 1) "malformed tdefinition type"
 
 let all_str_type s =
-  match s7 s with
-  | -0x20 | -0x21 | -0x22 -> ST  (str_type  s)
-  | -0x17                 -> TST (tstr_type s)
-  | _ -> error s (pos s - 1) "malformed all_str_type"
+  match peek_s7 s with
+    | -0x20 | -0x21 | -0x22 -> ST  (str_type  s)
+    | -0x17                 -> TST (tstr_type s)
+    | _ -> error s (pos s - 1) "malformed all_str_type"
 
 let sub_type s =
   match peek s with
@@ -1090,8 +1095,9 @@ let id s =
     | 17 -> `TGlobalSection
     | 18 -> `TExportSection
     | 19 -> `TElemSection
-    | 20 -> `TDataSection
-    | 21 -> `TDataCountSection
+    | 20 -> `TCodeSection
+    | 21 -> `TDataSection
+    | 22 -> `TDataCountSection
     | _ -> error s (pos s) "malformed section id"
     ) bo
 
@@ -1397,6 +1403,10 @@ let elem_section s =
 
 (* TElement section *)
 
+let telem_index s =
+  let x = at var s in
+  [tref_func x @@ x.at]
+
 let telem_kind s =
   match byte s with
   | 0x00 -> (NoNull, TPermNone, TFuncHT)
@@ -1406,22 +1416,22 @@ let telem s =
   match u32 s with
   | 0x00l ->
     let temode = at active_zero s in
-    let teinit = vec (at elem_index) s in
+    let teinit = vec (at telem_index) s in
     {tetype = (NoNull, TPermNone, TFuncHT); teinit; temode}
   | 0x01l ->
     let temode = at passive s in
     let tetype = telem_kind s in
-    let teinit = vec (at elem_index) s in
+    let teinit = vec (at telem_index) s in
     {tetype; teinit; temode}
   | 0x02l ->
     let temode = at active s in
     let tetype = telem_kind s in
-    let teinit = vec (at elem_index) s in
+    let teinit = vec (at telem_index) s in
     {tetype; teinit; temode}
   | 0x03l ->
     let temode = at declarative s in
     let tetype = telem_kind s in
-    let teinit = vec (at elem_index) s in
+    let teinit = vec (at telem_index) s in
     {tetype; teinit; temode}
   | 0x04l ->
     let temode = at active_zero s in

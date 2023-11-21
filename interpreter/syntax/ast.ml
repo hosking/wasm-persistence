@@ -235,6 +235,7 @@ and instr' =
   | VecReplace of vec_replaceop       (* replace lane in vector *)
 
   | TRefNull of theap_type            (* null reference *)
+  | TRefFunc of idx                   (* tfunction reference *)
 
 (* Locals, globals & Functions *)
 

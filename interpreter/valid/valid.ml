@@ -118,6 +118,8 @@ let refer category (s : Free.Set.t) x =
 
 let refer_func (c : context) x = refer "function" c.refs.Free.funcs x
 
+let refer_tfunc (c : context) x = refer "tfunction" c.refs.Free.tfuncs x
+
 
 (* Types *)
 
@@ -753,6 +755,11 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let dt = func c x in
     refer_func c x;
     [] --> [RefT (NoNull, IHT (DefHT dt))], []
+
+  | TRefFunc x ->
+    let dt = tfunc c x in
+    refer_tfunc c x;
+    [] --> [TRefT (NoNull, TPermNone, TIHT (DefHT dt))], []
 
   | RefIsNull ->
     let (_nul, ht) = peek_ref 0 s e.at in
