@@ -185,33 +185,43 @@ let vec_type s =
 
 let heap_type s =
   let pos = pos s in
-  match s7 s with
-  | -0x0d -> NoFuncHT
-  | -0x0e -> NoExternHT
-  | -0x0f -> NoneHT
-  | -0x10 -> FuncHT
-  | -0x11 -> ExternHT
-  | -0x12 -> AnyHT
-  | -0x13 -> EqHT
-  | -0x14 -> I31HT
-  | -0x15 -> StructHT
-  | -0x16 -> ArrayHT
-  | _ -> error s pos "malformed heap type"
+  either [
+    (fun s -> IHT (VarHT (var_type s33 s)));
+    (fun s ->
+      match s7 s with
+      | -0x0d -> NoFuncHT
+      | -0x0e -> NoExternHT
+      | -0x0f -> NoneHT
+      | -0x10 -> FuncHT
+      | -0x11 -> ExternHT
+      | -0x12 -> AnyHT
+      | -0x13 -> EqHT
+      | -0x14 -> I31HT
+      | -0x15 -> StructHT
+      | -0x16 -> ArrayHT
+      | _ -> error s pos "malformed heap type"
+    )
+  ] s
 
 let theap_type' s =
   let pos = pos s in
-  match s7 s with
-  | -0x0d -> TNoFuncHT
-  | -0x0e -> TNoExternHT
-  | -0x0f -> TNoneHT
-  | -0x10 -> TFuncHT
-  | -0x11 -> TExternHT
-  | -0x12 -> TAnyHT
-  | -0x13 -> TEqHT
-  | -0x14 -> TI31HT
-  | -0x15 -> TStructHT
-  | -0x16 -> TArrayHT
-  | _ -> error s pos "malformed theap type"
+  either [
+    (fun s -> TIHT (VarHT (var_type s33 s)));
+    (fun s ->
+      match s7 s with
+      | -0x0d -> TNoFuncHT
+      | -0x0e -> TNoExternHT
+      | -0x0f -> TNoneHT
+      | -0x10 -> TFuncHT
+      | -0x11 -> TExternHT
+      | -0x12 -> TAnyHT
+      | -0x13 -> TEqHT
+      | -0x14 -> TI31HT
+      | -0x15 -> TStructHT
+      | -0x16 -> TArrayHT
+      | _ -> error s pos "malformed theap type"
+    )
+  ] s
 
 let theap_type s =
   let pos = pos s in

@@ -87,9 +87,10 @@ let tref_type t =
 let heap_type  t = string_of_heap_type  t
 let theap_type t = string_of_theap_type t
 let all_heap_type = function
-  | HT  t -> heap_type  t
-  | THT t -> theap_type t
-  | _ -> "error"
+  | XHT iht -> string_of_idx_heap_type iht
+  | HT  t -> string_of_heap_type  t
+  | THT t -> string_of_theap_type t
+
 let val_type t = string_of_val_type t
 let storage_type t = string_of_storage_type t
 

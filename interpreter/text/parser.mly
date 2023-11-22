@@ -542,10 +542,10 @@ sub_type :
   | tstr_type { fun c x -> SubT (Final, [], TST ($1 c x)) }
   | LPAR SUB var_list str_type RPAR
     { fun c x -> SubT (NoFinal,
-        List.map (fun y -> HT (IHT (VarHT (StatX y.it)))) ($3 c type_), ST ($4 c x)) }
+        List.map (fun y -> XHT (VarHT (StatX y.it))) ($3 c type_), ST ($4 c x)) }
   | LPAR SUB FINAL var_list str_type RPAR
     { fun c x -> SubT (Final,
-        List.map (fun y -> HT (IHT (VarHT (StatX y.it)))) ($4 c type_), ST ($5 c x)) }
+        List.map (fun y -> XHT (VarHT (StatX y.it))) ($4 c type_), ST ($5 c x)) }
   | LPAR SUB var_list tstr_type RPAR
     { fun c x -> SubT (NoFinal,
         List.map (fun y -> THT (TIHT (VarHT (StatX y.it)))) ($3 c type_), TST ($4 c x)) }

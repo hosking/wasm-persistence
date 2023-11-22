@@ -273,7 +273,11 @@ let check_sub_type (c : context) (sut : sub_type) at =
 let check_sub_type_sub (c : context) (sut : sub_type) x at =
   let SubT (_fin, hts, st) = sut in
   List.iter (fun hti ->
-    let xi = match hti with HT (IHT (VarHT (StatX xi))) -> xi | _ -> assert false in
+    let xi = match hti with
+      | HT  (IHT  (VarHT (StatX xi))) -> xi
+      | THT (TIHT (VarHT (StatX xi))) -> xi
+      | XHT (VarHT (StatX xi)) -> xi
+      | _ -> assert false in
     let SubT (fini, _, sti) = unroll_def_type (type_ c (xi @@ at)) in
     require (xi < x) at ("forward use of type " ^ I32.to_string_u xi ^
       " in sub type definition");

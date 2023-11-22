@@ -150,6 +150,8 @@ struct
 
   let var_heap_type = function
     | XHT (VarHT x) -> var_type u32 x
+    | HT  (IHT  (VarHT x)) -> var_type s33 x
+    | THT (TIHT (VarHT x)) -> var_type s33 x
     | _ -> assert false
 
   let ref_type = function
