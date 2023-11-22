@@ -235,6 +235,9 @@ let type_of_result r =
   | RefResult (RefPat r) -> RefT (Value.type_of_ref r.it)
   | RefResult (RefTypePat t) -> RefT (NoNull, t)  (* assume closed *)
   | RefResult (NullPat) -> RefT (Null, ExternHT)
+  | TRefResult (TRefPat r) -> TRefT (Value.type_of_tref r.it)
+  | TRefResult (TRefTypePat (p, t)) -> TRefT (NoNull, p, t)  (* assume closed *)
+  | TRefResult (TNullPat) -> TRefT (Null, TPermNone, TExternHT)
 
 let string_of_num_pat (p : num_pat) =
   match p with
@@ -255,11 +258,18 @@ let string_of_ref_pat (p : ref_pat) =
   | RefTypePat t -> Types.string_of_heap_type t
   | NullPat -> "null"
 
+let string_of_tref_pat (p : tref_pat) =
+  match p with
+  | TRefPat r -> Value.string_of_tref r.it
+  | TRefTypePat (p, t) -> Types.string_of_theap_type t
+  | TNullPat -> "tnull"
+
 let string_of_result r =
   match r with
   | NumResult np -> string_of_num_pat np
   | VecResult vp -> string_of_vec_pat vp
-  | RefResult rp -> string_of_ref_pat rp
+  | RefResult  rp -> string_of_ref_pat  rp
+  | TRefResult rp -> string_of_tref_pat rp
 
 let string_of_results = function
   | [r] -> string_of_result r

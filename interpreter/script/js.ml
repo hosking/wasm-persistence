@@ -382,6 +382,29 @@ let assert_return ress ts at =
       | _ ->
         [ Br (0l @@ at) @@ at ]
       )
+    | TRefResult (TRefPat {it = NullTRef t; _}) ->
+      [ TRefIsNull @@ at;
+        Test (Value.I32 I32Op.Eqz) @@ at;
+        BrIf (0l @@ at) @@ at ]
+    | TRefResult (TRefPat {it = HostTRef (p, n); _}) ->
+      [ Const (Value.I32 n @@ at) @@ at;
+        Call (hostref_idx @@ at) @@ at;
+        Call (eq_ref_idx @@ at)  @@ at;
+        Test (Value.I32 I32Op.Eqz) @@ at;
+        BrIf (0l @@ at) @@ at ]
+    | TRefResult (TRefPat _) ->
+      assert false
+    | TRefResult (TRefTypePat (p, t)) ->
+      [ TRefTest (NoNull, p, t) @@ at;
+        Test (I32 I32Op.Eqz) @@ at;
+        BrIf (0l @@ at) @@ at ]
+    | TRefResult TNullPat ->
+      (match t with
+      | TRefT _ ->
+        [ BrOnNull (0l @@ at) @@ at ]
+      | _ ->
+        [ Br (0l @@ at) @@ at ]
+      )
   in [], List.flatten (List.rev_map test (List.combine ress ts))
 
 let i32 = NumT I32T
@@ -500,8 +523,9 @@ let of_tref r =
   let open Value in
   match r with
   | NullTRef _ -> "tnull"
+  | HostTRef (p,n) -> "hosttref(" ^ Types.string_of_perm p ^ Int32.to_string n ^ ")"
 (*
-  | HostRef n | Extern.ExternRef (HostRef n) -> "hostref(" ^ Int32.to_string n ^ ")"
+  | Extern.ExternRef (HostRef n) -> "hostref(" ^ Int32.to_string n ^ ")"
 *)
   | _ -> assert false
 
@@ -532,11 +556,17 @@ let of_ref_pat = function
   | RefTypePat t -> "\"ref." ^ string_of_heap_type t ^ "\""
   | NullPat -> "\"ref.null\""
 
+let of_tref_pat = function
+  | TRefPat r -> of_tref r.it
+  | TRefTypePat (p, t) -> "\"tref." ^ string_of_theap_type t ^ "\""
+  | TNullPat -> "\"tref.null\""
+
 let of_result res =
   match res.it with
   | NumResult np -> of_num_pat np
   | VecResult vp -> of_vec_pat vp
-  | RefResult rp -> of_ref_pat rp
+  | RefResult  rp -> of_ref_pat  rp
+  | TRefResult rp -> of_tref_pat rp
 
 let rec of_definition def =
   match def.it with

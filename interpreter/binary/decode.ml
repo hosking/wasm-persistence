@@ -703,6 +703,8 @@ let rec instr s =
   (* Transactional instructions: generally just add 0xfa as prefix *)
   | 0xfa as b ->
     (match u32 s with
+    | 0x14l -> tref_test (NoNull, TPermWrite, theap_type s)
+    | 0x15l -> tref_test (Null, TPermWrite, theap_type s)
     | 0xd0l -> tref_null (theap_type s)
     | n -> illegal2 s pos b n
     )

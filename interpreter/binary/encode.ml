@@ -435,10 +435,13 @@ struct
 
     | RefEq -> op 0xd3
 
-    | RefIsNull -> op 0xd1
+    | RefIsNull  -> op 0xd1
+    | TRefIsNull -> op 0xfa; op 0xd1
     | RefAsNonNull -> op 0xd4
-    | RefTest (NoNull, t) -> op 0xfb; op 0x14; heap_type t
-    | RefTest (Null, t) -> op 0xfb; op 0x15; heap_type t
+    | RefTest  (NoNull, t) -> op 0xfb; op 0x14; heap_type t
+    | RefTest  (Null, t) -> op 0xfb; op 0x15; heap_type t
+    | TRefTest (NoNull, _, t) -> op 0xfa; op 0xfb; op 0x14; theap_type t
+    | TRefTest (Null, _, t) -> op 0xfa; op 0xfb; op 0x15; theap_type t
     | RefCast (NoNull, t) -> op 0xfb; op 0x16; heap_type t
     | RefCast (Null, t) -> op 0xfb; op 0x17; heap_type t
 

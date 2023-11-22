@@ -591,6 +591,12 @@ let rec step (c : config) : config =
       | RefIsNull, Ref _ :: vs' ->
         value_of_bool false :: vs', []
 
+      | TRefIsNull, TRef (NullTRef _) :: vs' ->
+        value_of_bool true :: vs', []
+
+      | TRefIsNull, TRef _ :: vs' ->
+        value_of_bool false :: vs', []
+
       | RefAsNonNull, Ref (NullRef _) :: vs' ->
         vs', [Trapping "null reference" @@ e.at]
 
@@ -600,6 +606,10 @@ let rec step (c : config) : config =
       | RefTest rt, Ref r :: vs' ->
         let rt' = subst_ref_type (subst_of c.frame.inst) rt in
         value_of_bool (Match.match_ref_type [] (type_of_ref r) rt') :: vs', []
+
+      | TRefTest rt, TRef r :: vs' ->
+        let rt' = subst_tref_type (subst_of c.frame.inst) rt in
+        value_of_bool (Match.match_tref_type [] (type_of_tref r) rt') :: vs', []
 
       | RefCast rt, Ref r :: vs' ->
         let rt' = subst_ref_type (subst_of c.frame.inst) rt in

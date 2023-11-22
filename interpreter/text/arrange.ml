@@ -72,7 +72,6 @@ let ref_type t =
   | (Null, ArrayHT) -> "arrayref"
   | (Null, FuncHT) -> "funcref"
   | t -> string_of_ref_type t
-(*
 let tref_type t =
   match t with
   | (Null, _, TAnyHT) -> "tanyref"
@@ -82,7 +81,6 @@ let tref_type t =
   | (Null, _, TArrayHT) -> "tarrayref"
   | (Null, _, TFuncHT) -> "tfuncref"
   | t -> string_of_tref_type t
-*)
 
 let heap_type  t = string_of_heap_type  t
 let theap_type t = string_of_theap_type t
@@ -151,6 +149,9 @@ let limits nat {min; max} =
   String.concat " " (nat min :: opt nat max)
 
 let global_type (GlobalT (mut, t)) =
+  mutability (atom string_of_val_type t) mut
+
+let tglobal_type (TGlobalT (mut, t)) =
   mutability (atom string_of_val_type t) mut
 
 let pack_size = function
@@ -580,8 +581,10 @@ let rec instr e =
     | RefFunc x -> "ref.func " ^ var x, []
     | TRefFunc x -> "tref.func " ^ var x, []
     | RefIsNull -> "ref.is_null", []
+    | TRefIsNull -> "tref.is_null", []
     | RefAsNonNull -> "ref.as_non_null", []
-    | RefTest t -> "ref.test", [Atom (ref_type t)]
+    | RefTest  t -> "ref.test" , [Atom (ref_type  t)]
+    | TRefTest t -> "tref.test", [Atom (tref_type t)]
     | RefCast t -> "ref.cast", [Atom (ref_type t)]
     | RefEq -> "ref.eq", []
     | RefI31 -> "ref.i31", []
@@ -648,6 +651,25 @@ let func f =
   func_with_name "" f
 
 
+(* TFunctions *)
+
+let tfunc_with_name name f =
+  let {tftype; locals; tbody} = f.it in
+  Node ("tfunc" ^ name,
+    [Node ("type " ^ var tftype, [])] @
+    decls "local" (List.map (fun loc -> loc.it.ltype) locals) @
+    list instr tbody
+  )
+
+let tfunc_with_index off i f =
+  tfunc_with_name (" $" ^ nat (off + i)) f
+
+(*
+let tfunc f =
+  tfunc_with_name "" f
+*)
+
+
 (* Tables & memories *)
 
 let table off i tab =
@@ -701,6 +723,51 @@ let data i seg =
   Node ("data $" ^ nat i, segment_mode "memory" dmode @ break_bytes dinit)
 
 
+(* TTables & TMemories *)
+
+let ttable off i tab =
+  let {tttype = TTableT (lim, t); ttinit} = tab.it in
+  Node ("ttable $" ^ nat (off + i) ^ " " ^ limits nat32 lim,
+    atom tref_type t :: list instr ttinit.it
+  )
+
+let tmemory off i mem =
+  let {tmtype = TMemoryT lim} = mem.it in
+  Node ("tmemory $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
+
+let is_telem_kind = function
+  | (NoNull, TPermNone, TFuncHT) -> true
+  | _ -> false
+
+let telem_kind = function
+  | (NoNull, TPermNone, TFuncHT) -> "tfunc"
+  | _ -> assert false
+
+let is_telem_index e =
+  match e.it with
+  | [{it = TRefFunc _; _}] -> true
+  | _ -> false
+
+let telem_index e =
+  match e.it with
+  | [{it = TRefFunc x; _}] -> atom var x
+  | _ -> assert false
+
+let telem i seg =
+  let {tetype; teinit; temode} = seg.it in
+  Node ("telem $" ^ nat i,
+    segment_mode "ttable" temode @
+    if is_telem_kind tetype && List.for_all is_telem_index teinit then
+      atom telem_kind tetype :: list telem_index teinit
+    else
+      atom tref_type tetype :: list (const "titem") teinit
+  )
+
+let tdata i seg =
+  let {tdinit; tdmode} = seg.it in
+  Node ("tdata $" ^ nat i, segment_mode "tmemory" tdmode @ break_bytes tdinit)
+
+
 (* Modules *)
 
 let type_ (ns, i) ty =
@@ -727,6 +794,23 @@ let import fx tx mx gx im =
     [atom name module_name; atom name item_name; import_desc fx tx mx gx idesc]
   )
 
+let timport_desc fx tx mx gx d =
+  match d.it with
+  | TFuncImport x ->
+    incr fx; Node ("tfunc $" ^ nat (!fx - 1), [Node ("type", [atom var x])])
+  | TTableImport t ->
+    incr tx; ttable 0 (!tx - 1) ({tttype = t; ttinit = [] @@ d.at} @@ d.at)
+  | TMemoryImport t ->
+    incr mx; tmemory 0 (!mx - 1) ({tmtype = t} @@ d.at)
+  | TGlobalImport t ->
+    incr gx; Node ("tglobal $" ^ nat (!gx - 1), [tglobal_type t])
+
+let timport fx tx mx gx im =
+  let {module_name; titem_name; tidesc} = im.it in
+  Node ("timport",
+    [atom name module_name; atom name titem_name; timport_desc fx tx mx gx tidesc]
+  )
+
 let export_desc d =
   match d.it with
   | FuncExport x -> Node ("func", [atom var x])
@@ -738,9 +822,24 @@ let export ex =
   let {name = n; edesc} = ex.it in
   Node ("export", [atom name n; export_desc edesc])
 
+let texport_desc d =
+  match d.it with
+  | TFuncExport x -> Node ("tfunc", [atom var x])
+  | TTableExport x -> Node ("ttable", [atom var x])
+  | TMemoryExport x -> Node ("tmemory", [atom var x])
+  | TGlobalExport x -> Node ("tglobal", [atom var x])
+
+let texport ex =
+  let {name = n; tedesc} = ex.it in
+  Node ("texport", [atom name n; texport_desc tedesc])
+
 let global off i g =
   let {gtype; ginit} = g.it in
   Node ("global $" ^ nat (off + i), global_type gtype :: list instr ginit.it)
+
+let tglobal off i g =
+  let {tgtype; tginit} = g.it in
+  Node ("tglobal $" ^ nat (off + i), tglobal_type tgtype :: list instr tginit.it)
 
 let start s =
   Node ("start " ^ var s.it.sfunc, [])
@@ -757,18 +856,27 @@ let module_with_var_opt x_opt m =
   let tx = ref 0 in
   let mx = ref 0 in
   let gx = ref 0 in
-  let imports = list (import fx tx mx gx) m.it.imports in
+  let imports  = list (import  fx tx mx gx) m.it.imports  in
+  let timports = list (timport fx tx mx gx) m.it.timports in
   Node ("module" ^ var_opt x_opt,
     List.rev (fst (List.fold_left type_ ([], 0) m.it.types)) @
     imports @
-    listi (table !tx) m.it.tables @
-    listi (memory !mx) m.it.memories @
-    listi (global !gx) m.it.globals @
-    listi (func_with_index !fx) m.it.funcs @
-    list export m.it.exports @
+    timports @
+    listi (table  !tx) m.it.tables  @
+    listi (ttable !tx) m.it.ttables @
+    listi (memory  !mx) m.it.memories  @
+    listi (tmemory !mx) m.it.tmemories @
+    listi (global  !gx) m.it.globals  @
+    listi (tglobal !gx) m.it.tglobals @
+    listi (func_with_index  !fx) m.it.funcs  @
+    listi (tfunc_with_index !fx) m.it.tfuncs @
+    list export  m.it.exports  @
+    list texport m.it.texports @
     opt start m.it.start @
-    listi elem m.it.elems @
-    listi data m.it.datas
+    listi elem  m.it.elems  @
+    listi telem m.it.telems @
+    listi data  m.it.datas  @
+    listi tdata m.it.tdatas
   )
 
 let binary_module_with_var_opt x_opt bs =
@@ -873,11 +981,17 @@ let ref_pat = function
   | RefTypePat t -> Node ("ref." ^ heap_type t, [])
   | NullPat -> Node ("ref.null", [])
 
+let tref_pat = function
+  | TRefPat r -> tref_ r.it
+  | TRefTypePat (p, t) -> Node ("tref." ^ theap_type t, [])
+  | TNullPat -> Node ("tref.null", [])
+
 let result mode res =
   match res.it with
   | NumResult np -> num_pat mode np
   | VecResult vp -> vec_pat mode vp
-  | RefResult rp -> ref_pat rp
+  | RefResult  rp -> ref_pat  rp
+  | TRefResult rp -> tref_pat rp
 
 let assertion mode ass =
   match ass.it with

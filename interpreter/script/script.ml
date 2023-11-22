@@ -1,8 +1,10 @@
 type var = string Source.phrase
 
 type Value.ref_ += HostRef of int32
+type Value.tref_ += HostTRef of Types.tperm * int32
 type num = Value.num Source.phrase
-type ref_ = Value.ref_ Source.phrase
+type ref_ = Value.ref_  Source.phrase
+type tref_ = Value.tref_  Source.phrase
 type literal = Value.t Source.phrase
 
 type definition = definition' Source.phrase
@@ -32,11 +34,17 @@ type ref_pat =
   | RefTypePat of Types.heap_type
   | NullPat
 
+type tref_pat =
+  | TRefPat of tref_
+  | TRefTypePat of Types.tperm * Types.theap_type
+  | TNullPat
+
 type result = result' Source.phrase
 and result' =
   | NumResult of num_pat
   | VecResult of vec_pat
-  | RefResult of ref_pat
+  | RefResult  of ref_pat
+  | TRefResult of tref_pat
 
 type assertion = assertion' Source.phrase
 and assertion' =

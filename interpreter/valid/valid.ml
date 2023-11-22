@@ -358,6 +358,15 @@ let peek_ref i (ell, ts) at : ref_type =
       ("type mismatch: instruction requires reference type" ^
        " but stack has " ^ string_of_val_type t)
 
+let peek_tref i (ell, ts) at : tref_type =
+  match peek i (ell, ts) with
+  | TRefT rt -> rt
+  | BotT -> (NoNull, TPermNone, TBotHT)
+  | t ->
+    error at
+      ("type mismatch: instruction requires treference type" ^
+       " but stack has " ^ string_of_val_type t)
+
 
 (* Type Synthesis *)
 
@@ -769,6 +778,10 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let (_nul, ht) = peek_ref 0 s e.at in
     [RefT (Null, ht)] --> [NumT I32T], []
 
+  | TRefIsNull ->
+    let (_nul, p, ht) = peek_tref 0 s e.at in
+    [TRefT (Null, p, ht)] --> [NumT I32T], []
+
   | RefAsNonNull ->
     let (_nul, ht) = peek_ref 0 s e.at in
     [RefT (Null, ht)] --> [RefT (NoNull, ht)], []
@@ -777,6 +790,11 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let (_nul, ht) = rt in
     check_ref_type c rt e.at;
     [RefT (Null, top_of_heap_type c.types ht)] --> [NumT I32T], []
+
+  | TRefTest rt ->
+    let (_nul, p, ht) = rt in
+    check_tref_type c rt e.at;
+    [TRefT (Null, p, top_of_theap_type c.types ht)] --> [NumT I32T], []
 
   | RefCast rt ->
     let (nul, ht) = rt in

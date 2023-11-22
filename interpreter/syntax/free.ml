@@ -206,7 +206,9 @@ let rec instr (e : instr) =
   | Unreachable | Nop | Drop -> empty
   | Select tso -> list val_type (Lib.Option.get tso [])
   | RefIsNull | RefAsNonNull -> empty
+  | TRefIsNull -> empty
   | RefTest t | RefCast t -> ref_type t
+  | TRefTest t -> tref_type t
   | RefEq -> empty
   | RefNull t -> heap_type t
   | TRefNull t -> theap_type t
