@@ -100,10 +100,12 @@ let lookup category list x =
 let type_ (inst : module_inst) x = lookup "type" inst.types x
 let func (inst : module_inst) x = lookup "function" inst.funcs x
 let table (inst : module_inst) x = lookup "table" inst.tables x
-let memory (inst : module_inst) x = lookup "memory" inst.memories x
+let memory  (inst : module_inst) x = lookup "memory"  inst.memories  x
+let tmemory (inst : module_inst) x = lookup "tmemory" inst.tmemories x
 let global (inst : module_inst) x = lookup "global" inst.globals x
 let elem (inst : module_inst) x = lookup "element segment" inst.elems x
-let data (inst : module_inst) x = lookup "data segment" inst.datas x
+let data  (inst : module_inst) x = lookup "data segment"  inst.datas  x
+let tdata (inst : module_inst) x = lookup "tdata segment" inst.tdatas x
 let local (frame : frame) x = lookup "local" frame.locals x
 
 let all_str_type (inst : module_inst) x = expand_def_type (type_ inst x)
@@ -157,9 +159,17 @@ let mem_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
     (Memory.bound (memory frame.inst x))
 
+let tmem_oob frame x i n =
+  I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
+    (Memory.tbound (tmemory frame.inst x))
+
 let data_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
     (Data.size (data frame.inst x))
+
+let tdata_oob frame x i n =
+  I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
+    (Data.size (tdata frame.inst x))
 
 let table_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
@@ -495,11 +505,23 @@ let rec step (c : config) : config =
         let mem = memory c.frame.inst (0l @@ e.at) in
         Num (I32 (Memory.size mem)) :: vs, []
 
+      | TMemorySize, vs ->
+        let mem = tmemory c.frame.inst (0l @@ e.at) in
+        Num (I32 (Memory.tsize mem)) :: vs, []
+
       | MemoryGrow, Num (I32 delta) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
         let old_size = Memory.size mem in
         let result =
           try Memory.grow mem delta; old_size
+          with Memory.SizeOverflow | Memory.SizeLimit | Memory.OutOfMemory -> -1l
+        in Num (I32 result) :: vs', []
+
+      | TMemoryGrow, Num (I32 delta) :: vs' ->
+        let mem = tmemory c.frame.inst (0l @@ e.at) in
+        let old_size = Memory.tsize mem in
+        let result =
+          try Memory.tgrow mem delta; old_size
           with Memory.SizeOverflow | Memory.SizeLimit | Memory.OutOfMemory -> -1l
         in Num (I32 result) :: vs', []
 
@@ -571,6 +593,26 @@ let rec step (c : config) : config =
             Plain (Const (I32 (I32.add s 1l) @@ e.at));
             Plain (Const (I32 (I32.sub n 1l) @@ e.at));
             Plain (MemoryInit x);
+          ]
+
+      | TMemoryInit x, Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
+        if tmem_oob c.frame (0l @@ e.at) d n || tdata_oob c.frame x s n then
+          vs', [Trapping (memory_error e.at Memory.Bounds) @@ e.at]
+        else if n = 0l then
+          vs', []
+        else
+          let seg = tdata c.frame.inst x in
+          let a = I64_convert.extend_i32_u s in
+          let b = Data.load_byte seg a in
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            Plain (Const (I32 d @@ e.at));
+            Plain (Const (I32 (I32.of_int_u (Char.code b)) @@ e.at));
+            Plain (Store
+              {ty = Types.I32T; align = 0; offset = 0l; pack = Some Pack8});
+            Plain (Const (I32 (I32.add d 1l) @@ e.at));
+            Plain (Const (I32 (I32.add s 1l) @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TMemoryInit x);
           ]
 
       | DataDrop x, vs ->
@@ -1147,6 +1189,12 @@ let init_memory (inst : module_inst) (mem : memory) : module_inst =
   let mem = Memory.alloc mt in
   {inst with memories = inst.memories @ [mem]}
 
+let init_tmemory (inst : module_inst) (mem : tmemory) : module_inst =
+  let {tmtype} = mem.it in
+  let mt = subst_tmemory_type (subst_of inst) tmtype in
+  let mem = Memory.talloc mt in
+  {inst with tmemories = inst.tmemories @ [mem]}
+
 let init_elem (inst : module_inst) (seg : elem_segment) : module_inst =
   let {etype; einit; _} = seg.it in
   let elem = Elem.alloc (List.map (fun c -> as_ref (eval_const inst c)) einit) in
@@ -1156,6 +1204,11 @@ let init_data (inst : module_inst) (seg : data_segment) : module_inst =
   let {dinit; _} = seg.it in
   let data = Data.alloc dinit in
   {inst with datas = inst.datas @ [data]}
+
+let init_tdata (inst : module_inst) (seg : tdata_segment) : module_inst =
+  let {tdinit; _} = seg.it in
+  let data = Data.alloc tdinit in
+  {inst with tdatas = inst.tdatas @ [data]}
 
 let init_export (inst : module_inst) (ex : export) : module_inst =
   let {name; edesc} = ex.it in
@@ -1205,6 +1258,21 @@ let run_data i data =
     ]
   | Declarative -> assert false
 
+let run_tdata i data =
+  let at = data.it.tdmode.at in
+  let x = i @@ at in
+  match data.it.tdmode.it with
+  | Passive -> []
+  | Active {index; offset} ->
+    assert (index.it = 0l);
+    offset.it @ [
+      Const (I32 0l @@ at) @@ at;
+      Const (I32 (Int32.of_int (String.length data.it.tdinit)) @@ at) @@ at;
+      TMemoryInit x @@ at;
+      DataDrop x @@ at
+    ]
+  | Declarative -> assert false
+
 let run_start start =
   [Call start.it.sfunc @@ start.at]
 
@@ -1226,13 +1294,16 @@ let init (m : module_) (exts : extern list) : module_inst =
     |> init_list init_global m.it.globals
     |> init_list init_table m.it.tables
     |> init_list init_memory m.it.memories
+    |> init_list init_tmemory m.it.tmemories
     |> init_list init_elem m.it.elems
     |> init_list init_data m.it.datas
+    |> init_list init_tdata m.it.tdatas
     |> init_list init_export m.it.exports
   in
   List.iter (init_func_inst inst) inst.funcs;
   let es_elem = List.concat (Lib.List32.mapi run_elem m.it.elems) in
   let es_data = List.concat (Lib.List32.mapi run_data m.it.datas) in
+  let es_tdata = List.concat (Lib.List32.mapi run_tdata m.it.tdatas) in
   let es_start = Lib.Option.get (Lib.Option.map run_start m.it.start) [] in
-  ignore (eval (config inst [] (List.map plain (es_elem @ es_data @ es_start))));
+  ignore (eval (config inst [] (List.map plain (es_elem @ es_data @ es_tdata @ es_start))));
   inst

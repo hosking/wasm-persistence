@@ -56,7 +56,8 @@ let table (c : context) x = lookup "table" c.tables x
 let memory (c : context) x = lookup "memory" c.memories x
 let global (c : context) x = lookup "global" c.globals x
 let elem (c : context) x = lookup "elem segment" c.elems x
-let data (c : context) x = lookup "data segment" c.datas x
+let data  (c : context) x = lookup "data segment"  c.datas  x
+let tdata (c : context) x = lookup "tdata segment" c.tdatas x
 let local (c : context) x = lookup "local" c.locals x
 let tfunc (c : context) x = lookup "tfunction" c.tfuncs x
 let ttable (c : context) x = lookup "ttable" c.ttables x
@@ -735,8 +736,16 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let _mt = memory c (0l @@ e.at) in
     [] --> [NumT I32T], []
 
+  | TMemorySize ->
+    let _mt = tmemory c (0l @@ e.at) in
+    [] --> [NumT I32T], []
+
   | MemoryGrow ->
     let _mt = memory c (0l @@ e.at) in
+    [NumT I32T] --> [NumT I32T], []
+
+  | TMemoryGrow ->
+    let _mt = tmemory c (0l @@ e.at) in
     [NumT I32T] --> [NumT I32T], []
 
   | MemoryFill ->
@@ -750,6 +759,11 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | MemoryInit x ->
     let _mt = memory c (0l @@ e.at) in
     let () = data c x in
+    [NumT I32T; NumT I32T; NumT I32T] --> [], []
+
+  | TMemoryInit x ->
+    let _mt = tmemory c (0l @@ e.at) in
+    let () = tdata c x in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | DataDrop x ->

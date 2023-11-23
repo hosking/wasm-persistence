@@ -335,7 +335,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET GLOBAL_SET
 %token TABLE_GET TABLE_SET
 %token TABLE_SIZE TABLE_GROW TABLE_FILL TABLE_COPY TABLE_INIT ELEM_DROP
-%token MEMORY_SIZE MEMORY_GROW MEMORY_FILL MEMORY_COPY MEMORY_INIT DATA_DROP
+%token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL MEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP
 %token<int option -> Memory.offset -> Ast.instr'> LOAD STORE
 %token<string> OFFSET_EQ_NAT ALIGN_EQ_NAT
 %token<string Source.phrase -> Ast.instr' * Value.num> CONST
@@ -692,10 +692,12 @@ plain_instr :
   | VEC_STORE_LANE offset_opt align_opt NAT
     { let at = at () in fun c -> $1 $3 $2 (vec_lane_index $4 at) }
   | MEMORY_SIZE { fun c -> memory_size }
-  | MEMORY_GROW { fun c -> memory_grow }
+  | MEMORY_GROW  { fun c -> memory_grow  }
+  | TMEMORY_GROW { fun c -> tmemory_grow }
   | MEMORY_FILL { fun c -> memory_fill }
   | MEMORY_COPY { fun c -> memory_copy }
-  | MEMORY_INIT var { fun c -> memory_init ($2 c data) }
+  | MEMORY_INIT  var { fun c -> memory_init  ($2 c data) }
+  | TMEMORY_INIT var { fun c -> tmemory_init ($2 c data) }
   | DATA_DROP var { fun c -> data_drop ($2 c data) }
   | REF_NULL heap_type { fun c -> ref_null ($2 c) }
   | TREF_NULL theap_type { fun c -> tref_null ($2 c) }

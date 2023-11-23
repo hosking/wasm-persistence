@@ -3,6 +3,9 @@ open Types
 type memory
 type t = memory
 
+type tmemory
+type tt = tmemory
+
 type size = int32  (* number of pages *)
 type address = int64
 type offset = int32
@@ -16,11 +19,16 @@ exception OutOfMemory
 
 val page_size : int64
 
-val alloc : memory_type -> memory (* raises Type, SizeOverflow, OutOfMemory *)
-val type_of : memory -> memory_type
-val size : memory -> size
-val bound : memory -> address
-val grow : memory -> size -> unit
+val alloc  : memory_type  -> memory  (* raises Type, SizeOverflow, OutOfMemory *)
+val talloc : tmemory_type -> tmemory (* raises Type, SizeOverflow, OutOfMemory *)
+val type_of  : memory  -> memory_type
+val ttype_of : tmemory -> tmemory_type
+val size  : memory  -> size
+val tsize : tmemory -> size
+val bound  : memory  -> address
+val tbound : tmemory -> address
+val grow  : memory  -> size -> unit
+val tgrow : tmemory -> size -> unit
   (* raises SizeLimit, SizeOverflow, OutOfMemory *)
 
 val load_byte : memory -> address -> int (* raises Bounds *)

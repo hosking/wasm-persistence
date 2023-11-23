@@ -5,20 +5,24 @@ type module_inst =
   types : type_inst list;
   funcs : func_inst list;
   tables : table_inst list;
-  memories : memory_inst list;
+  memories  : memory_inst  list;
+  tmemories : tmemory_inst list;
   globals : global_inst list;
   elems : elem_inst list;
-  datas : data_inst list;
+  datas  : data_inst  list;
+  tdatas : tdata_inst list;
   exports : export_inst list;
 }
 
 and type_inst = def_type
 and func_inst = module_inst Lib.Promise.t Func.t
 and table_inst = Table.t
-and memory_inst = Memory.t
+and memory_inst  = Memory.t
+and tmemory_inst = Memory.tt
 and global_inst = Global.t
 and elem_inst = Elem.t
-and data_inst = Data.t
+and data_inst  = Data.t
+and tdata_inst = Data.t
 and export_inst = Ast.name * extern
 
 and extern =
@@ -71,7 +75,10 @@ let global_inst_of_extern = function ExternGlobal f -> f | _ -> failwith "global
 
 let empty_module_inst =
   { types = []; funcs = []; tables = []; memories = []; globals = [];
-    elems = []; datas = []; exports = [] }
+    elems = []; datas = []; exports = [];
+    tmemories = [];
+    tdatas = []
+  }
 
 let extern_type_of c = function
   | ExternFunc func -> ExternFuncT (Func.type_of func)

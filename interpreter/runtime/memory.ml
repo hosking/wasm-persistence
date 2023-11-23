@@ -11,6 +11,9 @@ type memory' = (int, int8_unsigned_elt, c_layout) Array1.t
 type memory = {mutable ty : memory_type; mutable content : memory'}
 type t = memory
 
+type tmemory = {mutable tty : tmemory_type; mutable tcontent : memory'}
+type tt = tmemory
+
 exception Type = Value.Type
 exception Bounds
 exception SizeOverflow
@@ -38,14 +41,28 @@ let alloc (MemoryT lim as ty) =
   if not (valid_limits lim) then raise Type;
   {ty; content = create lim.min}
 
+let talloc (TMemoryT lim as tty) =
+  assert Free.((tmemory_type tty).types = Set.empty);
+  if not (valid_limits lim) then raise Type;
+  {tty; tcontent = create lim.min}
+
 let bound mem =
   Array1_64.dim mem.content
+
+let tbound mem =
+  Array1_64.dim mem.tcontent
 
 let size mem =
   Int64.(to_int32 (div (bound mem) page_size))
 
+let tsize mem =
+  Int64.(to_int32 (div (tbound mem) page_size))
+
 let type_of mem =
   mem.ty
+
+let ttype_of mem =
+  mem.tty
 
 let grow mem delta =
   let MemoryT lim = mem.ty in
@@ -60,6 +77,20 @@ let grow mem delta =
   Array1.blit (Array1_64.sub mem.content 0L dim) (Array1_64.sub after 0L dim);
   mem.ty <- MemoryT lim';
   mem.content <- after
+
+let tgrow mem delta =
+  let TMemoryT lim = mem.tty in
+  assert (lim.min = tsize mem);
+  let old_size = lim.min in
+  let new_size = Int32.add old_size delta in
+  if I32.gt_u old_size new_size then raise SizeOverflow else
+  let lim' = {lim with min = new_size} in
+  if not (valid_limits lim') then raise SizeLimit else
+  let after = create new_size in
+  let dim = Array1_64.dim mem.tcontent in
+  Array1.blit (Array1_64.sub mem.tcontent 0L dim) (Array1_64.sub after 0L dim);
+  mem.tty <- TMemoryT lim';
+  mem.tcontent <- after
 
 let load_byte mem a =
   if a < 0L || a >= Array1_64.dim mem.content then raise Bounds;

@@ -245,11 +245,14 @@ rule token = parse
       | "table.init" -> TABLE_INIT
       | "elem.drop" -> ELEM_DROP
 
-      | "memory.size" -> MEMORY_SIZE
-      | "memory.grow" -> MEMORY_GROW
+      | "memory.size"  -> MEMORY_SIZE
+      | "tmemory.size" -> TMEMORY_SIZE
+      | "memory.grow"  -> MEMORY_GROW
+      | "tmemory.grow" -> TMEMORY_GROW
       | "memory.fill" -> MEMORY_FILL
       | "memory.copy" -> MEMORY_COPY
-      | "memory.init" -> MEMORY_INIT
+      | "memory.init"  -> MEMORY_INIT
+      | "tmemory.init" -> TMEMORY_INIT
       | "data.drop" -> DATA_DROP
 
       | "i32.load" -> LOAD (fun a o -> i32_load (opt a 2) o)

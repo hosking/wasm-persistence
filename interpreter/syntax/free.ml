@@ -75,9 +75,7 @@ let elems  s = {empty with elems  = s}
 let telems s = {empty with telems = s}
 *)
 let datas  s = {empty with datas  = s}
-(*
 let tdatas s = {empty with tdatas = s}
-*)
 let locals  s = {empty with locals  = s}
 let labels s = {empty with labels = s}
 
@@ -249,12 +247,15 @@ let rec instr (e : instr) =
   | VecLoad _ | VecStore _ | VecLoadLane _ | VecStoreLane _
   | MemorySize | MemoryGrow | MemoryCopy | MemoryFill ->
     memories zero
+  | TMemorySize | TMemoryGrow ->
+    tmemories zero
   | VecConst _ | VecTest _ | VecUnary _ | VecBinary _ | VecCompare _
   | VecConvert _ | VecShift _ | VecBitmask _
   | VecTestBits _ | VecUnaryBits _ | VecBinaryBits _ | VecTernaryBits _
   | VecSplat _ | VecExtract _ | VecReplace _ ->
     memories zero
-  | MemoryInit x -> memories zero ++ datas (idx x)
+  | MemoryInit  x -> memories  zero ++ datas  (idx x)
+  | TMemoryInit x -> tmemories zero ++ tdatas (idx x)
   | DataDrop x -> datas (idx x)
 
 and block (es : instr list) =
