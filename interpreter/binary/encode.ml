@@ -211,20 +211,34 @@ struct
   let struct_type = function
     | StructT fts -> vec field_type fts
 
+  let tstruct_type = function
+    | TStructT fts -> vec field_type fts
+
   let array_type = function
     | ArrayT ft -> field_type ft
 
+  let tarray_type = function
+    | TArrayT ft -> field_type ft
+
   let func_type = function
     | FuncT (ts1, ts2) -> vec val_type ts1; vec val_type ts2
+
+  let tfunc_type = function
+    | TFuncT (ts1, ts2) -> vec val_type ts1; vec val_type ts2
 
   let str_type = function
     | DefStructT st -> s7 (-0x21); struct_type st
     | DefArrayT at -> s7 (-0x22); array_type at
     | DefFuncT ft -> s7 (-0x20); func_type ft
 
+  let tstr_type = function
+    | DefTStructT st -> s7 (-0x17); s7 (-0x21); tstruct_type st
+    | DefTArrayT  at -> s7 (-0x17); s7 (-0x22); tarray_type at
+    | DefTFuncT   ft -> s7 (-0x17); s7 (-0x20); tfunc_type ft
+
   let all_str_type = function
     | ST  st -> str_type st
-    | TST st -> assert false
+    | TST st -> tstr_type st
 
   let sub_type = function
     | SubT (Final, [], st) -> all_str_type st

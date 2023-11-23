@@ -340,7 +340,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token<string> OFFSET_EQ_NAT ALIGN_EQ_NAT
 %token<string Source.phrase -> Ast.instr' * Value.num> CONST
 %token<Ast.instr'> UNARY BINARY TEST COMPARE CONVERT
-%token REF_NULL REF_FUNC REF_I31 REF_STRUCT REF_ARRAY REF_EXTERN REF_HOST
+%token REF_NULL TREF_NULL REF_FUNC REF_I31 REF_STRUCT REF_ARRAY REF_EXTERN REF_HOST
 %token REF_EQ REF_IS_NULL REF_AS_NON_NULL REF_TEST REF_CAST
 %token REF_I31
 %token<Ast.instr'> I31_GET
@@ -698,6 +698,7 @@ plain_instr :
   | MEMORY_INIT var { fun c -> memory_init ($2 c data) }
   | DATA_DROP var { fun c -> data_drop ($2 c data) }
   | REF_NULL heap_type { fun c -> ref_null ($2 c) }
+  | TREF_NULL theap_type { fun c -> tref_null ($2 c) }
   | REF_FUNC var { fun c -> ref_func ($2 c func) }
   | REF_IS_NULL { fun c -> ref_is_null }
   | REF_AS_NON_NULL { fun c -> ref_as_non_null }
@@ -1677,11 +1678,21 @@ module_fields1 :
       fun () -> let mf = mff () in
       fun () -> let im = imf () in let m = mf () in
       {m with imports = im :: m.imports} }
+  | timport module_fields
+    { fun c -> let imf = $1 c in let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let im = imf () in let m = mf () in
+      {m with timports = im :: m.timports} }
   | export module_fields
     { fun c -> let mff = $2 c in
       fun () -> let mf = mff () in
       fun () -> let m = mf () in
       {m with exports = $1 c :: m.exports} }
+  | texport module_fields
+    { fun c -> let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let m = mf () in
+      {m with texports = $1 c :: m.texports} }
 
 module_var_opt :
   | /* empty */ { None }

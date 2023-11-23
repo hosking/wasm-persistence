@@ -334,6 +334,7 @@ rule token = parse
             (v128_const (v @@ at), Value.V128 v))
 
       | "ref.null" -> REF_NULL
+      | "tref.null" -> TREF_NULL
       | "ref.func" -> REF_FUNC
       | "ref.struct" -> REF_STRUCT
       | "ref.array" -> REF_ARRAY

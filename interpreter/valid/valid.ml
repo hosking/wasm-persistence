@@ -1090,7 +1090,14 @@ let is_const (c : context) (e : instr) =
   | Const _ | VecConst _
   | RefNull _ | RefFunc _
   | RefI31 | StructNew _ | ArrayNew _ | ArrayNewFixed _ -> true
+  | TRefNull _ | TRefFunc _ -> true
+(*
+  | TRefI31 | TStructNew _ | TArrayNew _ | TArrayNewFixed _ -> true
+*)
   | GlobalGet x -> let GlobalT (mut, _t) = global c x in mut = Cons
+(*
+  | TGlobalGet x -> let TGlobalT (mut, _t) = tglobal c x in mut = Cons
+*)
   | _ -> false
 
 let check_const (c : context) (const : const) (t : val_type) =
@@ -1183,6 +1190,14 @@ let check_data_mode (c : context) (mode : segment_mode) =
     check_const c offset (NumT I32T)
   | Declarative -> assert false
 
+let check_tdata_mode (c : context) (mode : segment_mode) =
+  match mode.it with
+  | Passive -> ()
+  | Active {index; offset} ->
+    ignore (tmemory c index);
+    check_const c offset (NumT I32T)
+  | Declarative -> assert false
+
 let check_data (c : context) (seg : data_segment) : context =
   let {dinit; dmode} = seg.it in
   check_data_mode c dmode;
@@ -1190,7 +1205,7 @@ let check_data (c : context) (seg : data_segment) : context =
 
 let check_tdata (c : context) (seg : tdata_segment) : context =
   let {tdinit; tdmode} = seg.it in
-  check_data_mode c tdmode;
+  check_tdata_mode c tdmode;
   {c with tdatas = c.tdatas @ [()]}
 
 

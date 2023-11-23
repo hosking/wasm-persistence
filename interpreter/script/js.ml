@@ -187,6 +187,11 @@ function assert_return(action, ...expected) {
           throw new Error("Wasm null return value expected, got " + actual[i]);
         };
         return;
+      case "tref.null":
+        if (actual[i] !== null) {
+          throw new Error("Wasm tnull return value expected, got " + actual[i]);
+        };
+        return;
       default:
         if (!Object.is(actual[i], expected[i])) {
           throw new Error("Wasm return value " + expected[i] + " expected, got " + actual[i]);
