@@ -177,6 +177,11 @@ function assert_return(action, ...expected) {
           throw new Error("Wasm function return value expected, got " + actual[i]);
         };
         return;
+      case "tref.func":
+        if (typeof actual[i] !== "tfunction") {
+          throw new Error("Wasm tfunction return value expected, got " + actual[i]);
+        };
+        return;
       case "ref.extern":
         if (actual[i] === null) {
           throw new Error("Wasm reference return value expected, got " + actual[i]);

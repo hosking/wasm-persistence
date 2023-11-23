@@ -708,6 +708,7 @@ let rec instr s =
       | 0x08 ->
         let x = at var s in
         zero s; tmemory_init x
+      | 0x09 -> tdata_drop (at var s)
       | n -> illegal s pos b
       )
     | 0x14 -> tref_test (NoNull, TPermWrite, theap_type s)
@@ -715,6 +716,7 @@ let rec instr s =
     | 0x3f -> zero s; tmemory_size
     | 0x40 -> zero s; tmemory_grow
     | 0xd0 -> tref_null (theap_type s)
+    | 0xd2 -> tref_func (at var s)
     | n -> illegal s pos b
     )
 

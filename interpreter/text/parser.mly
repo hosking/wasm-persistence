@@ -335,12 +335,13 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET GLOBAL_SET
 %token TABLE_GET TABLE_SET
 %token TABLE_SIZE TABLE_GROW TABLE_FILL TABLE_COPY TABLE_INIT ELEM_DROP
-%token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL MEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP
+%token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL
+%token MEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP TDATA_DROP
 %token<int option -> Memory.offset -> Ast.instr'> LOAD STORE
 %token<string> OFFSET_EQ_NAT ALIGN_EQ_NAT
 %token<string Source.phrase -> Ast.instr' * Value.num> CONST
 %token<Ast.instr'> UNARY BINARY TEST COMPARE CONVERT
-%token REF_NULL TREF_NULL REF_FUNC REF_I31 REF_STRUCT REF_ARRAY REF_EXTERN REF_HOST
+%token REF_NULL TREF_NULL REF_FUNC TREF_FUNC REF_I31 REF_STRUCT REF_ARRAY REF_EXTERN REF_HOST
 %token REF_EQ REF_IS_NULL REF_AS_NON_NULL REF_TEST REF_CAST
 %token REF_I31
 %token<Ast.instr'> I31_GET
@@ -698,10 +699,12 @@ plain_instr :
   | MEMORY_COPY { fun c -> memory_copy }
   | MEMORY_INIT  var { fun c -> memory_init  ($2 c data) }
   | TMEMORY_INIT var { fun c -> tmemory_init ($2 c data) }
-  | DATA_DROP var { fun c -> data_drop ($2 c data) }
+  | DATA_DROP  var { fun c -> data_drop  ($2 c data ) }
+  | TDATA_DROP var { fun c -> tdata_drop ($2 c data) }
   | REF_NULL heap_type { fun c -> ref_null ($2 c) }
   | TREF_NULL theap_type { fun c -> tref_null ($2 c) }
-  | REF_FUNC var { fun c -> ref_func ($2 c func) }
+  | REF_FUNC  var { fun c -> ref_func  ($2 c func) }
+  | TREF_FUNC var { fun c -> tref_func ($2 c func) }
   | REF_IS_NULL { fun c -> ref_is_null }
   | REF_AS_NON_NULL { fun c -> ref_as_non_null }
   | REF_TEST ref_type { fun c -> ref_test ($2 c) }
@@ -1191,7 +1194,7 @@ telem_expr_list :
 
 telem_var_list :
   | var_list
-    { let f = function {at; _} as x -> [ref_func x @@ at] @@ at in
+    { let f = function {at; _} as x -> [tref_func x @@ at] @@ at in
       fun c -> List.map f ($1 c func) }
 
 telem_list :
@@ -1798,7 +1801,8 @@ result :
   | LPAR REF_STRUCT RPAR { RefResult (RefTypePat StructHT) @@ at () }
   | LPAR REF_ARRAY RPAR { RefResult (RefTypePat ArrayHT) @@ at () }
   | LPAR REF_NULL RPAR { RefResult NullPat @@ at () }
-  | LPAR REF_FUNC RPAR { RefResult (RefTypePat FuncHT) @@ at () }
+  | LPAR REF_FUNC  RPAR { RefResult  (RefTypePat  FuncHT ) @@ at () }
+  | LPAR TREF_FUNC RPAR { TRefResult (TRefTypePat (TPermNone, TFuncHT)) @@ at () }
   | LPAR REF_EXTERN RPAR { RefResult (RefTypePat ExternHT) @@ at () }
   | LPAR VEC_CONST VEC_SHAPE numpat_list RPAR
     { if V128.num_lanes $3 <> List.length $4 then

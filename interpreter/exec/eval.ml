@@ -169,7 +169,7 @@ let data_oob frame x i n =
 
 let tdata_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
-    (Data.size (tdata frame.inst x))
+    (Data.tsize (tdata frame.inst x))
 
 let table_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
@@ -603,7 +603,7 @@ let rec step (c : config) : config =
         else
           let seg = tdata c.frame.inst x in
           let a = I64_convert.extend_i32_u s in
-          let b = Data.load_byte seg a in
+          let b = Data.tload_byte seg a in
           vs', List.map (Lib.Fun.flip (@@) e.at) [
             Plain (Const (I32 d @@ e.at));
             Plain (Const (I32 (I32.of_int_u (Char.code b)) @@ e.at));
@@ -618,6 +618,11 @@ let rec step (c : config) : config =
       | DataDrop x, vs ->
         let seg = data c.frame.inst x in
         Data.drop seg;
+        vs, []
+
+      | TDataDrop x, vs ->
+        let seg = tdata c.frame.inst x in
+        Data.tdrop seg;
         vs, []
 
       | RefNull t, vs' ->
@@ -1207,7 +1212,7 @@ let init_data (inst : module_inst) (seg : data_segment) : module_inst =
 
 let init_tdata (inst : module_inst) (seg : tdata_segment) : module_inst =
   let {tdinit; _} = seg.it in
-  let data = Data.alloc tdinit in
+  let data = Data.talloc tdinit in
   {inst with tdatas = inst.tdatas @ [data]}
 
 let init_export (inst : module_inst) (ex : export) : module_inst =
@@ -1269,7 +1274,7 @@ let run_tdata i data =
       Const (I32 0l @@ at) @@ at;
       Const (I32 (Int32.of_int (String.length data.it.tdinit)) @@ at) @@ at;
       TMemoryInit x @@ at;
-      DataDrop x @@ at
+      TDataDrop x @@ at
     ]
   | Declarative -> assert false
 

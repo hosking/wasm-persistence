@@ -253,7 +253,8 @@ rule token = parse
       | "memory.copy" -> MEMORY_COPY
       | "memory.init"  -> MEMORY_INIT
       | "tmemory.init" -> TMEMORY_INIT
-      | "data.drop" -> DATA_DROP
+      | "data.drop"  -> DATA_DROP
+      | "tdata.drop" -> TDATA_DROP
 
       | "i32.load" -> LOAD (fun a o -> i32_load (opt a 2) o)
       | "i64.load" -> LOAD (fun a o -> i64_load (opt a 3) o)
@@ -336,9 +337,10 @@ rule token = parse
             let v = V128.of_strings shape (List.map (fun s -> s.it) ss) in
             (v128_const (v @@ at), Value.V128 v))
 
-      | "ref.null" -> REF_NULL
+      | "ref.null"  -> REF_NULL
       | "tref.null" -> TREF_NULL
-      | "ref.func" -> REF_FUNC
+      | "ref.func"  -> REF_FUNC
+      | "tref.func" -> TREF_FUNC
       | "ref.struct" -> REF_STRUCT
       | "ref.array" -> REF_ARRAY
       | "ref.extern" -> REF_EXTERN

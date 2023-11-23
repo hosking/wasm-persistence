@@ -106,7 +106,8 @@ let memory_fill = MemoryFill
 let memory_copy = MemoryCopy
 let memory_init  x = MemoryInit  x
 let tmemory_init x = TMemoryInit x
-let data_drop x = DataDrop x
+let data_drop  x = DataDrop  x
+let tdata_drop x = TDataDrop x
 
 let ref_is_null = RefIsNull
 let ref_as_non_null = RefAsNonNull  

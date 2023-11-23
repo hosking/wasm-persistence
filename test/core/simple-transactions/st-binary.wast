@@ -353,46 +353,45 @@
     "\15\03\01\01\00"          ;; TData section
   )                            ;; end
   "tdata count section required")
-; EBM stopped here
 ;; data.drop requires a datacount section
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
 
-    "\01\04\01\60\00\00"       ;; Type section
-    "\03\02\01\00"             ;; Function section
-    "\05\03\01\00\00"          ;; Memory section
-    "\0a\07\01"                ;; Code section
+    "\01\05\01\69\60\00\00"    ;; Type section
+    "\0e\02\01\00"             ;; TFunction section
+    "\10\03\01\00\00"          ;; TMemory section
+    "\14\08\01"                ;; TCode section
 
     ;; function 0
-    "\05\00"
-    "\fc\09\00"                ;; data.drop
+    "\06\00"
+    "\fa\fc\09\00"                ;; Tdata.drop
     "\0b"
 
-    "\0b\03\01\01\00"          ;; Data section
+    "\15\03\01\01\00"          ;; Data section
   )                            ;; end
-  "data count section required")
+  "tdata count section required")
 
 ;; passive element segment containing illegal opcode
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
 
-    "\01\04\01\60\00\00"       ;; Type section
+    "\01\05\01\69\60\00\00"    ;; Type section
 
-    "\03\02\01\00"             ;; Function section
+    "\0e\02\01\00"             ;; TFunction section
 
-    "\04\04\01"                ;; Table section with 1 entry
-    "\70\00\00"                ;; no max, minimum 0, funcref
+    "\0f\06\01"                ;; TTable section with 1 entry
+    "\69\70\00\00\00"          ;; no max, minimum 0, funcref
 
-    "\05\03\01\00\00"          ;; Memory section
+    "\10\03\01\00\00"          ;; TMemory section
 
-    "\09\07\01"                ;; Element section with one segment
-    "\05\70"                   ;; Passive, funcref
+    "\13\09\01"                ;; TElement section with one segment
+    "\05\69\70\00"             ;; Passive, tfuncref
     "\01"                      ;; 1 element
     "\f3\00\0b"                ;; bad opcode, index 0, end
 
-    "\0a\04\01"                ;; Code section
+    "\14\04\01"                ;; TCode section
 
     ;; function 0
     "\02\00"
@@ -404,27 +403,28 @@
   (module binary
     "\00asm" "\01\00\00\00"
 
-    "\01\04\01\60\00\00"       ;; Type section
+    "\01\05\01\69\60\00\00"    ;; Type section
 
-    "\03\02\01\00"             ;; Function section
+    "\0e\02\01\00"             ;; TFunction section
 
-    "\04\04\01"                ;; Table section with 1 entry
-    "\70\00\00"                ;; no max, minimum 0, funcref
+    "\0f\06\01"                ;; TTable section with 1 entry
+    "\69\70\00\00\00"          ;; no max, minimum 0, funcref
 
-    "\05\03\01\00\00"          ;; Memory section
+    "\10\03\01\00\00"          ;; TMemory section
 
-    "\09\07\01"                ;; Element section with one segment
+    "\13\07\01"                ;; TElement section with one segment
     "\05\7f"                   ;; Passive, i32
     "\01"                      ;; 1 element
-    "\d2\00\0b"                ;; ref.func, index 0, end
+    "\fa\d2\00\0b"             ;; tref.func, index 0, end
 
-    "\0a\04\01"                ;; Code section
+    "\14\04\01"                ;; TCode section
 
     ;; function 0
     "\02\00"
     "\0b")                     ;; end
-  "malformed reference type")
+  "malformed treference type")
 
+;; EBM stopped here
 ;; passive element segment containing opcode ref.func
 (module binary
   "\00asm" "\01\00\00\00"

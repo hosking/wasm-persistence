@@ -2,20 +2,36 @@ type data = string ref
 type t = data
 type address = Memory.address
 
+type tdata = string ref
+type tt = tdata
+
 exception Bounds
 
-let alloc bs = ref bs
+let alloc  bs = ref bs
+let talloc bs = ref bs
 
-let size seg = I64.of_int_u (String.length !seg)
+let size  seg = I64.of_int_u (String.length !seg)
+let tsize seg = I64.of_int_u (String.length !seg)
 
-let drop seg = seg := ""
+let drop  seg = seg := ""
+let tdrop seg = seg := ""
 
 let load_byte seg a =
   let i = Int64.to_int a in
   if i < 0 || i >= String.length !seg then raise Bounds;
   !seg.[i]
 
+let tload_byte seg a =
+  let i = Int64.to_int a in
+  if i < 0 || i >= String.length !seg then raise Bounds;
+  !seg.[i]
+
 let load_bytes seg a n =
+  let i = Int64.to_int a in
+  if i < 0 || i + n < 0 || i + n > String.length !seg then raise Bounds;
+  String.sub !seg i n
+
+let tload_bytes seg a n =
   let i = Int64.to_int a in
   if i < 0 || i + n < 0 || i + n > String.length !seg then raise Bounds;
   String.sub !seg i n

@@ -2,14 +2,22 @@ type data
 type t = data
 type address = Memory.address
 
+type tdata
+type tt = tdata
+
 exception Bounds
 
-val alloc : string -> data
-val size : data -> address
-val drop : data -> unit
+val alloc  : string -> data
+val talloc : string -> tdata
+val size  : data  -> address
+val tsize : tdata -> address
+val drop  : data  -> unit
+val tdrop : tdata -> unit
 
-val load_byte : data -> address -> char (* raises Bounds *)
-val load_bytes : data -> address -> int -> string (* raises Bounds *)
+val load_byte  : data  -> address -> char (* raises Bounds *)
+val tload_byte : tdata -> address -> char (* raises Bounds *)
+val load_bytes  : data  -> address -> int -> string (* raises Bounds *)
+val tload_bytes : tdata -> address -> int -> string (* raises Bounds *)
 
 
 (* Typed accessors *)

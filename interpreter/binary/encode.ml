@@ -445,7 +445,8 @@ struct
     | MemoryCopy -> op 0xfc; u32 0x0al; byte 0x00; byte 0x00
     | MemoryInit  x ->          op 0xfc; u32 0x08l; var x; byte 0x00
     | TMemoryInit x -> op 0xfa; op 0xfc; u32 0x08l; var x; byte 0x00
-    | DataDrop x -> op 0xfc; u32 0x09l; var x
+    | DataDrop  x ->          op 0xfc; u32 0x09l; var x
+    | TDataDrop x -> op 0xfa; op 0xfc; u32 0x09l; var x
 
     | RefNull t -> op 0xd0; heap_type t
     | RefFunc x -> op 0xd2; var x

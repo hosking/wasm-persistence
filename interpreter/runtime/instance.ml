@@ -22,7 +22,7 @@ and tmemory_inst = Memory.tt
 and global_inst = Global.t
 and elem_inst = Elem.t
 and data_inst  = Data.t
-and tdata_inst = Data.t
+and tdata_inst = Data.tt
 and export_inst = Ast.name * extern
 
 and extern =

@@ -770,6 +770,10 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let () = data c x in
     [] --> [], []
 
+  | TDataDrop x ->
+    let () = tdata c x in
+    [] --> [], []
+
   | RefNull ht ->
     check_heap_type c ht e.at;
     [] --> [RefT (Null, ht)], []
