@@ -1620,7 +1620,7 @@ let module_ s =
   require (List.length func_types = List.length func_bodies)
     s (len s) "function and code section have inconsistent lengths";
   require (List.length tfunc_types = List.length tfunc_bodies)
-    s (len s) "tfunction and code section have inconsistent lengths";
+    s (len s) "tfunction and tcode section have inconsistent lengths";
   require (data_count = None || data_count = Some (Lib.List32.length datas))
     s (len s) "data count and data section have inconsistent lengths";
   require (data_count <> None ||

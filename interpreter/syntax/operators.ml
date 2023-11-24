@@ -98,7 +98,7 @@ let i64_store16 align offset =
 let i64_store32 align offset =
   Store {ty = I64T; align; offset; pack = Some Pack32}
 
-let memory_size =  MemorySize
+let memory_size  = MemorySize
 let tmemory_size = TMemorySize
 let memory_grow  = MemoryGrow
 let tmemory_grow = TMemoryGrow

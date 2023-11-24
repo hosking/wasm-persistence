@@ -35,7 +35,7 @@
   "unexpected end of section or function"
 )
 
-;; Function with missing end marker (at end of code sections)
+;; TFunction with missing end marker (at end of tcode sections)
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -68,7 +68,7 @@
   "illegal opcode"
 )
 
-;; memory.grow reserved byte equal to zero.
+;; tmemory.grow reserved byte equal to zero.
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -166,26 +166,26 @@
   "zero byte expected"
 )
 
-;; memory.size reserved byte equal to zero.
+;; tmemory.size reserved byte equal to zero.
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\0e\02\01\00"             ;; TFunction section
     "\10\03\01\00\00"          ;; TMemory section
-    "\14\07\01"                ;; TCode section
+    "\14\08\01"                ;; TCode section
 
     ;; function 0
-    "\05\00"
+    "\06\00"
     "\fa\3f"                   ;; tmemory.size
-    "\01"                      ;; memory.size reserved byte is not equal to zero!
+    "\01"                      ;; tmemory.size reserved byte is not equal to zero!
     "\1a"                      ;; drop
     "\0b"                      ;; end
   )
   "zero byte expected"
 )
 
-;; memory.size reserved byte should not be a "long" LEB128 zero.
+;; tmemory.size reserved byte should not be a "long" LEB128 zero.
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -259,26 +259,26 @@
   "zero byte expected"
 )
 
-;; Function section has non-zero count, but code section is absent.
+;; TFunction section has non-zero count, but tcode section is absent.
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"  ;; Type section
     "\0e\03\02\00\00"        ;; TFunction section with 2 functions
   )
-  "tfunction and code section have inconsistent lengths"
+  "tfunction and tcode section have inconsistent lengths"
 )
 
-;; Code section has non-zero count, but function section is absent.
+;; TCode section has non-zero count, but tfunction section is absent.
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
     "\14\04\01\02\00\0b"  ;; TCode section with 1 empty function
   )
-  "tfunction and code section have inconsistent lengths"
+  "tfunction and tcode section have inconsistent lengths"
 )
 
-;; Function section count > code section count
+;; TFunction section count > tcode section count
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -286,10 +286,10 @@
     "\0e\03\02\00\00"        ;; TFunction section with 2 functions
     "\14\04\01\02\00\0b"     ;; TCode section with 1 empty function
   )
-  "tfunction and code section have inconsistent lengths"
+  "tfunction and tcode section have inconsistent lengths"
 )
 
-;; Function section count < code section count
+;; TFunction section count < tcode section count
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -297,10 +297,10 @@
     "\0e\02\01\00"                 ;; TFunction section with 1 function
     "\14\07\02\02\00\0b\02\00\0b"  ;; TCode section with 2 empty functions
   )
-  "tfunction and code section have inconsistent lengths"
+  "tfunction and tcode section have inconsistent lengths"
 )
 
-;; Function section has zero count, and code section is absent.
+;; TFunction section has zero count, and tcode section is absent.
 (module binary
   "\00asm" "\01\00\00\00"
   "\0e\01\00"  ;; TFunction section with 0 functions
@@ -322,7 +322,7 @@
     "\01\00")                     ;; Passive data section
   "tdata count and tdata section have inconsistent lengths")
 
-;; More passive segments than datacount
+;; More passive segments than tdatacount
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -332,7 +332,7 @@
     "\01\00")                     ;; Passive data section
   "tdata count and tdata section have inconsistent lengths")
 
-;; tmemory.init requires a datacount section
+;; tmemory.init requires a tdatacount section
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -353,7 +353,7 @@
     "\15\03\01\01\00"          ;; TData section
   )                            ;; end
   "tdata count section required")
-;; data.drop requires a datacount section
+;; tdata.drop requires a tdatacount section
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -372,7 +372,7 @@
   )                            ;; end
   "tdata count section required")
 
-;; passive element segment containing illegal opcode
+;; passive telement segment containing illegal opcode
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -398,7 +398,7 @@
     "\0b")                     ;; end
   "illegal opcode")
 
-;; passive element segment containing type other than funcref
+;; passive telement segment containing type other than tfuncref
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -424,50 +424,49 @@
     "\0b")                     ;; end
   "malformed treference type")
 
-;; EBM stopped here
-;; passive element segment containing opcode ref.func
+;; passive telement segment containing opcode tref.func
 (module binary
   "\00asm" "\01\00\00\00"
 
-  "\01\04\01\60\00\00"       ;; Type section
+  "\01\05\01\69\60\00\00"    ;; Type section
 
-  "\03\02\01\00"             ;; Function section
+  "\0e\02\01\00"             ;; TFunction section
 
-  "\04\04\01"                ;; Table section with 1 entry
-  "\70\00\00"                ;; no max, minimum 0, funcref
+  "\0f\06\01"                ;; TTable section with 1 entry
+  "\69\70\00\00\00"          ;; no max, minimum 0, tfuncref
 
-  "\05\03\01\00\00"          ;; Memory section
+  "\10\03\01\00\00"          ;; TMemory section
 
-  "\09\07\01"                ;; Element section with one segment
-  "\05\70"                   ;; Passive, funcref
+  "\13\0a\01"                ;; TElement section with one segment
+  "\05\69\70\00"             ;; Passive, tfuncref
   "\01"                      ;; 1 element
-  "\d2\00\0b"                ;; ref.func, index 0, end
+  "\fa\d2\00\0b"             ;; tref.func, index 0, end
 
-  "\0a\04\01"                ;; Code section
+  "\14\04\01"                ;; TCode section
 
   ;; function 0
   "\02\00"
   "\0b")                     ;; end
 
-;; passive element segment containing opcode ref.null
+;; passive telement segment containing opcode tref.null
 (module binary
   "\00asm" "\01\00\00\00"
 
-  "\01\04\01\60\00\00"       ;; Type section
+  "\01\05\01\69\60\00\00"    ;; Type section
 
-  "\03\02\01\00"             ;; Function section
+  "\0e\02\01\00"             ;; TFunction section
 
-  "\04\04\01"                ;; Table section with 1 entry
-  "\70\00\00"                ;; no max, minimum 0, funcref
+  "\0f\06\01"                ;; TTable section with 1 entry
+  "\69\70\00\00\00"          ;; no max, minimum 0, tfuncref
 
-  "\05\03\01\00\00"          ;; Memory section
+  "\10\03\01\00\00"          ;; TMemory section
 
-  "\09\07\01"                ;; Element section with one segment
-  "\05\70"                   ;; Passive, funcref
+  "\13\0b\01"                ;; TElement section with one segment
+  "\05\69\70\00"             ;; Passive, tfuncref
   "\01"                      ;; 1 element
-  "\d0\70\0b"                ;; ref.null, end
+  "\fa\d0\69\70\0b"          ;; tref.null, end
 
-  "\0a\04\01"                ;; Code section
+  "\14\04\01"                ;; TCode section
 
   ;; function 0
   "\02\00"

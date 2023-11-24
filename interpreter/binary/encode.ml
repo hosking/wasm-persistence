@@ -135,16 +135,16 @@ struct
   let theap_type t =
     s7 (-0x17);
     match t with
-    | TAnyHT -> s7 (-0x1c)
-    | TEqHT -> s7 (-0x1d)
-    | TI31HT -> s7 (-0x1e)
-    | TStructHT -> s7 (-0x1f)
-    | TArrayHT -> s7 (-0x20)
-    | TNoneHT -> s7 (-0x19)
-    | TFuncHT -> s7 (-0x1a)
-    | TNoFuncHT -> s7 (-0x17)
-    | TExternHT -> s7 (-0x1b)
-    | TNoExternHT -> s7 (-0x18)
+    | TAnyHT -> s7 (-0x12)
+    | TEqHT -> s7 (-0x13)
+    | TI31HT -> s7 (-0x14)
+    | TStructHT -> s7 (-0x15)
+    | TArrayHT -> s7 (-0x26)
+    | TNoneHT -> s7 (-0x0f)
+    | TFuncHT -> s7 (-0x10)
+    | TNoFuncHT -> s7 (-0x0d)
+    | TExternHT -> s7 (-0x11)
+    | TNoExternHT -> s7 (-0x0e)
     | TIHT i -> idx_heap_type i
     | TBotHT -> assert false
 
@@ -448,8 +448,10 @@ struct
     | DataDrop  x ->          op 0xfc; u32 0x09l; var x
     | TDataDrop x -> op 0xfa; op 0xfc; u32 0x09l; var x
 
-    | RefNull t -> op 0xd0; heap_type t
-    | RefFunc x -> op 0xd2; var x
+    | RefNull  t ->          op 0xd0; heap_type  t
+    | TRefNull t -> op 0xfa; op 0xd0; theap_type t
+    | RefFunc  x ->          op 0xd2; var x
+    | TRefFunc x -> op 0xfa; op 0xd2; var x
 
     | RefEq -> op 0xd3
 
@@ -462,9 +464,6 @@ struct
     | TRefTest (Null, _, t) -> op 0xfa; op 0xfb; op 0x15; theap_type t
     | RefCast (NoNull, t) -> op 0xfb; op 0x16; heap_type t
     | RefCast (Null, t) -> op 0xfb; op 0x17; heap_type t
-
-    | TRefNull t -> op 0xd7; theap_type t
-    | TRefFunc x -> op 0xd7; op 0xd2; var x
 
     | RefI31 -> op 0xfb; op 0x1c
     | I31Get SX -> op 0xfb; op 0x1d

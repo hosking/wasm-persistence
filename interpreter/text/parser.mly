@@ -701,7 +701,7 @@ plain_instr :
   | TMEMORY_INIT var { fun c -> tmemory_init ($2 c data) }
   | DATA_DROP  var { fun c -> data_drop  ($2 c data ) }
   | TDATA_DROP var { fun c -> tdata_drop ($2 c data) }
-  | REF_NULL heap_type { fun c -> ref_null ($2 c) }
+  | REF_NULL  heap_type  { fun c -> ref_null  ($2 c) }
   | TREF_NULL theap_type { fun c -> tref_null ($2 c) }
   | REF_FUNC  var { fun c -> ref_func  ($2 c func) }
   | TREF_FUNC var { fun c -> tref_func ($2 c func) }

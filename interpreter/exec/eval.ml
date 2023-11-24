@@ -628,6 +628,9 @@ let rec step (c : config) : config =
       | RefNull t, vs' ->
         Ref (NullRef (subst_heap_type (subst_of c.frame.inst) t)) :: vs', []
 
+      | TRefNull t, vs' ->
+        TRef (NullTRef (subst_theap_type (subst_of c.frame.inst) t)) :: vs', []
+
       | RefFunc x, vs' ->
         let f = func c.frame.inst x in
         Ref (FuncRef f) :: vs', []

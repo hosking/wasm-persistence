@@ -208,7 +208,7 @@ let rec instr (e : instr) =
   | RefTest t | RefCast t -> ref_type t
   | TRefTest t -> tref_type t
   | RefEq -> empty
-  | RefNull t -> heap_type t
+  | RefNull  t -> heap_type  t
   | TRefNull t -> theap_type t
   | RefFunc x -> funcs (idx x)
   | TRefFunc x -> tfuncs (idx x)
