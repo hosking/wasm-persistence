@@ -473,183 +473,155 @@
   "\0b")                     ;; end
 
 
-;; Type count can be zero
-(module binary
-  "\00asm" "\01\00\00\00"
-  "\01\01\00"                               ;; type count can be zero
-)
-
-;; 2 type declared, 1 given
-(assert_malformed
-  (module binary
-    "\00asm" "\01\00\00\00"
-    "\01\07\02"                             ;; type section with inconsistent count (2 declared, 1 given)
-    "\60\00\00"                             ;; 1st type
-    ;; "\60\00\00"                          ;; 2nd type (missed)
-  )
-  "length out of bounds"
-)
-
-;; 1 type declared, 2 given
-(assert_malformed
-  (module binary
-    "\00asm" "\01\00\00\00"
-    "\01\07\01"                             ;; type section with inconsistent count (1 declared, 2 given)
-    "\60\00\00"                             ;; 1st type
-    "\60\00\00"                             ;; 2nd type (redundant)
-  )
-  "section size mismatch"
-)
-
-;; Import count can be zero
+;; TImport count can be zero
 (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01"                             ;; type section
-    "\60\01\7f\00"                          ;; type 0
-    "\02\01\00"                             ;; import count can be zero
+    "\01\06\01"                             ;; type section
+    "\69\60\01\7f\00"                       ;; type 0
+    "\0d\01\00"                             ;; timport count can be zero
 )
 
-;; Malformed import kind
+;; Malformed timport kind
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\02\04\01"                           ;; import section with single entry
+      "\0d\04\01"                           ;; timport section with single entry
       "\00"                                 ;; string length 0
       "\00"                                 ;; string length 0
-      "\04"                                 ;; malformed import kind
+      "\04"                                 ;; malformed timport kind
   )
-  "malformed import kind"
+  "malformed timport kind"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\02\05\01"                           ;; import section with single entry
+      "\0d\05\01"                           ;; timport section with single entry
       "\00"                                 ;; string length 0
       "\00"                                 ;; string length 0
-      "\04"                                 ;; malformed import kind
+      "\04"                                 ;; malformed timport kind
       "\00"                                 ;; dummy byte
   )
-  "malformed import kind"
+  "malformed timport kind"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\02\04\01"                           ;; import section with single entry
+      "\0d\04\01"                           ;; timport section with single entry
       "\00"                                 ;; string length 0
       "\00"                                 ;; string length 0
-      "\05"                                 ;; malformed import kind
+      "\05"                                 ;; malformed timport kind
   )
-  "malformed import kind"
+  "malformed timport kind"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\02\05\01"                           ;; import section with single entry
+      "\0d\05\01"                           ;; timport section with single entry
       "\00"                                 ;; string length 0
       "\00"                                 ;; string length 0
-      "\05"                                 ;; malformed import kind
+      "\05"                                 ;; malformed timport kind
       "\00"                                 ;; dummy byte
   )
-  "malformed import kind"
+  "malformed timport kind"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\02\04\01"                           ;; import section with single entry
+      "\0d\04\01"                           ;; timport section with single entry
       "\00"                                 ;; string length 0
       "\00"                                 ;; string length 0
-      "\80"                                 ;; malformed import kind
+      "\80"                                 ;; malformed timport kind
   )
-  "malformed import kind"
+  "malformed timport kind"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\02\05\01"                           ;; import section with single entry
+      "\0d\05\01"                           ;; timport section with single entry
       "\00"                                 ;; string length 0
       "\00"                                 ;; string length 0
-      "\80"                                 ;; malformed import kind
+      "\80"                                 ;; malformed timport kind
       "\00"                                 ;; dummy byte
   )
-  "malformed import kind"
+  "malformed timport kind"
 )
 
-;; 2 import declared, 1 given
+;; 2 timport declared, 1 given
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\01\05\01"                           ;; type section
-      "\60\01\7f\00"                        ;; type 0
-      "\02\16\02"                           ;; import section with inconsistent count (2 declared, 1 given)
-      ;; 1st import
+      "\01\06\01"                           ;; type section
+      "\69\60\01\7f\00"                     ;; type 0
+      "\0d\16\02"                           ;; timport section with inconsistent count (2 declared, 1 given)
+      ;; 1st timport
       "\08"                                 ;; string length
       "\73\70\65\63\74\65\73\74"            ;; spectest
       "\09"                                 ;; string length
       "\70\72\69\6e\74\5f\69\33\32"         ;; print_i32
-      "\00\00"                              ;; import kind, import signature index
+      "\00\00"                              ;; timport kind, timport signature index
       ;; 2nd import
       ;; (missed)
   )
   "unexpected end of section or function"
 )
 
-;; 1 import declared, 2 given
+;; 1 timport declared, 2 given
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\01\09\02"                           ;; type section
-      "\60\01\7f\00"                        ;; type 0
-      "\60\01\7d\00"                        ;; type 1
-      "\02\2b\01"                           ;; import section with inconsistent count (1 declared, 2 given)
+      "\01\0b\02"                           ;; type section
+      "\69\60\01\7f\00"                     ;; type 0
+      "\69\60\01\7d\00"                     ;; type 1
+      "\0d\2b\01"                           ;; timport section with inconsistent count (1 declared, 2 given)
       ;; 1st import
       "\08"                                 ;; string length
       "\73\70\65\63\74\65\73\74"            ;; spectest
       "\09"                                 ;; string length
       "\70\72\69\6e\74\5f\69\33\32"         ;; print_i32
-      "\00\00"                              ;; import kind, import signature index
+      "\00\00"                              ;; timport kind, timport signature index
       ;; 2nd import
       ;; (redundant)
       "\08"                                 ;; string length
       "\73\70\65\63\74\65\73\74"            ;; spectest
       "\09"                                 ;; string length
       "\70\72\69\6e\74\5f\66\33\32"         ;; print_f32
-      "\00\01"                              ;; import kind, import signature index
+      "\00\01"                              ;; timport kind, timport signature index
   )
   "section size mismatch"
 )
 
-;; Table count can be zero
+;; TTable count can be zero
 (module binary
     "\00asm" "\01\00\00\00"
-    "\04\01\00"                             ;; table count can be zero
+    "\0f\01\00"                             ;; ttable count can be zero
 )
 
-;; 1 table declared, 0 given
+;; 1 ttable declared, 0 given
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\04\01\01"                           ;; table section with inconsistent count (1 declared, 0 given)
+      "\0f\01\01"                           ;; ttable section with inconsistent count (1 declared, 0 given)
       ;; "\70\01\00\00"                     ;; table entity
   )
   "unexpected end of section or function"
 )
 
-;; Malformed table limits flag
+;; Malformed ttable limits flag
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\04\03\01"                           ;; table section with one entry
-      "\70"                                 ;; anyfunc
-      "\02"                                 ;; malformed table limits flag
+      "\0f\05\01"                           ;; ttable section with one entry
+      "\69\70\00"                           ;; tanyfunc
+      "\02"                                 ;; malformed ttable limits flag
   )
   "integer too large"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\04\04\01"                           ;; table section with one entry
-      "\70"                                 ;; anyfunc
-      "\02"                                 ;; malformed table limits flag
+      "\0f\06\01"                           ;; ttable section with one entry
+      "\69\70\00"                           ;; tanyfunc
+      "\02"                                 ;; malformed ttable limits flag
       "\00"                                 ;; dummy byte
   )
   "integer too large"
@@ -657,44 +629,44 @@
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\04\06\01"                           ;; table section with one entry
-      "\70"                                 ;; anyfunc
-      "\81\00"                              ;; malformed table limits flag as LEB128
+      "\0f\08\01"                           ;; ttable section with one entry
+      "\69\70\00"                           ;; tanyfunc
+      "\81\00"                              ;; malformed ttable limits flag as LEB128
       "\00\00"                              ;; dummy bytes
   )
   "integer representation too long"
 )
 
-;; Memory count can be zero
+;; TMemory count can be zero
 (module binary
     "\00asm" "\01\00\00\00"
-    "\05\01\00"                             ;; memory count can be zero
+    "\10\01\00"                             ;; tmemory count can be zero
 )
 
-;; 1 memory declared, 0 given
+;; 1 tmemory declared, 0 given
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\05\01\01"                           ;; memory section with inconsistent count (1 declared, 0 given)
+      "\10\01\01"                           ;; tmemory section with inconsistent count (1 declared, 0 given)
       ;; "\00\00"                           ;; memory 0 (missed)
   )
   "unexpected end of section or function"
 )
 
-;; Malformed memory limits flag
+;; Malformed tmemory limits flag
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\05\02\01"                           ;; memory section with one entry
-      "\02"                                 ;; malformed memory limits flag
+      "\10\02\01"                           ;; tmemory section with one entry
+      "\02"                                 ;; malformed tmemory limits flag
   )
   "integer too large"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\05\03\01"                           ;; memory section with one entry
-      "\02"                                 ;; malformed memory limits flag
+      "\10\03\01"                           ;; tmemory section with one entry
+      "\02"                                 ;; malformed tmemory limits flag
       "\00"                                 ;; dummy byte
   )
   "integer too large"
@@ -702,295 +674,217 @@
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\05\05\01"                           ;; memory section with one entry
-      "\81\00"                              ;; malformed memory limits flag as LEB128
-      "\00\00"                              ;; dummy bytes
-  )
-  "integer representation too long"
-)
-(assert_malformed
-  (module binary
-      "\00asm" "\01\00\00\00"
-      "\05\05\01"                           ;; memory section with one entry
-      "\81\01"                              ;; malformed memory limits flag as LEB128
+      "\10\05\01"                           ;; tmemory section with one entry
+      "\81\00"                              ;; malformed tmemory limits flag as LEB128
       "\00\00"                              ;; dummy bytes
   )
   "integer representation too long"
 )
 
-;; Global count can be zero
+;; TGlobal count can be zero
 (module binary
   "\00asm" "\01\00\00\00"
-  "\06\01\00"                               ;; global count can be zero
+  "\11\01\00"                               ;; tglobal count can be zero
 )
 
-;; 2 global declared, 1 given
+;; 2 tglobal declared, 1 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\06\06\02"                             ;; global section with inconsistent count (2 declared, 1 given)
-    "\7f\00\41\00\0b"                       ;; global 0
-    ;; "\7f\00\41\00\0b"                    ;; global 1 (missed)
+    "\11\06\02"                             ;; tglobal section with inconsistent count (2 declared, 1 given)
+    "\7f\00\41\00\0b"                       ;; tglobal 0
+    ;; "\7f\00\41\00\0b"                    ;; tglobal 1 (missed)
   )
   "unexpected end of section or function"
 )
 
-;; 1 global declared, 2 given
+;; 1 tglobal declared, 2 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\06\0b\01"                             ;; global section with inconsistent count (1 declared, 2 given)
-    "\7f\00\41\00\0b"                       ;; global 0
-    "\7f\00\41\00\0b"                       ;; global 1 (redundant)
+    "\11\0b\01"                             ;; tglobal section with inconsistent count (1 declared, 2 given)
+    "\7f\00\41\00\0b"                       ;; tglobal 0
+    "\7f\00\41\00\0b"                       ;; tglobal 1 (redundant)
   )
   "section size mismatch"
 )
 
-;; Export count can be 0
+;; TExport count can be 0
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\04\01"                               ;; type section
-  "\60\00\00"                               ;; type 0
-  "\03\03\02\00\00"                         ;; func section
-  "\07\01\00"                               ;; export count can be zero
-  "\0a\07\02"                               ;; code section
-  "\02\00\0b"                               ;; function body 0
-  "\02\00\0b"                               ;; function body 1
+  "\01\05\01"                               ;; type section
+  "\69\60\00\00"                            ;; type 0
+  "\0e\03\02\00\00"                         ;; tfunc section
+  "\12\01\00"                               ;; texport count can be zero
+  "\14\07\02"                               ;; tcode section
+  "\02\00\0b"                               ;; tfunction body 0
+  "\02\00\0b"                               ;; tfunction body 1
 )
 
-;; 2 export declared, 1 given
+;; 2 texport declared, 1 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\04\01"                             ;; type section
-    "\60\00\00"                             ;; type 0
-    "\03\03\02\00\00"                       ;; func section
-    "\07\06\02"                             ;; export section with inconsistent count (2 declared, 1 given)
-    "\02"                                   ;; export 0
-    "\66\31"                                ;; export name
-    "\00\00"                                ;; export kind, export func index
-    ;; "\02"                                ;; export 1 (missed)
-    ;; "\66\32"                             ;; export name
-    ;; "\00\01"                             ;; export kind, export func index
-    "\0a\07\02"                             ;; code section
-    "\02\00\0b"                             ;; function body 0
-    "\02\00\0b"                             ;; function body 1
+    "\01\05\01"                             ;; type section
+    "\69\60\00\00"                          ;; type 0
+    "\0e\03\02\00\00"                       ;; tfunc section
+    "\12\06\02"                             ;; texport section with inconsistent count (2 declared, 1 given)
+    "\02"                                   ;; texport 0
+    "\66\31"                                ;; texport name
+    "\00\00"                                ;; texport kind, texport func index
+    ;; "\02"                                ;; texport 1 (missed)
+    ;; "\66\32"                             ;; texport name
+    ;; "\00\01"                             ;; texport kind, texport func index
+    "\14\07\02"                             ;; tcode section
+    "\02\00\0b"                             ;; tfunction body 0
+    "\02\00\0b"                             ;; tfunction body 1
   )
   "length out of bounds"
 )
 
-;; 1 export declared, 2 given
+;; 1 texport declared, 2 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\04\01"                             ;; type section
-    "\60\00\00"                             ;; type 0
-    "\03\03\02\00\00"                       ;; func section
-    "\07\0b\01"                             ;; export section with inconsistent count (1 declared, 2 given)
-    "\02"                                   ;; export 0
-    "\66\31"                                ;; export name
-    "\00\00"                                ;; export kind, export func index
-    "\02"                                   ;; export 1 (redundant)
-    "\66\32"                                ;; export name
-    "\00\01"                                ;; export kind, export func index
-    "\0a\07\02"                             ;; code section
-    "\02\00\0b"                             ;; function body 0
-    "\02\00\0b"                             ;; function body 1
+    "\01\05\01"                             ;; type section
+    "\69\60\00\00"                          ;; type 0
+    "\0e\03\02\00\00"                       ;; tfunc section
+    "\12\0b\01"                             ;; texport section with inconsistent count (1 declared, 2 given)
+    "\02"                                   ;; texport 0
+    "\66\31"                                ;; texport name
+    "\00\00"                                ;; texport kind, texport func index
+    "\02"                                   ;; texport 1 (redundant)
+    "\66\32"                                ;; texport name
+    "\00\01"                                ;; texport kind, texport func index
+    "\14\07\02"                             ;; tcode section
+    "\02\00\0b"                             ;; tfunction body 0
+    "\02\00\0b"                             ;; tfunction body 1
   )
   "section size mismatch"
 )
 
-;; elem segment count can be zero
+;; telem segment count can be zero
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\04\01"                               ;; type section
-  "\60\00\00"                               ;; type 0
-  "\03\02\01\00"                            ;; func section
-  "\04\04\01"                               ;; table section
-  "\70\00\01"                               ;; table 0
-  "\09\01\00"                               ;; elem segment count can be zero
-  "\0a\04\01"                               ;; code section
-  "\02\00\0b"                               ;; function body
+  "\01\05\01"                               ;; type section
+  "\69\60\00\00"                            ;; type 0
+  "\0e\02\01\00"                            ;; tfunc section
+  "\0f\06\01"                               ;; ttable section
+  "\69\70\00\00\01"                         ;; ttable 0
+  "\13\01\00"                               ;; telem segment count can be zero
+  "\14\04\01"                               ;; tcode section
+  "\02\00\0b"                               ;; tfunction body
 )
 
-;; 2 elem segment declared, 1 given
+;; 2 telem segment declared, 1 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\04\01"                             ;; type section
-    "\60\00\00"                             ;; type 0
-    "\03\02\01\00"                          ;; func section
-    "\04\04\01"                             ;; table section
-    "\70\00\01"                             ;; table 0
-    "\09\07\02"                             ;; elem with inconsistent segment count (2 declared, 1 given)
-    "\00\41\00\0b\01\00"                    ;; elem 0
+    "\01\05\01"                             ;; type section
+    "\69\60\00\00"                          ;; type 0
+    "\0e\02\01\00"                          ;; tfunc section
+    "\0f\06\01"                             ;; ttable section
+    "\69\70\00\00\01"                       ;; ttable 0
+    "\13\07\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
+    "\00\41\00\0b\01\00"                    ;; telem 0
     ;; "\00\41\00\0b\01\00"                 ;; elem 1 (missed)
   )
   "unexpected end"
 )
 
-;; 2 elem segment declared, 1.5 given
+;; 2 telem segment declared, 1.5 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\04\01"                             ;; type section
-    "\60\00\00"                             ;; type 0
-    "\03\02\01\00"                          ;; func section
-    "\04\04\01"                             ;; table section
-    "\70\00\01"                             ;; table 0
-    "\09\0a\02"                             ;; elem with inconsistent segment count (2 declared, 1 given)
-    "\00\41\00\0b\01\00"                    ;; elem 0
-    "\00\41\00"                             ;; elem 1 (partial)
-    ;; "\0b\01\00"                          ;; elem 1 (missing part)
+    "\01\05\01"                             ;; type section
+    "\69\60\00\00"                          ;; type 0
+    "\0e\02\01\00"                          ;; tfunc section
+    "\0f\06\01"                             ;; ttable section
+    "\69\70\00\00\01"                       ;; ttable 0
+    "\13\0a\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
+    "\00\41\00\0b\01\00"                    ;; telem 0
+    "\00\41\00"                             ;; telem 1 (partial)
+    ;; "\0b\01\00"                          ;; telem 1 (missing part)
   )
   "unexpected end"
 )
 
-;; 1 elem segment declared, 2 given
+;; 1 telem segment declared, 2 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\04\01"                             ;; type section
-    "\60\00\00"                             ;; type 0
-    "\03\02\01\00"                          ;; func section
-    "\04\04\01"                             ;; table section
-    "\70\00\01"                             ;; table 0
-    "\09\0d\01"                             ;; elem with inconsistent segment count (1 declared, 2 given)
-    "\00\41\00\0b\01\00"                    ;; elem 0
-    "\00\41\00\0b\01\00"                    ;; elem 1 (redundant)
-    "\0a\04\01"                             ;; code section
-    "\02\00\0b"                             ;; function body
+    "\01\05\01"                             ;; type section
+    "\69\60\00\00"                          ;; type 0
+    "\0e\02\01\00"                          ;; tfunc section
+    "\0f\06\01"                             ;; ttable section
+    "\69\70\00\00\01"                       ;; ttable 0
+    "\13\0d\01"                             ;; telem with inconsistent segment count (1 declared, 2 given)
+    "\00\41\00\0b\01\00"                    ;; telem 0
+    "\00\41\00\0b\01\00"                    ;; telem 1 (redundant)
+    "\14\04\01"                             ;; tcode section
+    "\02\00\0b"                             ;; tfunction body
   )
   "section size mismatch"
 )
 
-;; data segment count can be zero
+;; tdata segment count can be zero
 (module binary
   "\00asm" "\01\00\00\00"
-  "\05\03\01"                               ;; memory section
-  "\00\01"                                  ;; memory 0
-  "\0b\01\00"                               ;; data segment count can be zero
+  "\10\03\01"                               ;; tmemory section
+  "\00\01"                                  ;; tmemory 0
+  "\15\01\00"                               ;; tdata segment count can be zero
 )
 
-;; 2 data segment declared, 1 given
+;; 2 tdata segment declared, 1 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\05\03\01"                             ;; memory section
-    "\00\01"                                ;; memory 0
-    "\0b\07\02"                             ;; data with inconsistent segment count (2 declared, 1 given)
-    "\00\41\00\0b\01\61"                    ;; data 0
-    ;; "\00\41\01\0b\01\62"                 ;; data 1 (missed)
+    "\10\03\01"                             ;; tmemory section
+    "\00\01"                                ;; tmemory 0
+    "\15\07\02"                             ;; tdata with inconsistent segment count (2 declared, 1 given)
+    "\00\41\00\0b\01\61"                    ;; tdata 0
+    ;; "\00\41\01\0b\01\62"                 ;; tdata 1 (missed)
   )
   "unexpected end of section or function"
 )
 
-;; 1 data segment declared, 2 given
+;; 1 tdata segment declared, 2 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\05\03\01"                             ;; memory section
-    "\00\01"                                ;; memory 0
-    "\0b\0d\01"                             ;; data with inconsistent segment count (1 declared, 2 given)
-    "\00\41\00\0b\01\61"                    ;; data 0
-    "\00\41\01\0b\01\62"                    ;; data 1 (redundant)
+    "\10\03\01"                             ;; tmemory section
+    "\00\01"                                ;; tmemory 0
+    "\15\0d\01"                             ;; tdata with inconsistent segment count (1 declared, 2 given)
+    "\00\41\00\0b\01\61"                    ;; tdata 0
+    "\00\41\01\0b\01\62"                    ;; tdata 1 (redundant)
   )
   "section size mismatch"
 )
 
-;; data segment has 7 bytes declared, but 6 bytes given
+;; tdata segment has 7 bytes declared, but 6 bytes given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\05\03\01"                             ;; memory section
-    "\00\01"                                ;; memory 0
-    "\0b\0c\01"                             ;; data section
-    "\00\41\03\0b"                          ;; data segment 0
-    "\07"                                   ;; data segment size with inconsistent lengths (7 declared, 6 given)
+    "\10\03\01"                             ;; tmemory section
+    "\00\01"                                ;; tmemory 0
+    "\15\0c\01"                             ;; tdata section
+    "\00\41\03\0b"                          ;; tdata segment 0
+    "\07"                                   ;; tdata segment size with inconsistent lengths (7 declared, 6 given)
     "\61\62\63\64\65\66"                    ;; 6 bytes given
   )
   "unexpected end of section or function"
 )
 
-;; data segment has 5 bytes declared, but 6 bytes given
+;; tdata segment has 5 bytes declared, but 6 bytes given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\05\03\01"                             ;; memory section
-    "\00\01"                                ;; memory 0
-    "\0b\0c\01"                             ;; data section
-    "\00\41\00\0b"                          ;; data segment 0
-    "\05"                                   ;; data segment size with inconsistent lengths (5 declared, 6 given)
+    "\10\03\01"                             ;; tmemory section
+    "\00\01"                                ;; tmemory 0
+    "\15\0c\01"                             ;; tdata section
+    "\00\41\00\0b"                          ;; tdata segment 0
+    "\05"                                   ;; tdata segment size with inconsistent lengths (5 declared, 6 given)
     "\61\62\63\64\65\66"                    ;; 6 bytes given
   )
   "section size mismatch"
-)
-
-;; br_table target count can be zero
-(module binary
-  "\00asm" "\01\00\00\00"
-  "\01\04\01"                               ;; type section
-  "\60\00\00"                               ;; type 0
-  "\03\02\01\00"                            ;; func section
-  "\0a\11\01"                               ;; code section
-  "\0f\00"                                  ;; func 0
-  "\02\40"                                  ;; block 0
-  "\41\01"                                  ;; condition of if 0
-  "\04\40"                                  ;; if 0
-  "\41\01"                                  ;; index of br_table element
-  "\0e\00"                                  ;; br_table target count can be zero
-  "\02"                                     ;; break depth for default
-  "\0b\0b\0b"                               ;; end
-)
-
-;; 1 br_table target declared, 2 given
-(assert_malformed
-  (module binary
-    "\00asm" "\01\00\00\00"
-    "\01\04\01"                             ;; type section
-    "\60\00\00"                             ;; type 0
-    "\03\02\01\00"                          ;; func section
-    "\0a\13\01"                             ;; code section
-    "\11\00"                                ;; func 0
-    "\02\40"                                ;; block 0
-    "\41\01"                                ;; condition of if 0
-    "\04\40"                                ;; if 0
-    "\41\01"                                ;; index of br_table element
-    "\0e\01"                                ;; br_table with inconsistent target count (1 declared, 2 given)
-    "\00"                                   ;; break depth 0
-    "\01"                                   ;; break depth 1
-    "\02"                                   ;; break depth for default
-    "\0b\0b\0b"                             ;; end
-  )
-  "unexpected end of section or function"
-)
-
-;; Start section
-(module binary
-  "\00asm" "\01\00\00\00"
-  "\01\04\01\60\00\00"       ;; Type section
-  "\03\02\01\00"             ;; Function section
-  "\08\01\00"                ;; Start section: function 0
-
-  "\0a\04\01"                ;; Code section
-  ;; function 0
-  "\02\00"
-  "\0b"                      ;; end
-)
-
-;; Multiple start sections
-(assert_malformed
-  (module binary
-    "\00asm" "\01\00\00\00"
-    "\01\04\01\60\00\00"       ;; Type section
-    "\03\02\01\00"             ;; Function section
-    "\08\01\00"                ;; Start section: function 0
-    "\08\01\00"                ;; Start section: function 0
-
-    "\0a\04\01"                ;; Code section
-    ;; function 0
-    "\02\00"
-    "\0b"                      ;; end
-  )
-  "unexpected content after last section"
 )
