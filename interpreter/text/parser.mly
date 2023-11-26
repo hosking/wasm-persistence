@@ -455,7 +455,8 @@ tref_type :
 val_type :
   | NUM_TYPE { fun c -> NumT $1 }
   | VEC_TYPE { fun c -> VecT $1 }
-  | ref_type { fun c -> RefT ($1 c) }
+  | ref_type  { fun c -> RefT  ($1 c) }
+  | tref_type { fun c -> TRefT ($1 c) }
 
 val_type_list :
   | /* empty */ { 0l, fun c -> [] }

@@ -19,7 +19,7 @@
   "END opcode expected"
 )
 
-;; Function with missing end marker (at EOF)
+;; TFunction with missing end marker (at EOF)
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
@@ -887,4 +887,156 @@
     "\61\62\63\64\65\66"                    ;; 6 bytes given
   )
   "section size mismatch"
+)
+
+;; TFunction with TRef argument, TPermNone
+(module binary
+  "\00asm" "\01\00\00\00"
+  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\01\69\6e\00"             ;; 1 parameter TRefT to TAnyHT, TPermNone
+  "\00"                      ;; no result
+  "\0e\02\01\00"             ;; TFunction section: 1 function
+  "\14\07\01"                ;; TCode section: 1 function
+  ;; function 0
+  "\05\00"                   ;; Function size and local type count
+  "\41\01"                   ;; i32.const 1
+  "\1a"                      ;; drop
+  "\0b"                      ;; end
+)
+
+;; TFunction with TRef argument, TPermRead
+(module binary
+  "\00asm" "\01\00\00\00"
+  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\01\69\6e\01"             ;; 1 parameter TRefT to TAnyHT, TPermRead
+  "\00"                      ;; no result
+  "\0e\02\01\00"             ;; TFunction section: 1 function
+  "\14\07\01"                ;; TCode section: 1 function
+  ;; function 0
+  "\05\00"                   ;; Function size and local type count
+  "\41\01"                   ;; i32.const 1
+  "\1a"                      ;; drop
+  "\0b"                      ;; end
+)
+
+;; TFunction with TRef argument, TPermWrite
+(module binary
+  "\00asm" "\01\00\00\00"
+  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\01\69\6e\02"             ;; 1 parameter TRefT to TAnyHT, TPermWrite
+  "\00"                      ;; no result
+  "\0e\02\01\00"             ;; TFunction section: 1 function
+  "\14\07\01"                ;; TCode section: 1 function
+  ;; function 0
+  "\05\00"                   ;; Function size and local type count
+  "\41\01"                   ;; i32.const 1
+  "\1a"                      ;; drop
+  "\0b"                      ;; end
+)
+
+;; TFunction with TRef argument, TPermNone with too long encoding
+(assert_malformed
+  (module binary
+    "\00asm" "\01\00\00\00"
+    "\01\09\01\69\60"          ;; Type section, 1 tfunction type
+    "\01\69\6e\80\00"          ;; 1 parameter TRefT to TAnyHT, TPermNone (too long)
+    "\00"                      ;; no result
+    "\0e\02\01\00"             ;; TFunction section: 1 function
+    "\14\07\01"                ;; TCode section: 1 function
+    ;; function 0
+    "\05\00"                   ;; Function size and local type count
+    "\41\01"                   ;; i32.const 1
+    "\1a"                      ;; drop
+    "\0b"                      ;; end
+  )
+  "malformed permission"
+)
+
+;; TFunction with TRef argument, bad permission value
+(assert_malformed
+  (module binary
+    "\00asm" "\01\00\00\00"
+    "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+    "\01\69\6e\03"             ;; 1 parameter TRefT to TAnyHT, bad permission value
+    "\00"                      ;; no result
+    "\0e\02\01\00"             ;; TFunction section: 1 function
+    "\14\07\01"                ;; TCode section: 1 function
+    ;; function 0
+    "\05\00"                   ;; Function size and local type count
+    "\41\01"                   ;; i32.const 1
+    "\1a"                      ;; drop
+    "\0b"                      ;; end
+  )
+  "malformed permission"
+)
+
+;; TFunction with TRef result, TPermNone
+(module binary
+  "\00asm" "\01\00\00\00"
+  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\00"                      ;; no parameters
+  "\01\69\6e\00"             ;; 1 result: TRefT to TAnyHT, TPermNone
+  "\0e\02\01\00"             ;; TFunction section: 1 function
+  "\14\08\01"                ;; TCode section: 1 function
+  ;; function 0
+  "\06\00"                   ;; Function size and local type count
+  "\fa\d0\69\6e\0b"          ;; tref.null, end
+)
+
+;; TFunction with TRef result, TPermRead
+(module binary
+  "\00asm" "\01\00\00\00"
+  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\00"                      ;; no parameters
+  "\01\69\6e\01"             ;; 1 result: TRefT to TAnyHT, TPermRead
+  "\0e\02\01\00"             ;; TFunction section: 1 function
+  "\14\08\01"                ;; TCode section: 1 function
+  ;; function 0
+  "\06\00"                   ;; Function size and local type count
+  "\fa\d0\69\6e\0b"          ;; tref.null, end
+)
+
+;; TFunction with TRef result, TPermWrite
+(module binary
+  "\00asm" "\01\00\00\00"
+  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\00"                      ;; no parameters
+  "\01\69\6e\02"             ;; 1 result: TRefT to TAnyHT, TPermWrite
+  "\0e\02\01\00"             ;; TFunction section: 1 function
+  "\14\08\01"                ;; TCode section: 1 function
+  ;; function 0
+  "\06\00"                   ;; Function size and local type count
+  "\fa\d0\69\6e\0b"          ;; tref.null, end
+)
+
+;; TFunction with TRef result, TPermNone with too long encoding
+(assert_malformed
+  (module binary
+    "\00asm" "\01\00\00\00"
+    "\01\09\01\69\60"          ;; Type section, 1 tfunction type
+    "\00"                      ;; no parameters
+    "\01\69\6e\80\00"          ;; 1 result: TRefT to TAnyHT, TPermNone (too long)
+    "\0e\02\01\00"             ;; TFunction section: 1 function
+    "\14\08\01"                ;; TCode section: 1 function
+    ;; function 0
+    "\06\00"                   ;; Function size and local type count
+    "\fa\d0\69\6e\0b"          ;; tref.null, end
+  )
+  "malformed permission"
+)
+
+;; TFunction with TRef argument, bad permission value
+(assert_malformed
+  (module binary
+    "\00asm" "\01\00\00\00"
+    "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+    "\00"                      ;; no parameters
+    "\01\69\6e\03"             ;; 1 result: TRefT to TAnyHT, bad permission
+    "\0e\02\01\00"             ;; TFunction section: 1 function
+    "\14\08\01"                ;; TCode section: 1 function
+    ;; function 0
+    "\06\00"                   ;; Function size and local type count
+    "\fa\d0\69\6e\0b"          ;; tref.null, end
+  )
+  "malformed permission"
 )

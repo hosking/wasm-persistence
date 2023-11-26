@@ -193,7 +193,7 @@ struct
     | NumT t -> num_type t
     | VecT t -> vec_type t
     | RefT t -> ref_type t
-    | TRefT t -> assert false
+    | TRefT t -> tref_type t
     | BotT -> assert false
 
   let pack_type = function
