@@ -25,6 +25,13 @@ let table_error at = function
   | Table.Type -> Crash.error at "type mismatch at table access"
   | exn -> raise exn
 
+let ttable_error at = function
+  | Table.Bounds -> "out of bounds ttable access"
+  | Table.SizeOverflow -> "ttable size overflow"
+  | Table.SizeLimit -> "ttable size limit reached"
+  | Table.Type -> Crash.error at "type mismatch at ttable access"
+  | exn -> raise exn
+
 let memory_error at = function
   | Memory.Bounds -> "out of bounds memory access"
   | Memory.SizeOverflow -> "memory size overflow"
@@ -85,7 +92,7 @@ let admin_instr_of_value (v : value) at : admin_instr' =
   match v with
   | Num n -> Plain (Const (n @@ at))
   | Vec v -> Plain (VecConst (v @@ at))
-  | Ref r -> Refer r
+  | Ref  r -> Refer  r
   | TRef r -> TRefer r
 
 let is_jumping e =
@@ -99,11 +106,14 @@ let lookup category list x =
 
 let type_ (inst : module_inst) x = lookup "type" inst.types x
 let func (inst : module_inst) x = lookup "function" inst.funcs x
-let table (inst : module_inst) x = lookup "table" inst.tables x
+let table  (inst : module_inst) x = lookup "table"  inst.tables  x
+let ttable (inst : module_inst) x = lookup "ttable" inst.ttables x
 let memory  (inst : module_inst) x = lookup "memory"  inst.memories  x
 let tmemory (inst : module_inst) x = lookup "tmemory" inst.tmemories x
-let global (inst : module_inst) x = lookup "global" inst.globals x
-let elem (inst : module_inst) x = lookup "element segment" inst.elems x
+let global  (inst : module_inst) x = lookup "global"  inst.globals  x
+let tglobal (inst : module_inst) x = lookup "tglobal" inst.tglobals x
+let elem  (inst : module_inst) x = lookup "element segment"  inst.elems  x
+let telem (inst : module_inst) x = lookup "telement segment" inst.telems x
 let data  (inst : module_inst) x = lookup "data segment"  inst.datas  x
 let tdata (inst : module_inst) x = lookup "tdata segment" inst.tdatas x
 let local (frame : frame) x = lookup "local" frame.locals x
@@ -111,7 +121,8 @@ let local (frame : frame) x = lookup "local" frame.locals x
 let all_str_type (inst : module_inst) x = expand_def_type (type_ inst x)
 let func_type (inst : module_inst) x = as_func_str_type (as_str_type (all_str_type inst x))
 let struct_type (inst : module_inst) x = as_struct_str_type  (as_str_type (all_str_type inst x))
-let array_type (inst : module_inst) x = as_array_str_type (as_str_type (all_str_type inst x))
+let array_type  (inst : module_inst) x = as_array_str_type  (as_str_type  (all_str_type inst x))
+let tarray_type (inst : module_inst) x = as_tarray_str_type (as_tstr_type (all_str_type inst x))
 
 let subst_of (inst : module_inst) = function
   | StatX x when x < Lib.List32.length inst.types ->
@@ -175,13 +186,25 @@ let table_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
     (I64_convert.extend_i32_u (Table.size (table frame.inst x)))
 
+let ttable_oob frame x i n =
+  I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
+    (I64_convert.extend_i32_u (Table.tsize (ttable frame.inst x)))
+
 let elem_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
     (I64_convert.extend_i32_u (Elem.size (elem frame.inst x)))
 
+let telem_oob frame x i n =
+  I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
+    (I64_convert.extend_i32_u (Elem.tsize (telem frame.inst x)))
+
 let array_oob a i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
     (I64_convert.extend_i32_u (Aggr.array_length a))
+
+let tarray_oob a i n =
+  I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
+    (I64_convert.extend_i32_u (Aggr.tarray_length a))
 
 let rec step (c : config) : config =
   let vs, es = c.code in
@@ -330,10 +353,18 @@ let rec step (c : config) : config =
       | GlobalGet x, vs ->
         Global.load (global c.frame.inst x) :: vs, []
 
+      | TGlobalGet x, vs ->
+        Global.tload (tglobal c.frame.inst x) :: vs, []
+
       | GlobalSet x, v :: vs' ->
         (try Global.store (global c.frame.inst x) v; vs', []
         with Global.NotMutable -> Crash.error e.at "write to immutable global"
            | Global.Type -> Crash.error e.at "type mismatch at global write")
+
+      | TGlobalSet x, v :: vs' ->
+        (try Global.tstore (tglobal c.frame.inst x) v; vs', []
+        with Global.NotMutable -> Crash.error e.at "write to immutable tglobal"
+           | Global.Type -> Crash.error e.at "type mismatch at tglobal write")
 
       | TableGet x, Num (I32 i) :: vs' ->
         (try Ref (Table.load (table c.frame.inst x) i) :: vs', []
@@ -342,6 +373,10 @@ let rec step (c : config) : config =
       | TableSet x, Ref r :: Num (I32 i) :: vs' ->
         (try Table.store (table c.frame.inst x) i r; vs', []
         with exn -> vs', [Trapping (table_error e.at exn) @@ e.at])
+
+      | TTableSet x, TRef r :: Num (I32 i) :: vs' ->
+        (try Table.tstore (ttable c.frame.inst x) i r; vs', []
+        with exn -> vs', [Trapping (ttable_error e.at exn) @@ e.at])
 
       | TableSize x, vs ->
         Num (I32 (Table.size (table c.frame.inst x))) :: vs, []
@@ -417,9 +452,31 @@ let rec step (c : config) : config =
             Plain (TableInit (x, y));
           ]
 
+      | TTableInit (x, y), Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
+        if ttable_oob c.frame x d n || telem_oob c.frame y s n then
+          vs', [Trapping (ttable_error e.at Table.Bounds) @@ e.at]
+        else if n = 0l then
+          vs', []
+        else
+          let seg = telem c.frame.inst y in
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            Plain (Const (I32 d @@ e.at));
+            TRefer (Elem.tload seg s);
+            Plain (TTableSet x);
+            Plain (Const (I32 (I32.add d 1l) @@ e.at));
+            Plain (Const (I32 (I32.add s 1l) @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TTableInit (x, y));
+          ]
+
       | ElemDrop x, vs ->
         let seg = elem c.frame.inst x in
         Elem.drop seg;
+        vs, []
+
+      | TElemDrop x, vs ->
+        let seg = telem c.frame.inst x in
+        Elem.tdrop seg;
         vs, []
 
       | Load {offset; ty; pack; _}, Num (I32 i) :: vs' ->
@@ -670,11 +727,32 @@ let rec step (c : config) : config =
             string_of_ref_type rt ^ " but got " ^
             string_of_ref_type (type_of_ref r)) @@ e.at]
 
+      | TRefCast rt, TRef r :: vs' ->
+        let rt' = subst_tref_type (subst_of c.frame.inst) rt in
+        if Match.match_tref_type [] (type_of_tref r) rt' then
+          TRef r :: vs', []
+        else
+          vs', [Trapping ("cast failure, expected " ^
+            string_of_tref_type rt ^ " but got " ^
+            string_of_tref_type (type_of_tref r)) @@ e.at]
+
+      | TRefCastRead, TRef r :: vs' ->
+        TRef r :: vs', []
+
+      | TRefCastWrite, TRef r :: vs' ->
+        TRef r :: vs', []
+
       | RefEq, Ref r1 :: Ref r2 :: vs' ->
         value_of_bool (eq_ref r1 r2) :: vs', []
 
+      | TRefEq, TRef r1 :: TRef r2 :: vs' ->
+        value_of_bool (eq_tref r1 r2) :: vs', []
+
       | RefI31, Num (I32 i) :: vs' ->
         Ref (I31.I31Ref (I31.of_i32 i)) :: vs', []
+
+      | TRefTI31, Num (I32 i) :: vs' ->
+        TRef (I31.TI31Ref (I31.of_i32 i)) :: vs', []
 
       | I31Get ext, Ref (NullRef _) :: vs' ->
         vs', [Trapping "null i31 reference" @@ e.at]
@@ -735,12 +813,33 @@ let rec step (c : config) : config =
           with Failure _ -> Crash.error e.at "type mismatch packing value"
         in Ref (Aggr.ArrayRef array) :: vs'', []
 
+      | TArrayNew (x, initop), Num (I32 n) :: vs' ->
+        let TArrayT (FieldT (_mut, st)) = tarray_type c.frame.inst x in
+        let arg, vs'' =
+          match initop with
+          | Explicit -> List.hd vs', List.tl vs'
+          | Implicit ->
+            try Option.get (default_value (unpacked_storage_type st)), vs'
+            with Invalid_argument _ -> Crash.error e.at "non-defaultable type"
+        in
+        let array =
+          try Aggr.alloc_tarray (type_ c.frame.inst x) (Lib.List32.make n arg)
+          with Failure _ -> Crash.error e.at "type mismatch packing value"
+        in TRef (Aggr.TArrayRef array) :: vs'', []
+
       | ArrayNewFixed (x, n), vs' ->
         let args, vs'' = split (I32.to_int_u n) vs' e.at in
         let array =
           try Aggr.alloc_array (type_ c.frame.inst x) (List.rev args)
           with Failure _ -> Crash.error e.at "type mismatch packing value"
         in Ref (Aggr.ArrayRef array) :: vs'', []
+
+      | TArrayNewFixed (x, n), vs' ->
+        let args, vs'' = split (I32.to_int_u n) vs' e.at in
+        let array =
+          try Aggr.alloc_tarray (type_ c.frame.inst x) (List.rev args)
+          with Failure _ -> Crash.error e.at "type mismatch packing value"
+        in TRef (Aggr.TArrayRef array) :: vs'', []
 
       | ArrayNewElem (x, y), Num (I32 n) :: Num (I32 s) :: vs' ->
         if elem_oob c.frame y s n then
@@ -753,6 +852,18 @@ let rec step (c : config) : config =
             try Aggr.alloc_array (type_ c.frame.inst x) args
             with Failure _ -> Crash.error e.at "type mismatch packing value"
           in Ref (Aggr.ArrayRef array) :: vs', []
+
+      | TArrayNewElem (x, y), Num (I32 n) :: Num (I32 s) :: vs' ->
+        if telem_oob c.frame y s n then
+          vs', [Trapping (ttable_error e.at Table.Bounds) @@ e.at]
+        else
+          let seg = telem c.frame.inst y in
+          let rs = Lib.List32.init n (fun i -> Elem.tload seg (Int32.add s i)) in
+          let args = List.map (fun r -> TRef r) rs in
+          let array =
+            try Aggr.alloc_tarray (type_ c.frame.inst x) args
+            with Failure _ -> Crash.error e.at "type mismatch packing value"
+          in TRef (Aggr.TArrayRef array) :: vs', []
 
       | ArrayNewData (x, y), Num (I32 n) :: Num (I32 s) :: vs' ->
         if data_oob c.frame y s n then
@@ -771,32 +882,77 @@ let rec step (c : config) : config =
             with Failure _ -> Crash.error e.at "type mismatch packing value"
           in Ref (Aggr.ArrayRef array) :: vs', []
 
+      | TArrayNewData (x, y), Num (I32 n) :: Num (I32 s) :: vs' ->
+        if tdata_oob c.frame y s n then
+          vs', [Trapping (memory_error e.at Memory.Bounds) @@ e.at]
+        else
+          let TArrayT (FieldT (_mut, st)) = tarray_type c.frame.inst x in
+          let seg = tdata c.frame.inst y in
+          let args = Lib.List32.init n
+            (fun i ->
+              let a = I32.(add s (mul i (I32.of_int_u (storage_size st)))) in
+              Data.tload_val_storage seg (I64_convert.extend_i32_u a) st
+            )
+          in
+          let array =
+            try Aggr.alloc_tarray (type_ c.frame.inst x) args
+            with Failure _ -> Crash.error e.at "type mismatch packing value"
+          in TRef (Aggr.TArrayRef array) :: vs', []
+
       | ArrayGet (x, exto), Num (I32 i) :: Ref (NullRef _) :: vs' ->
         vs', [Trapping "null array reference" @@ e.at]
+
+      | TArrayGet (x, exto), Num (I32 i) :: TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tarray reference" @@ e.at]
 
       | ArrayGet (x, exto), Num (I32 i) :: Ref (Aggr.ArrayRef a) :: vs'
         when array_oob a i 1l ->
         vs', [Trapping "out of bounds array access" @@ e.at]
 
+      | TArrayGet (x, exto), Num (I32 i) :: TRef (Aggr.TArrayRef a) :: vs'
+        when tarray_oob a i 1l ->
+        vs', [Trapping "out of bounds tarray access" @@ e.at]
+
       | ArrayGet (x, exto), Num (I32 i) :: Ref Aggr.(ArrayRef (Array (_, fs))) :: vs' ->
         (try Aggr.read_field (Lib.List32.nth fs i) exto :: vs', []
         with Failure _ -> Crash.error e.at "type mismatch reading array")
 
+      | TArrayGet (x, exto), Num (I32 i) :: TRef Aggr.(TArrayRef (TArray (_, fs))) :: vs' ->
+        (try Aggr.tread_field (Lib.List32.nth fs i) exto :: vs', []
+        with Failure _ -> Crash.error e.at "type mismatch reading tarray")
+
       | ArraySet x, v :: Num (I32 i) :: Ref (NullRef _) :: vs' ->
         vs', [Trapping "null array reference" @@ e.at]
+
+      | TArraySet x, v :: Num (I32 i) :: TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tarray reference" @@ e.at]
 
       | ArraySet x, v :: Num (I32 i) :: Ref (Aggr.ArrayRef a) :: vs'
         when array_oob a i 1l ->
         vs', [Trapping "out of bounds array access" @@ e.at]
 
+      | TArraySet x, v :: Num (I32 i) :: TRef (Aggr.TArrayRef a) :: vs'
+        when tarray_oob a i 1l ->
+        vs', [Trapping "out of bounds tarray access" @@ e.at]
+
       | ArraySet x, v :: Num (I32 i) :: Ref Aggr.(ArrayRef (Array (_, fs))) :: vs' ->
         (try Aggr.write_field (Lib.List32.nth fs i) v; vs', []
         with Failure _ -> Crash.error e.at "type mismatch writing array")
 
+      | TArraySet x, v :: Num (I32 i) :: TRef Aggr.(TArrayRef (TArray (_, fs))) :: vs' ->
+        (try Aggr.twrite_field (Lib.List32.nth fs i) v; vs', []
+        with Failure _ -> Crash.error e.at "type mismatch writing tarray")
+
       | ArrayLen, Ref (NullRef _) :: vs' ->
         vs', [Trapping "null array reference" @@ e.at]
 
+      | TArrayLen, TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tarray reference" @@ e.at]
+
       | ArrayLen, Ref Aggr.(ArrayRef (Array (_, fs))) :: vs' ->
+        Num (I32 (Lib.List32.length fs)) :: vs', []
+
+      | TArrayLen, TRef Aggr.(TArrayRef (TArray (_, fs))) :: vs' ->
         Num (I32 (Lib.List32.length fs)) :: vs', []
 
       | ArrayCopy (x, y),
@@ -1180,6 +1336,13 @@ let init_global (inst : module_inst) (glob : global) : module_inst =
   let glob = Global.alloc gt v in
   {inst with globals = inst.globals @ [glob]}
 
+let init_tglobal (inst : module_inst) (glob : tglobal) : module_inst =
+  let {tgtype; tginit} = glob.it in
+  let gt = subst_tglobal_type (subst_of inst) tgtype in
+  let v = eval_const inst tginit in
+  let glob = Global.talloc gt v in
+  {inst with tglobals = inst.tglobals @ [glob]}
+
 let init_table (inst : module_inst) (tab : table) : module_inst =
   let {ttype; tinit} = tab.it in
   let tt = subst_table_type (subst_of inst) ttype in
@@ -1207,6 +1370,11 @@ let init_elem (inst : module_inst) (seg : elem_segment) : module_inst =
   let {etype; einit; _} = seg.it in
   let elem = Elem.alloc (List.map (fun c -> as_ref (eval_const inst c)) einit) in
   {inst with elems = inst.elems @ [elem]}
+
+let init_telem (inst : module_inst) (seg : telem_segment) : module_inst =
+  let {tetype; teinit; _} = seg.it in
+  let elem = Elem.talloc (List.map (fun c -> as_tref (eval_const inst c)) teinit) in
+  {inst with telems = inst.telems @ [elem]}
 
 let init_data (inst : module_inst) (seg : data_segment) : module_inst =
   let {dinit; _} = seg.it in
@@ -1250,6 +1418,21 @@ let run_elem i elem =
     ]
   | Declarative ->
     [ElemDrop x @@ at]
+
+let run_telem i elem =
+  let at = elem.it.temode.at in
+  let x = i @@ at in
+  match elem.it.temode.it with
+  | Passive -> []
+  | Active {index; offset} ->
+    offset.it @ [
+      Const (I32 0l @@ at) @@ at;
+      Const (I32 (Lib.List32.length elem.it.teinit) @@ at) @@ at;
+      TTableInit (index, x) @@ at;
+      TElemDrop x @@ at
+    ]
+  | Declarative ->
+    [TElemDrop x @@ at]
 
 let run_data i data =
   let at = data.it.dmode.at in
@@ -1300,18 +1483,21 @@ let init (m : module_) (exts : extern list) : module_inst =
     |> init_list2 init_import exts m.it.imports
     |> init_list init_func m.it.funcs
     |> init_list init_global m.it.globals
+    |> init_list init_tglobal m.it.tglobals
     |> init_list init_table m.it.tables
     |> init_list init_memory m.it.memories
     |> init_list init_tmemory m.it.tmemories
     |> init_list init_elem m.it.elems
+    |> init_list init_telem m.it.telems
     |> init_list init_data m.it.datas
     |> init_list init_tdata m.it.tdatas
     |> init_list init_export m.it.exports
   in
   List.iter (init_func_inst inst) inst.funcs;
   let es_elem = List.concat (Lib.List32.mapi run_elem m.it.elems) in
+  let es_telem = List.concat (Lib.List32.mapi run_telem m.it.telems) in
   let es_data = List.concat (Lib.List32.mapi run_data m.it.datas) in
   let es_tdata = List.concat (Lib.List32.mapi run_tdata m.it.tdatas) in
   let es_start = Lib.Option.get (Lib.Option.map run_start m.it.start) [] in
-  ignore (eval (config inst [] (List.map plain (es_elem @ es_data @ es_tdata @ es_start))));
+  ignore (eval (config inst [] (List.map plain (es_elem @ es_telem @ es_data @ es_tdata @ es_start))));
   inst

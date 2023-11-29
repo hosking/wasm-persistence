@@ -5,11 +5,16 @@ type field =
   | ValField of value ref
   | PackField of Pack.pack_size * int ref
 
-type struct_ = Struct of def_type * field list
-type array = Array of def_type * field list
+type struct_  = Struct  of def_type * field list
+type tstruct_ = TStruct of def_type * field list
+type array  = Array  of def_type * field list
+type tarray = TArray of def_type * field list
 
 type ref_ += StructRef of struct_
 type ref_ += ArrayRef of array
+
+type tref_ += TStructRef of tstruct_
+type tref_ += TArrayRef of tarray
 
 
 let gap sz = 32 - 8 * Pack.packed_size sz
@@ -30,6 +35,12 @@ let write_field fld v =
   | PackField (sz, ir), Num (I32 i) -> ir := wrap sz i
   | _, _ -> failwith "write_field"
 
+let twrite_field fld v =
+  match fld, v with
+  | ValField vr, v -> vr := v
+  | PackField (sz, ir), Num (I32 i) -> ir := wrap sz i
+  | _, _ -> failwith "twrite_field"
+
 let read_field fld exto =
   match fld, exto with
   | ValField vr, None -> !vr
@@ -37,7 +48,15 @@ let read_field fld exto =
   | PackField (sz, ir), Some Pack.SX -> Num (I32 (extend_s sz !ir))
   | _, _ -> failwith "read_field"
 
-let array_length (Array (_, fs)) = Lib.List32.length fs
+let tread_field fld exto =
+  match fld, exto with
+  | ValField vr, None -> !vr
+  | PackField (sz, ir), Some Pack.ZX -> Num (I32 (extend_u sz !ir))
+  | PackField (sz, ir), Some Pack.SX -> Num (I32 (extend_s sz !ir))
+  | _, _ -> failwith "read_field"
+
+let array_length  (Array  (_, fs)) = Lib.List32.length fs
+let tarray_length (TArray (_, fs)) = Lib.List32.length fs
 
 
 let alloc_struct dt vs =
@@ -50,10 +69,14 @@ let alloc_array dt vs =
   let ArrayT ft = as_array_str_type (as_str_type (expand_def_type dt)) in
   Array (dt, List.map (alloc_field ft) vs)
 
+let alloc_tarray dt vs =
+  assert Free.((def_type dt).types = Set.empty);
+  let TArrayT ft = as_tarray_str_type (as_tstr_type (expand_def_type dt)) in
+  TArray (dt, List.map (alloc_field ft) vs)
+
 
 let type_of_struct (Struct (dt, _)) = dt
-let type_of_array (Array (dt, _)) = dt
-
+let type_of_array  (Array  (dt, _)) = dt
 
 let () =
   let type_of_ref' = !Value.type_of_ref' in
@@ -61,6 +84,20 @@ let () =
     | StructRef s -> IHT (DefHT (type_of_struct s))
     | ArrayRef a -> IHT (DefHT (type_of_array a))
     | r -> type_of_ref' r
+
+
+let type_of_tstruct (TStruct (dt, _)) = dt
+let type_of_tarray  (TArray  (dt, _)) = dt
+
+let () =
+  let type_of_tref' = !Value.type_of_tref' in
+  Value.type_of_tref' := function
+(*
+    | TStructRef s -> TIHT (DefHT (type_of_tstruct s))
+*)
+    | TArrayRef a -> TIHT (DefHT (type_of_tarray a))
+    | r -> type_of_tref' r
+
 
 let string_of_field = function
   | ValField vr -> string_of_value !vr
@@ -86,3 +123,13 @@ let () =
     | StructRef (Struct (_, fs)) -> string_of_aggr "struct" nest fs
     | ArrayRef (Array (_, fs)) -> string_of_aggr "array" nest fs
     | r -> string_of_ref' r
+
+let () =
+  let string_of_tref' = !Value.string_of_tref' in
+  let nest = ref 0 in
+  Value.string_of_tref' := function
+(*
+    | TStructRef (Struct (_, fs)) -> string_of_aggr "tstruct" nest fs
+*)
+    | TArrayRef (TArray (_, fs)) -> string_of_aggr "tarray" nest fs
+    | r -> string_of_tref' r

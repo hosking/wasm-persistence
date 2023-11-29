@@ -57,16 +57,16 @@ let memory (c : context) x = lookup "memory" c.memories x
 let global (c : context) x = lookup "global" c.globals x
 let elem (c : context) x = lookup "elem segment" c.elems x
 let data  (c : context) x = lookup "data segment"  c.datas  x
+(*
 let tdata (c : context) x = lookup "tdata segment" c.tdatas x
+*)
 let local (c : context) x = lookup "local" c.locals x
 let tfunc (c : context) x = lookup "tfunction" c.tfuncs x
 let ttable (c : context) x = lookup "ttable" c.ttables x
 let tmemory (c : context) x = lookup "tmemory" c.tmemories x
 let tglobal (c : context) x = lookup "tglobal" c.tglobals x
-(*
 let telem (c : context) x = lookup "telem segment" c.telems x
 let tdata (c : context) x = lookup "tdata segment" c.tdatas x
-*)
 let label (c : context) x = lookup "label" c.labels x
 
 let replace category list x y =
@@ -105,12 +105,12 @@ let tstruct_type (c : context) x =
   match expand_def_type (type_ c x) with
   | TST DefTStructT st -> st
   | _ -> error x.at ("non-tstructure type " ^ I32.to_string_u x.it)
+*)
 
 let tarray_type (c : context) x =
   match expand_def_type (type_ c x) with
   | TST DefTArrayT at -> at
   | _ -> error x.at ("non-tarray type " ^ I32.to_string_u x.it)
-*)
 
 let refer category (s : Free.Set.t) x =
   if not (Free.Set.mem x.it s) then
@@ -659,9 +659,18 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let GlobalT (_mut, t) = global c x in
     [] --> [t], []
 
+  | TGlobalGet x ->
+    let TGlobalT (_mut, t) = tglobal c x in
+    [] --> [t], []
+
   | GlobalSet x ->
     let GlobalT (mut, t) = global c x in
     require (mut = Var) x.at "immutable global";
+    [t] --> [], []
+
+  | TGlobalSet x ->
+    let TGlobalT (mut, t) = tglobal c x in
+    require (mut = Var) x.at "immutable tglobal";
     [t] --> [], []
 
   | TableGet x ->
@@ -671,6 +680,10 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | TableSet x ->
     let TableT (_lim, rt) = table c x in
     [NumT I32T; RefT rt] --> [], []
+
+  | TTableSet x ->
+    let TTableT (_lim, rt) = ttable c x in
+    [NumT I32T; TRefT rt] --> [], []
 
   | TableSize x ->
     let _tt = table c x in
@@ -700,8 +713,20 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " does not match table's element type " ^ string_of_ref_type t2);
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
+  | TTableInit (x, y) ->
+    let TTableT (_lim1, t1) = ttable c x in
+    let t2 = telem c y in
+    require (match_tref_type c.types t2 t1) x.at
+      ("type mismatch: telement segment's type " ^ string_of_tref_type t1 ^
+       " does not match ttable's telement type " ^ string_of_tref_type t2);
+    [NumT I32T; NumT I32T; NumT I32T] --> [], []
+
   | ElemDrop x ->
     ignore (elem c x);
+    [] --> [], []
+
+  | TElemDrop x ->
+    ignore (telem c x);
     [] --> [], []
 
   | Load memop ->
@@ -787,7 +812,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     refer_func c x;
     [] --> [RefT (NoNull, IHT (DefHT dt))], []
 
-  | TRefFunc x ->
+  | TRefTFunc x ->
     let dt = tfunc c x in
     refer_tfunc c x;
     [] --> [TRefT (NoNull, TPermNone, TIHT (DefHT dt))], []
@@ -804,6 +829,10 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let (_nul, ht) = peek_ref 0 s e.at in
     [RefT (Null, ht)] --> [RefT (NoNull, ht)], []
 
+  | TRefAsNonNull ->
+    let (_nul, p, ht) = peek_tref 0 s e.at in
+    [TRefT (Null, p, ht)] --> [TRefT (NoNull, p, ht)], []
+
   | RefTest rt ->
     let (_nul, ht) = rt in
     check_ref_type c rt e.at;
@@ -819,11 +848,32 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     check_ref_type c rt e.at;
     [RefT (Null, top_of_heap_type c.types ht)] --> [RefT (nul, ht)], []
 
+  | TRefCast rt ->
+    let (nul, p, ht) = rt in
+    check_tref_type c rt e.at;
+    [TRefT (Null, p, top_of_theap_type c.types ht)] --> [TRefT (nul, p, ht)], []
+
+  | TRefCastRead ->
+    let (nul, p, ht) = peek_tref 0 s e.at in
+    (* EBM: should the nul be NoNull? *)
+    [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (NoNull, TPermRead, ht)], []
+
+  | TRefCastWrite ->
+    let (nul, p, ht) = peek_tref 0 s e.at in
+    (* EBM: should the nul be NoNull? *)
+    [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (NoNull, TPermWrite, ht)], []
+
   | RefEq ->
     [RefT (Null, EqHT); RefT (Null, EqHT)] --> [NumT I32T], []
 
+  | TRefEq ->
+    [TRefT (Null, TPermNone, TEqHT); TRefT (Null, TPermNone, TEqHT)] --> [NumT I32T], []
+
   | RefI31 ->
     [NumT I32T] --> [RefT (NoNull, I31HT)], []
+
+  | TRefTI31 ->
+    [NumT I32T] --> [TRefT (NoNull, TPermNone, TI31HT)], []
 
   | I31Get ext ->
     [RefT (Null, I31HT)] --> [NumT I32T], []
@@ -864,10 +914,25 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let ts = if initop = Implicit then [] else [unpacked_field_type ft] in
     (ts @ [NumT I32T]) --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
+  | TArrayNew (x, initop) ->
+    let TArrayT ft = tarray_type c x in
+    require
+      (initop = Explicit || defaultable (unpacked_field_type ft)) x.at
+      "tarray type is not defaultable";
+    let ts = if initop = Implicit then [] else [unpacked_field_type ft] in
+    (* EBM: TODO: adjust perm according to mutability of field *)
+    (ts @ [NumT I32T]) --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
+
   | ArrayNewFixed (x, n) ->
     let ArrayT ft = array_type c x in
     let ts = Lib.List32.make n (unpacked_field_type ft) in
     ts --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
+
+  | TArrayNewFixed (x, n) ->
+    let TArrayT ft = tarray_type c x in
+    let ts = Lib.List32.make n (unpacked_field_type ft) in
+    (* EBM: TODO: adjust perm according to mutability of field *)
+    ts --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
 
   | ArrayNewElem (x, y) ->
     let ArrayT ft = array_type c x in
@@ -877,6 +942,15 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " does not match array's field type " ^ string_of_field_type ft);
     [NumT I32T; NumT I32T] --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
+  | TArrayNewElem (x, y) ->
+    let TArrayT ft = tarray_type c x in
+    let rt = telem c y in
+    require (match_val_type c.types (TRefT rt) (unpacked_field_type ft)) x.at
+      ("type mismatch: telement segment's type " ^ string_of_tref_type rt ^
+       " does not match tarray's field type " ^ string_of_field_type ft);
+    (* EBM: TODO: adjust perm according to mutability of field *)
+    [NumT I32T; NumT I32T] --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
+
   | ArrayNewData (x, y) ->
     let ArrayT ft = array_type c x in
     let () = data c y in
@@ -885,6 +959,15 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
       "array type is not numeric or vector";
     [NumT I32T; NumT I32T] --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
+  | TArrayNewData (x, y) ->
+    let TArrayT ft = tarray_type c x in
+    let () = tdata c y in
+    let t = unpacked_field_type ft in
+    require (is_num_type t || is_vec_type t) x.at
+      "tarray type is not numeric or vector";
+    (* EBM: TODO: adjust perm according to mutability of field *)
+    [NumT I32T; NumT I32T] --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
+
   | ArrayGet (x, exto) ->
     let ArrayT (FieldT (_mut, st)) = array_type c x in
     require ((exto <> None) == is_packed_storage_type st) e.at
@@ -892,14 +975,30 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let t = unpacked_storage_type st in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T] --> [t], []
 
+  | TArrayGet (x, exto) ->
+    let TArrayT (FieldT (_mut, st)) = tarray_type c x in
+    require ((exto <> None) == is_packed_storage_type st) e.at
+      ("tarray is " ^ (if exto = None then "packed" else "unpacked"));
+    let t = unpacked_storage_type st in
+    [TRefT (Null, TPermRead, TIHT (DefHT (type_ c x))); NumT I32T] --> [t], []
+
   | ArraySet x ->
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut == Var) e.at "array is immutable";
     let t = unpacked_storage_type st in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; t] --> [], []
 
+  | TArraySet x ->
+    let TArrayT (FieldT (mut, st)) = tarray_type c x in
+    require (mut == Var) e.at "tarray is immutable";
+    let t = unpacked_storage_type st in
+    [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; t] --> [], []
+
   | ArrayLen ->
     [RefT (Null, ArrayHT)] --> [NumT I32T], []
+
+  | TArrayLen ->
+    [TRefT (Null, TPermNone, TArrayHT)] --> [NumT I32T], []
 
   | ArrayCopy (x, y) ->
     let ArrayT (FieldT (mutd, std)) = array_type c x in
@@ -1108,14 +1207,14 @@ let is_const (c : context) (e : instr) =
   | Const _ | VecConst _
   | RefNull _ | RefFunc _
   | RefI31 | StructNew _ | ArrayNew _ | ArrayNewFixed _ -> true
-  | TRefNull _ | TRefFunc _ -> true
+  | TRefNull _ | TRefTFunc _
+  | TRefTI31
 (*
-  | TRefI31 | TStructNew _ | TArrayNew _ | TArrayNewFixed _ -> true
+  | TStructNew _
 *)
-  | GlobalGet x -> let GlobalT (mut, _t) = global c x in mut = Cons
-(*
+  | TArrayNew _ | TArrayNewFixed _ -> true
+  | GlobalGet  x -> let GlobalT  (mut, _t) = global  c x in mut = Cons
   | TGlobalGet x -> let TGlobalT (mut, _t) = tglobal c x in mut = Cons
-*)
   | _ -> false
 
 let check_const (c : context) (const : const) (t : val_type) =

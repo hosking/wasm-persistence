@@ -172,12 +172,20 @@ function assert_return(action, ...expected) {
           throw new Error("Wasm function return value expected, got " + actual[i]);
         };
         return;
+      case "tref.teq":
+      case "tref.tarray":
+        // For now, JS can't distinguish exported Wasm GC values,
+        // so we only test for object.
+        if (typeof actual[i] !== "object") {
+          throw new Error("Wasm function return value expected, got " + actual[i]);
+        };
+        return;
       case "ref.func":
         if (typeof actual[i] !== "function") {
           throw new Error("Wasm function return value expected, got " + actual[i]);
         };
         return;
-      case "tref.func":
+      case "tref.tfunc":
         if (typeof actual[i] !== "tfunction") {
           throw new Error("Wasm tfunction return value expected, got " + actual[i]);
         };
@@ -293,6 +301,11 @@ let invoke ft vs at =
 
 let get t at =
   [], GlobalImport t @@ at, [GlobalGet (subject_idx @@ at) @@ at]
+
+(*
+let tget t at =
+  [], TGlobalImport t @@ at, [TGlobalGet (subject_idx @@ at) @@ at]
+*)
 
 let run ts at =
   [], []

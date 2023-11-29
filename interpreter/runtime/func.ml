@@ -6,10 +6,22 @@ and 'inst func =
   | AstFunc of def_type * 'inst * Ast.func
   | HostFunc of def_type * (value list -> value list)
 
+type 'inst tt = 'inst tfunc
+and 'inst tfunc =
+  | AstTFunc of def_type * 'inst * Ast.tfunc
+(*
+  | HostFunc of def_type * (value list -> value list)
+*)
+
 let alloc dt inst f =
   ignore (as_func_str_type (as_str_type (expand_def_type dt)));
   assert Free.((def_type dt).types = Set.empty);
   AstFunc (dt, inst, f)
+
+let talloc dt inst f =
+  ignore (as_tfunc_str_type (as_tstr_type (expand_def_type dt)));
+  assert Free.((def_type dt).types = Set.empty);
+  AstTFunc (dt, inst, f)
 
 let alloc_host dt f =
   ignore (as_func_str_type (as_str_type (expand_def_type dt)));
@@ -18,3 +30,9 @@ let alloc_host dt f =
 let type_of = function
   | AstFunc (dt, _, _) -> dt
   | HostFunc (dt, _) -> dt
+
+let ttype_of = function
+  | AstTFunc (dt, _, _) -> dt
+(*
+  | HostFunc (dt, _) -> dt
+*)

@@ -233,17 +233,21 @@ rule token = parse
       | "local.get" -> LOCAL_GET
       | "local.set" -> LOCAL_SET
       | "local.tee" -> LOCAL_TEE
-      | "global.get" -> GLOBAL_GET
-      | "global.set" -> GLOBAL_SET
+      | "global.get"  -> GLOBAL_GET
+      | "tglobal.get" -> TGLOBAL_GET
+      | "global.set"  -> GLOBAL_SET
+      | "tglobal.set" -> TGLOBAL_SET
 
       | "table.get" -> TABLE_GET
-      | "table.set" -> TABLE_SET
+      | "table.set"  -> TABLE_SET
+      | "ttable.set" -> TTABLE_SET
       | "table.size" -> TABLE_SIZE
       | "table.grow" -> TABLE_GROW
       | "table.fill" -> TABLE_FILL
       | "table.copy" -> TABLE_COPY
       | "table.init" -> TABLE_INIT
-      | "elem.drop" -> ELEM_DROP
+      | "elem.drop"  -> ELEM_DROP
+      | "telem.drop" -> TELEM_DROP
 
       | "memory.size"  -> MEMORY_SIZE
       | "tmemory.size" -> TMEMORY_SIZE
@@ -339,20 +343,30 @@ rule token = parse
 
       | "ref.null"  -> REF_NULL
       | "tref.null" -> TREF_NULL
-      | "ref.func"  -> REF_FUNC
-      | "tref.func" -> TREF_FUNC
+      | "ref.func"   -> REF_FUNC
+      | "tref.tfunc" -> TREF_TFUNC
       | "ref.struct" -> REF_STRUCT
-      | "ref.array" -> REF_ARRAY
+      | "ref.array"   -> REF_ARRAY
+      | "tref.tarray" -> TREF_TARRAY
       | "ref.extern" -> REF_EXTERN
       | "ref.host" -> REF_HOST
+      | "tref.teq" -> TREF_TEQ  (* the type, not the operator *)
 
-      | "ref.is_null" -> REF_IS_NULL
-      | "ref.as_non_null" -> REF_AS_NON_NULL
-      | "ref.test" -> REF_TEST
-      | "ref.cast" -> REF_CAST
-      | "ref.eq" -> REF_EQ
+      | "ref.is_null"  -> REF_IS_NULL
+      | "tref.is_null" -> TREF_IS_NULL
+      | "ref.as_non_null"  -> REF_AS_NON_NULL
+      | "tref.as_non_null" -> TREF_AS_NON_NULL
+      | "ref.test"  -> REF_TEST
+      | "tref.test" -> TREF_TEST
+      | "ref.cast"  -> REF_CAST
+      | "tref.cast" -> TREF_CAST
+      | "ref.eq"  -> REF_EQ
+      | "tref.eq" -> TREF_EQ
+      | "tref.cast_read"  -> TREF_CAST_READ
+      | "tref.cast_write" -> TREF_CAST_WRITE
 
-      | "ref.i31" -> REF_I31
+      | "ref.i31"   -> REF_I31
+      | "tref.ti31" -> TREF_TI31
       | "i31.get_u" -> I31_GET i31_get_u
       | "i31.get_s" -> I31_GET i31_get_s
 
@@ -363,16 +377,26 @@ rule token = parse
       | "struct.get_s" -> STRUCT_GET struct_get_s
       | "struct.set" -> STRUCT_SET
 
-      | "array.new" -> ARRAY_NEW array_new
-      | "array.new_default" -> ARRAY_NEW array_new_default
-      | "array.new_fixed" -> ARRAY_NEW_FIXED
-      | "array.new_elem" -> ARRAY_NEW_ELEM
-      | "array.new_data" -> ARRAY_NEW_DATA
-      | "array.get" -> ARRAY_GET array_get
-      | "array.get_u" -> ARRAY_GET array_get_u
-      | "array.get_s" -> ARRAY_GET array_get_s
-      | "array.set" -> ARRAY_SET
-      | "array.len" -> ARRAY_LEN
+      | "array.new"  -> ARRAY_NEW  array_new
+      | "tarray.new" -> TARRAY_NEW tarray_new
+      | "array.new_default"  -> ARRAY_NEW  array_new_default
+      | "tarray.new_default" -> TARRAY_NEW tarray_new_default
+      | "array.new_fixed"  -> ARRAY_NEW_FIXED
+      | "tarray.new_fixed" -> TARRAY_NEW_FIXED
+      | "array.new_elem"  -> ARRAY_NEW_ELEM
+      | "tarray.new_elem" -> TARRAY_NEW_ELEM
+      | "array.new_data"  -> ARRAY_NEW_DATA
+      | "tarray.new_data" -> TARRAY_NEW_DATA
+      | "array.get"  -> ARRAY_GET  array_get
+      | "tarray.get" -> TARRAY_GET tarray_get
+      | "array.get_u"  -> ARRAY_GET  array_get_u
+      | "tarray.get_u" -> TARRAY_GET tarray_get_u
+      | "array.get_s"  -> ARRAY_GET  array_get_s
+      | "tarray.get_s" -> TARRAY_GET tarray_get_s
+      | "array.set"  -> ARRAY_SET
+      | "tarray.set" -> TARRAY_SET
+      | "array.len"  -> ARRAY_LEN
+      | "tarray.len" -> TARRAY_LEN
       | "array.copy" -> ARRAY_COPY
       | "array.fill" -> ARRAY_FILL
       | "array.init_data" -> ARRAY_INIT_DATA

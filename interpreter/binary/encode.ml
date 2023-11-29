@@ -139,7 +139,7 @@ struct
     | TEqHT -> s7 (-0x13)
     | TI31HT -> s7 (-0x14)
     | TStructHT -> s7 (-0x15)
-    | TArrayHT -> s7 (-0x26)
+    | TArrayHT -> s7 (-0x16)
     | TNoneHT -> s7 (-0x0f)
     | TFuncHT -> s7 (-0x10)
     | TNoFuncHT -> s7 (-0x0d)
@@ -339,17 +339,22 @@ struct
     | LocalGet x -> op 0x20; var x
     | LocalSet x -> op 0x21; var x
     | LocalTee x -> op 0x22; var x
-    | GlobalGet x -> op 0x23; var x
-    | GlobalSet x -> op 0x24; var x
+    | GlobalGet  x ->          op 0x23; var x
+    | TGlobalGet x -> op 0xfa; op 0x23; var x
+    | GlobalSet  x ->          op 0x24; var x
+    | TGlobalSet x -> op 0xfa; op 0x24; var x
 
     | TableGet x -> op 0x25; var x
-    | TableSet x -> op 0x26; var x
+    | TableSet  x ->          op 0x26; var x
+    | TTableSet x -> op 0xfa; op 0x26; var x
     | TableSize x -> op 0xfc; u32 0x10l; var x
     | TableGrow x -> op 0xfc; u32 0x0fl; var x
     | TableFill x -> op 0xfc; u32 0x11l; var x
     | TableCopy (x, y) -> op 0xfc; u32 0x0el; var x; var y
-    | TableInit (x, y) -> op 0xfc; u32 0x0cl; var y; var x
-    | ElemDrop x -> op 0xfc; u32 0x0dl; var x
+    | TableInit  (x, y) ->          op 0xfc; u32 0x0cl; var y; var x
+    | TTableInit (x, y) -> op 0xfa; op 0xfc; u32 0x0cl; var y; var x
+    | ElemDrop  x ->          op 0xfc; u32 0x0dl; var x
+    | TElemDrop x -> op 0xfa; op 0xfc; u32 0x0dl; var x
 
     | Load ({ty = I32T; pack = None; _} as mo) -> op 0x28; memop mo
     | Load ({ty = I64T; pack = None; _} as mo) -> op 0x29; memop mo
@@ -450,22 +455,29 @@ struct
 
     | RefNull  t ->          op 0xd0; heap_type  t
     | TRefNull t -> op 0xfa; op 0xd0; theap_type t
-    | RefFunc  x ->          op 0xd2; var x
-    | TRefFunc x -> op 0xfa; op 0xd2; var x
+    | RefFunc   x ->          op 0xd2; var x
+    | TRefTFunc x -> op 0xfa; op 0xd2; var x
 
-    | RefEq -> op 0xd3
+    | RefEq  ->          op 0xd3
+    | TRefEq -> op 0xfa; op 0xd3
 
     | RefIsNull  ->          op 0xd1
     | TRefIsNull -> op 0xfa; op 0xd1
-    | RefAsNonNull -> op 0xd4
+    | RefAsNonNull  ->          op 0xd4
+    | TRefAsNonNull -> op 0xfa; op 0xd4
     | RefTest  (NoNull,    t) ->          op 0xfb; op 0x14; heap_type  t
     | TRefTest (NoNull, _, t) -> op 0xfa; op 0xfb; op 0x14; theap_type t
     | RefTest  (Null,    t) ->          op 0xfb; op 0x15; heap_type  t
     | TRefTest (Null, _, t) -> op 0xfa; op 0xfb; op 0x15; theap_type t
-    | RefCast (NoNull, t) -> op 0xfb; op 0x16; heap_type t
-    | RefCast (Null, t) -> op 0xfb; op 0x17; heap_type t
+    | RefCast  (NoNull,    t) ->          op 0xfb; op 0x16; heap_type  t
+    | TRefCast (NoNull, p, t) -> op 0xfa; op 0xfb; op 0x16; theap_type t
+    | RefCast  (Null,    t) ->          op 0xfb; op 0x17; heap_type  t
+    | TRefCast (Null, p, t) -> op 0xfa; op 0xfb; op 0x17; theap_type t
+    | TRefCastRead  -> op 0xfa; op 0xfb; op 0x1f
+    | TRefCastWrite -> op 0xfa; op 0xfb; op 0x20
 
-    | RefI31 -> op 0xfb; op 0x1c
+    | RefI31   ->          op 0xfb; op 0x1c
+    | TRefTI31 -> op 0xfa; op 0xfb; op 0x1c
     | I31Get SX -> op 0xfb; op 0x1d
     | I31Get ZX -> op 0xfb; op 0x1e
 
@@ -476,16 +488,26 @@ struct
     | StructGet (x, y, Some ZX) -> op 0xfb; op 0x04; var x; var y
     | StructSet (x, y) -> op 0xfb; op 0x05; var x; var y
 
-    | ArrayNew (x, Explicit) -> op 0xfb; op 0x06; var x
-    | ArrayNew (x, Implicit) -> op 0xfb; op 0x07; var x
-    | ArrayNewFixed (x, n) -> op 0xfb; op 0x08; var x; u32 n
-    | ArrayNewElem (x, y) -> op 0xfb; op 0x0a; var x; var y
-    | ArrayNewData (x, y) -> op 0xfb; op 0x09; var x; var y
-    | ArrayGet (x, None) -> op 0xfb; op 0x0b; var x
-    | ArrayGet (x, Some SX) -> op 0xfb; op 0x0c; var x
-    | ArrayGet (x, Some ZX) -> op 0xfb; op 0x0d; var x
-    | ArraySet x -> op 0xfb; op 0x0e; var x
-    | ArrayLen -> op 0xfb; op 0x0f
+    | ArrayNew  (x, Explicit) ->          op 0xfb; op 0x06; var x
+    | TArrayNew (x, Explicit) -> op 0xfa; op 0xfb; op 0x06; var x
+    | ArrayNew  (x, Implicit) ->          op 0xfb; op 0x07; var x
+    | TArrayNew (x, Implicit) -> op 0xfa; op 0xfb; op 0x07; var x
+    | ArrayNewFixed  (x, n) ->          op 0xfb; op 0x08; var x; u32 n
+    | TArrayNewFixed (x, n) -> op 0xfa; op 0xfb; op 0x08; var x; u32 n
+    | ArrayNewElem  (x, y) ->          op 0xfb; op 0x0a; var x; var y
+    | TArrayNewElem (x, y) -> op 0xfa; op 0xfb; op 0x0a; var x; var y
+    | ArrayNewData  (x, y) ->          op 0xfb; op 0x09; var x; var y
+    | TArrayNewData (x, y) -> op 0xfa; op 0xfb; op 0x09; var x; var y
+    | ArrayGet  (x, None) ->          op 0xfb; op 0x0b; var x
+    | TArrayGet (x, None) -> op 0xfa; op 0xfb; op 0x0b; var x
+    | ArrayGet  (x, Some SX) ->          op 0xfb; op 0x0c; var x
+    | TArrayGet (x, Some SX) -> op 0xfa; op 0xfb; op 0x0c; var x
+    | ArrayGet  (x, Some ZX) ->          op 0xfb; op 0x0d; var x
+    | TArrayGet (x, Some ZX) -> op 0xfa; op 0xfb; op 0x0d; var x
+    | ArraySet  x ->          op 0xfb; op 0x0e; var x
+    | TArraySet x -> op 0xfa; op 0xfb; op 0x0e; var x
+    | ArrayLen  ->          op 0xfb; op 0x0f
+    | TArrayLen -> op 0xfa; op 0xfb; op 0x0f
     | ArrayFill x -> op 0xfb; op 0x10; var x
     | ArrayCopy (x, y) -> op 0xfb; op 0x11; var x; var y
     | ArrayInitData (x, y) -> op 0xfb; op 0x12; var x; var y
@@ -1196,12 +1218,12 @@ struct
 
   let is_telem_index e =
     match e.it with
-    | [{it = TRefFunc _; _}] -> true
+    | [{it = TRefTFunc _; _}] -> true
     | _ -> false
 
   let telem_index e =
     match e.it with
-    | [{it = TRefFunc x; _}] -> var x
+    | [{it = TRefTFunc x; _}] -> var x
     | _ -> assert false
 
   let telem seg =

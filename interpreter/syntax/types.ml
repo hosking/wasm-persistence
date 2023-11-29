@@ -535,7 +535,7 @@ and string_of_tref_type = function
 and string_of_val_type = function
   | NumT t -> string_of_num_type t
   | VecT t -> string_of_vec_type t
-  | RefT t -> string_of_ref_type t
+  | RefT  t -> string_of_ref_type  t
   | TRefT t -> string_of_tref_type t
   | BotT -> "bot"
 

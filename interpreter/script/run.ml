@@ -348,7 +348,7 @@ let run_action act : Value.t list =
     | None -> Assert.error act.at "undefined export"
     )
 
- | Get (x_opt, name) ->
+  | Get (x_opt, name) ->
     trace ("Getting global \"" ^ Types.string_of_name name ^ "\"...");
     let inst = lookup_instance x_opt act.at in
     (match Instance.export inst name with
@@ -356,6 +356,17 @@ let run_action act : Value.t list =
     | Some _ -> Assert.error act.at "export is not a global"
     | None -> Assert.error act.at "undefined export"
     )
+
+(*
+  | TGet (x_opt, name) ->
+    trace ("Getting tglobal \"" ^ Types.string_of_name name ^ "\"...");
+    let inst = lookup_instance x_opt act.at in
+    (match Instance.texport inst name with
+    | Some (Instance.ExternTGlobal gl) -> [Global.tload gl]
+    | Some _ -> Assert.error act.at "texport is not a tglobal"
+    | None -> Assert.error act.at "undefined texport"
+    )
+*)
 
 let assert_nan_pat n nan =
   let open Value in
@@ -404,12 +415,27 @@ let assert_ref_pat r p =
   | NullPat, Value.NullRef _ -> true
   | _ -> false
 
+let assert_tref_pat r p =
+  match p, r with
+  | TRefPat r', r -> Value.eq_tref r r'.it
+  | TRefTypePat (_, Types.TAnyHT), Instance.TFuncRef _ -> false
+  | TRefTypePat (_, Types.TAnyHT), _
+  | TRefTypePat (_, Types.TEqHT), (I31.TI31Ref _ | Aggr.TStructRef _ | Aggr.TArrayRef _)
+  | TRefTypePat (_, Types.TI31HT), I31.TI31Ref _
+  | TRefTypePat (_, Types.TStructHT), Aggr.TStructRef _
+  | TRefTypePat (_, Types.TArrayHT), Aggr.TArrayRef _ -> true
+  | TRefTypePat (_, Types.TFuncHT), Instance.TFuncRef _
+  | TRefTypePat (_, Types.TExternHT), _ -> true
+  | TNullPat, Value.NullTRef _ -> true
+  | _ -> false
+
 let assert_pat v r =
   let open Value in
   match v, r with
   | Num n, NumResult np -> assert_num_pat n np
   | Vec v, VecResult vp -> assert_vec_pat v vp
-  | Ref r, RefResult rp -> assert_ref_pat r rp
+  | Ref  r, RefResult  rp -> assert_ref_pat  r rp
+  | TRef r, TRefResult rp -> assert_tref_pat r rp
   | _, _ -> false
 
 let assert_result at got expect =

@@ -6,6 +6,8 @@ type t = i31
 
 type ref_ += I31Ref of i31
 
+type tref_ += TI31Ref of i31
+
 let of_i32 i = Int32.to_int i land 0x7fff_ffff
 let to_i32 ext i =
   let i' = Int32.of_int i in

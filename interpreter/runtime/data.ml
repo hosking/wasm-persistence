@@ -62,3 +62,7 @@ let load_val seg a t =
 let load_val_storage seg a st =
   let bs = load_bytes seg a (Types.storage_size st) in
   Value.val_of_storage_bits st bs
+
+let tload_val_storage seg a st =
+  let bs = tload_bytes seg a (Types.storage_size st) in
+  Value.val_of_storage_bits st bs

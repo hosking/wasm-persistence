@@ -37,3 +37,6 @@ val load_vec_packed :
     (* raises Type, Bounds *)
 val load_val_storage :
   data -> address -> storage_type -> value (* raises Type, Bounds *)
+
+val tload_val_storage :
+  tdata -> address -> storage_type -> value (* raises Type, Bounds *)

@@ -703,20 +703,45 @@ let rec instr s =
   (* Transactional instructions: generally just add 0xfa as prefix *)
   | 0xfa as b ->
     (match op s with
+    | 0xfb ->
+      (match op s with
+      | 0x06 -> tarray_new (at var s)
+      | 0x07 -> tarray_new_default (at var s)
+      | 0x08 -> let x = at var s in let n = u32 s in tarray_new_fixed x n
+      | 0x09 -> let x = at var s in let y = at var s in tarray_new_data x y
+      | 0x0a -> let x = at var s in let y = at var s in tarray_new_elem x y
+      | 0x0b -> tarray_get (at var s)
+      | 0x0c -> tarray_get_s (at var s)
+      | 0x0d -> tarray_get_u (at var s)
+      | 0x0e -> tarray_set (at var s)
+      | 0x0f -> tarray_len
+      | 0x14 -> tref_test (NoNull, TPermNone, theap_type s)
+      | 0x15 -> tref_test (Null  , TPermNone, theap_type s)
+      | 0x16 -> tref_cast (NoNull, TPermNone, theap_type s)
+      | 0x17 -> tref_cast (Null  , TPermNone, theap_type s)
+      | 0x1c -> tref_ti31
+      | 0x1f -> tref_cast_read
+      | 0x20 -> tref_cast_write
+      | n -> illegal s pos b
+      )
     | 0xfc ->
       (match op s with
       | 0x08 ->
         let x = at var s in
         zero s; tmemory_init x
       | 0x09 -> tdata_drop (at var s)
+      | 0x0d -> telem_drop (at var s)
       | n -> illegal s pos b
       )
     | 0x14 -> tref_test (NoNull, TPermWrite, theap_type s)
     | 0x15 -> tref_test (Null, TPermWrite, theap_type s)
+    | 0x23 -> tglobal_get (at var s)
+    | 0x24 -> tglobal_set (at var s)
     | 0x3f -> zero s; tmemory_size
     | 0x40 -> zero s; tmemory_grow
     | 0xd0 -> tref_null (theap_type s)
-    | 0xd2 -> tref_func (at var s)
+    | 0xd2 -> tref_tfunc (at var s)
+    | 0xd3 -> tref_eq
     | n -> illegal s pos b
     )
 
@@ -1428,7 +1453,7 @@ let elem_section s =
 
 let telem_index s =
   let x = at var s in
-  [tref_func x @@ x.at]
+  [tref_tfunc x @@ x.at]
 
 let telem_kind s =
   match byte s with

@@ -164,7 +164,7 @@ let lookup category space x =
 let type_ (c : context) x = lookup "type" c.types.space x
 let func (c : context) x = lookup "function" c.funcs x
 let local (c : context) x = lookup "local" c.locals x
-let global (c : context) x = lookup "global" c.globals x
+let global  (c : context) x = lookup "global"  c.globals  x
 let table (c : context) x = lookup "table" c.tables x
 let memory (c : context) x = lookup "memory" c.memories x
 let data (c : context) x = lookup "data segment" c.datas x
@@ -173,10 +173,8 @@ let tfunc (c : context) x = lookup "tfunction" c.tfuncs x
 let tglobal (c : context) x = lookup "tglobal" c.tglobals x
 let ttable (c : context) x = lookup "ttable" c.ttables x
 let tmemory (c : context) x = lookup "tmemory" c.tmemories x
-(*
 let tdata (c : context) x = lookup "tdata segment" c.tdatas x
 let telem (c : context) x = lookup "telem segment" c.telems x
-*)
 let label (c : context) x = lookup "label " c.labels x
 let field x (c : context) y =
   lookup "field " (Lib.List32.nth c.types.fields x) y
@@ -332,24 +330,27 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token<Ast.idx -> Types.ref_type -> Types.ref_type -> Ast.instr'> BR_ON_CAST
 %token CALL CALL_REF CALL_INDIRECT
 %token RETURN RETURN_CALL RETURN_CALL_REF RETURN_CALL_INDIRECT
-%token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET GLOBAL_SET
-%token TABLE_GET TABLE_SET
-%token TABLE_SIZE TABLE_GROW TABLE_FILL TABLE_COPY TABLE_INIT ELEM_DROP
+%token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
+%token TABLE_GET TABLE_SET TTABLE_SET
+%token TABLE_SIZE TABLE_GROW TABLE_FILL TABLE_COPY TABLE_INIT ELEM_DROP TELEM_DROP
 %token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL
 %token MEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP TDATA_DROP
 %token<int option -> Memory.offset -> Ast.instr'> LOAD STORE
 %token<string> OFFSET_EQ_NAT ALIGN_EQ_NAT
 %token<string Source.phrase -> Ast.instr' * Value.num> CONST
 %token<Ast.instr'> UNARY BINARY TEST COMPARE CONVERT
-%token REF_NULL TREF_NULL REF_FUNC TREF_FUNC REF_I31 REF_STRUCT REF_ARRAY REF_EXTERN REF_HOST
-%token REF_EQ REF_IS_NULL REF_AS_NON_NULL REF_TEST REF_CAST
-%token REF_I31
+%token REF_NULL TREF_NULL REF_FUNC TREF_TFUNC REF_I31 TREF_TI31
+%token REF_STRUCT REF_ARRAY TREF_TARRAY REF_EXTERN REF_HOST
+%token REF_EQ TREF_EQ TREF_TEQ REF_IS_NULL TREF_IS_NULL REF_AS_NON_NULL TREF_AS_NON_NULL
+%token REF_TEST TREF_TEST REF_CAST TREF_CAST
+%token TREF_CAST_READ TREF_CAST_WRITE
 %token<Ast.instr'> I31_GET
-%token<Ast.idx -> Ast.instr'> STRUCT_NEW ARRAY_NEW ARRAY_GET
+%token<Ast.idx -> Ast.instr'> STRUCT_NEW ARRAY_NEW TARRAY_NEW ARRAY_GET TARRAY_GET
 %token STRUCT_SET
 %token<Ast.idx -> Ast.idx -> Ast.instr'> STRUCT_GET
-%token ARRAY_NEW ARRAY_NEW_FIXED ARRAY_NEW_ELEM ARRAY_NEW_DATA
-%token ARRAY_SET ARRAY_LEN
+%token ARRAY_NEW TARRAY_NEW ARRAY_NEW_FIXED TARRAY_NEW_FIXED
+%token ARRAY_NEW_ELEM TARRAY_NEW_ELEM ARRAY_NEW_DATA TARRAY_NEW_DATA
+%token ARRAY_SET TARRAY_SET ARRAY_LEN TARRAY_LEN
 %token ARRAY_COPY ARRAY_FILL ARRAY_INIT_DATA ARRAY_INIT_ELEM
 %token<Ast.instr'> EXTERN_CONVERT
 %token<int option -> Memory.offset -> Ast.instr'> VEC_LOAD VEC_STORE
@@ -666,8 +667,10 @@ plain_instr :
   | LOCAL_GET var { fun c -> local_get ($2 c local) }
   | LOCAL_SET var { fun c -> local_set ($2 c local) }
   | LOCAL_TEE var { fun c -> local_tee ($2 c local) }
-  | GLOBAL_GET var { fun c -> global_get ($2 c global) }
-  | GLOBAL_SET var { fun c -> global_set ($2 c global) }
+  | GLOBAL_GET  var { fun c -> global_get  ($2 c global ) }
+  | TGLOBAL_GET var { fun c -> tglobal_get ($2 c tglobal) }
+  | GLOBAL_SET  var { fun c -> global_set  ($2 c global ) }
+  | TGLOBAL_SET var { fun c -> tglobal_set ($2 c tglobal) }
   | TABLE_GET var { fun c -> table_get ($2 c table) }
   | TABLE_SET var { fun c -> table_set ($2 c table) }
   | TABLE_SIZE var { fun c -> table_size ($2 c table) }
@@ -684,7 +687,8 @@ plain_instr :
     { let at = at () in fun c -> table_copy (0l @@ at) (0l @@ at) }
   | TABLE_INIT var  /* Sugar */
     { let at = at () in fun c -> table_init (0l @@ at) ($2 c elem) }
-  | ELEM_DROP var { fun c -> elem_drop ($2 c elem) }
+  | ELEM_DROP  var { fun c -> elem_drop  ($2 c elem ) }
+  | TELEM_DROP var { fun c -> telem_drop ($2 c telem) }
   | LOAD offset_opt align_opt { fun c -> $1 $3 $2 }
   | STORE offset_opt align_opt { fun c -> $1 $3 $2 }
   | VEC_LOAD offset_opt align_opt { fun c -> $1 $3 $2 }
@@ -704,25 +708,40 @@ plain_instr :
   | TDATA_DROP var { fun c -> tdata_drop ($2 c data) }
   | REF_NULL  heap_type  { fun c -> ref_null  ($2 c) }
   | TREF_NULL theap_type { fun c -> tref_null ($2 c) }
-  | REF_FUNC  var { fun c -> ref_func  ($2 c func) }
-  | TREF_FUNC var { fun c -> tref_func ($2 c func) }
-  | REF_IS_NULL { fun c -> ref_is_null }
-  | REF_AS_NON_NULL { fun c -> ref_as_non_null }
-  | REF_TEST ref_type { fun c -> ref_test ($2 c) }
-  | REF_CAST ref_type { fun c -> ref_cast ($2 c) }
-  | REF_EQ { fun c -> ref_eq }
-  | REF_I31 { fun c -> ref_i31 }
+  | REF_FUNC   var { fun c -> ref_func   ($2 c func) }
+  | TREF_TFUNC var { fun c -> tref_tfunc ($2 c func) }
+  | REF_IS_NULL  { fun c -> ref_is_null  }
+  | TREF_IS_NULL { fun c -> tref_is_null }
+  | REF_AS_NON_NULL  { fun c -> ref_as_non_null  }
+  | TREF_AS_NON_NULL { fun c -> tref_as_non_null }
+  | REF_TEST  ref_type  { fun c -> ref_test  ($2 c) }
+  | TREF_TEST tref_type { fun c -> tref_test ($2 c) }
+  | REF_CAST  ref_type  { fun c -> ref_cast  ($2 c) }
+  | TREF_CAST tref_type { fun c -> tref_cast ($2 c) }
+  | TREF_CAST_READ  { fun c -> tref_cast_read  }
+  | TREF_CAST_WRITE { fun c -> tref_cast_write }
+  | REF_EQ  { fun c -> ref_eq  }
+  | TREF_EQ { fun c -> tref_eq }
+  | REF_I31   { fun c -> ref_i31   }
+  | TREF_TI31 { fun c -> tref_ti31 }
   | I31_GET { fun c -> $1 }
   | STRUCT_NEW var { fun c -> $1 ($2 c type_) }
   | STRUCT_GET var var { fun c -> let x = $2 c type_ in $1 x ($3 c (field x.it)) }
   | STRUCT_SET var var { fun c -> let x = $2 c type_ in struct_set x ($3 c (field x.it)) }
-  | ARRAY_NEW var { fun c -> $1 ($2 c type_) }
-  | ARRAY_NEW_FIXED var nat32 { fun c -> array_new_fixed ($2 c type_) $3 }
-  | ARRAY_NEW_ELEM var var { fun c -> array_new_elem ($2 c type_) ($3 c elem) }
-  | ARRAY_NEW_DATA var var { fun c -> array_new_data ($2 c type_) ($3 c data) }
-  | ARRAY_GET var { fun c -> $1 ($2 c type_) }
-  | ARRAY_SET var { fun c -> array_set ($2 c type_) }
-  | ARRAY_LEN { fun c -> array_len }
+  | ARRAY_NEW  var { fun c -> $1 ($2 c type_) }
+  | TARRAY_NEW var { fun c -> $1 ($2 c type_) }
+  | ARRAY_NEW_FIXED  var nat32 { fun c -> array_new_fixed  ($2 c type_) $3 }
+  | TARRAY_NEW_FIXED var nat32 { fun c -> tarray_new_fixed ($2 c type_) $3 }
+  | ARRAY_NEW_ELEM  var var { fun c -> array_new_elem  ($2 c type_) ($3 c elem ) }
+  | TARRAY_NEW_ELEM var var { fun c -> tarray_new_elem ($2 c type_) ($3 c telem) }
+  | ARRAY_NEW_DATA  var var { fun c -> array_new_data  ($2 c type_) ($3 c data ) }
+  | TARRAY_NEW_DATA var var { fun c -> tarray_new_data ($2 c type_) ($3 c tdata) }
+  | ARRAY_GET  var { fun c -> $1 ($2 c type_) }
+  | TARRAY_GET var { fun c -> $1 ($2 c type_) }
+  | ARRAY_SET  var { fun c -> array_set  ($2 c type_) }
+  | TARRAY_SET var { fun c -> tarray_set ($2 c type_) }
+  | ARRAY_LEN  { fun c -> array_len  }
+  | TARRAY_LEN { fun c -> tarray_len }
   | ARRAY_COPY var var { fun c -> array_copy ($2 c type_) ($3 c type_) }
   | ARRAY_FILL var { fun c -> array_fill ($2 c type_) }
   | ARRAY_INIT_DATA var var { fun c -> array_init_data ($2 c type_) ($3 c data) }
@@ -1195,7 +1214,7 @@ telem_expr_list :
 
 telem_var_list :
   | var_list
-    { let f = function {at; _} as x -> [tref_func x @@ at] @@ at in
+    { let f = function {at; _} as x -> [tref_tfunc x @@ at] @@ at in
       fun c -> List.map f ($1 c func) }
 
 telem_list :
@@ -1797,13 +1816,15 @@ result :
   | LPAR CONST NAN RPAR { NumResult (NanPat (nanop $2 ($3 @@ ati 3))) @@ at () }
   | literal_ref { RefResult (RefPat ($1 @@ at ())) @@ at () }
   | LPAR REF RPAR { RefResult (RefTypePat AnyHT) @@ at () }
-  | LPAR REF_EQ RPAR { RefResult (RefTypePat EqHT) @@ at () }
+  | LPAR REF_EQ   RPAR { RefResult  (RefTypePat  EqHT ) @@ at () }
+  | LPAR TREF_TEQ RPAR { TRefResult (TRefTypePat (TPermNone, TEqHT)) @@ at () }
   | LPAR REF_I31 RPAR { RefResult (RefTypePat I31HT) @@ at () }
   | LPAR REF_STRUCT RPAR { RefResult (RefTypePat StructHT) @@ at () }
-  | LPAR REF_ARRAY RPAR { RefResult (RefTypePat ArrayHT) @@ at () }
+  | LPAR REF_ARRAY   RPAR { RefResult  (RefTypePat   ArrayHT) @@ at () }
+  | LPAR TREF_TARRAY RPAR { TRefResult (TRefTypePat (TPermNone, TArrayHT)) @@ at () }
   | LPAR REF_NULL RPAR { RefResult NullPat @@ at () }
-  | LPAR REF_FUNC  RPAR { RefResult  (RefTypePat  FuncHT ) @@ at () }
-  | LPAR TREF_FUNC RPAR { TRefResult (TRefTypePat (TPermNone, TFuncHT)) @@ at () }
+  | LPAR REF_FUNC   RPAR { RefResult  (RefTypePat  FuncHT ) @@ at () }
+  | LPAR TREF_TFUNC RPAR { TRefResult (TRefTypePat (TPermNone, TFuncHT)) @@ at () }
   | LPAR REF_EXTERN RPAR { RefResult (RefTypePat ExternHT) @@ at () }
   | LPAR VEC_CONST VEC_SHAPE numpat_list RPAR
     { if V128.num_lanes $3 <> List.length $4 then

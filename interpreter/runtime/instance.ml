@@ -3,24 +3,32 @@ open Types
 type module_inst =
 {
   types : type_inst list;
-  funcs : func_inst list;
-  tables : table_inst list;
+  funcs  : func_inst  list;
+  tfuncs : tfunc_inst list;
+  tables  : table_inst  list;
+  ttables : ttable_inst list;
   memories  : memory_inst  list;
   tmemories : tmemory_inst list;
-  globals : global_inst list;
-  elems : elem_inst list;
+  globals  : global_inst  list;
+  tglobals : tglobal_inst list;
+  elems  : elem_inst  list;
+  telems : telem_inst list;
   datas  : data_inst  list;
   tdatas : tdata_inst list;
   exports : export_inst list;
 }
 
 and type_inst = def_type
-and func_inst = module_inst Lib.Promise.t Func.t
-and table_inst = Table.t
+and func_inst  = module_inst Lib.Promise.t Func.t
+and tfunc_inst = module_inst Lib.Promise.t Func.tt
+and table_inst  = Table.t
+and ttable_inst = Table.tt
 and memory_inst  = Memory.t
 and tmemory_inst = Memory.tt
-and global_inst = Global.t
-and elem_inst = Elem.t
+and global_inst  = Global.t
+and tglobal_inst = Global.tt
+and elem_inst  = Elem.t
+and telem_inst = Elem.tt
 and data_inst  = Data.t
 and tdata_inst = Data.tt
 and export_inst = Ast.name * extern
@@ -63,6 +71,35 @@ let () =
     | _, _ -> eq_ref' r1 r2
 
 
+type Value.tref_ += TFuncRef of tfunc_inst
+
+let () =
+  let eq_tref' = !Value.eq_tref' in
+  Value.eq_tref' := fun r1 r2 ->
+    match r1, r2 with
+    | TFuncRef _, TFuncRef _ -> failwith "eq_tref"
+    | _, _ -> eq_tref' r1 r2
+
+let () =
+  let type_of_tref' = !Value.type_of_tref' in
+  Value.type_of_tref' := function
+    | TFuncRef f -> TIHT (DefHT (Func.ttype_of f))
+    | r -> type_of_tref' r
+
+let () =
+  let string_of_tref' = !Value.string_of_tref' in
+  Value.string_of_tref' := function
+    | TFuncRef _ -> "tfunc"
+    | r -> string_of_tref' r
+
+let () =
+  let eq_tref' = !Value.eq_tref' in
+  Value.eq_tref' := fun r1 r2 ->
+    match r1, r2 with
+    | TFuncRef f1, TFuncRef f2 -> f1 == f2
+    | _, _ -> eq_tref' r1 r2
+
+
 (* Projections *)
 
 let func_inst_of_extern = function ExternFunc f -> f | _ -> failwith "func_inst_of_extern"
@@ -76,8 +113,8 @@ let global_inst_of_extern = function ExternGlobal f -> f | _ -> failwith "global
 let empty_module_inst =
   { types = []; funcs = []; tables = []; memories = []; globals = [];
     elems = []; datas = []; exports = [];
-    tmemories = [];
-    tdatas = []
+    tfuncs = []; ttables = []; tmemories = []; tglobals = [];
+    telems = []; tdatas = []
   }
 
 let extern_type_of c = function

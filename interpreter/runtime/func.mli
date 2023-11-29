@@ -6,7 +6,17 @@ and 'inst func =
   | AstFunc of def_type * 'inst * Ast.func
   | HostFunc of def_type * (value list -> value list)
 
-val alloc : def_type -> 'inst -> Ast.func -> 'inst func
+type 'inst tt = 'inst tfunc
+and 'inst tfunc =
+  | AstTFunc of def_type * 'inst * Ast.tfunc
+(*
+  | HostFunc of def_type * (value list -> value list)
+*)
+
+val alloc  : def_type -> 'inst -> Ast.func  -> 'inst func
+val talloc : def_type -> 'inst -> Ast.tfunc -> 'inst tfunc
+
 val alloc_host : def_type -> (value list -> value list) -> 'inst func
 
-val type_of : 'inst func -> def_type
+val type_of  : 'inst func  -> def_type
+val ttype_of : 'inst tfunc -> def_type

@@ -188,9 +188,9 @@ and match_ref_type c t1 t2 =
 
 and match_perm c p1 p2 =
   match p1, p2 with
-  | (TPermNone, _) -> true
+  | (_, TPermNone) -> true
   | (TPermRead, TPermRead) -> true
-  | (_, TPermWrite) -> true
+  | (TPermWrite, _) -> true
   | _, _ -> false
 
 and match_tref_type c t1 t2 =

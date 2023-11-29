@@ -71,9 +71,7 @@ let tmemories s = {empty with tmemories = s}
 let funcs  s = {empty with funcs  = s}
 let tfuncs s = {empty with tfuncs = s}
 let elems  s = {empty with elems  = s}
-(*
 let telems s = {empty with telems = s}
-*)
 let datas  s = {empty with datas  = s}
 let tdatas s = {empty with tdatas = s}
 let locals  s = {empty with locals  = s}
@@ -203,22 +201,30 @@ let rec instr (e : instr) =
   match e.it with
   | Unreachable | Nop | Drop -> empty
   | Select tso -> list val_type (Lib.Option.get tso [])
-  | RefIsNull | RefAsNonNull -> empty
-  | TRefIsNull -> empty
-  | RefTest t | RefCast t -> ref_type t
-  | TRefTest t -> tref_type t
-  | RefEq -> empty
+  | RefIsNull  | RefAsNonNull  -> empty
+  | TRefIsNull | TRefAsNonNull -> empty
+  | RefTest  t | RefCast  t -> ref_type t
+  | TRefTest t | TRefCast t -> tref_type t
+  | TRefCastRead | TRefCastWrite -> empty
+  | RefEq  -> empty
+  | TRefEq -> empty
   | RefNull  t -> heap_type  t
   | TRefNull t -> theap_type t
-  | RefFunc x -> funcs (idx x)
-  | TRefFunc x -> tfuncs (idx x)
+  | RefFunc   x -> funcs  (idx x)
+  | TRefTFunc x -> tfuncs (idx x)
   | RefI31 | I31Get _ -> empty
+  | TRefTI31 -> empty
   | StructNew (x, _) | ArrayNew (x, _) | ArrayNewFixed (x, _) -> types (idx x)
-  | ArrayNewElem (x, y) -> types (idx x) ++ elems (idx y)
-  | ArrayNewData (x, y) -> types (idx x) ++ datas (idx y)
+  | TArrayNew (x, _) | TArrayNewFixed (x, _) -> types (idx x)
+  | ArrayNewElem  (x, y) -> types (idx x) ++ elems  (idx y)
+  | TArrayNewElem (x, y) -> types (idx x) ++ telems (idx y)
+  | ArrayNewData  (x, y) -> types (idx x) ++ datas  (idx y)
+  | TArrayNewData (x, y) -> types (idx x) ++ tdatas (idx y)
   | StructGet (x, _, _) | StructSet (x, _) -> types (idx x)
-  | ArrayGet (x, _) | ArraySet x -> types (idx x)
-  | ArrayLen -> empty
+  | ArrayGet  (x, _) | ArraySet  x -> types (idx x)
+  | TArrayGet (x, _) | TArraySet x -> types (idx x)
+  | ArrayLen  -> empty
+  | TArrayLen -> empty
   | ArrayCopy (x, y) -> types (idx x) ++ types (idx y)
   | ArrayFill x -> types (idx x)
   | ArrayInitData (x, y) -> types (idx x) ++ datas (idx y)
@@ -237,12 +243,17 @@ let rec instr (e : instr) =
   | CallIndirect (x, y) | ReturnCallIndirect (x, y) ->
     tables (idx x) ++ types (idx y)
   | LocalGet x | LocalSet x | LocalTee x -> locals (idx x)
-  | GlobalGet x | GlobalSet x -> globals (idx x)
+  | GlobalGet  x | GlobalSet  x -> globals  (idx x)
+  | TGlobalGet x | TGlobalSet x -> tglobals (idx x)
   | TableGet x | TableSet x | TableSize x | TableGrow x | TableFill x ->
     tables (idx x)
+  | TTableSet x ->
+    ttables (idx x)
   | TableCopy (x, y) -> tables (idx x) ++ tables (idx y)
-  | TableInit (x, y) -> tables (idx x) ++ elems (idx y)
-  | ElemDrop x -> elems (idx x)
+  | TableInit  (x, y) -> tables  (idx x) ++ elems  (idx y)
+  | TTableInit (x, y) -> ttables (idx x) ++ telems (idx y)
+  | ElemDrop  x -> elems  (idx x)
+  | TElemDrop x -> telems (idx x)
   | Load _ | Store _
   | VecLoad _ | VecStore _ | VecLoadLane _ | VecStoreLane _
   | MemorySize | MemoryGrow | MemoryCopy | MemoryFill ->
