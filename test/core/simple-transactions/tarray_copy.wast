@@ -51,6 +51,82 @@
   "tarray types do not match"
 )
 
+(assert_invalid
+  (module
+    (type $a (tarray (mut i8)))
+
+    (func (export "tarray.copy-perm-invalid-1") (param $1 (tref $a)) (param $2 (tref $a))
+      (tarray.copy $a $a (local.get $1) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
+    )
+  )
+  "type mismatch: instruction requires [(tref null write (tarray (mut i8))) i32 (tref null read (tarray (mut i8))) i32 i32] but stack has [(tref 0) i32 (tref 0) i32 i32]"
+)
+
+(assert_invalid
+  (module
+    (type $a (tarray (mut i8)))
+
+    (func (export "tarray.copy-perm-invalid-2") (param $1 (tref $a)) (param $2 (tref $a))
+      (tarray.copy $a $a (tref.cast_read (local.get $1)) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
+    )
+  )
+  "type mismatch: instruction requires [(tref null write (tarray (mut i8))) i32 (tref null read (tarray (mut i8))) i32 i32] but stack has [(tref read 0) i32 (tref 0) i32 i32]"
+)
+
+(assert_invalid
+  (module
+    (type $a (tarray (mut i8)))
+
+    (func (export "tarray.copy-perm-invalid-3") (param $1 (tref $a)) (param $2 (tref $a))
+      (tarray.copy $a $a (tref.cast_write (local.get $1)) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
+    )
+  )
+  "type mismatch: instruction requires [(tref null write (tarray (mut i8))) i32 (tref null read (tarray (mut i8))) i32 i32] but stack has [(tref write 0) i32 (tref 0) i32 i32]"
+)
+
+(assert_invalid
+  (module
+    (type $a (tarray (mut i8)))
+
+    (func (export "tarray.copy-perm-invalid-4") (param $1 (tref $a)) (param $2 (tref $a))
+      (tarray.copy $a $a (local.get $1) (i32.const 0) (tref.cast_read (local.get $2)) (i32.const 0) (i32.const 0))
+    )
+  )
+  "type mismatch: instruction requires [(tref null write (tarray (mut i8))) i32 (tref null read (tarray (mut i8))) i32 i32] but stack has [(tref 0) i32 (tref read 0) i32 i32]"
+)
+
+(assert_invalid
+  (module
+    (type $a (tarray (mut i8)))
+
+    (func (export "tarray.copy-perm-invalid-5") (param $1 (tref $a)) (param $2 (tref $a))
+      (tarray.copy $a $a (local.get $1) (i32.const 0) (tref.cast_write (local.get $2)) (i32.const 0) (i32.const 0))
+    )
+  )
+  "type mismatch: instruction requires [(tref null write (tarray (mut i8))) i32 (tref null read (tarray (mut i8))) i32 i32] but stack has [(tref 0) i32 (tref write 0) i32 i32]"
+)
+
+(assert_invalid
+  (module
+    (type $a (tarray (mut i8)))
+
+    (func (export "tarray.copy-perm-invalid-6") (param $1 (tref $a)) (param $2 (tref $a))
+      (tarray.copy $a $a (tref.cast_read (local.get $1)) (i32.const 0)
+                         (tref.cast_read (local.get $2)) (i32.const 0) (i32.const 0))
+    )
+  )
+  "type mismatch: instruction requires [(tref null write (tarray (mut i8))) i32 (tref null read (tarray (mut i8))) i32 i32] but stack has [(tref read 0) i32 (tref read 0) i32 i32]"
+)
+
+(module
+  (type $a (tarray (mut i8)))
+
+  (func (export "tarray.copy-perm-valid") (param $1 (tref $a)) (param $2 (tref $a))
+    (tarray.copy $a $a (tref.cast_write (local.get $1)) (i32.const 0)
+                       (tref.cast_write (local.get $2)) (i32.const 0) (i32.const 0))
+  )
+)
+
 (module
   (type $arr8 (tarray i8))
   (type $arr8_mut (tarray (mut i8)))
