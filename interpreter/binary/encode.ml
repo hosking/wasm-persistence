@@ -509,7 +509,8 @@ struct
     | ArrayLen  ->          op 0xfb; op 0x0f
     | TArrayLen -> op 0xfa; op 0xfb; op 0x0f
     | ArrayFill x -> op 0xfb; op 0x10; var x
-    | ArrayCopy (x, y) -> op 0xfb; op 0x11; var x; var y
+    | ArrayCopy  (x, y) ->          op 0xfb; op 0x11; var x; var y
+    | TArrayCopy (x, y) -> op 0xfa; op 0xfb; op 0x11; var x; var y
     | ArrayInitData (x, y) -> op 0xfb; op 0x12; var x; var y
     | ArrayInitElem (x, y) -> op 0xfb; op 0x13; var x; var y
 

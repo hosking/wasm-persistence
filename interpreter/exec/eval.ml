@@ -959,9 +959,17 @@ let rec step (c : config) : config =
         Num _ :: Num _ :: Ref (NullRef _) :: Num _ :: Ref _ :: vs' ->
         vs', [Trapping "null array reference" @@ e.at]
 
+      | TArrayCopy (x, y),
+        Num _ :: Num _ :: TRef (NullTRef _) :: Num _ :: TRef _ :: vs' ->
+        vs', [Trapping "null tarray reference" @@ e.at]
+
       | ArrayCopy (x, y),
         Num _ :: Num _ :: Ref _ :: Num _ :: Ref (NullRef _) :: vs' ->
         vs', [Trapping "null array reference" @@ e.at]
+
+      | TArrayCopy (x, y),
+        Num _ :: Num _ :: TRef _ :: Num _ :: TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tarray reference" @@ e.at]
 
       | ArrayCopy (x, y),
         Num (I32 n) ::
@@ -1006,6 +1014,51 @@ let rec step (c : config) : config =
             Plain (Const (I32 s @@ e.at));
             Plain (ArrayGet (y, exto));
             Plain (ArraySet x);
+          ]
+
+      | TArrayCopy (x, y),
+        Num (I32 n) ::
+          Num (I32 s) :: TRef (Aggr.TArrayRef sa) ::
+          Num (I32 d) :: TRef (Aggr.TArrayRef da) :: vs' ->
+        if tarray_oob sa s n || tarray_oob da d n then
+          vs', [Trapping "out of bounds tarray access" @@ e.at]
+        else if n = 0l then
+          vs', []
+        else
+        let exto =
+          match as_tarray_str_type (as_tstr_type (expand_def_type (Aggr.type_of_tarray sa))) with
+          | TArrayT (FieldT (_, PackStorageT _)) -> Some ZX
+          | _ -> None
+        in
+        if I32.le_u d s then
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            TRefer (Aggr.TArrayRef da);
+            Plain (Const (I32 d @@ e.at));
+            TRefer (Aggr.TArrayRef sa);
+            Plain (Const (I32 s @@ e.at));
+            Plain (TArrayGet (y, exto));
+            Plain (TArraySet x);
+            TRefer (Aggr.TArrayRef da);
+            Plain (Const (I32 (I32.add d 1l) @@ e.at));
+            TRefer (Aggr.TArrayRef sa);
+            Plain (Const (I32 (I32.add s 1l) @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TArrayCopy (x, y));
+          ]
+        else (* d > s *)
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            TRefer (Aggr.TArrayRef da);
+            Plain (Const (I32 (I32.add d 1l) @@ e.at));
+            TRefer (Aggr.TArrayRef sa);
+            Plain (Const (I32 (I32.add s 1l) @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TArrayCopy (x, y));
+            TRefer (Aggr.TArrayRef da);
+            Plain (Const (I32 d @@ e.at));
+            TRefer (Aggr.TArrayRef sa);
+            Plain (Const (I32 s @@ e.at));
+            Plain (TArrayGet (y, exto));
+            Plain (TArraySet x);
           ]
 
       | ArrayFill x, Num (I32 n) :: v :: Num (I32 i) :: Ref (NullRef _) :: vs' ->

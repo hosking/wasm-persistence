@@ -1007,6 +1007,13 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require (match_storage_type c.types sts std) e.at "array types do not match";
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; RefT (Null, IHT (DefHT (type_ c y))); NumT I32T; NumT I32T] --> [], []
 
+  | TArrayCopy (x, y) ->
+    let TArrayT (FieldT (mutd, std)) = tarray_type c x in
+    let TArrayT (FieldT (_muts, sts)) = tarray_type c y in
+    require (mutd = Var) e.at "destination tarray is immutable";
+    require (match_storage_type c.types sts std) e.at "tarray types do not match";
+    [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; TRefT (Null, TPermRead, TIHT (DefHT (type_ c y))); NumT I32T; NumT I32T] --> [], []
+
   | ArrayFill x ->
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";
