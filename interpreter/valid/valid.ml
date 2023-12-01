@@ -1035,6 +1035,15 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
       "array type is not numeric or vector";
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
+  | TArrayInitData (x, y) ->
+    let TArrayT (FieldT (mut, st)) = tarray_type c x in
+    require (mut = Var) e.at "tarray is immutable";
+    let () = tdata c y in
+    let t = unpacked_storage_type st in
+    require (is_num_type t || is_vec_type t) x.at
+      "tarray type is not numeric or vector";
+    [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
+
   | ArrayInitElem (x, y) ->
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";

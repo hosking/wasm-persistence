@@ -717,6 +717,7 @@ let rec instr s =
       | 0x0f -> tarray_len
       | 0x10 -> tarray_fill (at var s)
       | 0x11 -> let x = at var s in let y = at var s in tarray_copy x y
+      | 0x12 -> let x = at var s in let y = at var s in tarray_init_data x y
       | 0x14 -> tref_test (NoNull, TPermNone, theap_type s)
       | 0x15 -> tref_test (Null  , TPermNone, theap_type s)
       | 0x16 -> tref_cast (NoNull, TPermNone, theap_type s)

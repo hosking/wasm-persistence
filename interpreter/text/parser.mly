@@ -351,7 +351,8 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token ARRAY_NEW TARRAY_NEW ARRAY_NEW_FIXED TARRAY_NEW_FIXED
 %token ARRAY_NEW_ELEM TARRAY_NEW_ELEM ARRAY_NEW_DATA TARRAY_NEW_DATA
 %token ARRAY_SET TARRAY_SET ARRAY_LEN TARRAY_LEN
-%token ARRAY_COPY TARRAY_COPY ARRAY_FILL TARRAY_FILL ARRAY_INIT_DATA ARRAY_INIT_ELEM
+%token ARRAY_COPY TARRAY_COPY ARRAY_FILL TARRAY_FILL
+%token ARRAY_INIT_DATA TARRAY_INIT_DATA ARRAY_INIT_ELEM
 %token<Ast.instr'> EXTERN_CONVERT
 %token<int option -> Memory.offset -> Ast.instr'> VEC_LOAD VEC_STORE
 %token<int option -> Memory.offset -> int -> Ast.instr'> VEC_LOAD_LANE VEC_STORE_LANE
@@ -702,10 +703,10 @@ plain_instr :
   | TMEMORY_GROW { fun c -> tmemory_grow }
   | MEMORY_FILL { fun c -> memory_fill }
   | MEMORY_COPY { fun c -> memory_copy }
-  | MEMORY_INIT  var { fun c -> memory_init  ($2 c data) }
-  | TMEMORY_INIT var { fun c -> tmemory_init ($2 c data) }
+  | MEMORY_INIT  var { fun c -> memory_init  ($2 c data ) }
+  | TMEMORY_INIT var { fun c -> tmemory_init ($2 c tdata) }
   | DATA_DROP  var { fun c -> data_drop  ($2 c data ) }
-  | TDATA_DROP var { fun c -> tdata_drop ($2 c data) }
+  | TDATA_DROP var { fun c -> tdata_drop ($2 c tdata) }
   | REF_NULL  heap_type  { fun c -> ref_null  ($2 c) }
   | TREF_NULL theap_type { fun c -> tref_null ($2 c) }
   | REF_FUNC   var { fun c -> ref_func   ($2 c func) }
@@ -746,7 +747,8 @@ plain_instr :
   | TARRAY_COPY var var { fun c -> tarray_copy ($2 c type_) ($3 c type_) }
   | ARRAY_FILL  var { fun c -> array_fill  ($2 c type_) }
   | TARRAY_FILL var { fun c -> tarray_fill ($2 c type_) }
-  | ARRAY_INIT_DATA var var { fun c -> array_init_data ($2 c type_) ($3 c data) }
+  | ARRAY_INIT_DATA  var var { fun c -> array_init_data  ($2 c type_) ($3 c data ) }
+  | TARRAY_INIT_DATA var var { fun c -> tarray_init_data ($2 c type_) ($3 c tdata) }
   | ARRAY_INIT_ELEM var var { fun c -> array_init_elem ($2 c type_) ($3 c elem) }
   | EXTERN_CONVERT { fun c -> $1 }
   | CONST num { fun c -> fst (num $1 $2) }

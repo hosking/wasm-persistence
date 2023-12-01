@@ -1107,6 +1107,10 @@ let rec step (c : config) : config =
         Num _ :: Num _ :: Num _ :: Ref (NullRef _) :: vs' ->
         vs', [Trapping "null array reference" @@ e.at]
 
+      | TArrayInitData (x, y),
+        Num _ :: Num _ :: Num _ :: TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tarray reference" @@ e.at]
+
       | ArrayInitData (x, y),
         Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: Ref (Aggr.ArrayRef a) :: vs' ->
         if array_oob a d n then
@@ -1129,6 +1133,30 @@ let rec step (c : config) : config =
             Plain (Const (I32 (I32.add s (I32.of_int_u (storage_size st))) @@ e.at));
             Plain (Const (I32 (I32.sub n 1l) @@ e.at));
             Plain (ArrayInitData (x, y));
+          ]
+
+      | TArrayInitData (x, y),
+        Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: TRef (Aggr.TArrayRef a) :: vs' ->
+        if tarray_oob a d n then
+          vs', [Trapping "out of bounds tarray access" @@ e.at]
+        else if tdata_oob c.frame y s n then
+          vs', [Trapping (memory_error e.at Memory.Bounds) @@ e.at]
+        else if n = 0l then
+          vs', []
+        else
+          let TArrayT (FieldT (_mut, st)) = tarray_type c.frame.inst x in
+          let seg = tdata c.frame.inst y in
+          let v = Data.tload_val_storage seg (I64_convert.extend_i32_u s) st in
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            TRefer (Aggr.TArrayRef a);
+            Plain (Const (I32 d @@ e.at));
+            admin_instr_of_value v e.at;
+            Plain (TArraySet x);
+            TRefer (Aggr.TArrayRef a);
+            Plain (Const (I32 (I32.add d 1l) @@ e.at));
+            Plain (Const (I32 (I32.add s (I32.of_int_u (storage_size st))) @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TArrayInitData (x, y));
           ]
 
       | ArrayInitElem (x, y),

@@ -401,7 +401,8 @@ rule token = parse
       | "tarray.copy" -> TARRAY_COPY
       | "array.fill"  -> ARRAY_FILL
       | "tarray.fill" -> TARRAY_FILL
-      | "array.init_data" -> ARRAY_INIT_DATA
+      | "array.init_data"  -> ARRAY_INIT_DATA
+      | "tarray.init_data" -> TARRAY_INIT_DATA
       | "array.init_elem" -> ARRAY_INIT_ELEM
 
       | "any.convert_extern" -> EXTERN_CONVERT any_convert_extern

@@ -17,7 +17,7 @@
   (module
     (type $a (tarray (mut i8)))
 
-    (func (export "tarray.fill-invalid-1") (param $1 (ref $a)) (param $2 funcref)
+    (func (export "tarray.fill-invalid-1") (param $1 (ref $a)) (param $2 tfuncref)
       (tarray.fill $a (local.get $1) (i32.const 0) (local.get $2) (i32.const 0))
     )
   )
@@ -26,7 +26,7 @@
 
 (assert_invalid
   (module
-    (type $b (tarray (mut funcref)))
+    (type $b (tarray (mut tfuncref)))
 
     (func (export "tarray.fill-invalid-1") (param $1 (tref $b)) (param $2 i32)
       (tarray.fill $b (local.get $1) (i32.const 0) (local.get $2) (i32.const 0))
