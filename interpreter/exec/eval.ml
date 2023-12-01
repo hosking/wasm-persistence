@@ -1064,6 +1064,9 @@ let rec step (c : config) : config =
       | ArrayFill x, Num (I32 n) :: v :: Num (I32 i) :: Ref (NullRef _) :: vs' ->
         vs', [Trapping "null array reference" @@ e.at]
 
+      | TArrayFill x, Num (I32 n) :: v :: Num (I32 i) :: TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tarray reference" @@ e.at]
+
       | ArrayFill x, Num (I32 n) :: v :: Num (I32 i) :: Ref (Aggr.ArrayRef a) :: vs' ->
         if array_oob a i n then
           vs', [Trapping "out of bounds array access" @@ e.at]
@@ -1080,6 +1083,24 @@ let rec step (c : config) : config =
             admin_instr_of_value v e.at;
             Plain (Const (I32 (I32.sub n 1l) @@ e.at));
             Plain (ArrayFill x);
+          ]
+
+      | TArrayFill x, Num (I32 n) :: v :: Num (I32 i) :: TRef (Aggr.TArrayRef a) :: vs' ->
+        if tarray_oob a i n then
+          vs', [Trapping "out of bounds tarray access" @@ e.at]
+        else if n = 0l then
+          vs', []
+        else
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            TRefer (Aggr.TArrayRef a);
+            Plain (Const (I32 i @@ e.at));
+            admin_instr_of_value v e.at;
+            Plain (TArraySet x);
+            TRefer (Aggr.TArrayRef a);
+            Plain (Const (I32 (I32.add i 1l) @@ e.at));
+            admin_instr_of_value v e.at;
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TArrayFill x);
           ]
 
       | ArrayInitData (x, y),

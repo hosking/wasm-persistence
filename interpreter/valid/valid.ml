@@ -1020,6 +1020,12 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let t = unpacked_storage_type st in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; t; NumT I32T] --> [], []
 
+  | TArrayFill x ->
+    let TArrayT (FieldT (mut, st)) = tarray_type c x in
+    require (mut = Var) e.at "tarray is immutable";
+    let t = unpacked_storage_type st in
+    [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; t; NumT I32T] --> [], []
+
   | ArrayInitData (x, y) ->
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";

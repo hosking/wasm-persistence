@@ -227,7 +227,8 @@ let rec instr (e : instr) =
   | TArrayLen -> empty
   | ArrayCopy  (x, y) -> types (idx x) ++ types (idx y)
   | TArrayCopy (x, y) -> types (idx x) ++ types (idx y)
-  | ArrayFill x -> types (idx x)
+  | ArrayFill  x -> types (idx x)
+  | TArrayFill x -> types (idx x)
   | ArrayInitData (x, y) -> types (idx x) ++ datas (idx y)
   | ArrayInitElem (x, y) -> types (idx x) ++ elems (idx y)
   | ExternConvert _ -> empty

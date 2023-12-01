@@ -159,7 +159,8 @@ let array_len  = ArrayLen
 let tarray_len = TArrayLen
 let array_copy  x y = ArrayCopy  (x, y)
 let tarray_copy x y = TArrayCopy (x, y)
-let array_fill x = ArrayFill x
+let array_fill  x = ArrayFill  x
+let tarray_fill x = TArrayFill x
 let array_init_data x y = ArrayInitData (x, y)
 let array_init_elem x y = ArrayInitElem (x, y)
 

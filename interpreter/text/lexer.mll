@@ -399,7 +399,8 @@ rule token = parse
       | "tarray.len" -> TARRAY_LEN
       | "array.copy"  -> ARRAY_COPY
       | "tarray.copy" -> TARRAY_COPY
-      | "array.fill" -> ARRAY_FILL
+      | "array.fill"  -> ARRAY_FILL
+      | "tarray.fill" -> TARRAY_FILL
       | "array.init_data" -> ARRAY_INIT_DATA
       | "array.init_elem" -> ARRAY_INIT_ELEM
 
