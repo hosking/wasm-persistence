@@ -214,13 +214,14 @@ let rec instr (e : instr) =
   | TRefTFunc x -> tfuncs (idx x)
   | RefI31   | I31Get  _ -> empty
   | TRefTI31 | TI31Get _ -> empty
-  | StructNew (x, _) | ArrayNew (x, _) | ArrayNewFixed (x, _) -> types (idx x)
-  | TArrayNew (x, _) | TArrayNewFixed (x, _) -> types (idx x)
+  | StructNew  (x, _) | ArrayNew  (x, _) | ArrayNewFixed  (x, _) -> types (idx x)
+  | TStructNew (x, _) | TArrayNew (x, _) | TArrayNewFixed (x, _) -> types (idx x)
   | ArrayNewElem  (x, y) -> types (idx x) ++ elems  (idx y)
   | TArrayNewElem (x, y) -> types (idx x) ++ telems (idx y)
   | ArrayNewData  (x, y) -> types (idx x) ++ datas  (idx y)
   | TArrayNewData (x, y) -> types (idx x) ++ tdatas (idx y)
-  | StructGet (x, _, _) | StructSet (x, _) -> types (idx x)
+  | StructGet  (x, _, _) | StructSet  (x, _) -> types (idx x)
+  | TStructGet (x, _, _) | TStructSet (x, _) -> types (idx x)
   | ArrayGet  (x, _) | ArraySet  x -> types (idx x)
   | TArrayGet (x, _) | TArraySet x -> types (idx x)
   | ArrayLen  -> empty
@@ -242,11 +243,13 @@ let rec instr (e : instr) =
     labels (idx x) ++ ref_type t1 ++ ref_type t2
   | BrTable (xs, x) -> list (fun x -> labels (idx x)) (x::xs)
   | Return -> empty
-  | Call x | ReturnCall x -> funcs (idx x)
-  | CallRef x | ReturnCallRef x -> types (idx x)
+  | Call  x | ReturnCall  x -> funcs  (idx x)
+  | TCall x | ReturnTCall x -> tfuncs (idx x)
+  | CallRef  x | ReturnCallRef  x -> types (idx x)
+  | TCallRef x | ReturnTCallRef x -> types (idx x)
   | CallIndirect (x, y) | ReturnCallIndirect (x, y) ->
     tables (idx x) ++ types (idx y)
-  | TCallIndirect (x, y) ->
+  | TCallIndirect (x, y) | ReturnTCallIndirect (x, y) ->
     ttables (idx x) ++ types (idx y)
   | LocalGet x | LocalSet x | LocalTee x -> locals (idx x)
   | GlobalGet  x | GlobalSet  x -> globals  (idx x)

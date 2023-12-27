@@ -328,8 +328,9 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token BR BR_IF BR_TABLE
 %token<Ast.idx -> Ast.instr'> BR_ON_NULL
 %token<Ast.idx -> Types.ref_type -> Types.ref_type -> Ast.instr'> BR_ON_CAST
-%token CALL CALL_REF CALL_INDIRECT TCALL_INDIRECT
-%token RETURN RETURN_CALL RETURN_CALL_REF RETURN_CALL_INDIRECT
+%token CALL TCALL CALL_REF TCALL_REF CALL_INDIRECT TCALL_INDIRECT
+%token RETURN RETURN_CALL RETURN_TCALL RETURN_CALL_REF RETURN_TCALL_REF
+%token RETURN_CALL_INDIRECT RETURN_TCALL_INDIRECT
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
 %token TABLE_GET TABLE_SET TTABLE_SET
 %token TABLE_SIZE TABLE_GROW TABLE_FILL TABLE_COPY TABLE_INIT ELEM_DROP TELEM_DROP
@@ -340,14 +341,14 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token<string Source.phrase -> Ast.instr' * Value.num> CONST
 %token<Ast.instr'> UNARY BINARY TEST COMPARE CONVERT
 %token REF_NULL TREF_NULL REF_FUNC TREF_TFUNC REF_I31 TREF_TI31
-%token REF_STRUCT REF_ARRAY TREF_TARRAY REF_EXTERN REF_HOST
+%token REF_STRUCT TREF_TSTRUCT REF_ARRAY TREF_TARRAY REF_EXTERN REF_HOST
 %token REF_EQ TREF_EQ TREF_TEQ REF_IS_NULL TREF_IS_NULL REF_AS_NON_NULL TREF_AS_NON_NULL
 %token REF_TEST TREF_TEST REF_CAST TREF_CAST
 %token TREF_CAST_READ TREF_CAST_WRITE
 %token<Ast.instr'> I31_GET TI31_GET
-%token<Ast.idx -> Ast.instr'> STRUCT_NEW ARRAY_NEW TARRAY_NEW ARRAY_GET TARRAY_GET
-%token STRUCT_SET
-%token<Ast.idx -> Ast.idx -> Ast.instr'> STRUCT_GET
+%token<Ast.idx -> Ast.instr'> STRUCT_NEW TSTRUCT_NEW ARRAY_NEW TARRAY_NEW ARRAY_GET TARRAY_GET
+%token STRUCT_SET TSTRUCT_SET
+%token<Ast.idx -> Ast.idx -> Ast.instr'> STRUCT_GET TSTRUCT_GET
 %token ARRAY_NEW TARRAY_NEW ARRAY_NEW_FIXED TARRAY_NEW_FIXED
 %token ARRAY_NEW_ELEM TARRAY_NEW_ELEM ARRAY_NEW_DATA TARRAY_NEW_DATA
 %token ARRAY_SET TARRAY_SET ARRAY_LEN TARRAY_LEN
@@ -642,7 +643,8 @@ instr_list :
   | /* empty */ { fun c -> [] }
   | instr1 instr_list { fun c -> $1 c @ $2 c }
   | select_instr_instr_list { $1 }
-  | call_instr_instr_list { $1 }
+  | call_instr_instr_list  { $1 }
+  | tcall_instr_instr_list { $1 }
 
 instr1 :
   | plain_instr { let at = at () in fun c -> [$1 c @@ at] }
@@ -661,10 +663,14 @@ plain_instr :
   | BR_ON_NULL var { fun c -> $1 ($2 c label) }
   | BR_ON_CAST var ref_type ref_type { fun c -> $1 ($2 c label) ($3 c) ($4 c) }
   | RETURN { fun c -> return }
-  | CALL var { fun c -> call ($2 c func) }
-  | CALL_REF var { fun c -> call_ref ($2 c type_) }
-  | RETURN_CALL var { fun c -> return_call ($2 c func) }
-  | RETURN_CALL_REF var { fun c -> return_call_ref ($2 c type_) }
+  | CALL  var { fun c -> call  ($2 c func ) }
+  | TCALL var { fun c -> tcall ($2 c tfunc) }
+  | CALL_REF  var { fun c -> call_ref  ($2 c type_) }
+  | TCALL_REF var { fun c -> tcall_ref ($2 c type_) }
+  | RETURN_CALL  var { fun c -> return_call  ($2 c func ) }
+  | RETURN_TCALL var { fun c -> return_tcall ($2 c tfunc) }
+  | RETURN_CALL_REF  var { fun c -> return_call_ref  ($2 c type_) }
+  | RETURN_TCALL_REF var { fun c -> return_tcall_ref ($2 c type_) }
   | LOCAL_GET var { fun c -> local_get ($2 c local) }
   | LOCAL_SET var { fun c -> local_set ($2 c local) }
   | LOCAL_TEE var { fun c -> local_tee ($2 c local) }
@@ -729,9 +735,12 @@ plain_instr :
   | TREF_TI31 { fun c -> tref_ti31 }
   | I31_GET  { fun c -> $1 }
   | TI31_GET { fun c -> $1 }
-  | STRUCT_NEW var { fun c -> $1 ($2 c type_) }
-  | STRUCT_GET var var { fun c -> let x = $2 c type_ in $1 x ($3 c (field x.it)) }
-  | STRUCT_SET var var { fun c -> let x = $2 c type_ in struct_set x ($3 c (field x.it)) }
+  | STRUCT_NEW  var { fun c -> $1 ($2 c type_) }
+  | TSTRUCT_NEW var { fun c -> $1 ($2 c type_) }
+  | STRUCT_GET  var var { fun c -> let x = $2 c type_ in $1 x ($3 c (field x.it)) }
+  | TSTRUCT_GET var var { fun c -> let x = $2 c type_ in $1 x ($3 c (field x.it)) }
+  | STRUCT_SET  var var { fun c -> let x = $2 c type_ in struct_set  x ($3 c (field x.it)) }
+  | TSTRUCT_SET var var { fun c -> let x = $2 c type_ in tstruct_set x ($3 c (field x.it)) }
   | ARRAY_NEW  var { fun c -> $1 ($2 c type_) }
   | TARRAY_NEW var { fun c -> $1 ($2 c type_) }
   | ARRAY_NEW_FIXED  var nat32 { fun c -> array_new_fixed  ($2 c type_) $3 }
@@ -814,19 +823,14 @@ tcall_instr_instr_list :
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in
       (tcall_indirect (0l @@ at1) x @@ at1) :: es }
-
-/*
-  | RETURN_CALL_INDIRECT var call_instr_type_instr_list
+  | RETURN_TCALL_INDIRECT var tcall_instr_type_instr_list
     { let at1 = ati 1 in
       fun c -> let x, es = $3 c in
-      (return_call_indirect ($2 c table) x @@ at1) :: es }
-*/
-/*
-  | RETURN_CALL_INDIRECT call_instr_type_instr_list  */ /* Sugar */ /*
+      (return_tcall_indirect ($2 c ttable) x @@ at1) :: es }
+  | RETURN_TCALL_INDIRECT tcall_instr_type_instr_list  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in
-      (return_call_indirect (0l @@ at1) x @@ at1) :: es }
-*/
+      (return_tcall_indirect (0l @@ at1) x @@ at1) :: es }
 
 call_instr_type_instr_list :
   | type_use call_instr_params_instr_list
@@ -1906,7 +1910,8 @@ result :
   | LPAR TREF_TEQ RPAR { TRefResult (TRefTypePat (TPermNone, TEqHT)) @@ at () }
   | LPAR REF_I31 RPAR { RefResult (RefTypePat I31HT) @@ at () }
   | LPAR TREF_TI31 RPAR { TRefResult (TRefTypePat (TPermNone, TI31HT)) @@ at () }
-  | LPAR REF_STRUCT RPAR { RefResult (RefTypePat StructHT) @@ at () }
+  | LPAR REF_STRUCT   RPAR { RefResult  (RefTypePat StructHT) @@ at () }
+  | LPAR TREF_TSTRUCT RPAR { TRefResult (TRefTypePat (TPermNone, TStructHT)) @@ at () }
   | LPAR REF_ARRAY   RPAR { RefResult  (RefTypePat   ArrayHT) @@ at () }
   | LPAR TREF_TARRAY RPAR { TRefResult (TRefTypePat (TPermNone, TArrayHT)) @@ at () }
   | LPAR REF_NULL RPAR { RefResult NullPat @@ at () }

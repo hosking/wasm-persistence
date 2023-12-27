@@ -325,13 +325,18 @@ struct
       let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
       op 0xfb; op 0x19; byte flags; var x; heap_type t1; heap_type t2
     | Return -> op 0x0f
-    | Call x -> op 0x10; var x
-    | CallRef x -> op 0x14; var x
+    | Call  x ->          op 0x10; var x
+    | TCall x -> op 0xfa; op 0x10; var x
+    | CallRef  x ->          op 0x14; var x
+    | TCallRef x -> op 0xfa; op 0x14; var x
     | CallIndirect  (x, y) ->          op 0x11; var y; var x
     | TCallIndirect (x, y) -> op 0xfa; op 0x11; var y; var x
-    | ReturnCall x -> op 0x12; var x
-    | ReturnCallRef x -> op 0x15; var x
-    | ReturnCallIndirect (x, y) -> op 0x13; var y; var x
+    | ReturnCall  x ->          op 0x12; var x
+    | ReturnTCall x -> op 0xfa; op 0x12; var x
+    | ReturnCallRef  x ->          op 0x15; var x
+    | ReturnTCallRef x -> op 0xfa; op 0x15; var x
+    | ReturnCallIndirect  (x, y) ->          op 0x13; var y; var x
+    | ReturnTCallIndirect (x, y) -> op 0xfa; op 0x13; var y; var x
 
     | Drop -> op 0x1a
     | Select None -> op 0x1b
@@ -485,12 +490,18 @@ struct
     | I31Get  ZX ->          op 0xfb; op 0x1e
     | TI31Get ZX -> op 0xfa; op 0xfb; op 0x1e
 
-    | StructNew (x, Explicit) -> op 0xfb; op 0x00; var x
-    | StructNew (x, Implicit) -> op 0xfb; op 0x01; var x
-    | StructGet (x, y, None) -> op 0xfb; op 0x02; var x; var y
-    | StructGet (x, y, Some SX) -> op 0xfb; op 0x03; var x; var y
-    | StructGet (x, y, Some ZX) -> op 0xfb; op 0x04; var x; var y
-    | StructSet (x, y) -> op 0xfb; op 0x05; var x; var y
+    | StructNew  (x, Explicit) ->          op 0xfb; op 0x00; var x
+    | TStructNew (x, Explicit) -> op 0xfa; op 0xfb; op 0x00; var x
+    | StructNew  (x, Implicit) ->          op 0xfb; op 0x01; var x
+    | TStructNew (x, Implicit) -> op 0xfa; op 0xfb; op 0x01; var x
+    | StructGet  (x, y, None) ->          op 0xfb; op 0x02; var x; var y
+    | TStructGet (x, y, None) -> op 0xfa; op 0xfb; op 0x02; var x; var y
+    | StructGet  (x, y, Some SX) ->          op 0xfb; op 0x03; var x; var y
+    | TStructGet (x, y, Some SX) -> op 0xfa; op 0xfb; op 0x03; var x; var y
+    | StructGet  (x, y, Some ZX) ->          op 0xfb; op 0x04; var x; var y
+    | TStructGet (x, y, Some ZX) -> op 0xfa; op 0xfb; op 0x04; var x; var y
+    | StructSet  (x, y) ->          op 0xfb; op 0x05; var x; var y
+    | TStructSet (x, y) -> op 0xfa; op 0xfb; op 0x05; var x; var y
 
     | ArrayNew  (x, Explicit) ->          op 0xfb; op 0x06; var x
     | TArrayNew (x, Explicit) -> op 0xfa; op 0xfb; op 0x06; var x

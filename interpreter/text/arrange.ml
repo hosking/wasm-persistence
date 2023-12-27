@@ -543,16 +543,22 @@ let rec instr e =
     | BrOnCastFail (x, t1, t2) ->
       "br_on_cast_fail " ^ var x, [Atom (ref_type t1); Atom (ref_type t2)]
     | Return -> "return", []
-    | Call x -> "call " ^ var x, []
-    | CallRef x -> "call_ref " ^ var x, []
+    | Call  x -> "call "  ^ var x, []
+    | TCall x -> "tcall " ^ var x, []
+    | CallRef  x -> "call_ref "  ^ var x, []
+    | TCallRef x -> "tcall_ref " ^ var x, []
     | CallIndirect (x, y) ->
       "call_indirect " ^ var x, [Node ("type " ^ var y, [])]
     | TCallIndirect (x, y) ->
       "tcall_indirect " ^ var x, [Node ("type " ^ var y, [])]
-    | ReturnCall x -> "return_call " ^ var x, []
-    | ReturnCallRef x -> "return_call_ref " ^ var x, []
+    | ReturnCall  x -> "return_call "  ^ var x, []
+    | ReturnTCall x -> "return_tcall " ^ var x, []
+    | ReturnCallRef  x -> "return_call_ref "  ^ var x, []
+    | ReturnTCallRef x -> "return_tcall_ref " ^ var x, []
     | ReturnCallIndirect (x, y) ->
       "return_call_indirect " ^ var x, [Node ("type " ^ var y, [])]
+    | ReturnTCallIndirect (x, y) ->
+      "return_tcall_indirect " ^ var x, [Node ("type " ^ var y, [])]
     | LocalGet x -> "local.get " ^ var x, []
     | LocalSet x -> "local.set " ^ var x, []
     | LocalTee x -> "local.tee " ^ var x, []
@@ -608,10 +614,14 @@ let rec instr e =
     | TRefTI31 -> "tref.ti31", []
     | I31Get  ext -> "i31.get"  ^ extension ext, []
     | TI31Get ext -> "ti31.get" ^ extension ext, []
-    | StructNew (x, op) -> "struct.new" ^ initop op ^ " " ^ var x, []
+    | StructNew  (x, op) -> "struct.new"  ^ initop op ^ " " ^ var x, []
+    | TStructNew (x, op) -> "tstruct.new" ^ initop op ^ " " ^ var x, []
     | StructGet (x, y, exto) ->
       "struct.get" ^ opt_s extension exto ^ " " ^ var x ^ " " ^ var y, []
-    | StructSet (x, y) -> "struct.set " ^ var x ^ " " ^ var y, []
+    | TStructGet (x, y, exto) ->
+      "tstruct.get" ^ opt_s extension exto ^ " " ^ var x ^ " " ^ var y, []
+    | StructSet  (x, y) -> "struct.set  " ^ var x ^ " " ^ var y, []
+    | TStructSet (x, y) -> "tstruct.set " ^ var x ^ " " ^ var y, []
     | ArrayNew  (x, op) -> "array.new"  ^ initop op ^ " " ^ var x, []
     | TArrayNew (x, op) -> "tarray.new" ^ initop op ^ " " ^ var x, []
     | ArrayNewFixed  (x, n) -> "array.new_fixed "  ^ var x ^ " " ^ nat32 n, []

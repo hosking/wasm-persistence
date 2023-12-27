@@ -705,6 +705,12 @@ let rec instr s =
     (match op s with
     | 0xfb ->
       (match op s with
+      | 0x00 -> tstruct_new (at var s)
+      | 0x01 -> tstruct_new_default (at var s)
+      | 0x02 -> let x = at var s in let y = at var s in tstruct_get x y
+      | 0x03 -> let x = at var s in let y = at var s in tstruct_get_s x y
+      | 0x04 -> let x = at var s in let y = at var s in tstruct_get_u x y
+      | 0x05 -> let x = at var s in let y = at var s in tstruct_set x y
       | 0x06 -> tarray_new (at var s)
       | 0x07 -> tarray_new_default (at var s)
       | 0x08 -> let x = at var s in let n = u32 s in tarray_new_fixed x n
@@ -739,12 +745,20 @@ let rec instr s =
       | 0x0d -> telem_drop (at var s)
       | n -> illegal s pos b
       )
+    | 0x10 -> tcall (at var s)
     | 0x11 ->
       let y = at var s in
       let x = at var s in
       tcall_indirect x y
-    | 0x14 -> tref_test (NoNull, TPermWrite, theap_type s)
-    | 0x15 -> tref_test (Null, TPermWrite, theap_type s)
+    | 0x12 -> return_tcall (at var s)
+    | 0x13 ->
+      let y = at var s in
+      let x = at var s in
+      return_tcall_indirect x y
+
+    | 0x14 -> tcall_ref (at var s)
+    | 0x15 -> return_tcall_ref (at var s)
+
     | 0x23 -> tglobal_get (at var s)
     | 0x24 -> tglobal_set (at var s)
     | 0x26 -> ttable_set (at var s)

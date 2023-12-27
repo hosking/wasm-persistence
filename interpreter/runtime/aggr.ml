@@ -64,6 +64,11 @@ let alloc_struct dt vs =
   let StructT fts = as_struct_str_type (as_str_type (expand_def_type dt)) in
   Struct (dt, List.map2 alloc_field fts vs)
 
+let alloc_tstruct dt vs =
+  assert Free.((def_type dt).types = Set.empty);
+  let TStructT fts = as_tstruct_str_type (as_tstr_type (expand_def_type dt)) in
+  TStruct (dt, List.map2 alloc_field fts vs)
+
 let alloc_array dt vs =
   assert Free.((def_type dt).types = Set.empty);
   let ArrayT ft = as_array_str_type (as_str_type (expand_def_type dt)) in
@@ -92,9 +97,7 @@ let type_of_tarray  (TArray  (dt, _)) = dt
 let () =
   let type_of_tref' = !Value.type_of_tref' in
   Value.type_of_tref' := function
-(*
     | TStructRef s -> TIHT (DefHT (type_of_tstruct s))
-*)
     | TArrayRef a -> TIHT (DefHT (type_of_tarray a))
     | r -> type_of_tref' r
 
@@ -128,8 +131,6 @@ let () =
   let string_of_tref' = !Value.string_of_tref' in
   let nest = ref 0 in
   Value.string_of_tref' := function
-(*
-    | TStructRef (Struct (_, fs)) -> string_of_aggr "tstruct" nest fs
-*)
+    | TStructRef (TStruct (_, fs)) -> string_of_aggr "tstruct" nest fs
     | TArrayRef (TArray (_, fs)) -> string_of_aggr "tarray" nest fs
     | r -> string_of_tref' r

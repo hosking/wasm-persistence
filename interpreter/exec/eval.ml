@@ -71,7 +71,8 @@ and admin_instr' =
   | TInvoke of tfunc_inst
   | Trapping of string
   | Returning of value stack
-  | ReturningInvoke of value stack * func_inst
+  | ReturningInvoke  of value stack * func_inst
+  | ReturningTInvoke of value stack * tfunc_inst
   | Breaking of int32 * value stack
   | Label of int * instr list * code
   | Frame of int * frame * code
@@ -98,7 +99,7 @@ let admin_instr_of_value (v : value) at : admin_instr' =
 
 let is_jumping e =
   match e.it with
-  | Trapping _ | Returning _ | ReturningInvoke _ | Breaking _ -> true
+  | Trapping _ | Returning _ | ReturningInvoke _ | ReturningTInvoke _ | Breaking _ -> true
   | _ -> false
 
 let lookup category list x =
@@ -122,7 +123,8 @@ let local (frame : frame) x = lookup "local" frame.locals x
 
 let all_str_type (inst : module_inst) x = expand_def_type (type_ inst x)
 let func_type (inst : module_inst) x = as_func_str_type (as_str_type (all_str_type inst x))
-let struct_type (inst : module_inst) x = as_struct_str_type  (as_str_type (all_str_type inst x))
+let struct_type  (inst : module_inst) x = as_struct_str_type   (as_str_type  (all_str_type inst x))
+let tstruct_type (inst : module_inst) x = as_tstruct_str_type  (as_tstr_type (all_str_type inst x))
 let array_type  (inst : module_inst) x = as_array_str_type  (as_str_type  (all_str_type inst x))
 let tarray_type (inst : module_inst) x = as_tarray_str_type (as_tstr_type (all_str_type inst x))
 
@@ -297,11 +299,20 @@ let rec step (c : config) : config =
       | Call x, vs ->
         vs, [Invoke (func c.frame.inst x) @@ e.at]
 
+      | TCall x, vs ->
+        vs, [TInvoke (tfunc c.frame.inst x) @@ e.at]
+
       | CallRef _x, Ref (NullRef _) :: vs ->
         vs, [Trapping "null function reference" @@ e.at]
 
+      | TCallRef _x, TRef (NullTRef _) :: vs ->
+        vs, [Trapping "null tfunction reference" @@ e.at]
+
       | CallRef _x, Ref (FuncRef f) :: vs ->
         vs, [Invoke f @@ e.at]
+
+      | TCallRef _x, TRef (TFuncRef f) :: vs ->
+        vs, [TInvoke f @@ e.at]
 
       | CallIndirect (x, y), Num (I32 i) :: vs ->
         let f = func_ref c.frame.inst x i e.at in
@@ -324,9 +335,19 @@ let rec step (c : config) : config =
       | ReturnCallRef _x, Ref (NullRef _) :: vs ->
         vs, [Trapping "null function reference" @@ e.at]
 
+      | ReturnTCallRef _x, TRef (NullTRef _) :: vs ->
+        vs, [Trapping "null tfunction reference" @@ e.at]
+
       | ReturnCallRef x, vs ->
         (match (step {c with code = (vs, [Plain (CallRef x) @@ e.at])}).code with
         | vs', [{it = Invoke a; at}] -> vs', [ReturningInvoke (vs', a) @@ at]
+        | vs', [{it = Trapping s; at}] -> vs', [Trapping s @@ at]
+        | _ -> assert false
+        )
+
+      | ReturnTCallRef x, vs ->
+        (match (step {c with code = (vs, [Plain (TCallRef x) @@ e.at])}).code with
+        | vs', [{it = TInvoke a; at}] -> vs', [ReturningTInvoke (vs', a) @@ at]
         | vs', [{it = Trapping s; at}] -> vs', [Trapping s @@ at]
         | _ -> assert false
         )
@@ -337,11 +358,26 @@ let rec step (c : config) : config =
         | _ -> assert false
         )
 
+      | ReturnTCall x, vs ->
+        (match (step {c with code = (vs, [Plain (TCall x) @@ e.at])}).code with
+        | vs', [{it = TInvoke a; at}] -> vs', [ReturningTInvoke (vs', a) @@ at]
+        | _ -> assert false
+        )
+
       | ReturnCallIndirect (x, y), vs ->
         (match
           (step {c with code = (vs, [Plain (CallIndirect (x, y)) @@ e.at])}).code
         with
         | vs', [{it = Invoke a; at}] -> vs', [ReturningInvoke (vs', a) @@ at]
+        | vs', [{it = Trapping s; at}] -> vs', [Trapping s @@ at]
+        | _ -> assert false
+        )
+
+      | ReturnTCallIndirect (x, y), vs ->
+        (match
+          (step {c with code = (vs, [Plain (TCallIndirect (x, y)) @@ e.at])}).code
+        with
+        | vs', [{it = TInvoke a; at}] -> vs', [ReturningTInvoke (vs', a) @@ at]
         | vs', [{it = Trapping s; at}] -> vs', [Trapping s @@ at]
         | _ -> assert false
         )
@@ -812,8 +848,28 @@ let rec step (c : config) : config =
           with Failure _ -> Crash.error e.at "type mismatch packing value"
         in Ref (Aggr.StructRef struct_) :: vs'', []
 
+      | TStructNew (x, initop), vs' ->
+        let TStructT fts = tstruct_type c.frame.inst x in
+        let args, vs'' =
+          match initop with
+          | Explicit ->
+            let args, vs'' = split (List.length fts) vs' e.at in
+            List.rev args, vs''
+          | Implicit ->
+            let ts = List.map unpacked_field_type fts in
+            try List.map Option.get (List.map default_value ts), vs'
+            with Invalid_argument _ -> Crash.error e.at "non-defaultable type"
+        in
+        let struct_ =
+          try Aggr.alloc_tstruct (type_ c.frame.inst x) args
+          with Failure _ -> Crash.error e.at "type mismatch packing value"
+        in TRef (Aggr.TStructRef struct_) :: vs'', []
+
       | StructGet (x, y, exto), Ref (NullRef _) :: vs' ->
         vs', [Trapping "null structure reference" @@ e.at]
+
+      | TStructGet (x, y, exto), TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tstructure reference" @@ e.at]
 
       | StructGet (x, y, exto), Ref Aggr.(StructRef (Struct (_, fs))) :: vs' ->
         let f =
@@ -823,15 +879,26 @@ let rec step (c : config) : config =
         (try Aggr.read_field f exto :: vs', []
         with Failure _ -> Crash.error e.at "type mismatch reading field")
 
-      | StructSet (x, y), v :: Ref (NullRef _) :: vs' ->
-        vs', [Trapping "null structure reference" @@ e.at]
-
-      | StructSet (x, y), v :: Ref Aggr.(StructRef (Struct (_, fs))) :: vs' ->
+      | TStructGet (x, y, exto), TRef Aggr.(TStructRef (TStruct (_, fs))) :: vs' ->
         let f =
           try Lib.List32.nth fs y.it
           with Failure _ -> Crash.error y.at "undefined field"
         in
-        (try Aggr.write_field f v; vs', []
+        (try Aggr.tread_field f exto :: vs', []
+        with Failure _ -> Crash.error e.at "type mismatch reading field")
+
+      | StructSet (x, y), v :: Ref (NullRef _) :: vs' ->
+        vs', [Trapping "null structure reference" @@ e.at]
+
+      | TStructSet (x, y), v :: TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tstructure reference" @@ e.at]
+
+      | TStructSet (x, y), v :: TRef Aggr.(TStructRef (TStruct (_, fs))) :: vs' ->
+        let f =
+          try Lib.List32.nth fs y.it
+          with Failure _ -> Crash.error y.at "undefined field"
+        in
+        (try Aggr.twrite_field f v; vs', []
         with Failure _ -> Crash.error e.at "type mismatch writing field")
 
       | ArrayNew (x, initop), Num (I32 n) :: vs' ->
@@ -1359,7 +1426,8 @@ let rec step (c : config) : config =
       assert false
 
     | Returning _, vs
-    | ReturningInvoke _, vs ->
+    | ReturningInvoke  _, vs
+    | ReturningTInvoke _, vs ->
       Crash.error e.at "undefined frame"
 
     | Breaking _, vs ->
@@ -1393,6 +1461,10 @@ let rec step (c : config) : config =
     | Frame (n, frame', (vs', {it = ReturningInvoke (vs0, f); at} :: es')), vs ->
       let FuncT (ts1, _ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of f))) in
       take (List.length ts1) vs0 e.at @ vs, [Invoke f @@ at]
+
+    | Frame (n, frame', (vs', {it = ReturningTInvoke (vs0, f); at} :: es')), vs ->
+      let TFuncT (ts1, _ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f))) in
+      take (List.length ts1) vs0 e.at @ vs, [TInvoke f @@ at]
 
     | Frame (n, frame', code'), vs ->
       let c' = step {frame = frame'; code = code'; budget = c.budget - 1} in

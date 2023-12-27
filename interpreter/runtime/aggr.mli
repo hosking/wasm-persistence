@@ -20,6 +20,7 @@ type tref_ += TArrayRef of tarray
 val alloc_struct : def_type -> value list -> struct_
 val alloc_array : def_type -> value list -> array
 
+val alloc_tstruct : def_type -> value list -> tstruct_
 val alloc_tarray : def_type -> value list -> tarray
 
 val type_of_struct : struct_ -> def_type

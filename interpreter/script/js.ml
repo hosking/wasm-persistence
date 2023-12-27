@@ -190,6 +190,7 @@ function assert_return(action, ...expected) {
         };
         return;
       case "tref.teq":
+      case "tref.tstruct":
       case "tref.tarray":
         // For now, JS can't distinguish exported Wasm GC values,
         // so we only test for object.

@@ -100,12 +100,10 @@ let tfunc_type (c : context) x =
   | TST DefTFuncT ft -> ft
   | _ -> error x.at ("non-tfunction type " ^ I32.to_string_u x.it)
 
-(*
 let tstruct_type (c : context) x =
   match expand_def_type (type_ c x) with
   | TST DefTStructT st -> st
   | _ -> error x.at ("non-tstructure type " ^ I32.to_string_u x.it)
-*)
 
 let tarray_type (c : context) x =
   match expand_def_type (type_ c x) with
@@ -605,9 +603,17 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (func c x))) in
     ts1 --> ts2, []
 
+  | TCall x ->
+    let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c x))) in
+    ts1 --> ts2, []
+
   | CallRef x ->
     let FuncT (ts1, ts2) = func_type c x in
     (ts1 @ [RefT (Null, IHT (DefHT (type_ c x)))]) --> ts2, []
+
+  | TCallRef x ->
+    let TFuncT (ts1, ts2) = tfunc_type c x in
+    (ts1 @ [TRefT (Null, TPermNone, TIHT (DefHT (type_ c x)))]) --> ts2, []
 
   | CallIndirect (x, y) ->
     let TableT (lim, t) = table c x in
@@ -633,6 +639,14 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " but callee returns " ^ string_of_result_type ts2);
     ts1 -->... [], []
 
+  | ReturnTCall x ->
+    let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c x))) in
+    require (match_result_type c.types ts2 c.results) e.at
+      ("type mismatch: current tfunction requires result type " ^
+       string_of_result_type c.results ^
+       " but callee returns " ^ string_of_result_type ts2);
+    ts1 -->... [], []
+
   | ReturnCallRef x ->
     let FuncT (ts1, ts2) = func_type c x in
     require (match_result_type c.types ts2 c.results) e.at
@@ -641,11 +655,28 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " but callee returns " ^ string_of_result_type ts2);
     (ts1 @ [RefT (Null, IHT (DefHT (type_ c x)))]) -->... [], []
 
+  | ReturnTCallRef x ->
+    let TFuncT (ts1, ts2) = tfunc_type c x in
+    require (match_result_type c.types ts2 c.results) e.at
+      ("type mismatch: current tfunction requires result type " ^
+       string_of_result_type c.results ^
+       " but callee returns " ^ string_of_result_type ts2);
+    (ts1 @ [TRefT (Null, TPermNone, TIHT (DefHT (type_ c x)))]) -->... [], []
+
   | ReturnCallIndirect (x, y) ->
     let TableT (_lim, t) = table c x in
     let FuncT (ts1, ts2) = func_type c y in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current function requires result type " ^
+       string_of_result_type c.results ^
+       " but callee returns " ^ string_of_result_type ts2);
+    (ts1 @ [NumT I32T]) -->... [], []
+
+  | ReturnTCallIndirect (x, y) ->
+    let TTableT (_lim, t) = ttable c x in
+    let TFuncT (ts1, ts2) = tfunc_type c y in
+    require (match_result_type c.types ts2 c.results) e.at
+      ("type mismatch: current tfunction requires result type " ^
        string_of_result_type c.results ^
        " but callee returns " ^ string_of_result_type ts2);
     (ts1 @ [NumT I32T]) -->... [], []
@@ -902,6 +933,15 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let ts = if initop = Implicit then [] else List.map unpacked_field_type fts in
     ts --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
+  | TStructNew (x, initop) ->
+    let TStructT fts = tstruct_type c x in
+    require
+      ( initop = Explicit || List.for_all (fun ft ->
+          defaultable (unpacked_field_type ft)) fts ) x.at
+      "field type is not defaultable";
+    let ts = if initop = Implicit then [] else List.map unpacked_field_type fts in
+    ts --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
+
   | StructGet (x, y, exto) ->
     let StructT fts = struct_type c x in
     require (y.it < Lib.List32.length fts) y.at
@@ -912,6 +952,16 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let t = unpacked_storage_type st in
     [RefT (Null, IHT (DefHT (type_ c x)))] --> [t], []
 
+  | TStructGet (x, y, exto) ->
+    let TStructT fts = tstruct_type c x in
+    require (y.it < Lib.List32.length fts) y.at
+      ("unknown field " ^ I32.to_string_u y.it);
+    let FieldT (_mut, st) = Lib.List32.nth fts y.it in
+    require ((exto <> None) == is_packed_storage_type st) y.at
+      ("field is " ^ (if exto = None then "packed" else "unpacked"));
+    let t = unpacked_storage_type st in
+    [TRefT (Null, TPermRead, TIHT (DefHT (type_ c x)))] --> [t], []
+
   | StructSet (x, y) ->
     let StructT fts = struct_type c x in
     require (y.it < Lib.List32.length fts) y.at
@@ -920,6 +970,15 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require (mut == Var) y.at "field is immutable";
     let t = unpacked_storage_type st in
     [RefT (Null, IHT (DefHT (type_ c x))); t] --> [], []
+
+  | TStructSet (x, y) ->
+    let TStructT fts = tstruct_type c x in
+    require (y.it < Lib.List32.length fts) y.at
+      ("unknown field " ^ I32.to_string_u y.it);
+    let FieldT (mut, st) = Lib.List32.nth fts y.it in
+    require (mut == Var) y.at "field is immutable";
+    let t = unpacked_storage_type st in
+    [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); t] --> [], []
 
   | ArrayNew (x, initop) ->
     let ArrayT ft = array_type c x in
@@ -1255,9 +1314,7 @@ let is_const (c : context) (e : instr) =
   | RefI31 | StructNew _ | ArrayNew _ | ArrayNewFixed _ -> true
   | TRefNull _ | TRefTFunc _
   | TRefTI31
-(*
   | TStructNew _
-*)
   | TArrayNew _ | TArrayNewFixed _ -> true
   | GlobalGet  x -> let GlobalT  (mut, _t) = global  c x in mut = Cons
   | TGlobalGet x -> let TGlobalT (mut, _t) = tglobal c x in mut = Cons

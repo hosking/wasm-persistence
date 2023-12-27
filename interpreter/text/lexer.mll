@@ -221,13 +221,18 @@ rule token = parse
       | "then" -> THEN
       | "else" -> ELSE
       | "select" -> SELECT
-      | "call" -> CALL
-      | "call_ref" -> CALL_REF
+      | "call"  -> CALL
+      | "tcall" -> TCALL
+      | "call_ref"  -> CALL_REF
+      | "tcall_ref" -> TCALL_REF
       | "call_indirect"  -> CALL_INDIRECT
       | "tcall_indirect" -> TCALL_INDIRECT
-      | "return_call" -> RETURN_CALL
-      | "return_call_ref" -> RETURN_CALL_REF
-      | "return_call_indirect" -> RETURN_CALL_INDIRECT
+      | "return_call"  -> RETURN_CALL
+      | "return_tcall" -> RETURN_TCALL
+      | "return_call_ref"  -> RETURN_CALL_REF
+      | "return_tcall_ref" -> RETURN_TCALL_REF
+      | "return_call_indirect"  -> RETURN_CALL_INDIRECT
+      | "return_tcall_indirect" -> RETURN_TCALL_INDIRECT
 
       | "local.get" -> LOCAL_GET
       | "local.set" -> LOCAL_SET
@@ -344,7 +349,8 @@ rule token = parse
       | "tref.null" -> TREF_NULL
       | "ref.func"   -> REF_FUNC
       | "tref.tfunc" -> TREF_TFUNC
-      | "ref.struct" -> REF_STRUCT
+      | "ref.struct"   -> REF_STRUCT
+      | "tref.tstruct" -> TREF_TSTRUCT
       | "ref.array"   -> REF_ARRAY
       | "tref.tarray" -> TREF_TARRAY
       | "ref.extern" -> REF_EXTERN
@@ -371,12 +377,18 @@ rule token = parse
       | "i31.get_s"  -> I31_GET  i31_get_s
       | "ti31.get_s" -> TI31_GET ti31_get_s
 
-      | "struct.new" -> STRUCT_NEW struct_new
-      | "struct.new_default" -> STRUCT_NEW struct_new_default
-      | "struct.get" -> STRUCT_GET struct_get
-      | "struct.get_u" -> STRUCT_GET struct_get_u
-      | "struct.get_s" -> STRUCT_GET struct_get_s
-      | "struct.set" -> STRUCT_SET
+      | "struct.new"  -> STRUCT_NEW  struct_new
+      | "tstruct.new" -> TSTRUCT_NEW tstruct_new
+      | "struct.new_default"  -> STRUCT_NEW  struct_new_default
+      | "tstruct.new_default" -> TSTRUCT_NEW tstruct_new_default
+      | "struct.get"  -> STRUCT_GET  struct_get
+      | "tstruct.get" -> TSTRUCT_GET tstruct_get
+      | "struct.get_u"  -> STRUCT_GET  struct_get_u
+      | "tstruct.get_u" -> TSTRUCT_GET tstruct_get_u
+      | "struct.get_s"  -> STRUCT_GET  struct_get_s
+      | "tstruct.get_s" -> TSTRUCT_GET tstruct_get_s
+      | "struct.set"  -> STRUCT_SET
+      | "tstruct.set" -> TSTRUCT_SET
 
       | "array.new"  -> ARRAY_NEW  array_new
       | "tarray.new" -> TARRAY_NEW tarray_new
