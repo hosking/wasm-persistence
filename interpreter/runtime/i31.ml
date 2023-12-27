@@ -29,6 +29,12 @@ let () =
     | r -> type_of_ref' r
 
 let () =
+  let type_of_tref' = !Value.type_of_tref' in
+  Value.type_of_tref' := function
+    | TI31Ref f -> TI31HT
+    | r -> type_of_tref' r
+
+let () =
   let string_of_ref' = !Value.string_of_ref' in
   Value.string_of_ref' := function
     | I31Ref i -> "(i31 " ^ string_of_int i ^ ")"

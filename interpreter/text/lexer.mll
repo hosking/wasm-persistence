@@ -366,8 +366,10 @@ rule token = parse
 
       | "ref.i31"   -> REF_I31
       | "tref.ti31" -> TREF_TI31
-      | "i31.get_u" -> I31_GET i31_get_u
-      | "i31.get_s" -> I31_GET i31_get_s
+      | "i31.get_u"  -> I31_GET  i31_get_u
+      | "ti31.get_u" -> TI31_GET ti31_get_u
+      | "i31.get_s"  -> I31_GET  i31_get_s
+      | "ti31.get_s" -> TI31_GET ti31_get_s
 
       | "struct.new" -> STRUCT_NEW struct_new
       | "struct.new_default" -> STRUCT_NEW struct_new_default

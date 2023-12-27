@@ -890,6 +890,9 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | I31Get ext ->
     [RefT (Null, I31HT)] --> [NumT I32T], []
 
+  | TI31Get ext ->
+    [TRefT (Null, TPermNone, TI31HT)] --> [NumT I32T], []
+
   | StructNew (x, initop) ->
     let StructT fts = struct_type c x in
     require

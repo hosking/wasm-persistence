@@ -131,8 +131,10 @@ let tref_eq = TRefEq
 
 let ref_i31   = RefI31
 let tref_ti31 = TRefTI31
-let i31_get_u = I31Get ZX
-let i31_get_s = I31Get SX
+let i31_get_u  = I31Get  ZX
+let ti31_get_u = TI31Get ZX
+let i31_get_s  = I31Get  SX
+let ti31_get_s = TI31Get SX
 let struct_new x = StructNew (x, Explicit)
 let struct_new_default x = StructNew (x, Implicit)
 let struct_get x y = StructGet (x, y, None)

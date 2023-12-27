@@ -174,6 +174,11 @@ function assert_return(action, ...expected) {
           throw new Error("Wasm i31 return value expected, got " + actual[i]);
         };
         return;
+      case "tref.ti31":
+        if (typeof actual[i] !== "number" || (actual[i] & 0x7fffffff) !== actual[i]) {
+          throw new Error("Wasm ti31 return value expected, got " + actual[i]);
+        };
+        return;
       case "ref.any":
       case "ref.eq":
       case "ref.struct":

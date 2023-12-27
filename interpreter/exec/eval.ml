@@ -786,7 +786,13 @@ let rec step (c : config) : config =
       | I31Get ext, Ref (NullRef _) :: vs' ->
         vs', [Trapping "null i31 reference" @@ e.at]
 
+      | TI31Get ext, TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null ti31 treference" @@ e.at]
+
       | I31Get ext, Ref (I31.I31Ref i) :: vs' ->
+        Num (I32 (I31.to_i32 ext i)) :: vs', []
+
+      | TI31Get ext, TRef (I31.TI31Ref i) :: vs' ->
         Num (I32 (I31.to_i32 ext i)) :: vs', []
 
       | StructNew (x, initop), vs' ->

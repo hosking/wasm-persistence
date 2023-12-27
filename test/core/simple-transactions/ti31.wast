@@ -1,0 +1,51 @@
+(module
+  (tfunc (texport "new") (param $i i32) (result (tref ti31))
+    (tref.ti31 (local.get $i))
+  )
+
+  (tfunc (texport "get_u") (param $i i32) (result i32)
+    (ti31.get_u (tref.ti31 (local.get $i)))
+  )
+  (tfunc (texport "get_s") (param $i i32) (result i32)
+    (ti31.get_s (tref.ti31 (local.get $i)))
+  )
+
+  (tfunc (texport "get_u-null") (result i32)
+    (ti31.get_u (tref.null ti31))
+  )
+  (tfunc (texport "get_s-null") (result i32)
+    (ti31.get_u (tref.null ti31))
+  )
+
+  (tglobal $i (tref ti31) (tref.ti31 (i32.const 2)))
+  (tglobal $m (mut (tref ti31)) (tref.ti31 (i32.const 3)))
+  (tfunc (texport "get_globals") (result i32 i32)
+    (ti31.get_u (tglobal.get $i))
+    (ti31.get_u (tglobal.get $m))
+  )
+)
+
+(assert_return (tinvoke "new" (i32.const 1)) (tref.ti31))
+
+(assert_return (tinvoke "get_u" (i32.const 0)) (i32.const 0))
+(assert_return (tinvoke "get_u" (i32.const 100)) (i32.const 100))
+(assert_return (tinvoke "get_u" (i32.const -1)) (i32.const 0x7fff_ffff))
+(assert_return (tinvoke "get_u" (i32.const 0x3fff_ffff)) (i32.const 0x3fff_ffff))
+(assert_return (tinvoke "get_u" (i32.const 0x4000_0000)) (i32.const 0x4000_0000))
+(assert_return (tinvoke "get_u" (i32.const 0x7fff_ffff)) (i32.const 0x7fff_ffff))
+(assert_return (tinvoke "get_u" (i32.const 0xaaaa_aaaa)) (i32.const 0x2aaa_aaaa))
+(assert_return (tinvoke "get_u" (i32.const 0xcaaa_aaaa)) (i32.const 0x4aaa_aaaa))
+
+(assert_return (tinvoke "get_s" (i32.const 0)) (i32.const 0))
+(assert_return (tinvoke "get_s" (i32.const 100)) (i32.const 100))
+(assert_return (tinvoke "get_s" (i32.const -1)) (i32.const -1))
+(assert_return (tinvoke "get_s" (i32.const 0x3fff_ffff)) (i32.const 0x3fff_ffff))
+(assert_return (tinvoke "get_s" (i32.const 0x4000_0000)) (i32.const -0x4000_0000))
+(assert_return (tinvoke "get_s" (i32.const 0x7fff_ffff)) (i32.const -1))
+(assert_return (tinvoke "get_s" (i32.const 0xaaaa_aaaa)) (i32.const 0x2aaa_aaaa))
+(assert_return (tinvoke "get_s" (i32.const 0xcaaa_aaaa)) (i32.const 0xcaaa_aaaa))
+
+(assert_trap (tinvoke "get_u-null") "null ti31 treference")
+(assert_trap (tinvoke "get_s-null") "null ti31 treference")
+
+(assert_return (tinvoke "get_globals") (i32.const 2) (i32.const 3))

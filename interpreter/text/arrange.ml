@@ -606,7 +606,8 @@ let rec instr e =
     | TRefEq -> "tref.eq", []
     | RefI31   -> "ref.i31"  , []
     | TRefTI31 -> "tref.ti31", []
-    | I31Get ext -> "i31.get" ^ extension ext, []
+    | I31Get  ext -> "i31.get"  ^ extension ext, []
+    | TI31Get ext -> "ti31.get" ^ extension ext, []
     | StructNew (x, op) -> "struct.new" ^ initop op ^ " " ^ var x, []
     | StructGet (x, y, exto) ->
       "struct.get" ^ opt_s extension exto ^ " " ^ var x ^ " " ^ var y, []

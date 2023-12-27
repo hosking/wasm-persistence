@@ -344,7 +344,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token REF_EQ TREF_EQ TREF_TEQ REF_IS_NULL TREF_IS_NULL REF_AS_NON_NULL TREF_AS_NON_NULL
 %token REF_TEST TREF_TEST REF_CAST TREF_CAST
 %token TREF_CAST_READ TREF_CAST_WRITE
-%token<Ast.instr'> I31_GET
+%token<Ast.instr'> I31_GET TI31_GET
 %token<Ast.idx -> Ast.instr'> STRUCT_NEW ARRAY_NEW TARRAY_NEW ARRAY_GET TARRAY_GET
 %token STRUCT_SET
 %token<Ast.idx -> Ast.idx -> Ast.instr'> STRUCT_GET
@@ -727,7 +727,8 @@ plain_instr :
   | TREF_EQ { fun c -> tref_eq }
   | REF_I31   { fun c -> ref_i31   }
   | TREF_TI31 { fun c -> tref_ti31 }
-  | I31_GET { fun c -> $1 }
+  | I31_GET  { fun c -> $1 }
+  | TI31_GET { fun c -> $1 }
   | STRUCT_NEW var { fun c -> $1 ($2 c type_) }
   | STRUCT_GET var var { fun c -> let x = $2 c type_ in $1 x ($3 c (field x.it)) }
   | STRUCT_SET var var { fun c -> let x = $2 c type_ in struct_set x ($3 c (field x.it)) }
@@ -1904,6 +1905,7 @@ result :
   | LPAR REF_EQ   RPAR { RefResult  (RefTypePat  EqHT ) @@ at () }
   | LPAR TREF_TEQ RPAR { TRefResult (TRefTypePat (TPermNone, TEqHT)) @@ at () }
   | LPAR REF_I31 RPAR { RefResult (RefTypePat I31HT) @@ at () }
+  | LPAR TREF_TI31 RPAR { TRefResult (TRefTypePat (TPermNone, TI31HT)) @@ at () }
   | LPAR REF_STRUCT RPAR { RefResult (RefTypePat StructHT) @@ at () }
   | LPAR REF_ARRAY   RPAR { RefResult  (RefTypePat   ArrayHT) @@ at () }
   | LPAR TREF_TARRAY RPAR { TRefResult (TRefTypePat (TPermNone, TArrayHT)) @@ at () }

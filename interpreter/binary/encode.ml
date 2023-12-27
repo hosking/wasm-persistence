@@ -480,8 +480,10 @@ struct
 
     | RefI31   ->          op 0xfb; op 0x1c
     | TRefTI31 -> op 0xfa; op 0xfb; op 0x1c
-    | I31Get SX -> op 0xfb; op 0x1d
-    | I31Get ZX -> op 0xfb; op 0x1e
+    | I31Get  SX ->          op 0xfb; op 0x1d
+    | TI31Get SX -> op 0xfa; op 0xfb; op 0x1d
+    | I31Get  ZX ->          op 0xfb; op 0x1e
+    | TI31Get ZX -> op 0xfa; op 0xfb; op 0x1e
 
     | StructNew (x, Explicit) -> op 0xfb; op 0x00; var x
     | StructNew (x, Implicit) -> op 0xfb; op 0x01; var x

@@ -724,6 +724,8 @@ let rec instr s =
       | 0x16 -> tref_cast (NoNull, TPermNone, theap_type s)
       | 0x17 -> tref_cast (Null  , TPermNone, theap_type s)
       | 0x1c -> tref_ti31
+      | 0x1d -> ti31_get_s
+      | 0x1e -> ti31_get_u
       | 0x1f -> tref_cast_read
       | 0x20 -> tref_cast_write
       | n -> illegal s pos b
