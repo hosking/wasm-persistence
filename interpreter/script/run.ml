@@ -348,6 +348,24 @@ let run_action act : Value.t list =
     | None -> Assert.error act.at "undefined export"
     )
 
+  | TInvoke (x_opt, name, vs) ->
+    trace ("Invoking tfunction \"" ^ Types.string_of_name name ^ "\"...");
+    let inst = lookup_instance x_opt act.at in
+    (match Instance.texport inst name with
+    | Some (Instance.TExternFunc f) ->
+      let Types.TFuncT (ts1, _ts2) =
+        Types.(as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f)))) in
+      if List.length vs <> List.length ts1 then
+        Script.error act.at "wrong number of arguments";
+      List.iter2 (fun v t ->
+        if not (Match.match_val_type [] (Value.type_of_value v.it) t) then
+          Script.error v.at "wrong type of argument"
+      ) vs ts1;
+      Eval.tinvoke f (List.map (fun v -> v.it) vs)
+    | Some _ -> Assert.error act.at "texport is not a function"
+    | None -> Assert.error act.at "undefined texport"
+    )
+
   | Get (x_opt, name) ->
     trace ("Getting global \"" ^ Types.string_of_name name ^ "\"...");
     let inst = lookup_instance x_opt act.at in

@@ -718,6 +718,7 @@ let rec instr s =
       | 0x10 -> tarray_fill (at var s)
       | 0x11 -> let x = at var s in let y = at var s in tarray_copy x y
       | 0x12 -> let x = at var s in let y = at var s in tarray_init_data x y
+      | 0x13 -> let x = at var s in let y = at var s in tarray_init_elem x y
       | 0x14 -> tref_test (NoNull, TPermNone, theap_type s)
       | 0x15 -> tref_test (Null  , TPermNone, theap_type s)
       | 0x16 -> tref_cast (NoNull, TPermNone, theap_type s)
@@ -736,10 +737,15 @@ let rec instr s =
       | 0x0d -> telem_drop (at var s)
       | n -> illegal s pos b
       )
+    | 0x11 ->
+      let y = at var s in
+      let x = at var s in
+      tcall_indirect x y
     | 0x14 -> tref_test (NoNull, TPermWrite, theap_type s)
     | 0x15 -> tref_test (Null, TPermWrite, theap_type s)
     | 0x23 -> tglobal_get (at var s)
     | 0x24 -> tglobal_set (at var s)
+    | 0x26 -> ttable_set (at var s)
     | 0x3f -> zero s; tmemory_size
     | 0x40 -> zero s; tmemory_grow
     | 0xd0 -> tref_null (theap_type s)

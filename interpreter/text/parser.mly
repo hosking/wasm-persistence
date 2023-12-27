@@ -319,7 +319,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token ANY NONE EQ I31 REF NOFUNC EXTERN NOEXTERN NULL
 %token MUT FIELD STRUCT ARRAY SUB FINAL REC
 %token TANYREF TNULLREF TEQREF TI31REF TSTRUCTREF TARRAYREF
-%token TFUNCREF TNULLFUNCREF EXTERNTREF NULLEXTERNTREF
+%token TFUNCREF TNULLFUNCREF TEXTERNTREF TNULLEXTERNTREF
 %token TANY TNONE TEQ TI31 TREF TNOFUNC TEXTERN TNOEXTERN TNULL
 %token TSTRUCT TARRAY
 %token READ WRITE
@@ -328,7 +328,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token BR BR_IF BR_TABLE
 %token<Ast.idx -> Ast.instr'> BR_ON_NULL
 %token<Ast.idx -> Types.ref_type -> Types.ref_type -> Ast.instr'> BR_ON_CAST
-%token CALL CALL_REF CALL_INDIRECT
+%token CALL CALL_REF CALL_INDIRECT TCALL_INDIRECT
 %token RETURN RETURN_CALL RETURN_CALL_REF RETURN_CALL_INDIRECT
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
 %token TABLE_GET TABLE_SET TTABLE_SET
@@ -352,7 +352,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token ARRAY_NEW_ELEM TARRAY_NEW_ELEM ARRAY_NEW_DATA TARRAY_NEW_DATA
 %token ARRAY_SET TARRAY_SET ARRAY_LEN TARRAY_LEN
 %token ARRAY_COPY TARRAY_COPY ARRAY_FILL TARRAY_FILL
-%token ARRAY_INIT_DATA TARRAY_INIT_DATA ARRAY_INIT_ELEM
+%token ARRAY_INIT_DATA TARRAY_INIT_DATA ARRAY_INIT_ELEM TARRAY_INIT_ELEM
 %token<Ast.instr'> EXTERN_CONVERT
 %token<int option -> Memory.offset -> Ast.instr'> VEC_LOAD VEC_STORE
 %token<int option -> Memory.offset -> int -> Ast.instr'> VEC_LOAD_LANE VEC_STORE_LANE
@@ -364,7 +364,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token FUNC TFUNC START TYPE PARAM RESULT LOCAL GLOBAL TGLOBAL
 %token TABLE TTABLE ELEM TELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM TITEM IMPORT TIMPORT EXPORT TEXPORT
 %token MODULE BIN QUOTE
-%token SCRIPT REGISTER INVOKE GET
+%token SCRIPT REGISTER INVOKE TINVOKE GET
 %token ASSERT_MALFORMED ASSERT_INVALID ASSERT_UNLINKABLE
 %token ASSERT_RETURN ASSERT_TRAP ASSERT_EXHAUSTION
 %token<Script.nan> NAN
@@ -451,8 +451,8 @@ tref_type :
   | TARRAYREF { fun c -> (Null, TPermNone, TArrayHT) }  /* Sugar */
   | TFUNCREF { fun c -> (Null, TPermNone, TFuncHT) }  /* Sugar */
   | TNULLFUNCREF { fun c -> (Null, TPermNone, TNoFuncHT) }  /* Sugar */
-//  | EXTERNREF { fun c -> (Null, ExternHT) }  /* Sugar */
-//  | NULLEXTERNREF { fun c -> (Null, NoExternHT) }  /* Sugar */
+  | TEXTERNTREF { fun c -> (Null, TPermNone, TExternHT) }  /* Sugar */
+  | TNULLEXTERNTREF { fun c -> (Null, TPermNone, TNoExternHT) }  /* Sugar */
 
 val_type :
   | NUM_TYPE { fun c -> NumT $1 }
@@ -673,14 +673,16 @@ plain_instr :
   | GLOBAL_SET  var { fun c -> global_set  ($2 c global ) }
   | TGLOBAL_SET var { fun c -> tglobal_set ($2 c tglobal) }
   | TABLE_GET var { fun c -> table_get ($2 c table) }
-  | TABLE_SET var { fun c -> table_set ($2 c table) }
+  | TABLE_SET  var { fun c -> table_set  ($2 c table ) }
+  | TTABLE_SET var { fun c -> ttable_set ($2 c ttable) }
   | TABLE_SIZE var { fun c -> table_size ($2 c table) }
   | TABLE_GROW var { fun c -> table_grow ($2 c table) }
   | TABLE_FILL var { fun c -> table_fill ($2 c table) }
   | TABLE_COPY var var { fun c -> table_copy ($2 c table) ($3 c table) }
   | TABLE_INIT var var { fun c -> table_init ($2 c table) ($3 c elem) }
   | TABLE_GET { let at = at () in fun c -> table_get (0l @@ at) }  /* Sugar */
-  | TABLE_SET { let at = at () in fun c -> table_set (0l @@ at) }  /* Sugar */
+  | TABLE_SET  { let at = at () in fun c -> table_set  (0l @@ at) }  /* Sugar */
+  | TTABLE_SET { let at = at () in fun c -> ttable_set (0l @@ at) }  /* Sugar */
   | TABLE_SIZE { let at = at () in fun c -> table_size (0l @@ at) }  /* Sugar */
   | TABLE_GROW { let at = at () in fun c -> table_grow (0l @@ at) }  /* Sugar */
   | TABLE_FILL { let at = at () in fun c -> table_fill (0l @@ at) }  /* Sugar */
@@ -709,8 +711,8 @@ plain_instr :
   | TDATA_DROP var { fun c -> tdata_drop ($2 c tdata) }
   | REF_NULL  heap_type  { fun c -> ref_null  ($2 c) }
   | TREF_NULL theap_type { fun c -> tref_null ($2 c) }
-  | REF_FUNC   var { fun c -> ref_func   ($2 c func) }
-  | TREF_TFUNC var { fun c -> tref_tfunc ($2 c func) }
+  | REF_FUNC   var { fun c -> ref_func   ($2 c func ) }
+  | TREF_TFUNC var { fun c -> tref_tfunc ($2 c tfunc) }
   | REF_IS_NULL  { fun c -> ref_is_null  }
   | TREF_IS_NULL { fun c -> tref_is_null }
   | REF_AS_NON_NULL  { fun c -> ref_as_non_null  }
@@ -749,7 +751,8 @@ plain_instr :
   | TARRAY_FILL var { fun c -> tarray_fill ($2 c type_) }
   | ARRAY_INIT_DATA  var var { fun c -> array_init_data  ($2 c type_) ($3 c data ) }
   | TARRAY_INIT_DATA var var { fun c -> tarray_init_data ($2 c type_) ($3 c tdata) }
-  | ARRAY_INIT_ELEM var var { fun c -> array_init_elem ($2 c type_) ($3 c elem) }
+  | ARRAY_INIT_ELEM  var var { fun c -> array_init_elem  ($2 c type_) ($3 c elem ) }
+  | TARRAY_INIT_ELEM var var { fun c -> tarray_init_elem ($2 c type_) ($3 c telem) }
   | EXTERN_CONVERT { fun c -> $1 }
   | CONST num { fun c -> fst (num $1 $2) }
   | TEST { fun c -> $1 }
@@ -801,6 +804,29 @@ call_instr_instr_list :
       fun c -> let x, es = $2 c in
       (return_call_indirect (0l @@ at1) x @@ at1) :: es }
 
+tcall_instr_instr_list :
+  | TCALL_INDIRECT var tcall_instr_type_instr_list
+    { let at1 = ati 1 in
+      fun c -> let x, es = $3 c in
+      (tcall_indirect ($2 c ttable) x @@ at1) :: es }
+  | TCALL_INDIRECT tcall_instr_type_instr_list  /* Sugar */
+    { let at1 = ati 1 in
+      fun c -> let x, es = $2 c in
+      (tcall_indirect (0l @@ at1) x @@ at1) :: es }
+
+/*
+  | RETURN_CALL_INDIRECT var call_instr_type_instr_list
+    { let at1 = ati 1 in
+      fun c -> let x, es = $3 c in
+      (return_call_indirect ($2 c table) x @@ at1) :: es }
+*/
+/*
+  | RETURN_CALL_INDIRECT call_instr_type_instr_list  */ /* Sugar */ /*
+    { let at1 = ati 1 in
+      fun c -> let x, es = $2 c in
+      (return_call_indirect (0l @@ at1) x @@ at1) :: es }
+*/
+
 call_instr_type_instr_list :
   | type_use call_instr_params_instr_list
     { let at1 = ati 1 in
@@ -812,6 +838,17 @@ call_instr_type_instr_list :
     { let at = at () in
       fun c -> let ft, es = $1 c in inline_func_type c ft at, es }
 
+tcall_instr_type_instr_list :
+  | type_use tcall_instr_params_instr_list
+    { let at1 = ati 1 in
+      fun c ->
+      match $2 c with
+      | TFuncT ([], []), es -> $1 c, es
+      | ft, es -> inline_tfunc_type_explicit c ($1 c) ft at1, es }
+  | tcall_instr_params_instr_list
+    { let at = at () in
+      fun c -> let ft, es = $1 c in inline_tfunc_type c ft at, es }
+
 call_instr_params_instr_list :
   | LPAR PARAM val_type_list RPAR call_instr_params_instr_list
     { fun c -> let FuncT (ts1, ts2), es = $5 c in
@@ -819,8 +856,21 @@ call_instr_params_instr_list :
   | call_instr_results_instr_list
     { fun c -> let ts, es = $1 c in FuncT ([], ts), es }
 
+tcall_instr_params_instr_list :
+  | LPAR PARAM val_type_list RPAR tcall_instr_params_instr_list
+    { fun c -> let TFuncT (ts1, ts2), es = $5 c in
+      TFuncT (snd $3 c @ ts1, ts2), es }
+  | tcall_instr_results_instr_list
+    { fun c -> let ts, es = $1 c in TFuncT ([], ts), es }
+
 call_instr_results_instr_list :
   | LPAR RESULT val_type_list RPAR call_instr_results_instr_list
+    { fun c -> let ts, es = $5 c in snd $3 c @ ts, es }
+  | instr_list
+    { fun c -> [], $1 c }
+
+tcall_instr_results_instr_list :
+  | LPAR RESULT val_type_list RPAR tcall_instr_results_instr_list
     { fun c -> let ts, es = $5 c in snd $3 c @ ts, es }
   | instr_list
     { fun c -> [], $1 c }
@@ -879,6 +929,11 @@ expr1 :  /* Sugar */
   | CALL_INDIRECT call_expr_type  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in es, call_indirect (0l @@ at1) x }
+  | TCALL_INDIRECT var tcall_expr_type
+    { fun c -> let x, es = $3 c in es, tcall_indirect ($2 c ttable) x }
+  | TCALL_INDIRECT tcall_expr_type  /* Sugar */
+    { let at1 = ati 1 in
+      fun c -> let x, es = $2 c in es, tcall_indirect (0l @@ at1) x }
   | RETURN_CALL_INDIRECT var call_expr_type
     { fun c -> let x, es = $3 c in es, return_call_indirect ($2 c table) x }
   | RETURN_CALL_INDIRECT call_expr_type  /* Sugar */
@@ -918,6 +973,30 @@ call_expr_params :
 
 call_expr_results :
   | LPAR RESULT val_type_list RPAR call_expr_results
+    { fun c -> let ts, es = $5 c in snd $3 c @ ts, es }
+  | expr_list
+    { fun c -> [], $1 c }
+
+tcall_expr_type :
+  | type_use tcall_expr_params
+    { let at1 = ati 1 in
+      fun c ->
+      match $2 c with
+      | TFuncT ([], []), es -> $1 c, es
+      | ft, es -> inline_tfunc_type_explicit c ($1 c) ft at1, es }
+  | tcall_expr_params
+    { let at1 = ati 1 in
+      fun c -> let ft, es = $1 c in inline_tfunc_type c ft at1, es }
+
+tcall_expr_params :
+  | LPAR PARAM val_type_list RPAR tcall_expr_params
+    { fun c -> let TFuncT (ts1, ts2), es = $5 c in
+      TFuncT (snd $3 c @ ts1, ts2), es }
+  | tcall_expr_results
+    { fun c -> let ts, es = $1 c in TFuncT ([], ts), es }
+
+tcall_expr_results :
+  | LPAR RESULT val_type_list RPAR tcall_expr_results
     { fun c -> let ts, es = $5 c in snd $3 c @ ts, es }
   | expr_list
     { fun c -> [], $1 c }
@@ -1219,7 +1298,7 @@ telem_expr_list :
 telem_var_list :
   | var_list
     { let f = function {at; _} as x -> [tref_tfunc x @@ at] @@ at in
-      fun c -> List.map f ($1 c func) }
+      fun c -> List.map f ($1 c tfunc) }
 
 telem_list :
   | telem_kind telem_var_list
@@ -1754,6 +1833,8 @@ script_module :
 action :
   | LPAR INVOKE module_var_opt name literal_list RPAR
     { Invoke ($3, $4, $5) @@ at () }
+  | LPAR TINVOKE module_var_opt name literal_list RPAR
+    { TInvoke ($3, $4, $5) @@ at () }
   | LPAR GET module_var_opt name RPAR
     { Get ($3, $4) @@ at() }
 

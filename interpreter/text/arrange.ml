@@ -547,6 +547,8 @@ let rec instr e =
     | CallRef x -> "call_ref " ^ var x, []
     | CallIndirect (x, y) ->
       "call_indirect " ^ var x, [Node ("type " ^ var y, [])]
+    | TCallIndirect (x, y) ->
+      "tcall_indirect " ^ var x, [Node ("type " ^ var y, [])]
     | ReturnCall x -> "return_call " ^ var x, []
     | ReturnCallRef x -> "return_call_ref " ^ var x, []
     | ReturnCallIndirect (x, y) ->
@@ -558,7 +560,8 @@ let rec instr e =
     | TGlobalGet x -> "tglobal.get " ^ var x, []
     | GlobalSet  x -> "global.set "  ^ var x, []
     | TGlobalSet x -> "tglobal.set " ^ var x, []
-    | TableGet x -> "table.get " ^ var x, []
+    | TableGet  x -> "table.get "  ^ var x, []
+    | TTableGet x -> "ttable.get " ^ var x, []
     | TableSet  x -> "table.set "  ^ var x, []
     | TTableSet x -> "ttable.set " ^ var x, []
     | TableSize x -> "table.size " ^ var x, []
@@ -628,7 +631,8 @@ let rec instr e =
     | TArrayFill x -> "tarray.fill " ^ var x, []
     | ArrayInitData  (x, y) -> "array.init_data "  ^ var x ^ " " ^ var y, []
     | TArrayInitData (x, y) -> "tarray.init_data " ^ var x ^ " " ^ var y, []
-    | ArrayInitElem (x, y) -> "array.init_elem " ^ var x ^ " " ^ var y, []
+    | ArrayInitElem  (x, y) -> "array.init_elem "  ^ var x ^ " " ^ var y, []
+    | TArrayInitElem (x, y) -> "tarray.init_elem " ^ var x ^ " " ^ var y, []
     | ExternConvert op -> externop op, []
     | Const n -> constop n.it ^ " " ^ num n, []
     | Test op -> testop op, []
@@ -970,6 +974,8 @@ let action mode act =
   match act.it with
   | Invoke (x_opt, name, lits) ->
     Node ("invoke" ^ access x_opt name, List.map (literal mode) lits)
+  | TInvoke (x_opt, name, lits) ->
+    Node ("tinvoke" ^ access x_opt name, List.map (literal mode) lits)
   | Get (x_opt, name) ->
     Node ("get" ^ access x_opt name, [])
 

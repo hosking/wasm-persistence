@@ -231,7 +231,8 @@ let rec instr (e : instr) =
   | TArrayFill x -> types (idx x)
   | ArrayInitData  (x, y) -> types (idx x) ++ datas  (idx y)
   | TArrayInitData (x, y) -> types (idx x) ++ tdatas (idx y)
-  | ArrayInitElem (x, y) -> types (idx x) ++ elems (idx y)
+  | ArrayInitElem  (x, y) -> types (idx x) ++ elems  (idx y)
+  | TArrayInitElem (x, y) -> types (idx x) ++ telems (idx y)
   | ExternConvert _ -> empty
   | Const _ | Test _ | Compare _ | Unary _ | Binary _ | Convert _ -> empty
   | Block (bt, es) | Loop (bt, es) -> block_type bt ++ block es
@@ -245,12 +246,14 @@ let rec instr (e : instr) =
   | CallRef x | ReturnCallRef x -> types (idx x)
   | CallIndirect (x, y) | ReturnCallIndirect (x, y) ->
     tables (idx x) ++ types (idx y)
+  | TCallIndirect (x, y) ->
+    ttables (idx x) ++ types (idx y)
   | LocalGet x | LocalSet x | LocalTee x -> locals (idx x)
   | GlobalGet  x | GlobalSet  x -> globals  (idx x)
   | TGlobalGet x | TGlobalSet x -> tglobals (idx x)
   | TableGet x | TableSet x | TableSize x | TableGrow x | TableFill x ->
     tables (idx x)
-  | TTableSet x ->
+  | TTableGet x | TTableSet x ->
     ttables (idx x)
   | TableCopy (x, y) -> tables (idx x) ++ tables (idx y)
   | TableInit  (x, y) -> tables  (idx x) ++ elems  (idx y)

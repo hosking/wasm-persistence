@@ -184,11 +184,9 @@ rule token = parse
       | "tfuncref" -> TFUNCREF
       | "tnullfuncref" -> TNULLFUNCREF
       | "textern" -> TEXTERN
-(*
-      | "tnoextern" -> NOEXTERN
-      | "texternref" -> EXTERNREF
-      | "tnullexternref" -> NULLEXTERNREF
-*)
+      | "tnoextern" -> TNOEXTERN
+      | "texterntref" -> TEXTERNTREF
+      | "tnullexterntref" -> TNULLEXTERNTREF
       | "tref" -> TREF
       | "tnull" -> TNULL
 
@@ -225,7 +223,8 @@ rule token = parse
       | "select" -> SELECT
       | "call" -> CALL
       | "call_ref" -> CALL_REF
-      | "call_indirect" -> CALL_INDIRECT
+      | "call_indirect"  -> CALL_INDIRECT
+      | "tcall_indirect" -> TCALL_INDIRECT
       | "return_call" -> RETURN_CALL
       | "return_call_ref" -> RETURN_CALL_REF
       | "return_call_indirect" -> RETURN_CALL_INDIRECT
@@ -403,7 +402,8 @@ rule token = parse
       | "tarray.fill" -> TARRAY_FILL
       | "array.init_data"  -> ARRAY_INIT_DATA
       | "tarray.init_data" -> TARRAY_INIT_DATA
-      | "array.init_elem" -> ARRAY_INIT_ELEM
+      | "array.init_elem"  -> ARRAY_INIT_ELEM
+      | "tarray.init_elem" -> TARRAY_INIT_ELEM
 
       | "any.convert_extern" -> EXTERN_CONVERT any_convert_extern
       | "extern.convert_any" -> EXTERN_CONVERT extern_convert_any
@@ -816,7 +816,8 @@ rule token = parse
 
       | "script" -> SCRIPT
       | "register" -> REGISTER
-      | "invoke" -> INVOKE
+      | "invoke"  -> INVOKE
+      | "tinvoke" -> TINVOKE
       | "get" -> GET
       | "assert_malformed" -> ASSERT_MALFORMED
       | "assert_invalid" -> ASSERT_INVALID

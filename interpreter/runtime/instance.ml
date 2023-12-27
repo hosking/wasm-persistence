@@ -15,7 +15,8 @@ type module_inst =
   telems : telem_inst list;
   datas  : data_inst  list;
   tdatas : tdata_inst list;
-  exports : export_inst list;
+  exports  : export_inst  list;
+  texports : texport_inst list;
 }
 
 and type_inst = def_type
@@ -31,13 +32,20 @@ and elem_inst  = Elem.t
 and telem_inst = Elem.tt
 and data_inst  = Data.t
 and tdata_inst = Data.tt
-and export_inst = Ast.name * extern
+and export_inst  = Ast.name * extern
+and texport_inst = Ast.name * textern
 
 and extern =
   | ExternFunc of func_inst
   | ExternTable of table_inst
   | ExternMemory of memory_inst
   | ExternGlobal of global_inst
+
+and textern =
+  | TExternFunc of tfunc_inst
+  | TExternTable of ttable_inst
+  | TExternMemory of tmemory_inst
+  | TExternGlobal of tglobal_inst
 
 
 (* Reference types *)
@@ -114,7 +122,7 @@ let empty_module_inst =
   { types = []; funcs = []; tables = []; memories = []; globals = [];
     elems = []; datas = []; exports = [];
     tfuncs = []; ttables = []; tmemories = []; tglobals = [];
-    telems = []; tdatas = []
+    telems = []; tdatas = []; texports = []
   }
 
 let extern_type_of c = function
@@ -125,3 +133,6 @@ let extern_type_of c = function
 
 let export inst name =
   try Some (List.assoc name inst.exports) with Not_found -> None
+
+let texport inst name =
+  try Some (List.assoc name inst.texports) with Not_found -> None

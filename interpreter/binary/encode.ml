@@ -327,7 +327,8 @@ struct
     | Return -> op 0x0f
     | Call x -> op 0x10; var x
     | CallRef x -> op 0x14; var x
-    | CallIndirect (x, y) -> op 0x11; var y; var x
+    | CallIndirect  (x, y) ->          op 0x11; var y; var x
+    | TCallIndirect (x, y) -> op 0xfa; op 0x11; var y; var x
     | ReturnCall x -> op 0x12; var x
     | ReturnCallRef x -> op 0x15; var x
     | ReturnCallIndirect (x, y) -> op 0x13; var y; var x
@@ -344,7 +345,8 @@ struct
     | GlobalSet  x ->          op 0x24; var x
     | TGlobalSet x -> op 0xfa; op 0x24; var x
 
-    | TableGet x -> op 0x25; var x
+    | TableGet  x ->          op 0x25; var x
+    | TTableGet x -> op 0xfa; op 0x25; var x
     | TableSet  x ->          op 0x26; var x
     | TTableSet x -> op 0xfa; op 0x26; var x
     | TableSize x -> op 0xfc; u32 0x10l; var x
@@ -514,7 +516,8 @@ struct
     | TArrayCopy (x, y) -> op 0xfa; op 0xfb; op 0x11; var x; var y
     | ArrayInitData  (x, y) ->          op 0xfb; op 0x12; var x; var y
     | TArrayInitData (x, y) -> op 0xfa; op 0xfb; op 0x12; var x; var y
-    | ArrayInitElem (x, y) -> op 0xfb; op 0x13; var x; var y
+    | ArrayInitElem  (x, y) ->          op 0xfb; op 0x13; var x; var y
+    | TArrayInitElem (x, y) -> op 0xfa; op 0xfb; op 0x13; var x; var y
 
     | ExternConvert Internalize -> op 0xfb; op 0x1a
     | ExternConvert Externalize -> op 0xfb; op 0x1b

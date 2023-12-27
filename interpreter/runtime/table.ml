@@ -31,6 +31,11 @@ let alloc (TableT (lim, t) as ty) r =
   if not (valid_limits lim) then raise Type;
   {ty; content = create lim.min r}
 
+let talloc (TTableT (lim, t) as tty) r =
+  assert Free.((tref_type t).types = Set.empty);
+  if not (valid_limits lim) then raise Type;
+  {tty; tcontent = create lim.min r}
+
 let size tab =
   Lib.Array32.length tab.content
 
@@ -39,6 +44,9 @@ let tsize tab =
 
 let type_of tab =
   tab.ty
+
+let ttype_of tab =
+  tab.tty
 
 let grow tab delta r =
   let TableT (lim, t) = tab.ty in
@@ -69,6 +77,10 @@ let tgrow tab delta r =
 let load tab i =
   if i < 0l || i >= Lib.Array32.length tab.content then raise Bounds;
   Lib.Array32.get tab.content i
+
+let tload tab i =
+  if i < 0l || i >= Lib.Array32.length tab.tcontent then raise Bounds;
+  Lib.Array32.get tab.tcontent i
 
 let store tab i r =
   let TableT (lim, t) = tab.ty in

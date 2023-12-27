@@ -617,6 +617,14 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " but table has element type " ^ string_of_ref_type t);
     (ts1 @ [NumT I32T]) --> ts2, []
 
+  | TCallIndirect (x, y) ->
+    let TTableT (lim, t) = ttable c x in
+    let TFuncT (ts1, ts2) = tfunc_type c y in
+    require (match_tref_type c.types t (Null, TPermNone, TFuncHT)) x.at
+      ("type mismatch: instruction requires ttable of tfunction type" ^
+       " but ttable has element type " ^ string_of_tref_type t);
+    (ts1 @ [NumT I32T]) --> ts2, []
+
   | ReturnCall x ->
     let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (func c x))) in
     require (match_result_type c.types ts2 c.results) e.at
@@ -676,6 +684,10 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | TableGet x ->
     let TableT (_lim, rt) = table c x in
     [NumT I32T] --> [RefT rt], []
+
+  | TTableGet x ->
+    let TTableT (_lim, rt) = ttable c x in
+    [NumT I32T] --> [TRefT rt], []
 
   | TableSet x ->
     let TableT (_lim, rt) = table c x in
@@ -1052,6 +1064,15 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
       ("type mismatch: element segment's type " ^ string_of_ref_type rt ^
        " does not match array's field type " ^ string_of_field_type (FieldT (mut, st)));
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
+
+  | TArrayInitElem (x, y) ->
+    let TArrayT (FieldT (mut, st)) = tarray_type c x in
+    require (mut = Var) e.at "tarray is immutable";
+    let rt = telem c y in
+    require (match_val_type c.types (TRefT rt) (unpacked_storage_type st)) x.at
+      ("type mismatch: telement segment's type " ^ string_of_tref_type rt ^
+       " does not match tarray's field type " ^ string_of_field_type (FieldT (mut, st)));
+    [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | ExternConvert op ->
     let ht1, ht2 = type_externop op in

@@ -68,6 +68,7 @@ and admin_instr' =
   | Refer of ref_
   | TRefer of tref_
   | Invoke of func_inst
+  | TInvoke of tfunc_inst
   | Trapping of string
   | Returning of value stack
   | ReturningInvoke of value stack * func_inst
@@ -105,7 +106,8 @@ let lookup category list x =
     Crash.error x.at ("undefined " ^ category ^ " " ^ Int32.to_string x.it)
 
 let type_ (inst : module_inst) x = lookup "type" inst.types x
-let func (inst : module_inst) x = lookup "function" inst.funcs x
+let func  (inst : module_inst) x = lookup "function"  inst.funcs  x
+let tfunc (inst : module_inst) x = lookup "tfunction" inst.tfuncs x
 let table  (inst : module_inst) x = lookup "table"  inst.tables  x
 let ttable (inst : module_inst) x = lookup "ttable" inst.ttables x
 let memory  (inst : module_inst) x = lookup "memory"  inst.memories  x
@@ -133,11 +135,21 @@ let any_ref (inst : module_inst) x i at =
   try Table.load (table inst x) i with Table.Bounds ->
     Trap.error at ("undefined element " ^ Int32.to_string i)
 
+let any_tref (inst : module_inst) x i at =
+  try Table.tload (ttable inst x) i with Table.Bounds ->
+    Trap.error at ("undefined telement " ^ Int32.to_string i)
+
 let func_ref (inst : module_inst) x i at =
   match any_ref inst x i at with
   | FuncRef f -> f
   | NullRef _ -> Trap.error at ("uninitialized element " ^ Int32.to_string i)
   | _ -> Crash.error at ("type mismatch for element " ^ Int32.to_string i)
+
+let tfunc_ref (inst : module_inst) x i at =
+  match any_tref inst x i at with
+  | TFuncRef f -> f
+  | NullTRef _ -> Trap.error at ("uninitialized telement " ^ Int32.to_string i)
+  | _ -> Crash.error at ("type mismatch for telement " ^ Int32.to_string i)
 
 let block_type (inst : module_inst) bt at =
   match bt with
@@ -300,6 +312,15 @@ let rec step (c : config) : config =
             string_of_def_type (type_ c.frame.inst y) ^ " but got " ^
             string_of_def_type (Func.type_of f)) @@ e.at]
 
+      | TCallIndirect (x, y), Num (I32 i) :: vs ->
+        let f = tfunc_ref c.frame.inst x i e.at in
+        if Match.match_def_type [] (Func.ttype_of f) (type_ c.frame.inst y) then
+          vs, [TInvoke f @@ e.at]
+        else
+          vs, [Trapping ("indirect tcall type mismatch, expected " ^
+            string_of_def_type (type_ c.frame.inst y) ^ " but got " ^
+            string_of_def_type (Func.ttype_of f)) @@ e.at]
+
       | ReturnCallRef _x, Ref (NullRef _) :: vs ->
         vs, [Trapping "null function reference" @@ e.at]
 
@@ -369,6 +390,10 @@ let rec step (c : config) : config =
       | TableGet x, Num (I32 i) :: vs' ->
         (try Ref (Table.load (table c.frame.inst x) i) :: vs', []
         with exn -> vs', [Trapping (table_error e.at exn) @@ e.at])
+
+      | TTableGet x, Num (I32 i) :: vs' ->
+        (try TRef (Table.tload (ttable c.frame.inst x) i) :: vs', []
+        with exn -> vs', [Trapping (ttable_error e.at exn) @@ e.at])
 
       | TableSet x, Ref r :: Num (I32 i) :: vs' ->
         (try Table.store (table c.frame.inst x) i r; vs', []
@@ -691,6 +716,10 @@ let rec step (c : config) : config =
       | RefFunc x, vs' ->
         let f = func c.frame.inst x in
         Ref (FuncRef f) :: vs', []
+
+      | TRefTFunc x, vs' ->
+        let f = tfunc c.frame.inst x in
+        TRef (TFuncRef f) :: vs', []
 
       | RefIsNull, Ref (NullRef _) :: vs' ->
         value_of_bool true :: vs', []
@@ -1163,6 +1192,10 @@ let rec step (c : config) : config =
         Num _ :: Num _ :: Num _ :: Ref (NullRef _) :: vs' ->
         vs', [Trapping "null array reference" @@ e.at]
 
+      | TArrayInitElem (x, y),
+        Num _ :: Num _ :: Num _ :: TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null tarray reference" @@ e.at]
+
       | ArrayInitElem (x, y),
         Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: Ref (Aggr.ArrayRef a) :: vs' ->
         if array_oob a d n then
@@ -1184,6 +1217,29 @@ let rec step (c : config) : config =
             Plain (Const (I32 (I32.add s 1l) @@ e.at));
             Plain (Const (I32 (I32.sub n 1l) @@ e.at));
             Plain (ArrayInitElem (x, y));
+          ]
+
+      | TArrayInitElem (x, y),
+        Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: TRef (Aggr.TArrayRef a) :: vs' ->
+        if tarray_oob a d n then
+          vs', [Trapping "out of bounds tarray access" @@ e.at]
+        else if telem_oob c.frame y s n then
+          vs', [Trapping (ttable_error e.at Table.Bounds) @@ e.at]
+        else if n = 0l then
+          vs', []
+        else
+          let seg = telem c.frame.inst y in
+          let v = TRef (Elem.tload seg s) in
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            TRefer (Aggr.TArrayRef a);
+            Plain (Const (I32 d @@ e.at));
+            admin_instr_of_value v e.at;
+            Plain (TArraySet x);
+            TRefer (Aggr.TArrayRef a);
+            Plain (Const (I32 (I32.add d 1l) @@ e.at));
+            Plain (Const (I32 (I32.add s 1l) @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TArrayInitElem (x, y));
           ]
 
       | ExternConvert Internalize, Ref (NullRef _) :: vs' ->
@@ -1339,6 +1395,9 @@ let rec step (c : config) : config =
     | Invoke f, vs when c.budget = 0 ->
       Exhaustion.error e.at "call stack exhausted"
 
+    | TInvoke f, vs when c.budget = 0 ->
+      Exhaustion.error e.at "call stack exhausted"
+
     | Invoke f, vs ->
       let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of f))) in
       let n1, n2 = List.length ts1, List.length ts2 in
@@ -1358,6 +1417,28 @@ let rec step (c : config) : config =
         (try List.rev (f (List.rev args)) @ vs', []
         with Crash (_, msg) -> Crash.error e.at msg)
       )
+
+    | TInvoke f, vs ->
+      let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f))) in
+      let n1, n2 = List.length ts1, List.length ts2 in
+      let args, vs' = split n1 vs e.at in
+      (match f with
+      | Func.AstTFunc (_, inst', func) ->
+        let {locals; tbody; _} = func.it in
+        let m = Lib.Promise.value inst' in
+        let s = subst_of m in
+        let ts = List.map (fun loc -> subst_val_type s loc.it.ltype) locals in
+        let locs' = List.(rev (map Option.some args) @ map default_value ts) in
+        let frame' = {inst = m; locals = List.map ref locs'} in
+        let instr' = [Label (n2, [], ([], List.map plain tbody)) @@ func.at] in
+        vs', [Frame (n2, frame', ([], instr')) @@ e.at]
+(*
+      | Func.HostFunc (_, f) ->
+        (try List.rev (f (List.rev args)) @ vs', []
+        with Crash (_, msg) -> Crash.error e.at msg)
+*)
+      )
+
   in {c with code = vs', es' @ List.tl es}
 
 
@@ -1379,6 +1460,12 @@ let at_func = function
  | Func.AstFunc (_, _, f) -> f.at
  | Func.HostFunc _ -> no_region
 
+let at_tfunc = function
+ | Func.AstTFunc (_, _, f) -> f.at
+(*
+ | Func.HostFunc _ -> no_region
+*)
+
 let invoke (func : func_inst) (vs : value list) : value list =
   let at = at_func func in
   let FuncT (ts1, _ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of func))) in
@@ -1387,6 +1474,17 @@ let invoke (func : func_inst) (vs : value list) : value list =
   if not (List.for_all2 (fun v -> Match.match_val_type [] (type_of_value v)) vs ts1) then
     Crash.error at "wrong types of arguments";
   let c = config empty_module_inst (List.rev vs) [Invoke func @@ at] in
+  try List.rev (eval c) with Stack_overflow ->
+    Exhaustion.error at "call stack exhausted"
+
+let tinvoke (func : tfunc_inst) (vs : value list) : value list =
+  let at = at_tfunc func in
+  let TFuncT (ts1, _ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of func))) in
+  if List.length vs <> List.length ts1 then
+    Crash.error at "wrong number of arguments";
+  if not (List.for_all2 (fun v -> Match.match_val_type [] (type_of_value v)) vs ts1) then
+    Crash.error at "wrong types of arguments";
+  let c = config empty_module_inst (List.rev vs) [TInvoke func @@ at] in
   try List.rev (eval c) with Stack_overflow ->
     Exhaustion.error at "call stack exhausted"
 
@@ -1431,6 +1529,10 @@ let init_func (inst : module_inst) (f : func) : module_inst =
   let func = Func.alloc (type_ inst f.it.ftype) (Lib.Promise.make ()) f in
   {inst with funcs = inst.funcs @ [func]}
 
+let init_tfunc (inst : module_inst) (f : tfunc) : module_inst =
+  let func = Func.talloc (type_ inst f.it.tftype) (Lib.Promise.make ()) f in
+  {inst with tfuncs = inst.tfuncs @ [func]}
+
 let init_global (inst : module_inst) (glob : global) : module_inst =
   let {gtype; ginit} = glob.it in
   let gt = subst_global_type (subst_of inst) gtype in
@@ -1455,6 +1557,17 @@ let init_table (inst : module_inst) (tab : table) : module_inst =
   in
   let tab = Table.alloc tt r in
   {inst with tables = inst.tables @ [tab]}
+
+let init_ttable (inst : module_inst) (tab : ttable) : module_inst =
+  let {tttype; ttinit} = tab.it in
+  let tt = subst_ttable_type (subst_of inst) tttype in
+  let r =
+    match eval_const inst ttinit with
+    | TRef r -> r
+    | _ -> Crash.error ttinit.at "non-treference table initializer"
+  in
+  let tab = Table.talloc tt r in
+  {inst with ttables = inst.ttables @ [tab]}
 
 let init_memory (inst : module_inst) (mem : memory) : module_inst =
   let {mtype} = mem.it in
@@ -1499,10 +1612,27 @@ let init_export (inst : module_inst) (ex : export) : module_inst =
   in
   {inst with exports = inst.exports @ [(name, ext)]}
 
+let init_texport (inst : module_inst) (ex : texport) : module_inst =
+  let {name; tedesc} = ex.it in
+  let ext =
+    match tedesc.it with
+    | TFuncExport x -> TExternFunc (tfunc inst x)
+    | TTableExport x -> TExternTable (ttable inst x)
+    | TMemoryExport x -> TExternMemory (tmemory inst x)
+    | TGlobalExport x -> TExternGlobal (tglobal inst x)
+  in
+  {inst with texports = inst.texports @ [(name, ext)]}
+
 
 let init_func_inst (inst : module_inst) (func : func_inst) =
   match func with
   | Func.AstFunc (_, prom, _) when Lib.Promise.value_opt prom = None ->
+    Lib.Promise.fulfill prom inst
+  | _ -> ()
+
+let init_tfunc_inst (inst : module_inst) (func : tfunc_inst) =
+  match func with
+  | Func.AstTFunc (_, prom, _) when Lib.Promise.value_opt prom = None ->
     Lib.Promise.fulfill prom inst
   | _ -> ()
 
@@ -1583,19 +1713,23 @@ let init (m : module_) (exts : extern list) : module_inst =
     empty_module_inst
     |> init_list init_type m.it.types
     |> init_list2 init_import exts m.it.imports
-    |> init_list init_func m.it.funcs
+    |> init_list init_func  m.it.funcs
+    |> init_list init_tfunc m.it.tfuncs
     |> init_list init_global m.it.globals
     |> init_list init_tglobal m.it.tglobals
-    |> init_list init_table m.it.tables
+    |> init_list init_table  m.it.tables
+    |> init_list init_ttable m.it.ttables
     |> init_list init_memory m.it.memories
     |> init_list init_tmemory m.it.tmemories
     |> init_list init_elem m.it.elems
     |> init_list init_telem m.it.telems
     |> init_list init_data m.it.datas
     |> init_list init_tdata m.it.tdatas
-    |> init_list init_export m.it.exports
+    |> init_list init_export  m.it.exports
+    |> init_list init_texport m.it.texports
   in
-  List.iter (init_func_inst inst) inst.funcs;
+  List.iter (init_func_inst  inst) inst.funcs ;
+  List.iter (init_tfunc_inst inst) inst.tfuncs;
   let es_elem = List.concat (Lib.List32.mapi run_elem m.it.elems) in
   let es_telem = List.concat (Lib.List32.mapi run_telem m.it.telems) in
   let es_data = List.concat (Lib.List32.mapi run_data m.it.datas) in
