@@ -783,6 +783,7 @@ let rec instr s =
     | 0xd0 -> tref_null (theap_type s)
     | 0xd2 -> tref_tfunc (at var s)
     | 0xd3 -> tref_eq
+    | 0xd4 -> tref_as_non_null
     | 0xd5 -> br_on_tnull (at var s)
     | 0xd6 -> br_on_tnon_null (at var s)
     | n -> illegal s pos b
