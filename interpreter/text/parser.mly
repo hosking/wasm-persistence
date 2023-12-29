@@ -1916,7 +1916,8 @@ numpat_list:
 result :
   | literal_num { NumResult (NumPat ($1 @@ at())) @@ at () }
   | LPAR CONST NAN RPAR { NumResult (NanPat (nanop $2 ($3 @@ ati 3))) @@ at () }
-  | literal_ref { RefResult (RefPat ($1 @@ at ())) @@ at () }
+  | literal_ref  { RefResult  (RefPat  ($1 @@ at ())) @@ at () }
+  | literal_tref { TRefResult (TRefPat ($1 @@ at ())) @@ at () }
   | LPAR REF RPAR { RefResult (RefTypePat AnyHT) @@ at () }
   | LPAR REF_EQ   RPAR { RefResult  (RefTypePat  EqHT ) @@ at () }
   | LPAR TREF_TEQ RPAR { TRefResult (TRefTypePat (TPermNone, TEqHT)) @@ at () }
