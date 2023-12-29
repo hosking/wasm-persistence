@@ -798,8 +798,14 @@ let rec step (c : config) : config =
       | RefAsNonNull, Ref (NullRef _) :: vs' ->
         vs', [Trapping "null reference" @@ e.at]
 
+      | TRefAsNonNull, TRef (NullTRef _) :: vs' ->
+        vs', [Trapping "null treference" @@ e.at]
+
       | RefAsNonNull, Ref r :: vs' ->
         Ref r :: vs', []
+
+      | TRefAsNonNull, TRef r :: vs' ->
+        TRef r :: vs', []
 
       | RefTest rt, Ref r :: vs' ->
         let rt' = subst_ref_type (subst_of c.frame.inst) rt in
