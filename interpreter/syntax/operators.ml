@@ -30,10 +30,14 @@ let if_ bt es1 es2 = If (bt, es1, es2)
 let br x = Br x
 let br_if x = BrIf x
 let br_table xs x = BrTable (xs, x)
-let br_on_null x = BrOnNull x
-let br_on_non_null x = BrOnNonNull x
-let br_on_cast x t1 t2 = BrOnCast (x, t1, t2)
-let br_on_cast_fail x t1 t2 = BrOnCastFail (x, t1, t2)
+let br_on_null  x = BrOnNull  x
+let br_on_tnull x = BrOnTNull x
+let br_on_non_null  x = BrOnNonNull  x
+let br_on_tnon_null x = BrOnTNonNull x
+let br_on_cast  x t1 t2 = BrOnCast  (x, t1, t2)
+let br_on_tcast x t1 t2 = BrOnTCast (x, t1, t2)
+let br_on_cast_fail  x t1 t2 = BrOnCastFail  (x, t1, t2)
+let br_on_tcast_fail x t1 t2 = BrOnTCastFail (x, t1, t2)
 
 let return = Return
 let call  x = Call  x
@@ -183,6 +187,9 @@ let tarray_init_elem x y = TArrayInitElem (x, y)
 
 let any_convert_extern = ExternConvert Internalize
 let extern_convert_any = ExternConvert Externalize
+
+let tany_convert_textern = TExternConvert Internalize
+let textern_convert_tany = TExternConvert Externalize
 
 let i32_clz = Unary (I32 I32Op.Clz)
 let i32_ctz = Unary (I32 I32Op.Ctz)

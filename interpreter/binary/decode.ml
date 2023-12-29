@@ -64,6 +64,8 @@ let at f s =
 
 let bit i n = n land (1 lsl i) <> 0
 
+let bits i width n = (n lsr i) land ((1 lsl width) - 1)
+
 let byte s =
   get s
 
@@ -157,12 +159,14 @@ let mutability s =
   | 1 -> Var
   | _ -> error s (pos s - 1) "malformed mutability"
 
-let tperm s =
-  match byte s with
+let perm_of n s =
+  match n with
   | 0 -> TPermNone
   | 1 -> TPermRead
   | 2 -> TPermWrite
   | _ -> error s (pos s - 1) "malformed permission"
+
+let tperm s = perm_of (byte s) s
 
 let var_type var s =
   let pos = pos s in
@@ -729,6 +733,17 @@ let rec instr s =
       | 0x15 -> tref_test (Null  , TPermNone, theap_type s)
       | 0x16 -> tref_cast (NoNull, TPermNone, theap_type s)
       | 0x17 -> tref_cast (Null  , TPermNone, theap_type s)
+      | 0x18 | 0x19 as opcode ->
+        let flags = byte s in
+        require (flags land 0xc0 = 0) s (pos + 2) "malformed br_on_tcast flags";
+        let perm1 = perm_of (bits 2 2 flags) s in
+        let perm2 = perm_of (bits 4 2 flags) s in
+        let x = at var s in
+        let rt1 = ((if bit 0 flags then Null else NoNull), perm1, theap_type s) in
+        let rt2 = ((if bit 1 flags then Null else NoNull), perm2, theap_type s) in
+        (if opcode = 0x18 then br_on_tcast else br_on_tcast_fail) x rt1 rt2
+      | 0x1a -> tany_convert_textern
+      | 0x1b -> textern_convert_tany
       | 0x1c -> tref_ti31
       | 0x1d -> ti31_get_s
       | 0x1e -> ti31_get_u
@@ -761,12 +776,15 @@ let rec instr s =
 
     | 0x23 -> tglobal_get (at var s)
     | 0x24 -> tglobal_set (at var s)
+    | 0x25 -> ttable_get (at var s)
     | 0x26 -> ttable_set (at var s)
     | 0x3f -> zero s; tmemory_size
     | 0x40 -> zero s; tmemory_grow
     | 0xd0 -> tref_null (theap_type s)
     | 0xd2 -> tref_tfunc (at var s)
     | 0xd3 -> tref_eq
+    | 0xd5 -> br_on_tnull (at var s)
+    | 0xd6 -> br_on_tnon_null (at var s)
     | n -> illegal s pos b
     )
 

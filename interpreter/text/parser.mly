@@ -326,13 +326,14 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token UNREACHABLE NOP DROP SELECT
 %token BLOCK END IF THEN ELSE LOOP
 %token BR BR_IF BR_TABLE
-%token<Ast.idx -> Ast.instr'> BR_ON_NULL
+%token<Ast.idx -> Ast.instr'> BR_ON_NULL BR_ON_TNULL
 %token<Ast.idx -> Types.ref_type -> Types.ref_type -> Ast.instr'> BR_ON_CAST
+%token<Ast.idx -> Types.tref_type -> Types.tref_type -> Ast.instr'> BR_ON_TCAST
 %token CALL TCALL CALL_REF TCALL_REF CALL_INDIRECT TCALL_INDIRECT
 %token RETURN RETURN_CALL RETURN_TCALL RETURN_CALL_REF RETURN_TCALL_REF
 %token RETURN_CALL_INDIRECT RETURN_TCALL_INDIRECT
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
-%token TABLE_GET TABLE_SET TTABLE_SET
+%token TABLE_GET TTABLE_GET TABLE_SET TTABLE_SET
 %token TABLE_SIZE TABLE_GROW TABLE_FILL TABLE_COPY TABLE_INIT ELEM_DROP TELEM_DROP
 %token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL
 %token MEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP TDATA_DROP
@@ -341,7 +342,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token<string Source.phrase -> Ast.instr' * Value.num> CONST
 %token<Ast.instr'> UNARY BINARY TEST COMPARE CONVERT
 %token REF_NULL TREF_NULL REF_FUNC TREF_TFUNC REF_I31 TREF_TI31
-%token REF_STRUCT TREF_TSTRUCT REF_ARRAY TREF_TARRAY REF_EXTERN REF_HOST
+%token REF_STRUCT TREF_TSTRUCT REF_ARRAY TREF_TARRAY REF_EXTERN TREF_TEXTERN REF_HOST TREF_HOST
 %token REF_EQ TREF_EQ TREF_TEQ REF_IS_NULL TREF_IS_NULL REF_AS_NON_NULL TREF_AS_NON_NULL
 %token REF_TEST TREF_TEST REF_CAST TREF_CAST
 %token TREF_CAST_READ TREF_CAST_WRITE
@@ -354,7 +355,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token ARRAY_SET TARRAY_SET ARRAY_LEN TARRAY_LEN
 %token ARRAY_COPY TARRAY_COPY ARRAY_FILL TARRAY_FILL
 %token ARRAY_INIT_DATA TARRAY_INIT_DATA ARRAY_INIT_ELEM TARRAY_INIT_ELEM
-%token<Ast.instr'> EXTERN_CONVERT
+%token<Ast.instr'> EXTERN_CONVERT TEXTERN_CONVERT
 %token<int option -> Memory.offset -> Ast.instr'> VEC_LOAD VEC_STORE
 %token<int option -> Memory.offset -> int -> Ast.instr'> VEC_LOAD_LANE VEC_STORE_LANE
 %token<V128.shape -> string Source.phrase list -> Source.region -> Ast.instr' * Value.vec> VEC_CONST
@@ -660,8 +661,10 @@ plain_instr :
   | BR_TABLE var var_list
     { fun c -> let xs, x = Lib.List.split_last ($2 c label :: $3 c label) in
       br_table xs x }
-  | BR_ON_NULL var { fun c -> $1 ($2 c label) }
-  | BR_ON_CAST var ref_type ref_type { fun c -> $1 ($2 c label) ($3 c) ($4 c) }
+  | BR_ON_NULL  var { fun c -> $1 ($2 c label) }
+  | BR_ON_TNULL var { fun c -> $1 ($2 c label) }
+  | BR_ON_CAST  var ref_type  ref_type  { fun c -> $1 ($2 c label) ($3 c) ($4 c) }
+  | BR_ON_TCAST var tref_type tref_type { fun c -> $1 ($2 c label) ($3 c) ($4 c) }
   | RETURN { fun c -> return }
   | CALL  var { fun c -> call  ($2 c func ) }
   | TCALL var { fun c -> tcall ($2 c tfunc) }
@@ -678,7 +681,8 @@ plain_instr :
   | TGLOBAL_GET var { fun c -> tglobal_get ($2 c tglobal) }
   | GLOBAL_SET  var { fun c -> global_set  ($2 c global ) }
   | TGLOBAL_SET var { fun c -> tglobal_set ($2 c tglobal) }
-  | TABLE_GET var { fun c -> table_get ($2 c table) }
+  | TABLE_GET  var { fun c -> table_get  ($2 c table ) }
+  | TTABLE_GET var { fun c -> ttable_get ($2 c ttable) }
   | TABLE_SET  var { fun c -> table_set  ($2 c table ) }
   | TTABLE_SET var { fun c -> ttable_set ($2 c ttable) }
   | TABLE_SIZE var { fun c -> table_size ($2 c table) }
@@ -686,7 +690,8 @@ plain_instr :
   | TABLE_FILL var { fun c -> table_fill ($2 c table) }
   | TABLE_COPY var var { fun c -> table_copy ($2 c table) ($3 c table) }
   | TABLE_INIT var var { fun c -> table_init ($2 c table) ($3 c elem) }
-  | TABLE_GET { let at = at () in fun c -> table_get (0l @@ at) }  /* Sugar */
+  | TABLE_GET  { let at = at () in fun c -> table_get  (0l @@ at) }  /* Sugar */
+  | TTABLE_GET { let at = at () in fun c -> ttable_get (0l @@ at) }  /* Sugar */
   | TABLE_SET  { let at = at () in fun c -> table_set  (0l @@ at) }  /* Sugar */
   | TTABLE_SET { let at = at () in fun c -> ttable_set (0l @@ at) }  /* Sugar */
   | TABLE_SIZE { let at = at () in fun c -> table_size (0l @@ at) }  /* Sugar */
@@ -763,7 +768,8 @@ plain_instr :
   | TARRAY_INIT_DATA var var { fun c -> tarray_init_data ($2 c type_) ($3 c tdata) }
   | ARRAY_INIT_ELEM  var var { fun c -> array_init_elem  ($2 c type_) ($3 c elem ) }
   | TARRAY_INIT_ELEM var var { fun c -> tarray_init_elem ($2 c type_) ($3 c telem) }
-  | EXTERN_CONVERT { fun c -> $1 }
+  | EXTERN_CONVERT  { fun c -> $1 }
+  | TEXTERN_CONVERT { fun c -> $1 }
   | CONST num { fun c -> fst (num $1 $2) }
   | TEST { fun c -> $1 }
   | COMPARE { fun c -> $1 }
@@ -1882,12 +1888,18 @@ literal_vec :
 literal_ref :
   | LPAR REF_NULL heap_type RPAR { Value.NullRef ($3 (empty_context ())) }
   | LPAR REF_HOST NAT RPAR { Script.HostRef (nat32 $3 (ati 3)) }
-  | LPAR REF_EXTERN NAT RPAR { Extern.ExternRef (Script.HostRef (nat32 $3 (ati 3))) }
+  | LPAR REF_EXTERN NAT RPAR { Extern.ExternRef  (Script.HostRef (nat32 $3 (ati 3))) }
+
+literal_tref :
+  | LPAR TREF_NULL theap_type RPAR { Value.NullTRef ($3 (empty_context ())) }
+  | LPAR TREF_HOST NAT RPAR { Script.HostTRef (TPermNone, (nat32 $3 (ati 3))) }
+  | LPAR TREF_TEXTERN NAT RPAR { Extern.ExternTRef (Script.HostTRef (TPermNone, (nat32 $3 (ati 3)))) }
 
 literal :
-  | literal_num { Value.Num $1 @@ at () }
-  | literal_vec { Value.Vec $1 @@ at () }
-  | literal_ref { Value.Ref $1 @@ at () }
+  | literal_num  { Value.Num  $1 @@ at () }
+  | literal_vec  { Value.Vec  $1 @@ at () }
+  | literal_ref  { Value.Ref  $1 @@ at () }
+  | literal_tref { Value.TRef $1 @@ at () }
 
 literal_list :
   | /* empty */ { [] }
@@ -1917,7 +1929,8 @@ result :
   | LPAR REF_NULL RPAR { RefResult NullPat @@ at () }
   | LPAR REF_FUNC   RPAR { RefResult  (RefTypePat  FuncHT ) @@ at () }
   | LPAR TREF_TFUNC RPAR { TRefResult (TRefTypePat (TPermNone, TFuncHT)) @@ at () }
-  | LPAR REF_EXTERN RPAR { RefResult (RefTypePat ExternHT) @@ at () }
+  | LPAR REF_EXTERN   RPAR { RefResult  (RefTypePat  ExternHT ) @@ at () }
+  | LPAR TREF_TEXTERN RPAR { TRefResult (TRefTypePat (TPermNone, TExternHT)) @@ at () }
   | LPAR VEC_CONST VEC_SHAPE numpat_list RPAR
     { if V128.num_lanes $3 <> List.length $4 then
         error (at ()) "wrong number of lane literals";

@@ -5,6 +5,7 @@ type extern = ref_
 type t = extern
 
 type textern = tref_
+type tt = textern
 
 type ref_ += ExternRef of extern
 

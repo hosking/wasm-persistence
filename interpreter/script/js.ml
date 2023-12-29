@@ -465,7 +465,7 @@ let assert_return ress ts at =
     | TRefResult TNullPat ->
       (match t with
       | TRefT _ ->
-        [ BrOnNull (0l @@ at) @@ at ]
+        [ BrOnTNull (0l @@ at) @@ at ]
       | _ ->
         [ Br (0l @@ at) @@ at ]
       )
@@ -628,9 +628,7 @@ let of_tref r =
   match r with
   | NullTRef _ -> "tnull"
   | HostTRef (p,n) -> "hosttref(" ^ Types.string_of_perm p ^ Int32.to_string n ^ ")"
-(*
-  | Extern.ExternRef (HostRef n) -> "hostref(" ^ Int32.to_string n ^ ")"
-*)
+  | Extern.ExternTRef (HostTRef (TPermNone, n)) -> "hosttref(" ^ Int32.to_string n ^ ")"
   | _ -> assert false
 
 let of_value v =

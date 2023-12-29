@@ -505,6 +505,10 @@ let externop = function
   | Internalize -> "any.convert_extern"
   | Externalize -> "extern.convert_any"
 
+let texternop = function
+  | Internalize -> "tany.convert_textern"
+  | Externalize -> "textern.convert_tany"
+
 
 (* Expressions *)
 
@@ -536,12 +540,18 @@ let rec instr e =
     | BrIf x -> "br_if " ^ var x, []
     | BrTable (xs, x) ->
       "br_table " ^ String.concat " " (list var (xs @ [x])), []
-    | BrOnNull x -> "br_on_null " ^ var x, []
-    | BrOnNonNull x -> "br_on_non_null " ^ var x, []
+    | BrOnNull  x -> "br_on_null "  ^ var x, []
+    | BrOnTNull x -> "br_on_tnull " ^ var x, []
+    | BrOnNonNull  x -> "br_on_non_null "  ^ var x, []
+    | BrOnTNonNull x -> "br_on_tnon_null " ^ var x, []
     | BrOnCast (x, t1, t2) ->
       "br_on_cast " ^ var x, [Atom (ref_type t1); Atom (ref_type t2)]
+    | BrOnTCast (x, t1, t2) ->
+      "br_on_tcast " ^ var x, [Atom (tref_type t1); Atom (tref_type t2)]
     | BrOnCastFail (x, t1, t2) ->
       "br_on_cast_fail " ^ var x, [Atom (ref_type t1); Atom (ref_type t2)]
+    | BrOnTCastFail (x, t1, t2) ->
+      "br_on_tcast_fail " ^ var x, [Atom (tref_type t1); Atom (tref_type t2)]
     | Return -> "return", []
     | Call  x -> "call "  ^ var x, []
     | TCall x -> "tcall " ^ var x, []
@@ -644,7 +654,8 @@ let rec instr e =
     | TArrayInitData (x, y) -> "tarray.init_data " ^ var x ^ " " ^ var y, []
     | ArrayInitElem  (x, y) -> "array.init_elem "  ^ var x ^ " " ^ var y, []
     | TArrayInitElem (x, y) -> "tarray.init_elem " ^ var x ^ " " ^ var y, []
-    | ExternConvert op -> externop op, []
+    | ExternConvert op  -> externop  op, []
+    | TExternConvert op -> texternop op, []
     | Const n -> constop n.it ^ " " ^ num n, []
     | Test op -> testop op, []
     | Compare op -> relop op, []
@@ -941,9 +952,8 @@ let ref_ = function
 
 let tref_ = function
   | NullTRef t -> Node ("tref.null " ^ theap_type t, [])
-(*
-  | Extern.ExternTRef (Script.HostRef n) -> Node ("tref.extern " ^ nat32 n, [])
-*)
+  | Script.HostTRef (p, n) -> Node ("tref.host " ^ string_of_perm p ^ nat32 n, [])
+  | Extern.ExternTRef (Script.HostTRef (p, n)) -> Node ("tref.textern " ^ string_of_perm p ^ nat32 n, [])
   | _ -> assert false
 
 let literal mode lit =

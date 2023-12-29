@@ -270,14 +270,26 @@ let rec step (c : config) : config =
       | BrOnNull x, Ref (NullRef _) :: vs' ->
         vs', [Plain (Br x) @@ e.at]
 
+      | BrOnTNull x, TRef (NullTRef _) :: vs' ->
+        vs', [Plain (Br x) @@ e.at]
+
       | BrOnNull x, Ref r :: vs' ->
         Ref r :: vs', []
+
+      | BrOnTNull x, TRef r :: vs' ->
+        TRef r :: vs', []
 
       | BrOnNonNull x, Ref (NullRef _) :: vs' ->
         vs', []
 
+      | BrOnTNonNull x, TRef (NullTRef _) :: vs' ->
+        vs', []
+
       | BrOnNonNull x, Ref r :: vs' ->
         Ref r :: vs', [Plain (Br x) @@ e.at]
+
+      | BrOnTNonNull x, TRef r :: vs' ->
+        TRef r :: vs', [Plain (Br x) @@ e.at]
 
       | BrOnCast (x, _rt1, rt2), Ref r :: vs' ->
         let rt2' = subst_ref_type (subst_of c.frame.inst) rt2 in
@@ -286,12 +298,26 @@ let rec step (c : config) : config =
         else
           Ref r :: vs', []
 
+      | BrOnTCast (x, _rt1, rt2), TRef r :: vs' ->
+        let rt2' = subst_tref_type (subst_of c.frame.inst) rt2 in
+        if Match.match_tref_type [] (type_of_tref r) rt2' then
+          TRef r :: vs', [Plain (Br x) @@ e.at]
+        else
+          TRef r :: vs', []
+
       | BrOnCastFail (x, _rt1, rt2), Ref r :: vs' ->
         let rt2' = subst_ref_type (subst_of c.frame.inst) rt2 in
         if Match.match_ref_type [] (type_of_ref r) rt2' then
           Ref r :: vs', []
         else
           Ref r :: vs', [Plain (Br x) @@ e.at]
+
+      | BrOnTCastFail (x, _rt1, rt2), TRef r :: vs' ->
+        let rt2' = subst_tref_type (subst_of c.frame.inst) rt2 in
+        if Match.match_tref_type [] (type_of_tref r) rt2' then
+          TRef r :: vs', []
+        else
+          TRef r :: vs', [Plain (Br x) @@ e.at]
 
       | Return, vs ->
         [], [Returning vs @@ e.at]
@@ -1318,14 +1344,26 @@ let rec step (c : config) : config =
       | ExternConvert Internalize, Ref (NullRef _) :: vs' ->
         Ref (NullRef NoneHT) :: vs', []
 
+      | TExternConvert Internalize, TRef (NullTRef _) :: vs' ->
+        TRef (NullTRef TNoneHT) :: vs', []
+
       | ExternConvert Internalize, Ref (Extern.ExternRef r) :: vs' ->
         Ref r :: vs', []
+
+      | TExternConvert Internalize, TRef (Extern.ExternTRef r) :: vs' ->
+        TRef r :: vs', []
 
       | ExternConvert Externalize, Ref (NullRef _) :: vs' ->
         Ref (NullRef NoExternHT) :: vs', []
 
+      | TExternConvert Externalize, TRef (NullTRef _) :: vs' ->
+        TRef (NullTRef TNoExternHT) :: vs', []
+
       | ExternConvert Externalize, Ref r :: vs' ->
         Ref (Extern.ExternRef r) :: vs', []
+
+      | TExternConvert Externalize, TRef r :: vs' ->
+        TRef (Extern.ExternTRef r) :: vs', []
 
       | Const n, vs ->
         Num n.it :: vs, []

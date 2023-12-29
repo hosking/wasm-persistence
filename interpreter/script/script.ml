@@ -94,3 +94,22 @@ let () =
     match r1, r2 with
     | HostRef n1, HostRef n2 -> n1 = n2
     | _, _ -> eq_ref' r1 r2
+
+let () =
+  let type_of_tref' = !Value.type_of_tref' in
+  Value.type_of_tref' := function
+    | HostTRef _ -> Types.TAnyHT
+    | r -> type_of_tref' r
+
+let () =
+  let string_of_tref' = !Value.string_of_tref' in
+  Value.string_of_tref' := function
+    | HostTRef (p, n) -> "(thost " ^ Types.string_of_perm p ^ Int32.to_string n ^ ")"
+    | r -> string_of_tref' r
+
+let () =
+  let eq_tref' = !Value.eq_tref' in
+  Value.eq_tref' := fun r1 r2 ->
+    match r1, r2 with
+    | HostTRef (p1, n1), HostTRef (p2, n2) -> n1 = n2
+    | _, _ -> eq_tref' r1 r2

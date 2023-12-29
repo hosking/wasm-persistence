@@ -304,6 +304,11 @@ let diff_ref_type (nul1, ht1) (nul2, ht2) =
   | Null -> (NoNull, ht1)
   | NoNull -> (nul1, ht1)
 
+let diff_tref_type (nul1, perm1, ht1) (nul2, perm2, ht2) =
+  match nul2 with
+  | Null -> (NoNull, perm1, ht1)
+  | NoNull -> (nul1, perm1, ht1)
+
 
 (* Stack typing *)
 
@@ -434,6 +439,11 @@ let type_externop op =
   | Internalize -> ExternHT, AnyHT
   | Externalize -> AnyHT, ExternHT
 
+let type_texternop op =
+  match op with
+  | Internalize -> TExternHT, TAnyHT
+  | Externalize -> TAnyHT, TExternHT
+
 
 (* Expressions *)
 
@@ -551,6 +561,10 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let (_nul, ht) = peek_ref 0 s e.at in
     (label c x @ [RefT (Null, ht)]) --> (label c x @ [RefT (NoNull, ht)]), []
 
+  | BrOnTNull x ->
+    let (_nul, _perm, ht) = peek_tref 0 s e.at in
+    (label c x @ [TRefT (Null, _perm, ht)]) --> (label c x @ [TRefT (NoNull, _perm, ht)]), []
+
   | BrOnNonNull x ->
     let (_nul, ht) = peek_ref 0 s e.at in
     let t' = RefT (NoNull, ht) in
@@ -562,6 +576,18 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
       ("type mismatch: instruction requires type " ^ string_of_val_type t' ^
        " but label has " ^ string_of_result_type (label c x));
     (ts0 @ [RefT (Null, ht)]) --> ts0, []
+
+  | BrOnTNonNull x ->
+    let (_nul, _perm, ht) = peek_tref 0 s e.at in
+    let t' = TRefT (NoNull, _perm, ht) in
+    require (label c x <> []) e.at
+      ("type mismatch: instruction requires type " ^ string_of_val_type t' ^
+       " but label has " ^ string_of_result_type (label c x));
+    let ts0, t1 = Lib.List.split_last (label c x) in
+    require (match_val_type c.types t' t1) e.at
+      ("type mismatch: instruction requires type " ^ string_of_val_type t' ^
+       " but label has " ^ string_of_result_type (label c x));
+    (ts0 @ [TRefT (Null, _perm, ht)]) --> ts0, []
 
   | BrOnCast (x, rt1, rt2) ->
     check_ref_type c rt1 e.at;
@@ -579,6 +605,22 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " but label has " ^ string_of_result_type (label c x));
     (ts0 @ [RefT rt1]) --> (ts0 @ [RefT (diff_ref_type rt1 rt2)]), []
 
+  | BrOnTCast (x, rt1, rt2) ->
+    check_tref_type c rt1 e.at;
+    check_tref_type c rt2 e.at;
+    require
+      (match_tref_type c.types rt2 rt1) e.at
+      ("type mismatch on cast: type " ^ string_of_tref_type rt2 ^
+       " does not match " ^ string_of_tref_type rt1);
+    require (label c x <> []) e.at
+      ("type mismatch: instruction requires type " ^ string_of_tref_type rt2 ^
+       " but label has " ^ string_of_result_type (label c x));
+    let ts0, t1 = Lib.List.split_last (label c x) in
+    require (match_val_type c.types (TRefT rt2) t1) e.at
+      ("type mismatch: instruction requires type " ^ string_of_tref_type rt2 ^
+       " but label has " ^ string_of_result_type (label c x));
+    (ts0 @ [TRefT rt1]) --> (ts0 @ [TRefT (diff_tref_type rt1 rt2)]), []
+
   | BrOnCastFail (x, rt1, rt2) ->
     check_ref_type c rt1 e.at;
     check_ref_type c rt2 e.at;
@@ -595,6 +637,23 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
       ("type mismatch: instruction requires type " ^ string_of_ref_type rt1' ^
        " but label has " ^ string_of_result_type (label c x));
     (ts0 @ [RefT rt1]) --> (ts0 @ [RefT rt2]), []
+
+  | BrOnTCastFail (x, rt1, rt2) ->
+    check_tref_type c rt1 e.at;
+    check_tref_type c rt2 e.at;
+    let rt1' = diff_tref_type rt1 rt2 in
+    require
+      (match_tref_type c.types rt2 rt1) e.at
+      ("type mismatch on cast: type " ^ string_of_tref_type rt2 ^
+       " does not match " ^ string_of_tref_type rt1);
+    require (label c x <> []) e.at
+      ("type mismatch: instruction requires type " ^ string_of_tref_type rt1' ^
+       " but label has " ^ string_of_result_type (label c x));
+    let ts0, t1 = Lib.List.split_last (label c x) in
+    require (match_val_type c.types (TRefT rt1') t1) e.at
+      ("type mismatch: instruction requires type " ^ string_of_tref_type rt1' ^
+       " but label has " ^ string_of_result_type (label c x));
+    (ts0 @ [TRefT rt1]) --> (ts0 @ [TRefT rt2]), []
 
   | Return ->
     c.results -->... [], []
@@ -1140,6 +1199,11 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let ht1, ht2 = type_externop op in
     let (nul, _ht) = peek_ref 0 s e.at in
     [RefT (nul, ht1)] --> [RefT (nul, ht2)], []
+
+  | TExternConvert op ->
+    let ht1, ht2 = type_texternop op in
+    let (nul, perm,  _ht) = peek_tref 0 s e.at in
+    [TRefT (nul, perm, ht1)] --> [TRefT (nul, perm, ht2)], []
 
   | Const v ->
     let t = NumT (type_num v.it) in

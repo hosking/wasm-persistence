@@ -212,10 +212,14 @@ rule token = parse
       | "br" -> BR
       | "br_if" -> BR_IF
       | "br_table" -> BR_TABLE
-      | "br_on_null" -> BR_ON_NULL br_on_null
-      | "br_on_non_null" -> BR_ON_NULL br_on_non_null
-      | "br_on_cast" -> BR_ON_CAST br_on_cast
-      | "br_on_cast_fail" -> BR_ON_CAST br_on_cast_fail
+      | "br_on_null"  -> BR_ON_NULL  br_on_null
+      | "br_on_tnull" -> BR_ON_TNULL br_on_tnull
+      | "br_on_non_null"  -> BR_ON_NULL  br_on_non_null
+      | "br_on_tnon_null" -> BR_ON_TNULL br_on_tnon_null
+      | "br_on_cast"  -> BR_ON_CAST  br_on_cast
+      | "br_on_tcast" -> BR_ON_TCAST br_on_tcast
+      | "br_on_cast_fail"  -> BR_ON_CAST  br_on_cast_fail
+      | "br_on_tcast_fail" -> BR_ON_TCAST br_on_tcast_fail
       | "return" -> RETURN
       | "if" -> IF
       | "then" -> THEN
@@ -242,7 +246,8 @@ rule token = parse
       | "global.set"  -> GLOBAL_SET
       | "tglobal.set" -> TGLOBAL_SET
 
-      | "table.get" -> TABLE_GET
+      | "table.get"  -> TABLE_GET
+      | "ttable.get" -> TTABLE_GET
       | "table.set"  -> TABLE_SET
       | "ttable.set" -> TTABLE_SET
       | "table.size" -> TABLE_SIZE
@@ -353,8 +358,10 @@ rule token = parse
       | "tref.tstruct" -> TREF_TSTRUCT
       | "ref.array"   -> REF_ARRAY
       | "tref.tarray" -> TREF_TARRAY
-      | "ref.extern" -> REF_EXTERN
-      | "ref.host" -> REF_HOST
+      | "ref.extern"   -> REF_EXTERN
+      | "tref.textern" -> TREF_TEXTERN
+      | "ref.host"  -> REF_HOST
+      | "tref.host" -> TREF_HOST
       | "tref.teq" -> TREF_TEQ  (* the type, not the operator *)
 
       | "ref.is_null"  -> REF_IS_NULL
@@ -421,6 +428,9 @@ rule token = parse
 
       | "any.convert_extern" -> EXTERN_CONVERT any_convert_extern
       | "extern.convert_any" -> EXTERN_CONVERT extern_convert_any
+
+      | "tany.convert_textern" -> TEXTERN_CONVERT tany_convert_textern
+      | "textern.convert_tany" -> TEXTERN_CONVERT textern_convert_tany
 
       | "i32.clz" -> UNARY i32_clz
       | "i32.ctz" -> UNARY i32_ctz
