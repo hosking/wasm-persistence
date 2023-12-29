@@ -23,6 +23,13 @@ let () =
     | _, _ -> eq_ref' r1 r2
 
 let () =
+  let eq_tref' = !Value.eq_tref' in
+  Value.eq_tref' := fun r1 r2 ->
+    match r1, r2 with
+    | TI31Ref i1, TI31Ref i2 -> i1 = i2
+    | _, _ -> eq_tref' r1 r2
+
+let () =
   let type_of_ref' = !Value.type_of_ref' in
   Value.type_of_ref' := function
     | I31Ref f -> I31HT
@@ -39,3 +46,9 @@ let () =
   Value.string_of_ref' := function
     | I31Ref i -> "(i31 " ^ string_of_int i ^ ")"
     | r -> string_of_ref' r
+
+let () =
+  let string_of_tref' = !Value.string_of_tref' in
+  Value.string_of_tref' := function
+    | TI31Ref i -> "(ti31 " ^ string_of_int i ^ ")"
+    | r -> string_of_tref' r

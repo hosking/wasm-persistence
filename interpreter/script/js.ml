@@ -17,13 +17,25 @@ function hostref(s) {
   if (! (s in hostrefs)) hostrefs[s] = {[hostsym]: s};
   return hostrefs[s];
 }
+let hosttrefs = {};
+let hosttsym = Symbol("hosttref");
+function hosttref(s) {
+  if (! (s in hosttrefs)) hosttrefs[s] = {[hosttsym]: s};
+  return hosttrefs[s];
+}
 function eq_ref(x, y) {
   return x === y ? 1 : 0;
 }
 
+function eq_tref(x, y) {
+  return x === y ? 1 : 0;
+}
+
 let spectest = {
-  hostref: hostref,
-  eq_ref: eq_ref,
+  hostref : hostref ,
+  hosttref: hosttref,
+  eq_ref : eq_ref ,
+  eq_tref: eq_tref,
   print: console.log.bind(console),
   print_i32: console.log.bind(console),
   print_i64: console.log.bind(console),
@@ -294,6 +306,8 @@ let subject_idx = 0l
 let hostref_idx = 1l
 let eq_ref_idx = 2l
 let subject_type_idx = 3l
+let hosttref_idx = 4l
+let eq_tref_idx = 5l
 
 let eq_of = function
   | I32T -> I32 I32Op.Eq
@@ -328,6 +342,8 @@ let value v =
     [Const (I32 n @@ v.at) @@ v.at; Call (hostref_idx @@ v.at) @@ v.at]
   | Ref _ -> assert false
   | TRef (NullTRef ht) -> [TRefNull (Match.bot_of_theap_type [] ht) @@ v.at]
+  | TRef (Extern.ExternTRef (HostTRef (p,n))) ->
+    [Const (I32 n @@ v.at) @@ v.at; Call (hosttref_idx @@ v.at) @@ v.at]
   | TRef _ -> assert false
 
 let invoke ft vs at =
@@ -452,8 +468,8 @@ let assert_return ress ts at =
         BrIf (0l @@ at) @@ at ]
     | TRefResult (TRefPat {it = HostTRef (p, n); _}) ->
       [ Const (Value.I32 n @@ at) @@ at;
-        Call (hostref_idx @@ at) @@ at;
-        Call (eq_ref_idx @@ at)  @@ at;
+        Call (hosttref_idx @@ at) @@ at;
+        Call (eq_tref_idx @@ at)  @@ at;
         Test (Value.I32 I32Op.Eqz) @@ at;
         BrIf (0l @@ at) @@ at ]
     | TRefResult (TRefPat _) ->
@@ -525,7 +541,7 @@ let twrap titem_name wrap_action wrap_assertion at =
   in
   let timports =
     [ {module_name = Utf8.decode "module"; titem_name; tidesc} @@ at;
-      {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "hostref";
+      {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "hosttref";
        tidesc = TFuncImport (1l @@ at) @@ at} @@ at;
       {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "eq_tref";
        tidesc = TFuncImport (2l @@ at) @@ at} @@ at;

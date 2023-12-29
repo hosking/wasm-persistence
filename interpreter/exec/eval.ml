@@ -842,7 +842,7 @@ let rec step (c : config) : config =
       | RefEq, Ref r1 :: Ref r2 :: vs' ->
         value_of_bool (eq_ref r1 r2) :: vs', []
 
-      | TRefEq, TRef r1 :: TRef r2 :: vs' ->
+      | TRefEq, TRef r1 :: TRef r2 :: vs' -> 
         value_of_bool (eq_tref r1 r2) :: vs', []
 
       | RefI31, Num (I32 i) :: vs' ->
