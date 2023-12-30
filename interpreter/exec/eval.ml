@@ -925,6 +925,14 @@ let rec step (c : config) : config =
       | TStructSet (x, y), v :: TRef (NullTRef _) :: vs' ->
         vs', [Trapping "null tstructure reference" @@ e.at]
 
+      | StructSet (x, y), v :: Ref Aggr.(StructRef (Struct (_, fs))) :: vs' ->
+        let f =
+          try Lib.List32.nth fs y.it
+          with Failure _ -> Crash.error y.at "undefined field"
+        in
+        (try Aggr.write_field f v; vs', []
+        with Failure _ -> Crash.error e.at "type mismatch writing field")
+
       | TStructSet (x, y), v :: TRef Aggr.(TStructRef (TStruct (_, fs))) :: vs' ->
         let f =
           try Lib.List32.nth fs y.it
