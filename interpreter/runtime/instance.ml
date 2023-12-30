@@ -131,6 +131,12 @@ let extern_type_of c = function
   | ExternMemory mem -> ExternMemoryT (Memory.type_of mem)
   | ExternGlobal glob -> ExternGlobalT (Global.type_of glob)
 
+let textern_type_of c = function
+  | TExternFunc func -> ExternTFuncT (Func.ttype_of func)
+  | TExternTable tab -> ExternTTableT (Table.ttype_of tab)
+  | TExternMemory mem -> ExternTMemoryT (Memory.ttype_of mem)
+  | TExternGlobal glob -> ExternTGlobalT (Global.ttype_of glob)
+
 let export inst name =
   try Some (List.assoc name inst.exports) with Not_found -> None
 

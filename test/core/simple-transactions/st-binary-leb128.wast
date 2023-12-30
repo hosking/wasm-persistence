@@ -60,11 +60,11 @@
   "\00asm" "\01\00\00\00"
   "\01\06\01"                          ;; type section
   "\69\60\01\7f\00"                    ;; tfunction type
-  "\0d\17\01"                          ;; timport section
+  "\0d\18\01"                          ;; timport section
   "\88\00"                             ;; module name length 8, encoded with 2 bytes
   "\73\70\65\63\74\65\73\74"           ;; module name
-  "\09"                                ;; entity name length
-  "\70\72\69\6e\74\5f\69\33\32"        ;; entity name
+  "\0a"                                ;; entity name length
+  "\74\70\72\69\6e\74\5f\69\33\32"     ;; entity name
   "\00"                                ;; timport kind
   "\00"                                ;; timport signature index
 )
@@ -72,11 +72,11 @@
   "\00asm" "\01\00\00\00"
   "\01\06\01"                          ;; type section
   "\69\60\01\7f\00"                    ;; tfunction type
-  "\0d\17\01"                          ;; timport section
+  "\0d\18\01"                          ;; timport section
   "\08"                                ;; module name length
   "\73\70\65\63\74\65\73\74"           ;; module name
-  "\89\00"                             ;; entity name length 9, encoded with 2 bytes
-  "\70\72\69\6e\74\5f\69\33\32"        ;; entity name
+  "\8a\00"                             ;; entity name length 10, encoded with 2 bytes
+  "\74\70\72\69\6e\74\5f\69\33\32"     ;; entity name
   "\00"                                ;; timport kind
   "\00"                                ;; timport signature index
 )
@@ -84,11 +84,11 @@
   "\00asm" "\01\00\00\00"
   "\01\06\01"                          ;; type section
   "\69\60\01\7f\00"                    ;; tfunction type
-  "\0d\17\01"                          ;; timport section
+  "\0d\18\01"                          ;; timport section
   "\08"                                ;; module name length
   "\73\70\65\63\74\65\73\74"           ;; module name
-  "\09"                                ;; entity name length 9
-  "\70\72\69\6e\74\5f\69\33\32"        ;; entity name
+  "\0a"                                ;; entity name length 10
+  "\74\70\72\69\6e\74\5f\69\33\32"     ;; entity name
   "\00"                                ;; timport kind
   "\80\00"                             ;; timport signature index, encoded with 2 bytes
 )

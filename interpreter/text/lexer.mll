@@ -839,7 +839,8 @@ rule token = parse
       | "quote" -> QUOTE
 
       | "script" -> SCRIPT
-      | "register" -> REGISTER
+      | "register"  -> REGISTER
+      | "tregister" -> TREGISTER
       | "invoke"  -> INVOKE
       | "tinvoke" -> TINVOKE
       | "get" -> GET

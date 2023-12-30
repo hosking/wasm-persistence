@@ -1069,7 +1069,8 @@ let assertion mode ass =
 let command mode cmd =
   match cmd.it with
   | Module (x_opt, def) -> [definition mode x_opt def]
-  | Register (n, x_opt) -> [Node ("register " ^ name n ^ var_opt x_opt, [])]
+  | Register  (n, x_opt) -> [Node ("register "  ^ name n ^ var_opt x_opt, [])]
+  | TRegister (n, x_opt) -> [Node ("tregister " ^ name n ^ var_opt x_opt, [])]
   | Action act -> [action mode act]
   | Assertion ass -> assertion mode ass
   | Meta _ -> assert false

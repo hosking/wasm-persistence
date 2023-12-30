@@ -320,19 +320,19 @@ struct
     | BrTable (xs, x) -> op 0x0e; vec var xs; var x
     | BrOnNull  x ->          op 0xd5; var x
     | BrOnTNull x -> op 0xfa; op 0xd5; var x
-    | BrOnNonNull  x ->         op 0xd6; var x
+    | BrOnNonNull  x ->          op 0xd6; var x
     | BrOnTNonNull x -> op 0xfa; op 0xd6; var x
     | BrOnCast (x, (nul1, t1), (nul2, t2)) ->
       let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
       op 0xfb; op 0x18; byte flags; var x; heap_type t1; heap_type t2
-    | BrOnTCast (x, (nul1, perm1, t1), (nul2, perm2, t2)) ->
-      let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) + (perm_val perm1) lsl 2 + (perm_val perm2) lsl 4 in
+    | BrOnTCast (x, (nul1, _, t1), (nul2, _, t2)) ->
+      let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
       op 0xfa; op 0xfb; op 0x18; byte flags; var x; theap_type t1; theap_type t2
     | BrOnCastFail (x, (nul1, t1), (nul2, t2)) ->
       let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
       op 0xfb; op 0x19; byte flags; var x; heap_type t1; heap_type t2
-    | BrOnTCastFail (x, (nul1, perm1, t1), (nul2, perm2, t2)) ->
-      let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) + (perm_val perm1) lsl 2 + (perm_val perm2) lsl 4 in
+    | BrOnTCastFail (x, (nul1, _, t1), (nul2, _, t2)) ->
+      let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
       op 0xfa; op 0xfb; op 0x19; byte flags; var x; theap_type t1; theap_type t2
     | Return -> op 0x0f
     | Call  x ->          op 0x10; var x
@@ -487,9 +487,9 @@ struct
     | RefTest  (Null,    t) ->          op 0xfb; op 0x15; heap_type  t
     | TRefTest (Null, _, t) -> op 0xfa; op 0xfb; op 0x15; theap_type t
     | RefCast  (NoNull,    t) ->          op 0xfb; op 0x16; heap_type  t
-    | TRefCast (NoNull, p, t) -> op 0xfa; op 0xfb; op 0x16; theap_type t
+    | TRefCast (NoNull, _, t) -> op 0xfa; op 0xfb; op 0x16; theap_type t
     | RefCast  (Null,    t) ->          op 0xfb; op 0x17; heap_type  t
-    | TRefCast (Null, p, t) -> op 0xfa; op 0xfb; op 0x17; theap_type t
+    | TRefCast (Null, _, t) -> op 0xfa; op 0xfb; op 0x17; theap_type t
     | TRefCastRead  -> op 0xfa; op 0xfb; op 0x1f
     | TRefCastWrite -> op 0xfa; op 0xfb; op 0x20
 

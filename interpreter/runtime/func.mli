@@ -9,14 +9,13 @@ and 'inst func =
 type 'inst tt = 'inst tfunc
 and 'inst tfunc =
   | AstTFunc of def_type * 'inst * Ast.tfunc
-(*
-  | HostFunc of def_type * (value list -> value list)
-*)
+  | HostTFunc of def_type * (value list -> value list)
 
 val alloc  : def_type -> 'inst -> Ast.func  -> 'inst func
 val talloc : def_type -> 'inst -> Ast.tfunc -> 'inst tfunc
 
-val alloc_host : def_type -> (value list -> value list) -> 'inst func
+val alloc_host  : def_type -> (value list -> value list) -> 'inst func
+val talloc_host : def_type -> (value list -> value list) -> 'inst tfunc
 
 val type_of  : 'inst func  -> def_type
 val ttype_of : 'inst tfunc -> def_type

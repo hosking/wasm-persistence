@@ -907,7 +907,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | TRefNull tht ->
     check_theap_type c tht e.at;
-    [] --> [TRefT (Null, TPermNone, tht)], []
+    [] --> [TRefT (Null, TPermWrite, tht)], []
 
   | RefFunc x ->
     let dt = func c x in

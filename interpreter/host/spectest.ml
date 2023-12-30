@@ -32,6 +32,10 @@ let func f ft =
   let dt = DefT (RecT [SubT (Final, [], ST (DefFuncT ft))], 0l) in
   ExternFunc (Func.alloc_host dt (f ft))
 
+let tfunc f ft =
+  let dt = DefT (RecT [SubT (Final, [], TST (DefTFuncT ft))], 0l) in
+  TExternFunc (Func.talloc_host dt (f ft))
+
 let print_value v =
   Printf.printf "%s : %s\n"
     (string_of_value v) (string_of_val_type (type_of_value v))
@@ -57,4 +61,9 @@ let lookup name t =
   | "global_f64", _ -> global (GlobalT (Cons, NumT F64T))
   | "table", _ -> table
   | "memory", _ -> memory
+  | _ -> raise Not_found
+
+let tlookup name t =
+  match Utf8.encode name, t with
+  | "tprint_i32", _ -> tfunc print (TFuncT ([NumT I32T], []))
   | _ -> raise Not_found

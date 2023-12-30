@@ -289,7 +289,8 @@ let quote : script ref = ref []
 let scripts : script Map.t ref = ref Map.empty
 let modules : Ast.module_ Map.t ref = ref Map.empty
 let instances : Instance.module_inst Map.t ref = ref Map.empty
-let registry : Instance.module_inst Map.t ref = ref Map.empty
+let registry  : Instance.module_inst Map.t ref = ref Map.empty
+let tregistry : Instance.module_inst Map.t ref = ref Map.empty
 
 let bind map x_opt y =
   let map' =
@@ -311,6 +312,11 @@ let lookup_instance = lookup "module" instances
 
 let lookup_registry module_name item_name _t =
   match Instance.export (Map.find module_name !registry) item_name with
+  | Some ext -> ext
+  | None -> raise Not_found
+
+let lookup_tregistry module_name item_name _t =
+  match Instance.texport (Map.find module_name !tregistry) item_name with
   | Some ext -> ext
   | None -> raise Not_found
 
@@ -502,8 +508,9 @@ let run_assertion ass =
     let m = run_definition def in
     if not !Flags.unchecked then Valid.check_module m;
     (match
-      let imports = Import.link m in
-      ignore (Eval.init m imports)
+      let imports  = Import.link m  in
+      let timports = Import.tlink m in
+      ignore (Eval.init m imports timports)
     with
     | exception (Import.Unknown (_, msg) | Eval.Link (_, msg)) ->
       assert_message ass.at "linking" msg re
@@ -515,8 +522,9 @@ let run_assertion ass =
     let m = run_definition def in
     if not !Flags.unchecked then Valid.check_module m;
     (match
-      let imports = Import.link m in
-      ignore (Eval.init m imports)
+      let imports  = Import.link  m in
+      let timports = Import.tlink m in
+      ignore (Eval.init m imports timports)
     with
     | exception Eval.Trap (_, msg) ->
       assert_message ass.at "instantiation" msg re
@@ -561,8 +569,9 @@ let rec run_command cmd =
     bind modules x_opt m;
     if not !Flags.dry then begin
       trace "Initializing...";
-      let imports = Import.link m in
-      let inst = Eval.init m imports in
+      let imports  = Import.link  m in
+      let timports = Import.tlink m in
+      let inst = Eval.init m imports timports in
       bind instances x_opt inst
     end
 
@@ -573,6 +582,15 @@ let rec run_command cmd =
       let inst = lookup_instance x_opt cmd.at in
       registry := Map.add (Utf8.encode name) inst !registry;
       Import.register name (lookup_registry (Utf8.encode name))
+    end
+
+  | TRegister (name, x_opt) ->
+    quote := cmd :: !quote;
+    if not !Flags.dry then begin
+      trace ("TRegistering module \"" ^ Types.string_of_name name ^ "\"...");
+      let inst = lookup_instance x_opt cmd.at in
+      tregistry := Map.add (Utf8.encode name) inst !tregistry;
+      Import.tregister name (lookup_tregistry (Utf8.encode name))
     end
 
   | Action act ->

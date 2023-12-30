@@ -366,7 +366,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token FUNC TFUNC START TYPE PARAM RESULT LOCAL GLOBAL TGLOBAL
 %token TABLE TTABLE ELEM TELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM TITEM IMPORT TIMPORT EXPORT TEXPORT
 %token MODULE BIN QUOTE
-%token SCRIPT REGISTER INVOKE TINVOKE GET
+%token SCRIPT REGISTER TREGISTER INVOKE TINVOKE GET
 %token ASSERT_MALFORMED ASSERT_INVALID ASSERT_UNLINKABLE
 %token ASSERT_RETURN ASSERT_TRAP ASSERT_EXHAUSTION
 %token<Script.nan> NAN
@@ -1866,7 +1866,8 @@ cmd :
   | action { Action $1 @@ at () }
   | assertion { Assertion $1 @@ at () }
   | script_module { Module (fst $1, snd $1) @@ at () }
-  | LPAR REGISTER name module_var_opt RPAR { Register ($3, $4) @@ at () }
+  | LPAR REGISTER  name module_var_opt RPAR { Register  ($3, $4) @@ at () }
+  | LPAR TREGISTER name module_var_opt RPAR { TRegister ($3, $4) @@ at () }
   | meta { Meta $1 @@ at () }
 
 cmd_list :

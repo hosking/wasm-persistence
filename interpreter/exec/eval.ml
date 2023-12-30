@@ -1554,11 +1554,9 @@ let rec step (c : config) : config =
         let frame' = {inst = m; locals = List.map ref locs'} in
         let instr' = [Label (n2, [], ([], List.map plain tbody)) @@ func.at] in
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
-(*
-      | Func.HostFunc (_, f) ->
+      | Func.HostTFunc (_, f) ->
         (try List.rev (f (List.rev args)) @ vs', []
         with Crash (_, msg) -> Crash.error e.at msg)
-*)
       )
 
   in {c with code = vs', es' @ List.tl es}
@@ -1584,9 +1582,7 @@ let at_func = function
 
 let at_tfunc = function
  | Func.AstTFunc (_, _, f) -> f.at
-(*
- | Func.HostFunc _ -> no_region
-*)
+ | Func.HostTFunc _ -> no_region
 
 let invoke (func : func_inst) (vs : value list) : value list =
   let at = at_func func in
@@ -1646,6 +1642,29 @@ let init_import (inst : module_inst) (ex : extern) (im : import) : module_inst =
   | ExternTable tab -> {inst with tables = inst.tables @ [tab]}
   | ExternMemory mem -> {inst with memories = inst.memories @ [mem]}
   | ExternGlobal glob -> {inst with globals = inst.globals @ [glob]}
+
+let init_timport (inst : module_inst) (ex : textern) (im : timport) : module_inst =
+  let {tidesc; _} = im.it in
+  let it =
+    match tidesc.it with
+    | TFuncImport x -> ExternTFuncT (type_ inst x)
+    | TTableImport tt -> ExternTTableT tt
+    | TMemoryImport mt -> ExternTMemoryT mt
+    | TGlobalImport gt -> ExternTGlobalT gt
+  in
+  let et = subst_textern_type (subst_of inst) it in
+  let et' = textern_type_of inst.types ex in
+  if not (Match.match_textern_type [] et' et) then
+    Link.error im.at ("incompatible timport type for " ^
+      "\"" ^ Utf8.encode im.it.module_name ^ "\" " ^
+      "\"" ^ Utf8.encode im.it.titem_name ^ "\": " ^
+      "expected " ^ Types.string_of_textern_type et ^
+      ", got " ^ Types.string_of_textern_type et');
+  match ex with
+  | TExternFunc func -> {inst with tfuncs = inst.tfuncs @ [func]}
+  | TExternTable tab -> {inst with ttables = inst.ttables @ [tab]}
+  | TExternMemory mem -> {inst with tmemories = inst.tmemories @ [mem]}
+  | TExternGlobal glob -> {inst with tglobals = inst.tglobals @ [glob]}
 
 let init_func (inst : module_inst) (f : func) : module_inst =
   let func = Func.alloc (type_ inst f.it.ftype) (Lib.Promise.make ()) f in
@@ -1828,13 +1847,14 @@ let init_list f xs (inst : module_inst) : module_inst =
 let init_list2 f xs ys (inst : module_inst) : module_inst =
   List.fold_left2 f inst xs ys
 
-let init (m : module_) (exts : extern list) : module_inst =
+let init (m : module_) (exts : extern list) (texts : textern list) : module_inst =
   if List.length exts <> List.length m.it.imports then
     Link.error m.at "wrong number of imports provided for initialisation";
   let inst =
     empty_module_inst
     |> init_list init_type m.it.types
-    |> init_list2 init_import exts m.it.imports
+    |> init_list2 init_import  exts  m.it.imports
+    |> init_list2 init_timport texts m.it.timports
     |> init_list init_func  m.it.funcs
     |> init_list init_tfunc m.it.tfuncs
     |> init_list init_global m.it.globals

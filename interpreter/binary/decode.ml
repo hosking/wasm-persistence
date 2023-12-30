@@ -64,8 +64,6 @@ let at f s =
 
 let bit i n = n land (1 lsl i) <> 0
 
-let bits i width n = (n lsr i) land ((1 lsl width) - 1)
-
 let byte s =
   get s
 
@@ -735,12 +733,10 @@ let rec instr s =
       | 0x17 -> tref_cast (Null  , TPermNone, theap_type s)
       | 0x18 | 0x19 as opcode ->
         let flags = byte s in
-        require (flags land 0xc0 = 0) s (pos + 2) "malformed br_on_tcast flags";
-        let perm1 = perm_of (bits 2 2 flags) s in
-        let perm2 = perm_of (bits 4 2 flags) s in
+        require (flags land 0xfc = 0) s (pos + 2) "malformed br_on_tcast flags";
         let x = at var s in
-        let rt1 = ((if bit 0 flags then Null else NoNull), perm1, theap_type s) in
-        let rt2 = ((if bit 1 flags then Null else NoNull), perm2, theap_type s) in
+        let rt1 = ((if bit 0 flags then Null else NoNull), TPermNone, theap_type s) in
+        let rt2 = ((if bit 1 flags then Null else NoNull), TPermNone, theap_type s) in
         (if opcode = 0x18 then br_on_tcast else br_on_tcast_fail) x rt1 rt2
       | 0x1a -> tany_convert_textern
       | 0x1b -> textern_convert_tany
@@ -781,6 +777,7 @@ let rec instr s =
     | 0x3f -> zero s; tmemory_size
     | 0x40 -> zero s; tmemory_grow
     | 0xd0 -> tref_null (theap_type s)
+    | 0xd1 -> tref_is_null
     | 0xd2 -> tref_tfunc (at var s)
     | 0xd3 -> tref_eq
     | 0xd4 -> tref_as_non_null

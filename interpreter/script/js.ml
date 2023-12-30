@@ -43,6 +43,7 @@ let spectest = {
   print_f64_f64: console.log.bind(console),
   print_f32: console.log.bind(console),
   print_f64: console.log.bind(console),
+  tprint_i32: console.log.bind(console),
   global_i32: 666,
   global_i64: 666n,
   global_f32: 666,
@@ -56,10 +57,20 @@ let handler = {
     return (prop in target) ?  target[prop] : {};
   }
 };
-let registry = new Proxy({spectest}, handler);
+let thandler = {
+  tget(target, prop) {
+    return (prop in target) ?  target[prop] : {};
+  }
+};
+let registry  = new Proxy({spectest}, handler);
+let tregistry = new Proxy({spectest}, thandler);
 
 function register(name, instance) {
   registry[name] = instance.exports;
+}
+
+function tregister(name, instance) {
+  tregistry[name] = instance.texports;
 }
 
 function module(bytes, valid = true) {
@@ -80,12 +91,8 @@ function module(bytes, valid = true) {
   return new WebAssembly.Module(buffer);
 }
 
-function instance(bytes, imports = registry) {
-  return new WebAssembly.Instance(module(bytes), imports);
-}
-
-function tinstance(bytes, timports = registry) {
-  return new WebAssembly.Instance(module(bytes), timports);
+function instance(bytes, imports = registry, timports = tregistry) {
+  return new WebAssembly.Instance(module(bytes), imports, timports);
 }
 
 function call(instance, name, args) {
@@ -99,6 +106,11 @@ function tcall(instance, name, args) {
 function get(instance, name) {
   let v = instance.exports[name];
   return (v instanceof WebAssembly.Global) ? v.value : v;
+}
+
+function tget(instance, name) {
+  let v = instance.texports[name];
+  return (v instanceof WebAssembly.TGlobal) ? v.value : v;
 }
 
 function exports(instance) {
@@ -129,7 +141,7 @@ function assert_invalid(bytes) {
 
 function assert_unlinkable(bytes) {
   let mod = module(bytes);
-  try { new WebAssembly.Instance(mod, registry) } catch (e) {
+  try { new WebAssembly.Instance(mod, registry, tregistry) } catch (e) {
     if (e instanceof WebAssembly.LinkError) return;
   }
   throw new Error("Wasm linking failure expected");
@@ -137,7 +149,7 @@ function assert_unlinkable(bytes) {
 
 function assert_uninstantiable(bytes) {
   let mod = module(bytes);
-  try { new WebAssembly.Instance(mod, registry) } catch (e) {
+  try { new WebAssembly.Instance(mod, registry, tregistry) } catch (e) {
     if (e instanceof WebAssembly.RuntimeError) return;
   }
   throw new Error("Wasm trap expected");
@@ -474,8 +486,8 @@ let assert_return ress ts at =
         BrIf (0l @@ at) @@ at ]
     | TRefResult (TRefPat _) ->
       assert false
-    | TRefResult (TRefTypePat (p, t)) ->
-      [ TRefTest (NoNull, p, t) @@ at;
+    | TRefResult (TRefTypePat (_, t)) ->
+      [ TRefTest (NoNull, TPermNone, t) @@ at;
         Test (I32 I32Op.Eqz) @@ at;
         BrIf (0l @@ at) @@ at ]
     | TRefResult TNullPat ->
@@ -522,12 +534,20 @@ let wrap item_name wrap_action wrap_assertion at =
   in
   let edesc = FuncExport item @@ at in
   let exports = [{name = Utf8.decode "run"; edesc} @@ at] in
+  let timports =
+    [ (* {module_name = Utf8.decode "module"; titem_name; tidesc} @@ at; *)
+      {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "hosttref";
+       tidesc = TFuncImport (1l @@ at) @@ at} @@ at;
+      {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "eq_tref";
+       tidesc = TFuncImport (2l @@ at) @@ at} @@ at;
+    ]
+  in
   let body =
     [ Block (ValBlockType None, action @ assertion @ [Return @@ at]) @@ at;
       Unreachable @@ at ]
   in
   let funcs = [{ftype = 0l @@ at; locals; body} @@ at] in
-  let m = {empty_module with types; funcs; imports; exports} @@ at in
+  let m = {empty_module with types; funcs; imports; timports; exports} @@ at in
   Encode.encode m
 
 let twrap titem_name wrap_action wrap_assertion at =
@@ -787,6 +807,8 @@ let of_command mods cmd =
     "let " ^ of_var_opt mods x_opt ^ " = " ^ current_var mods ^ ";\n")
   | Register (name, x_opt) ->
     "register(" ^ of_name name ^ ", " ^ of_var_opt mods x_opt ^ ")\n"
+  | TRegister (name, x_opt) ->
+    "tregister(" ^ of_name name ^ ", " ^ of_var_opt mods x_opt ^ ")\n"
   | Action act ->
     of_assertion' mods act "run" [] None ^ "\n"
   | Assertion ass ->
