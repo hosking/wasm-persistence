@@ -69,7 +69,7 @@
 
 ;; OOB initial index traps
 (assert_trap (invoke "tarray_init_data" (i32.const 13) (i32.const 0) (i32.const 0)) "out of bounds tarray access")
-(assert_trap (invoke "tarray_init_data" (i32.const 0) (i32.const 13) (i32.const 0)) "out of bounds memory access")
+(assert_trap (invoke "tarray_init_data" (i32.const 0) (i32.const 13) (i32.const 0)) "out of bounds tmemory access")
 
 ;; OOB length traps
 (assert_trap (invoke "tarray_init_data" (i32.const 0) (i32.const 0) (i32.const 13)) "out of bounds tarray access")
@@ -107,4 +107,4 @@
 ;; init_data/elem with dropped segments traps for non-zero length
 (assert_return (invoke "drop_segs"))
 (assert_return (invoke "tarray_init_data" (i32.const 0) (i32.const 0) (i32.const 0)))
-(assert_trap (invoke "tarray_init_data" (i32.const 0) (i32.const 0) (i32.const 1)) "out of bounds memory access")
+(assert_trap (invoke "tarray_init_data" (i32.const 0) (i32.const 0) (i32.const 1)) "out of bounds tmemory access")
