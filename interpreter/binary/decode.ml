@@ -753,8 +753,60 @@ let rec instr s =
         let x = at var s in
         zero s; tmemory_init x
       | 0x09 -> tdata_drop (at var s)
+      | 0x0a -> zero s; zero s; tmemory_copy
+      | 0x0b -> zero s; tmemory_fill
       | 0x0d -> telem_drop (at var s)
       | n -> illegal s pos b
+      )
+    | 0xfd ->
+      (match op s with
+      | 0x00 -> let a, o = memop s in v128_tload a o
+      | 0x01 -> let a, o = memop s in v128_tload8x8_s a o
+      | 0x02 -> let a, o = memop s in v128_tload8x8_u a o
+      | 0x03 -> let a, o = memop s in v128_tload16x4_s a o
+      | 0x04 -> let a, o = memop s in v128_tload16x4_u a o
+      | 0x05 -> let a, o = memop s in v128_tload32x2_s a o
+      | 0x06 -> let a, o = memop s in v128_tload32x2_u a o
+      | 0x07 -> let a, o = memop s in v128_tload8_splat a o
+      | 0x08 -> let a, o = memop s in v128_tload16_splat a o
+      | 0x09 -> let a, o = memop s in v128_tload32_splat a o
+      | 0x0a -> let a, o = memop s in v128_tload64_splat a o
+      | 0x0b -> let a, o = memop s in v128_tstore a o
+      | 0x54 ->
+        let a, o = memop s in
+        let lane = byte s in
+        v128_tload8_lane a o lane
+      | 0x55 ->
+        let a, o = memop s in
+        let lane = byte s in
+        v128_tload16_lane a o lane
+      | 0x56 ->
+        let a, o = memop s in
+        let lane = byte s in
+        v128_tload32_lane a o lane
+      | 0x57 ->
+        let a, o = memop s in
+        let lane = byte s in
+        v128_tload64_lane a o lane
+      | 0x58 ->
+        let a, o = memop s in
+        let lane = byte s in
+        v128_tstore8_lane a o lane
+      | 0x59 ->
+        let a, o = memop s in
+        let lane = byte s in
+        v128_tstore16_lane a o lane
+      | 0x5a ->
+        let a, o = memop s in
+        let lane = byte s in
+        v128_tstore32_lane a o lane
+      | 0x5b ->
+        let a, o = memop s in
+        let lane = byte s in
+        v128_tstore64_lane a o lane
+      | 0x5c -> let a, o = memop s in v128_tload32_zero a o
+      | 0x5d -> let a, o = memop s in v128_tload64_zero a o
+      | n -> illegal s pos n
       )
     | 0x10 -> tcall (at var s)
     | 0x11 ->
@@ -774,6 +826,34 @@ let rec instr s =
     | 0x24 -> tglobal_set (at var s)
     | 0x25 -> ttable_get (at var s)
     | 0x26 -> ttable_set (at var s)
+
+    | 0x27 as b -> illegal s pos b
+
+    | 0x28 -> let a, o = memop s in i32_tload a o
+    | 0x29 -> let a, o = memop s in i64_tload a o
+    | 0x2a -> let a, o = memop s in f32_tload a o
+    | 0x2b -> let a, o = memop s in f64_tload a o
+    | 0x2c -> let a, o = memop s in i32_tload8_s a o
+    | 0x2d -> let a, o = memop s in i32_tload8_u a o
+    | 0x2e -> let a, o = memop s in i32_tload16_s a o
+    | 0x2f -> let a, o = memop s in i32_tload16_u a o
+    | 0x30 -> let a, o = memop s in i64_tload8_s a o
+    | 0x31 -> let a, o = memop s in i64_tload8_u a o
+    | 0x32 -> let a, o = memop s in i64_tload16_s a o
+    | 0x33 -> let a, o = memop s in i64_tload16_u a o
+    | 0x34 -> let a, o = memop s in i64_tload32_s a o
+    | 0x35 -> let a, o = memop s in i64_tload32_u a o
+
+    | 0x36 -> let a, o = memop s in i32_tstore a o
+    | 0x37 -> let a, o = memop s in i64_tstore a o
+    | 0x38 -> let a, o = memop s in f32_tstore a o
+    | 0x39 -> let a, o = memop s in f64_tstore a o
+    | 0x3a -> let a, o = memop s in i32_tstore8 a o
+    | 0x3b -> let a, o = memop s in i32_tstore16 a o
+    | 0x3c -> let a, o = memop s in i64_tstore8 a o
+    | 0x3d -> let a, o = memop s in i64_tstore16 a o
+    | 0x3e -> let a, o = memop s in i64_tstore32 a o
+
     | 0x3f -> zero s; tmemory_size
     | 0x40 -> zero s; tmemory_grow
     | 0xd0 -> tref_null (theap_type s)

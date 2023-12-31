@@ -479,10 +479,21 @@ let loadop op =
   | Some (sz, ext) ->
     memop ("load" ^ pack_size sz ^ extension ext) num_type op (packed_size sz)
 
+let tloadop op =
+  match op.pack with
+  | None -> memop "tload" num_type op (num_size op.ty)
+  | Some (sz, ext) ->
+    memop ("tload" ^ pack_size sz ^ extension ext) num_type op (packed_size sz)
+
 let storeop op =
   match op.pack with
   | None -> memop "store" num_type op (num_size op.ty)
   | Some sz -> memop ("store" ^ pack_size sz) num_type op (packed_size sz)
+
+let tstoreop op =
+  match op.pack with
+  | None -> memop "tstore" num_type op (num_size op.ty)
+  | Some sz -> memop ("tstore" ^ pack_size sz) num_type op (packed_size sz)
 
 let vec_loadop (op : vec_loadop) =
   match op.pack with
@@ -490,8 +501,17 @@ let vec_loadop (op : vec_loadop) =
   | Some (sz, ext) ->
     memop ("load" ^ vec_extension sz ext) vec_type op (packed_size sz)
 
+let tvec_loadop (op : vec_loadop) =
+  match op.pack with
+  | None -> memop "tload" vec_type op (vec_size op.ty)
+  | Some (sz, ext) ->
+    memop ("tload" ^ vec_extension sz ext) vec_type op (packed_size sz)
+
 let vec_storeop op =
   memop "store" vec_type op (vec_size op.ty)
+
+let tvec_storeop op =
+  memop "tstore" vec_type op (vec_size op.ty)
 
 let vec_laneop instr (op, i) =
   memop (instr ^ pack_size op.pack ^ "_lane") vec_type op
@@ -588,18 +608,26 @@ let rec instr e =
     | TTableInit (x, y) -> "ttable.init " ^ var x ^ " " ^ var y, []
     | ElemDrop  x -> "elem.drop "  ^ var x, []
     | TElemDrop x -> "telem.drop " ^ var x, []
-    | Load op -> loadop op, []
-    | Store op -> storeop op, []
-    | VecLoad op -> vec_loadop op, []
-    | VecStore op -> vec_storeop op, []
-    | VecLoadLane op -> vec_laneop "load" op, []
-    | VecStoreLane op -> vec_laneop "store" op, []
+    | Load  op -> loadop  op, []
+    | TLoad op -> tloadop op, []
+    | Store  op -> storeop  op, []
+    | TStore op -> tstoreop op, []
+    | VecLoad  op -> vec_loadop  op, []
+    | TVecLoad op -> tvec_loadop op, []
+    | VecStore  op -> vec_storeop  op, []
+    | TVecStore op -> tvec_storeop op, []
+    | VecLoadLane  op -> vec_laneop "load"  op, []
+    | TVecLoadLane op -> vec_laneop "tload" op, []
+    | VecStoreLane  op -> vec_laneop "store"  op, []
+    | TVecStoreLane op -> vec_laneop "tstore" op, []
     | MemorySize  -> "memory.size" , []
     | TMemorySize -> "tmemory.size", []
     | MemoryGrow  -> "memory.grow" , []
     | TMemoryGrow -> "tmemory.grow", []
-    | MemoryFill -> "memory.fill", []
-    | MemoryCopy -> "memory.copy", []
+    | MemoryFill  -> "memory.fill" , []
+    | TMemoryFill -> "tmemory.fill", []
+    | MemoryCopy  -> "memory.copy" , []
+    | TMemoryCopy -> "tmemory.copy", []
     | MemoryInit  x -> "memory.init "  ^ var x, []
     | TMemoryInit x -> "tmemory.init " ^ var x, []
     | DataDrop  x -> "data.drop  " ^ var x, []

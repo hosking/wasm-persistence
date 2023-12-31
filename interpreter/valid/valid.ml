@@ -476,6 +476,19 @@ let check_memop (c : context) (memop : ('t, 's) memop) ty_size get_sz at =
     "alignment must not be larger than natural";
   memop.ty
 
+let check_tmemop (c : context) (memop : ('t, 's) memop) ty_size get_sz at =
+  let _mt = tmemory c (0l @@ at) in
+  let size =
+    match get_sz memop.pack with
+    | None -> ty_size memop.ty
+    | Some sz ->
+      check_pack sz (ty_size memop.ty) at;
+      Pack.packed_size sz
+  in
+  require (1 lsl memop.align <= size) at
+    "alignment must not be larger than natural";
+  memop.ty
+
 
 (*
  * Conventions:
@@ -835,16 +848,32 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let t = check_memop c memop num_size (Lib.Option.map fst) e.at in
     [NumT I32T] --> [NumT t], []
 
+  | TLoad memop ->
+    let t = check_tmemop c memop num_size (Lib.Option.map fst) e.at in
+    [NumT I32T] --> [NumT t], []
+
   | Store memop ->
     let t = check_memop c memop num_size (fun sz -> sz) e.at in
+    [NumT I32T; NumT t] --> [], []
+
+  | TStore memop ->
+    let t = check_tmemop c memop num_size (fun sz -> sz) e.at in
     [NumT I32T; NumT t] --> [], []
 
   | VecLoad memop ->
     let t = check_memop c memop vec_size (Lib.Option.map fst) e.at in
     [NumT I32T] --> [VecT t], []
 
+  | TVecLoad memop ->
+    let t = check_tmemop c memop vec_size (Lib.Option.map fst) e.at in
+    [NumT I32T] --> [VecT t], []
+
   | VecStore memop ->
     let t = check_memop c memop vec_size (fun _ -> None) e.at in
+    [NumT I32T; VecT t] --> [], []
+
+  | TVecStore memop ->
+    let t = check_tmemop c memop vec_size (fun _ -> None) e.at in
     [NumT I32T; VecT t] --> [], []
 
   | VecLoadLane (memop, i) ->
@@ -853,8 +882,20 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
       "invalid lane index";
     [NumT I32T; VecT t] -->  [VecT t], []
 
+  | TVecLoadLane (memop, i) ->
+    let t = check_tmemop c memop vec_size (fun sz -> Some sz) e.at in
+    require (i < vec_size t / Pack.packed_size memop.pack) e.at
+      "invalid lane index";
+    [NumT I32T; VecT t] -->  [VecT t], []
+
   | VecStoreLane (memop, i) ->
     let t = check_memop c memop vec_size (fun sz -> Some sz) e.at in
+    require (i < vec_size t / Pack.packed_size memop.pack) e.at
+      "invalid lane index";
+    [NumT I32T; VecT t] -->  [], []
+
+  | TVecStoreLane (memop, i) ->
+    let t = check_tmemop c memop vec_size (fun sz -> Some sz) e.at in
     require (i < vec_size t / Pack.packed_size memop.pack) e.at
       "invalid lane index";
     [NumT I32T; VecT t] -->  [], []
@@ -879,8 +920,16 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let _mt = memory c (0l @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
+  | TMemoryFill ->
+    let _mt = tmemory c (0l @@ e.at) in
+    [NumT I32T; NumT I32T; NumT I32T] --> [], []
+
   | MemoryCopy ->
     let _mt = memory c (0l @@ e.at) in
+    [NumT I32T; NumT I32T; NumT I32T] --> [], []
+
+  | TMemoryCopy ->
+    let _mt = tmemory c (0l @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | MemoryInit x ->

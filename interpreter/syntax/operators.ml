@@ -99,6 +99,31 @@ let i64_load32_s align offset =
 let i64_load32_u align offset =
   Load {ty = I64T; align; offset; pack = Some (Pack32, ZX)}
 
+let i32_tload align offset = TLoad {ty = I32T; align; offset; pack = None}
+let i64_tload align offset = TLoad {ty = I64T; align; offset; pack = None}
+let f32_tload align offset = TLoad {ty = F32T; align; offset; pack = None}
+let f64_tload align offset = TLoad {ty = F64T; align; offset; pack = None}
+let i32_tload8_s align offset =
+  TLoad {ty = I32T; align; offset; pack = Some (Pack8, SX)}
+let i32_tload8_u align offset =
+  TLoad {ty = I32T; align; offset; pack = Some (Pack8, ZX)}
+let i32_tload16_s align offset =
+  TLoad {ty = I32T; align; offset; pack = Some (Pack16, SX)}
+let i32_tload16_u align offset =
+  TLoad {ty = I32T; align; offset; pack = Some (Pack16, ZX)}
+let i64_tload8_s align offset =
+  TLoad {ty = I64T; align; offset; pack = Some (Pack8, SX)}
+let i64_tload8_u align offset =
+  TLoad {ty = I64T; align; offset; pack = Some (Pack8, ZX)}
+let i64_tload16_s align offset =
+  TLoad {ty = I64T; align; offset; pack = Some (Pack16, SX)}
+let i64_tload16_u align offset =
+  TLoad {ty = I64T; align; offset; pack = Some (Pack16, ZX)}
+let i64_tload32_s align offset =
+  TLoad {ty = I64T; align; offset; pack = Some (Pack32, SX)}
+let i64_tload32_u align offset =
+  TLoad {ty = I64T; align; offset; pack = Some (Pack32, ZX)}
+
 let i32_store align offset = Store {ty = I32T; align; offset; pack = None}
 let i64_store align offset = Store {ty = I64T; align; offset; pack = None}
 let f32_store align offset = Store {ty = F32T; align; offset; pack = None}
@@ -114,12 +139,29 @@ let i64_store16 align offset =
 let i64_store32 align offset =
   Store {ty = I64T; align; offset; pack = Some Pack32}
 
+let i32_tstore align offset = TStore {ty = I32T; align; offset; pack = None}
+let i64_tstore align offset = TStore {ty = I64T; align; offset; pack = None}
+let f32_tstore align offset = TStore {ty = F32T; align; offset; pack = None}
+let f64_tstore align offset = TStore {ty = F64T; align; offset; pack = None}
+let i32_tstore8 align offset =
+  TStore {ty = I32T; align; offset; pack = Some Pack8}
+let i32_tstore16 align offset =
+  TStore {ty = I32T; align; offset; pack = Some Pack16}
+let i64_tstore8 align offset =
+  TStore {ty = I64T; align; offset; pack = Some Pack8}
+let i64_tstore16 align offset =
+  TStore {ty = I64T; align; offset; pack = Some Pack16}
+let i64_tstore32 align offset =
+  TStore {ty = I64T; align; offset; pack = Some Pack32}
+
 let memory_size  = MemorySize
 let tmemory_size = TMemorySize
 let memory_grow  = MemoryGrow
 let tmemory_grow = TMemoryGrow
-let memory_fill = MemoryFill
-let memory_copy = MemoryCopy
+let memory_fill  = MemoryFill
+let tmemory_fill = TMemoryFill
+let memory_copy  = MemoryCopy
+let tmemory_copy = TMemoryCopy
 let memory_init  x = MemoryInit  x
 let tmemory_init x = TMemoryInit x
 let data_drop  x = DataDrop  x
@@ -359,7 +401,35 @@ let v128_load32_zero align offset =
 let v128_load64_zero align offset =
   VecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtZero)}
 
+let v128_tload align offset = TVecLoad {ty = V128T; align; offset; pack = None}
+let v128_tload8x8_s align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtLane (Pack8x8, SX))}
+let v128_tload8x8_u align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtLane (Pack8x8, ZX))}
+let v128_tload16x4_s align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtLane (Pack16x4, SX))}
+let v128_tload16x4_u align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtLane (Pack16x4, ZX))}
+let v128_tload32x2_s align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtLane (Pack32x2, SX))}
+let v128_tload32x2_u align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtLane (Pack32x2, ZX))}
+let v128_tload8_splat align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack8, ExtSplat)}
+let v128_tload16_splat align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack16, ExtSplat)}
+let v128_tload32_splat align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack32, ExtSplat)}
+let v128_tload64_splat align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtSplat)}
+let v128_tload32_zero align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack32, ExtZero)}
+let v128_tload64_zero align offset =
+  TVecLoad {ty = V128T; align; offset; pack = Some (Pack64, ExtZero)}
+
 let v128_store align offset = VecStore {ty = V128T; align; offset; pack = ()}
+
+let v128_tstore align offset = TVecStore {ty = V128T; align; offset; pack = ()}
 
 let v128_load8_lane align offset i =
   VecLoadLane ({ty = V128T; align; offset; pack = Pack8}, i)
@@ -370,6 +440,15 @@ let v128_load32_lane align offset i =
 let v128_load64_lane align offset i =
   VecLoadLane ({ty = V128T; align; offset; pack = Pack64}, i)
 
+let v128_tload8_lane align offset i =
+  TVecLoadLane ({ty = V128T; align; offset; pack = Pack8}, i)
+let v128_tload16_lane align offset i =
+  TVecLoadLane ({ty = V128T; align; offset; pack = Pack16}, i)
+let v128_tload32_lane align offset i =
+  TVecLoadLane ({ty = V128T; align; offset; pack = Pack32}, i)
+let v128_tload64_lane align offset i =
+  TVecLoadLane ({ty = V128T; align; offset; pack = Pack64}, i)
+
 let v128_store8_lane align offset i =
   VecStoreLane ({ty = V128T; align; offset; pack = Pack8}, i)
 let v128_store16_lane align offset i =
@@ -378,6 +457,15 @@ let v128_store32_lane align offset i =
   VecStoreLane ({ty = V128T; align; offset; pack = Pack32}, i)
 let v128_store64_lane align offset i =
   VecStoreLane ({ty = V128T; align; offset; pack = Pack64}, i)
+
+let v128_tstore8_lane align offset i =
+  TVecStoreLane ({ty = V128T; align; offset; pack = Pack8}, i)
+let v128_tstore16_lane align offset i =
+  TVecStoreLane ({ty = V128T; align; offset; pack = Pack16}, i)
+let v128_tstore32_lane align offset i =
+  TVecStoreLane ({ty = V128T; align; offset; pack = Pack32}, i)
+let v128_tstore64_lane align offset i =
+  TVecStoreLane ({ty = V128T; align; offset; pack = Pack64}, i)
 
 let v128_not = VecUnaryBits (V128 V128Op.Not)
 let v128_and = VecBinaryBits (V128 V128Op.And)

@@ -39,6 +39,13 @@ let memory_error at = function
   | Memory.Type -> Crash.error at "type mismatch at memory access"
   | exn -> raise exn
 
+let tmemory_error at = function
+  | Memory.Bounds -> "out of bounds tmemory access"
+  | Memory.SizeOverflow -> "tmemory size overflow"
+  | Memory.SizeLimit -> "tmemory size limit reached"
+  | Memory.Type -> Crash.error at "type mismatch at tmemory access"
+  | exn -> raise exn
+
 let numeric_error at = function
   | Ixx.Overflow -> "integer overflow"
   | Ixx.DivideByZero -> "integer divide by zero"
@@ -577,6 +584,17 @@ let rec step (c : config) : config =
           in Num n :: vs', []
         with exn -> vs', [Trapping (memory_error e.at exn) @@ e.at])
 
+      | TLoad {offset; ty; pack; _}, Num (I32 i) :: vs' ->
+        let mem = tmemory c.frame.inst (0l @@ e.at) in
+        let a = I64_convert.extend_i32_u i in
+        (try
+          let n =
+            match pack with
+            | None -> Memory.tload_num mem a offset ty
+            | Some (sz, ext) -> Memory.tload_num_packed sz ext mem a offset ty
+          in Num n :: vs', []
+        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
+
       | Store {offset; pack; _}, Num n :: Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
         let a = I64_convert.extend_i32_u i in
@@ -587,6 +605,17 @@ let rec step (c : config) : config =
           );
           vs', []
         with exn -> vs', [Trapping (memory_error e.at exn) @@ e.at]);
+
+      | TStore {offset; pack; _}, Num n :: Num (I32 i) :: vs' ->
+        let mem = tmemory c.frame.inst (0l @@ e.at) in
+        let a = I64_convert.extend_i32_u i in
+        (try
+          (match pack with
+          | None -> Memory.tstore_num mem a offset n
+          | Some sz -> Memory.tstore_num_packed sz mem a offset n
+          );
+          vs', []
+        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at]);
 
       | VecLoad {offset; ty; pack; _}, Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -599,6 +628,17 @@ let rec step (c : config) : config =
           in Vec v :: vs', []
         with exn -> vs', [Trapping (memory_error e.at exn) @@ e.at])
 
+      | TVecLoad {offset; ty; pack; _}, Num (I32 i) :: vs' ->
+        let mem = tmemory c.frame.inst (0l @@ e.at) in
+        let a = I64_convert.extend_i32_u i in
+        (try
+          let v =
+            match pack with
+            | None -> Memory.tload_vec mem a offset ty
+            | Some (sz, ext) -> Memory.tload_vec_packed sz ext mem a offset ty
+          in Vec v :: vs', []
+        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
+
       | VecStore {offset; _}, Vec v :: Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
         let addr = I64_convert.extend_i32_u i in
@@ -606,6 +646,14 @@ let rec step (c : config) : config =
           Memory.store_vec mem addr offset v;
           vs', []
         with exn -> vs', [Trapping (memory_error e.at exn) @@ e.at]);
+
+      | TVecStore {offset; _}, Vec v :: Num (I32 i) :: vs' ->
+        let mem = tmemory c.frame.inst (0l @@ e.at) in
+        let addr = I64_convert.extend_i32_u i in
+        (try
+          Memory.tstore_vec mem addr offset v;
+          vs', []
+        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at]);
 
       | VecLoadLane ({offset; ty; pack; _}, j), Vec (V128 v) :: Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -628,6 +676,27 @@ let rec step (c : config) : config =
           in Vec (V128 v) :: vs', []
         with exn -> vs', [Trapping (memory_error e.at exn) @@ e.at])
 
+      | TVecLoadLane ({offset; ty; pack; _}, j), Vec (V128 v) :: Num (I32 i) :: vs' ->
+        let mem = tmemory c.frame.inst (0l @@ e.at) in
+        let addr = I64_convert.extend_i32_u i in
+        (try
+          let v =
+            match pack with
+            | Pack8 ->
+              V128.I8x16.replace_lane j v
+                (I32Num.of_num 0 (Memory.tload_num_packed Pack8 SX mem addr offset I32T))
+            | Pack16 ->
+              V128.I16x8.replace_lane j v
+                (I32Num.of_num 0 (Memory.tload_num_packed Pack16 SX mem addr offset I32T))
+            | Pack32 ->
+              V128.I32x4.replace_lane j v
+                (I32Num.of_num 0 (Memory.tload_num mem addr offset I32T))
+            | Pack64 ->
+              V128.I64x2.replace_lane j v
+                (I64Num.of_num 0 (Memory.tload_num mem addr offset I64T))
+          in Vec (V128 v) :: vs', []
+        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
+
       | VecStoreLane ({offset; ty; pack; _}, j), Vec (V128 v) :: Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
         let addr = I64_convert.extend_i32_u i in
@@ -644,6 +713,23 @@ let rec step (c : config) : config =
           );
           vs', []
         with exn -> vs', [Trapping (memory_error e.at exn) @@ e.at])
+
+      | TVecStoreLane ({offset; ty; pack; _}, j), Vec (V128 v) :: Num (I32 i) :: vs' ->
+        let mem = tmemory c.frame.inst (0l @@ e.at) in
+        let addr = I64_convert.extend_i32_u i in
+        (try
+          (match pack with
+          | Pack8 ->
+            Memory.tstore_num_packed Pack8 mem addr offset (I32 (V128.I8x16.extract_lane_s j v))
+          | Pack16 ->
+            Memory.tstore_num_packed Pack16 mem addr offset (I32 (V128.I16x8.extract_lane_s j v))
+          | Pack32 ->
+            Memory.tstore_num mem addr offset (I32 (V128.I32x4.extract_lane_s j v))
+          | Pack64 ->
+            Memory.tstore_num mem addr offset (I64 (V128.I64x2.extract_lane_s j v))
+          );
+          vs', []
+        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
 
       | MemorySize, vs ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -686,6 +772,23 @@ let rec step (c : config) : config =
             Plain (MemoryFill);
           ]
 
+      | TMemoryFill, Num (I32 n) :: Num k :: Num (I32 i) :: vs' ->
+        if tmem_oob c.frame (0l @@ e.at) i n then
+          vs', [Trapping (tmemory_error e.at Memory.Bounds) @@ e.at]
+        else if n = 0l then
+          vs', []
+        else
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            Plain (Const (I32 i @@ e.at));
+            Plain (Const (k @@ e.at));
+            Plain (TStore
+              {ty = Types.I32T; align = 0; offset = 0l; pack = Some Pack8});
+            Plain (Const (I32 (I32.add i 1l) @@ e.at));
+            Plain (Const (k @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TMemoryFill);
+          ]
+
       | MemoryCopy, Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
         if mem_oob c.frame (0l @@ e.at) s n || mem_oob c.frame (0l @@ e.at) d n then
           vs', [Trapping (memory_error e.at Memory.Bounds) @@ e.at]
@@ -719,6 +822,39 @@ let rec step (c : config) : config =
             Plain (MemoryCopy);
           ]
 
+      | TMemoryCopy, Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
+        if tmem_oob c.frame (0l @@ e.at) s n || tmem_oob c.frame (0l @@ e.at) d n then
+          vs', [Trapping (tmemory_error e.at Memory.Bounds) @@ e.at]
+        else if n = 0l then
+          vs', []
+        else if I32.le_u d s then
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            Plain (Const (I32 d @@ e.at));
+            Plain (Const (I32 s @@ e.at));
+            Plain (TLoad
+              {ty = Types.I32T; align = 0; offset = 0l; pack = Some (Pack8, ZX)});
+            Plain (TStore
+              {ty = Types.I32T; align = 0; offset = 0l; pack = Some Pack8});
+            Plain (Const (I32 (I32.add d 1l) @@ e.at));
+            Plain (Const (I32 (I32.add s 1l) @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TMemoryCopy);
+          ]
+        else (* d > s *)
+          let n' = I32.sub n 1l in
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            Plain (Const (I32 (I32.add d n') @@ e.at));
+            Plain (Const (I32 (I32.add s n') @@ e.at));
+            Plain (TLoad
+              {ty = Types.I32T; align = 0; offset = 0l; pack = Some (Pack8, ZX)});
+            Plain (TStore
+              {ty = Types.I32T; align = 0; offset = 0l; pack = Some Pack8});
+            Plain (Const (I32 d @@ e.at));
+            Plain (Const (I32 s @@ e.at));
+            Plain (Const (I32 n' @@ e.at));
+            Plain (TMemoryCopy);
+          ]
+
       | MemoryInit x, Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
         if mem_oob c.frame (0l @@ e.at) d n || data_oob c.frame x s n then
           vs', [Trapping (memory_error e.at Memory.Bounds) @@ e.at]
@@ -741,7 +877,7 @@ let rec step (c : config) : config =
 
       | TMemoryInit x, Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
         if tmem_oob c.frame (0l @@ e.at) d n || tdata_oob c.frame x s n then
-          vs', [Trapping (memory_error e.at Memory.Bounds) @@ e.at]
+          vs', [Trapping (tmemory_error e.at Memory.Bounds) @@ e.at]
         else if n = 0l then
           vs', []
         else
@@ -751,7 +887,7 @@ let rec step (c : config) : config =
           vs', List.map (Lib.Fun.flip (@@) e.at) [
             Plain (Const (I32 d @@ e.at));
             Plain (Const (I32 (I32.of_int_u (Char.code b)) @@ e.at));
-            Plain (Store
+            Plain (TStore
               {ty = Types.I32T; align = 0; offset = 0l; pack = Some Pack8});
             Plain (Const (I32 (I32.add d 1l) @@ e.at));
             Plain (Const (I32 (I32.add s 1l) @@ e.at));
@@ -1026,7 +1162,7 @@ let rec step (c : config) : config =
 
       | TArrayNewData (x, y), Num (I32 n) :: Num (I32 s) :: vs' ->
         if tdata_oob c.frame y s n then
-          vs', [Trapping (memory_error e.at Memory.Bounds) @@ e.at]
+          vs', [Trapping (tmemory_error e.at Memory.Bounds) @@ e.at]
         else
           let TArrayT (FieldT (_mut, st)) = tarray_type c.frame.inst x in
           let seg = tdata c.frame.inst y in
@@ -1282,7 +1418,7 @@ let rec step (c : config) : config =
         if tarray_oob a d n then
           vs', [Trapping "out of bounds tarray access" @@ e.at]
         else if tdata_oob c.frame y s n then
-          vs', [Trapping (memory_error e.at Memory.Bounds) @@ e.at]
+          vs', [Trapping (tmemory_error e.at Memory.Bounds) @@ e.at]
         else if n = 0l then
           vs', []
         else

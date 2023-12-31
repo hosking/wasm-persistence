@@ -394,6 +394,27 @@ struct
     | Load {ty = I32T | I64T; pack = Some (Pack64, _); _} ->
       error e.at "illegal instruction ixx.load64"
 
+    | TLoad ({ty = I32T; pack = None; _} as mo) -> op 0xfa; op 0x28; memop mo
+    | TLoad ({ty = I64T; pack = None; _} as mo) -> op 0xfa; op 0x29; memop mo
+    | TLoad ({ty = F32T; pack = None; _} as mo) -> op 0xfa; op 0x2a; memop mo
+    | TLoad ({ty = F64T; pack = None; _} as mo) -> op 0xfa; op 0x2b; memop mo
+    | TLoad ({ty = I32T; pack = Some (Pack8, SX); _} as mo) -> op 0xfa; op 0x2c; memop mo
+    | TLoad ({ty = I32T; pack = Some (Pack8, ZX); _} as mo) -> op 0xfa; op 0x2d; memop mo
+    | TLoad ({ty = I32T; pack = Some (Pack16, SX); _} as mo) -> op 0xfa; op 0x2e; memop mo
+    | TLoad ({ty = I32T; pack = Some (Pack16, ZX); _} as mo) -> op 0xfa; op 0x2f; memop mo
+    | TLoad {ty = I32T; pack = Some (Pack32, _); _} ->
+      error e.at "illegal instruction i32.tload32"
+    | TLoad ({ty = I64T; pack = Some (Pack8, SX); _} as mo) -> op 0xfa; op 0x30; memop mo
+    | TLoad ({ty = I64T; pack = Some (Pack8, ZX); _} as mo) -> op 0xfa; op 0x31; memop mo
+    | TLoad ({ty = I64T; pack = Some (Pack16, SX); _} as mo) -> op 0xfa; op 0x32; memop mo
+    | TLoad ({ty = I64T; pack = Some (Pack16, ZX); _} as mo) -> op 0xfa; op 0x33; memop mo
+    | TLoad ({ty = I64T; pack = Some (Pack32, SX); _} as mo) -> op 0xfa; op 0x34; memop mo
+    | TLoad ({ty = I64T; pack = Some (Pack32, ZX); _} as mo) -> op 0xfa; op 0x35; memop mo
+    | TLoad {ty = F32T | F64T; pack = Some _; _} ->
+      error e.at "illegal instruction fxx.tloadN"
+    | TLoad {ty = I32T | I64T; pack = Some (Pack64, _); _} ->
+      error e.at "illegal instruction ixx.tload64"
+
     | Store ({ty = I32T; pack = None; _} as mo) -> op 0x36; memop mo
     | Store ({ty = I64T; pack = None; _} as mo) -> op 0x37; memop mo
     | Store ({ty = F32T; pack = None; _} as mo) -> op 0x38; memop mo
@@ -409,6 +430,22 @@ struct
       error e.at "illegal instruction fxx.storeN"
     | Store {ty = I32T | I64T; pack = Some Pack64; _} ->
       error e.at "illegal instruction ixx.store64"
+
+    | TStore ({ty = I32T; pack = None; _} as mo) -> op 0xfa; op 0x36; memop mo
+    | TStore ({ty = I64T; pack = None; _} as mo) -> op 0xfa; op 0x37; memop mo
+    | TStore ({ty = F32T; pack = None; _} as mo) -> op 0xfa; op 0x38; memop mo
+    | TStore ({ty = F64T; pack = None; _} as mo) -> op 0xfa; op 0x39; memop mo
+    | TStore ({ty = I32T; pack = Some Pack8; _} as mo) -> op 0xfa; op 0x3a; memop mo
+    | TStore ({ty = I32T; pack = Some Pack16; _} as mo) -> op 0xfa; op 0x3b; memop mo
+    | TStore {ty = I32T; pack = Some Pack32; _} ->
+      error e.at "illegal instruction i32.tstore32"
+    | TStore ({ty = I64T; pack = Some Pack8; _} as mo) -> op 0xfa; op 0x3c; memop mo
+    | TStore ({ty = I64T; pack = Some Pack16; _} as mo) -> op 0xfa; op 0x3d; memop mo
+    | TStore ({ty = I64T; pack = Some Pack32; _} as mo) -> op 0xfa; op 0x3e; memop mo
+    | TStore {ty = F32T | F64T; pack = Some _; _} ->
+      error e.at "illegal instruction fxx.tstoreN"
+    | TStore {ty = I32T | I64T; pack = Some Pack64; _} ->
+      error e.at "illegal instruction ixx.tstore64"
 
     | VecLoad ({ty = V128T; pack = None; _} as mo) ->
       vecop 0x00l; memop mo
@@ -439,6 +476,35 @@ struct
     | VecLoad _ ->
       error e.at "illegal instruction v128.loadNxM_<ext>"
 
+    | TVecLoad ({ty = V128T; pack = None; _} as mo) ->
+      op 0xfa; vecop 0x00l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack8x8, SX)); _} as mo) ->
+      op 0xfa; vecop 0x01l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack8x8, ZX)); _} as mo) ->
+      op 0xfa; vecop 0x02l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack16x4, SX)); _} as mo) ->
+      op 0xfa; vecop 0x03l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack16x4, ZX)); _} as mo) ->
+      op 0xfa; vecop 0x04l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack32x2, SX)); _} as mo) ->
+      op 0xfa; vecop 0x05l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack32x2, ZX)); _} as mo) ->
+      op 0xfa; vecop 0x06l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack8, ExtSplat); _} as mo) ->
+      op 0xfa; vecop 0x07l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack16, ExtSplat); _} as mo) ->
+      op 0xfa; vecop 0x08l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack32, ExtSplat); _} as mo) ->
+      op 0xfa; vecop 0x09l; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtSplat); _} as mo) ->
+      op 0xfa; vecop 0x0al; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack32, ExtZero); _} as mo) ->
+      op 0xfa; vecop 0x5cl; memop mo
+    | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtZero); _} as mo) ->
+      op 0xfa; vecop 0x5dl; memop mo
+    | TVecLoad _ ->
+      error e.at "illegal instruction v128.tloadNxM_<ext>"
+
     | VecLoadLane ({ty = V128T; pack = Pack8; _} as mo, i) ->
       vecop 0x54l; memop mo; byte i
     | VecLoadLane ({ty = V128T; pack = Pack16; _} as mo, i) ->
@@ -448,7 +514,18 @@ struct
     | VecLoadLane ({ty = V128T; pack = Pack64; _} as mo, i) ->
       vecop 0x57l; memop mo; byte i
 
+    | TVecLoadLane ({ty = V128T; pack = Pack8; _} as mo, i) ->
+      op 0xfa; vecop 0x54l; memop mo; byte i
+    | TVecLoadLane ({ty = V128T; pack = Pack16; _} as mo, i) ->
+      op 0xfa; vecop 0x55l; memop mo; byte i
+    | TVecLoadLane ({ty = V128T; pack = Pack32; _} as mo, i) ->
+      op 0xfa; vecop 0x56l; memop mo; byte i
+    | TVecLoadLane ({ty = V128T; pack = Pack64; _} as mo, i) ->
+      op 0xfa; vecop 0x57l; memop mo; byte i
+
     | VecStore ({ty = V128T; _} as mo) -> vecop 0x0bl; memop mo
+
+    | TVecStore ({ty = V128T; _} as mo) -> op 0xfa; vecop 0x0bl; memop mo
 
     | VecStoreLane ({ty = V128T; pack = Pack8; _} as mo, i) ->
       vecop 0x58l; memop mo; byte i
@@ -459,12 +536,23 @@ struct
     | VecStoreLane ({ty = V128T; pack = Pack64; _} as mo, i) ->
       vecop 0x5bl; memop mo; byte i
 
+    | TVecStoreLane ({ty = V128T; pack = Pack8; _} as mo, i) ->
+      op 0xfa; vecop 0x58l; memop mo; byte i
+    | TVecStoreLane ({ty = V128T; pack = Pack16; _} as mo, i) ->
+      op 0xfa; vecop 0x59l; memop mo; byte i
+    | TVecStoreLane ({ty = V128T; pack = Pack32; _} as mo, i) ->
+      op 0xfa; vecop 0x5al; memop mo; byte i
+    | TVecStoreLane ({ty = V128T; pack = Pack64; _} as mo, i) ->
+      op 0xfa; vecop 0x5bl; memop mo; byte i
+
     | MemorySize  ->          op 0x3f; byte 0x00
     | TMemorySize -> op 0xfa; op 0x3f; byte 0x00
     | MemoryGrow  ->          op 0x40; byte 0x00
     | TMemoryGrow -> op 0xfa; op 0x40; byte 0x00
-    | MemoryFill -> op 0xfc; u32 0x0bl; byte 0x00
-    | MemoryCopy -> op 0xfc; u32 0x0al; byte 0x00; byte 0x00
+    | MemoryFill  ->          op 0xfc; u32 0x0bl; byte 0x00
+    | TMemoryFill -> op 0xfa; op 0xfc; u32 0x0bl; byte 0x00
+    | MemoryCopy  ->          op 0xfc; u32 0x0al; byte 0x00; byte 0x00
+    | TMemoryCopy -> op 0xfa; op 0xfc; u32 0x0al; byte 0x00; byte 0x00
     | MemoryInit  x ->          op 0xfc; u32 0x08l; var x; byte 0x00
     | TMemoryInit x -> op 0xfa; op 0xfc; u32 0x08l; var x; byte 0x00
     | DataDrop  x ->          op 0xfc; u32 0x09l; var x

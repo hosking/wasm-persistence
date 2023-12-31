@@ -271,7 +271,9 @@ let rec instr (e : instr) =
   | VecLoad _ | VecStore _ | VecLoadLane _ | VecStoreLane _
   | MemorySize | MemoryGrow | MemoryCopy | MemoryFill ->
     memories zero
-  | TMemorySize | TMemoryGrow ->
+  | TLoad _ | TStore _
+  | TVecLoad _ | TVecStore _ | TVecLoadLane _ | TVecStoreLane _
+  | TMemorySize | TMemoryGrow | TMemoryCopy | TMemoryFill ->
     tmemories zero
   | VecConst _ | VecTest _ | VecUnary _ | VecBinary _ | VecCompare _
   | VecConvert _ | VecShift _ | VecBitmask _

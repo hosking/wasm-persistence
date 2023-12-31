@@ -335,9 +335,9 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
 %token TABLE_GET TTABLE_GET TABLE_SET TTABLE_SET
 %token TABLE_SIZE TABLE_GROW TABLE_FILL TABLE_COPY TABLE_INIT ELEM_DROP TELEM_DROP
-%token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL
-%token MEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP TDATA_DROP
-%token<int option -> Memory.offset -> Ast.instr'> LOAD STORE
+%token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL TMEMORY_FILL
+%token MEMORY_COPY TMEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP TDATA_DROP
+%token<int option -> Memory.offset -> Ast.instr'> LOAD TLOAD STORE TSTORE
 %token<string> OFFSET_EQ_NAT ALIGN_EQ_NAT
 %token<string Source.phrase -> Ast.instr' * Value.num> CONST
 %token<Ast.instr'> UNARY BINARY TEST COMPARE CONVERT
@@ -356,8 +356,8 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token ARRAY_COPY TARRAY_COPY ARRAY_FILL TARRAY_FILL
 %token ARRAY_INIT_DATA TARRAY_INIT_DATA ARRAY_INIT_ELEM TARRAY_INIT_ELEM
 %token<Ast.instr'> EXTERN_CONVERT TEXTERN_CONVERT
-%token<int option -> Memory.offset -> Ast.instr'> VEC_LOAD VEC_STORE
-%token<int option -> Memory.offset -> int -> Ast.instr'> VEC_LOAD_LANE VEC_STORE_LANE
+%token<int option -> Memory.offset -> Ast.instr'> VEC_LOAD TVEC_LOAD VEC_STORE TVEC_STORE
+%token<int option -> Memory.offset -> int -> Ast.instr'> VEC_LOAD_LANE TVEC_LOAD_LANE VEC_STORE_LANE TVEC_STORE_LANE
 %token<V128.shape -> string Source.phrase list -> Source.region -> Ast.instr' * Value.vec> VEC_CONST
 %token<Ast.instr'> VEC_UNARY VEC_BINARY VEC_TERNARY VEC_TEST
 %token<Ast.instr'> VEC_SHIFT VEC_BITMASK VEC_SPLAT
@@ -703,19 +703,29 @@ plain_instr :
     { let at = at () in fun c -> table_init (0l @@ at) ($2 c elem) }
   | ELEM_DROP  var { fun c -> elem_drop  ($2 c elem ) }
   | TELEM_DROP var { fun c -> telem_drop ($2 c telem) }
-  | LOAD offset_opt align_opt { fun c -> $1 $3 $2 }
-  | STORE offset_opt align_opt { fun c -> $1 $3 $2 }
-  | VEC_LOAD offset_opt align_opt { fun c -> $1 $3 $2 }
-  | VEC_STORE offset_opt align_opt { fun c -> $1 $3 $2 }
+  | LOAD  offset_opt align_opt { fun c -> $1 $3 $2 }
+  | TLOAD offset_opt align_opt { fun c -> $1 $3 $2 }
+  | STORE  offset_opt align_opt { fun c -> $1 $3 $2 }
+  | TSTORE offset_opt align_opt { fun c -> $1 $3 $2 }
+  | VEC_LOAD  offset_opt align_opt { fun c -> $1 $3 $2 }
+  | TVEC_LOAD offset_opt align_opt { fun c -> $1 $3 $2 }
+  | VEC_STORE  offset_opt align_opt { fun c -> $1 $3 $2 }
+  | TVEC_STORE offset_opt align_opt { fun c -> $1 $3 $2 }
   | VEC_LOAD_LANE offset_opt align_opt NAT
     { let at = at () in fun c -> $1 $3 $2 (vec_lane_index $4 at) }
+  | TVEC_LOAD_LANE offset_opt align_opt NAT
+    { let at = at () in fun c -> $1 $3 $2 (vec_lane_index $4 at) }
   | VEC_STORE_LANE offset_opt align_opt NAT
+    { let at = at () in fun c -> $1 $3 $2 (vec_lane_index $4 at) }
+  | TVEC_STORE_LANE offset_opt align_opt NAT
     { let at = at () in fun c -> $1 $3 $2 (vec_lane_index $4 at) }
   | MEMORY_SIZE { fun c -> memory_size }
   | MEMORY_GROW  { fun c -> memory_grow  }
   | TMEMORY_GROW { fun c -> tmemory_grow }
-  | MEMORY_FILL { fun c -> memory_fill }
-  | MEMORY_COPY { fun c -> memory_copy }
+  | MEMORY_FILL  { fun c -> memory_fill  }
+  | TMEMORY_FILL { fun c -> tmemory_fill }
+  | MEMORY_COPY  { fun c -> memory_copy  }
+  | TMEMORY_COPY { fun c -> tmemory_copy }
   | MEMORY_INIT  var { fun c -> memory_init  ($2 c data ) }
   | TMEMORY_INIT var { fun c -> tmemory_init ($2 c tdata) }
   | DATA_DROP  var { fun c -> data_drop  ($2 c data ) }

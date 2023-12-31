@@ -96,9 +96,17 @@ let load_byte mem a =
   if a < 0L || a >= Array1_64.dim mem.content then raise Bounds;
   Array1_64.get mem.content a
 
+let tload_byte mem a =
+  if a < 0L || a >= Array1_64.dim mem.tcontent then raise Bounds;
+  Array1_64.get mem.tcontent a
+
 let store_byte mem a b =
   if a < 0L || a >= Array1_64.dim mem.content then raise Bounds;
   Array1_64.set mem.content a b
+
+let tstore_byte mem a b =
+  if a < 0L || a >= Array1_64.dim mem.tcontent then raise Bounds;
+  Array1_64.set mem.tcontent a b
 
 let load_bytes mem a n =
   let buf = Buffer.create n in
@@ -107,9 +115,21 @@ let load_bytes mem a n =
   done;
   Buffer.contents buf
 
+let tload_bytes mem a n =
+  let buf = Buffer.create n in
+  for i = 0 to n - 1 do
+    Buffer.add_char buf (Char.chr (tload_byte mem Int64.(add a (of_int i))))
+  done;
+  Buffer.contents buf
+
 let store_bytes mem a bs =
   for i = String.length bs - 1 downto 0 do
     store_byte mem Int64.(add a (of_int i)) (Char.code bs.[i])
+  done
+
+let tstore_bytes mem a bs =
+  for i = String.length bs - 1 downto 0 do
+    tstore_byte mem Int64.(add a (of_int i)) (Char.code bs.[i])
   done
 
 
@@ -124,42 +144,86 @@ let load_num mem a o nt =
   let bs = load_bytes mem (effective_address a o) (Types.num_size nt) in
   Value.num_of_bits nt bs
 
+let tload_num mem a o nt =
+  let bs = tload_bytes mem (effective_address a o) (Types.num_size nt) in
+  Value.num_of_bits nt bs
+
 let store_num mem a o n =
   let bs = Value.bits_of_num n in
   store_bytes mem (effective_address a o) bs
 
+let tstore_num mem a o n =
+  let bs = Value.bits_of_num n in
+  tstore_bytes mem (effective_address a o) bs
+
 let load_num_packed sz ext mem a o nt =
   let bs = load_bytes mem (effective_address a o) (Pack.packed_size sz) in
+  Value.num_of_packed_bits nt sz ext bs
+
+let tload_num_packed sz ext mem a o nt =
+  let bs = tload_bytes mem (effective_address a o) (Pack.packed_size sz) in
   Value.num_of_packed_bits nt sz ext bs
 
 let store_num_packed sz mem a o n =
   let bs = Value.packed_bits_of_num sz n in
   store_bytes mem (effective_address a o) bs
 
+let tstore_num_packed sz mem a o n =
+  let bs = Value.packed_bits_of_num sz n in
+  tstore_bytes mem (effective_address a o) bs
+
 let load_vec mem a o vt =
   let bs = load_bytes mem (effective_address a o) (Types.vec_size vt) in
+  Value.vec_of_bits vt bs
+
+let tload_vec mem a o vt =
+  let bs = tload_bytes mem (effective_address a o) (Types.vec_size vt) in
   Value.vec_of_bits vt bs
 
 let store_vec mem a o v =
   let bs = Value.bits_of_vec v in
   store_bytes mem (effective_address a o) bs
 
+let tstore_vec mem a o v =
+  let bs = Value.bits_of_vec v in
+  tstore_bytes mem (effective_address a o) bs
+
 let load_vec_packed sz ext mem a o t =
   let bs = load_bytes mem (effective_address a o) (Pack.packed_size sz) in
+  Value.vec_of_packed_bits t sz ext bs
+
+let tload_vec_packed sz ext mem a o t =
+  let bs = tload_bytes mem (effective_address a o) (Pack.packed_size sz) in
   Value.vec_of_packed_bits t sz ext bs
 
 let load_val mem a o t =
   let bs = load_bytes mem (effective_address a o) (Types.val_size t) in
   Value.val_of_bits t bs
 
+let tload_val mem a o t =
+  let bs = tload_bytes mem (effective_address a o) (Types.val_size t) in
+  Value.val_of_bits t bs
+
 let store_val mem a o v =
   let bs = Value.bits_of_val v in
   store_bytes mem (effective_address a o) bs
+
+let tstore_val mem a o v =
+  let bs = Value.bits_of_val v in
+  tstore_bytes mem (effective_address a o) bs
 
 let load_val_storage mem a o st =
   let bs = load_bytes mem (effective_address a o) (Types.storage_size st) in
   Value.val_of_storage_bits st bs
 
+let tload_val_storage mem a o st =
+  let bs = tload_bytes mem (effective_address a o) (Types.storage_size st) in
+  Value.val_of_storage_bits st bs
+
 let store_val_storage mem a o st v =
   let bs = Value.storage_bits_of_val st v in
   store_bytes mem (effective_address a o) bs
+
+let tstore_val_storage mem a o st v =
+  let bs = Value.storage_bits_of_val st v in
+  tstore_bytes mem (effective_address a o) bs

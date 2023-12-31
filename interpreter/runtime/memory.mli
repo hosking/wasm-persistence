@@ -31,10 +31,14 @@ val grow  : memory  -> size -> unit
 val tgrow : tmemory -> size -> unit
   (* raises SizeLimit, SizeOverflow, OutOfMemory *)
 
-val load_byte : memory -> address -> int (* raises Bounds *)
-val store_byte : memory -> address -> int -> unit (* raises Bounds *)
-val load_bytes : memory -> address -> int -> string (* raises Bounds *)
-val store_bytes : memory -> address -> string -> unit (* raises Bounds *)
+val load_byte  : memory  -> address -> int (* raises Bounds *)
+val tload_byte : tmemory -> address -> int (* raises Bounds *)
+val store_byte  : memory  -> address -> int -> unit (* raises Bounds *)
+val tstore_byte : tmemory -> address -> int -> unit (* raises Bounds *)
+val load_bytes  : memory  -> address -> int -> string (* raises Bounds *)
+val tload_bytes : tmemory -> address -> int -> string (* raises Bounds *)
+val store_bytes  : memory  -> address -> string -> unit (* raises Bounds *)
+val tstore_bytes : tmemory -> address -> string -> unit (* raises Bounds *)
 
 
 (* Typed accessors *)
@@ -43,29 +47,55 @@ open Value
 
 val load_num :
   memory -> address -> offset -> num_type -> num (* raises Bounds *)
+val tload_num :
+  tmemory -> address -> offset -> num_type -> num (* raises Bounds *)
 val store_num :
   memory -> address -> offset -> num -> unit (* raises Bounds *)
+val tstore_num :
+  tmemory -> address -> offset -> num -> unit (* raises Bounds *)
 val load_num_packed :
   Pack.pack_size -> Pack.extension -> memory -> address -> offset -> num_type -> num
+    (* raises Type, Bounds *)
+val tload_num_packed :
+  Pack.pack_size -> Pack.extension -> tmemory -> address -> offset -> num_type -> num
     (* raises Type, Bounds *)
 val store_num_packed :
   Pack.pack_size -> memory -> address -> offset -> num -> unit
     (* raises Type, Bounds *)
+val tstore_num_packed :
+  Pack.pack_size -> tmemory -> address -> offset -> num -> unit
+    (* raises Type, Bounds *)
 
 val load_vec :
   memory -> address -> offset -> vec_type -> vec (* raises Bounds *)
+val tload_vec :
+  tmemory -> address -> offset -> vec_type -> vec (* raises Bounds *)
 val store_vec :
   memory -> address -> offset -> vec -> unit
+    (* raises Type, Bounds *)
+val tstore_vec :
+  tmemory -> address -> offset -> vec -> unit
     (* raises Type, Bounds *)
 val load_vec_packed :
   Pack.pack_size -> Pack.vec_extension -> memory -> address -> offset -> vec_type -> vec
     (* raises Type, Bounds *)
+val tload_vec_packed :
+  Pack.pack_size -> Pack.vec_extension -> tmemory -> address -> offset -> vec_type -> vec
+    (* raises Type, Bounds *)
 
 val load_val :
   memory -> address -> offset -> val_type -> value (* raises Type, Bounds *)
+val tload_val :
+  tmemory -> address -> offset -> val_type -> value (* raises Type, Bounds *)
 val store_val :
   memory -> address -> offset -> value -> unit (* raises Type, Bounds *)
+val tstore_val :
+  tmemory -> address -> offset -> value -> unit (* raises Type, Bounds *)
 val load_val_storage :
   memory -> address -> offset -> storage_type -> value (* raises Type, Bounds *)
+val tload_val_storage :
+  tmemory -> address -> offset -> storage_type -> value (* raises Type, Bounds *)
 val store_val_storage :
   memory -> address -> offset -> storage_type -> value -> unit (* raises Type, Bounds *)
+val tstore_val_storage :
+  tmemory -> address -> offset -> storage_type -> value -> unit (* raises Type, Bounds *)

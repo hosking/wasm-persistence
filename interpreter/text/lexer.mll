@@ -262,8 +262,10 @@ rule token = parse
       | "tmemory.size" -> TMEMORY_SIZE
       | "memory.grow"  -> MEMORY_GROW
       | "tmemory.grow" -> TMEMORY_GROW
-      | "memory.fill" -> MEMORY_FILL
-      | "memory.copy" -> MEMORY_COPY
+      | "memory.fill"  -> MEMORY_FILL
+      | "tmemory.fill" -> TMEMORY_FILL
+      | "memory.copy"  -> MEMORY_COPY
+      | "tmemory.copy" -> TMEMORY_COPY
       | "memory.init"  -> MEMORY_INIT
       | "tmemory.init" -> TMEMORY_INIT
       | "data.drop"  -> DATA_DROP
@@ -278,6 +280,15 @@ rule token = parse
       | "f32.store" -> STORE (fun a o -> f32_store (opt a 2) o)
       | "f64.store" -> STORE (fun a o -> f64_store (opt a 3) o)
 
+      | "i32.tload" -> TLOAD (fun a o -> i32_tload (opt a 2) o)
+      | "i64.tload" -> TLOAD (fun a o -> i64_tload (opt a 3) o)
+      | "f32.tload" -> TLOAD (fun a o -> f32_tload (opt a 2) o)
+      | "f64.tload" -> TLOAD (fun a o -> f64_tload (opt a 3) o)
+      | "i32.tstore" -> TSTORE (fun a o -> i32_tstore (opt a 2) o)
+      | "i64.tstore" -> TSTORE (fun a o -> i64_tstore (opt a 3) o)
+      | "f32.tstore" -> TSTORE (fun a o -> f32_tstore (opt a 2) o)
+      | "f64.tstore" -> TSTORE (fun a o -> f64_tstore (opt a 3) o)
+
       | "i32.load8_u" -> LOAD (fun a o -> i32_load8_u (opt a 0) o)
       | "i32.load8_s" -> LOAD (fun a o -> i32_load8_s (opt a 0) o)
       | "i32.load16_u" -> LOAD (fun a o -> i32_load16_u (opt a 1) o)
@@ -289,11 +300,28 @@ rule token = parse
       | "i64.load32_u" -> LOAD (fun a o -> i64_load32_u (opt a 2) o)
       | "i64.load32_s" -> LOAD (fun a o -> i64_load32_s (opt a 2) o)
 
+      | "i32.tload8_u" -> TLOAD (fun a o -> i32_tload8_u (opt a 0) o)
+      | "i32.tload8_s" -> TLOAD (fun a o -> i32_tload8_s (opt a 0) o)
+      | "i32.tload16_u" -> TLOAD (fun a o -> i32_tload16_u (opt a 1) o)
+      | "i32.tload16_s" -> TLOAD (fun a o -> i32_tload16_s (opt a 1) o)
+      | "i64.tload8_u" -> TLOAD (fun a o -> i64_tload8_u (opt a 0) o)
+      | "i64.tload8_s" -> TLOAD (fun a o -> i64_tload8_s (opt a 0) o)
+      | "i64.tload16_u" -> TLOAD (fun a o -> i64_tload16_u (opt a 1) o)
+      | "i64.tload16_s" -> TLOAD (fun a o -> i64_tload16_s (opt a 1) o)
+      | "i64.tload32_u" -> TLOAD (fun a o -> i64_tload32_u (opt a 2) o)
+      | "i64.tload32_s" -> TLOAD (fun a o -> i64_tload32_s (opt a 2) o)
+
       | "i32.store8" -> LOAD (fun a o -> i32_store8 (opt a 0) o)
       | "i32.store16" -> LOAD (fun a o -> i32_store16 (opt a 1) o)
       | "i64.store8" -> LOAD (fun a o -> i64_store8 (opt a 0) o)
       | "i64.store16" -> LOAD (fun a o -> i64_store16 (opt a 1) o)
       | "i64.store32" -> LOAD (fun a o -> i64_store32 (opt a 2) o)
+
+      | "i32.tstore8" -> TLOAD (fun a o -> i32_tstore8 (opt a 0) o)
+      | "i32.tstore16" -> TLOAD (fun a o -> i32_tstore16 (opt a 1) o)
+      | "i64.tstore8" -> TLOAD (fun a o -> i64_tstore8 (opt a 0) o)
+      | "i64.tstore16" -> TLOAD (fun a o -> i64_tstore16 (opt a 1) o)
+      | "i64.tstore32" -> TLOAD (fun a o -> i64_tstore32 (opt a 2) o)
 
       | "v128.load" -> VEC_LOAD (fun a o -> v128_load (opt a 4) o)
       | "v128.store" -> VEC_STORE (fun a o -> v128_store (opt a 4) o)
@@ -331,6 +359,43 @@ rule token = parse
         VEC_STORE_LANE (fun a o i -> v128_store32_lane (opt a 2) o i)
       | "v128.store64_lane" ->
         VEC_STORE_LANE (fun a o i -> v128_store64_lane (opt a 3) o i)
+
+      | "v128.tload" -> TVEC_LOAD (fun a o -> v128_tload (opt a 4) o)
+      | "v128.tstore" -> TVEC_STORE (fun a o -> v128_tstore (opt a 4) o)
+      | "v128.tload8x8_u" -> TVEC_LOAD (fun a o -> v128_tload8x8_u (opt a 3) o)
+      | "v128.tload8x8_s" -> TVEC_LOAD (fun a o -> v128_tload8x8_s (opt a 3) o)
+      | "v128.tload16x4_u" -> TVEC_LOAD (fun a o -> v128_tload16x4_u (opt a 3) o)
+      | "v128.tload16x4_s" -> TVEC_LOAD (fun a o -> v128_tload16x4_s (opt a 3) o)
+      | "v128.tload32x2_u" -> TVEC_LOAD (fun a o -> v128_tload32x2_u (opt a 3) o)
+      | "v128.tload32x2_s" -> TVEC_LOAD (fun a o -> v128_tload32x2_s (opt a 3) o)
+      | "v128.tload8_splat" ->
+        TVEC_LOAD (fun a o -> v128_tload8_splat (opt a 0) o)
+      | "v128.tload16_splat" ->
+        TVEC_LOAD (fun a o -> v128_tload16_splat (opt a 1) o)
+      | "v128.tload32_splat" ->
+        TVEC_LOAD (fun a o -> v128_tload32_splat (opt a 2) o)
+      | "v128.tload64_splat" ->
+        TVEC_LOAD (fun a o -> v128_tload64_splat (opt a 3) o)
+      | "v128.tload32_zero" ->
+        TVEC_LOAD (fun a o -> v128_tload32_zero (opt a 2) o)
+      | "v128.tload64_zero" ->
+        TVEC_LOAD (fun a o -> v128_tload64_zero (opt a 3) o)
+      | "v128.tload8_lane" ->
+        TVEC_LOAD_LANE (fun a o i -> v128_tload8_lane (opt a 0) o i)
+      | "v128.tload16_lane" ->
+        TVEC_LOAD_LANE (fun a o i -> v128_tload16_lane (opt a 1) o i)
+      | "v128.tload32_lane" ->
+        TVEC_LOAD_LANE (fun a o i -> v128_tload32_lane (opt a 2) o i)
+      | "v128.tload64_lane" ->
+        TVEC_LOAD_LANE (fun a o i -> v128_tload64_lane (opt a 3) o i)
+      | "v128.tstore8_lane" ->
+        TVEC_STORE_LANE (fun a o i -> v128_tstore8_lane (opt a 0) o i)
+      | "v128.tstore16_lane" ->
+        TVEC_STORE_LANE (fun a o i -> v128_tstore16_lane (opt a 1) o i)
+      | "v128.tstore32_lane" ->
+        TVEC_STORE_LANE (fun a o i -> v128_tstore32_lane (opt a 2) o i)
+      | "v128.tstore64_lane" ->
+        TVEC_STORE_LANE (fun a o i -> v128_tstore64_lane (opt a 3) o i)
 
       | "i32.const" ->
         CONST (fun s ->
