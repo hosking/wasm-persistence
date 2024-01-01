@@ -20,13 +20,34 @@ let global (GlobalT (_, t) as gt) =
     | BotT -> assert false
   in ExternGlobal (Global.alloc gt v)
 
+let tglobal (TGlobalT (_, t) as gt) =
+  let v =
+    match t with
+    | NumT I32T -> Num (I32 666l)
+    | NumT I64T -> Num (I64 666L)
+    | NumT F32T -> Num (F32 (F32.of_float 666.6))
+    | NumT F64T -> Num (F64 (F64.of_float 666.6))
+    | VecT V128T -> Vec (V128 (V128.I32x4.of_lanes [666l; 666l; 666l; 666l]))
+    | RefT (_, t) -> Ref (NullRef t)
+    | TRefT (_, _, t) -> TRef (NullTRef t)
+    | BotT -> assert false
+  in TExternGlobal (Global.talloc gt v)
+
 let table =
   let tt = TableT ({min = 10l; max = Some 20l}, (Null, FuncHT)) in
   ExternTable (Table.alloc tt (NullRef FuncHT))
 
+let ttable =
+  let tt = TTableT ({min = 10l; max = Some 20l}, (Null, TPermNone, TFuncHT)) in
+  TExternTable (Table.talloc tt (NullTRef TFuncHT))
+
 let memory =
   let mt = MemoryT {min = 1l; max = Some 2l} in
   ExternMemory (Memory.alloc mt)
+
+let tmemory =
+  let mt = TMemoryT {min = 1l; max = Some 2l} in
+  TExternMemory (Memory.talloc mt)
 
 let func f ft =
   let dt = DefT (RecT [SubT (Final, [], ST (DefFuncT ft))], 0l) in
@@ -66,4 +87,10 @@ let lookup name t =
 let tlookup name t =
   match Utf8.encode name, t with
   | "tprint_i32", _ -> tfunc print (TFuncT ([NumT I32T], []))
+  | "tglobal_i32", _ -> tglobal (TGlobalT (Cons, NumT I32T))
+  | "tglobal_i64", _ -> tglobal (TGlobalT (Cons, NumT I64T))
+  | "tglobal_f32", _ -> tglobal (TGlobalT (Cons, NumT F32T))
+  | "tglobal_f64", _ -> tglobal (TGlobalT (Cons, NumT F64T))
+  | "ttable", _ -> ttable
+  | "tmemory", _ -> tmemory
   | _ -> raise Not_found
