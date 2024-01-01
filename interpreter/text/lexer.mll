@@ -913,7 +913,8 @@ rule token = parse
       | "tregister" -> TREGISTER
       | "invoke"  -> INVOKE
       | "tinvoke" -> TINVOKE
-      | "get" -> GET
+      | "get"  -> GET
+      | "tget" -> TGET
       | "assert_malformed" -> ASSERT_MALFORMED
       | "assert_invalid" -> ASSERT_INVALID
       | "assert_unlinkable" -> ASSERT_UNLINKABLE

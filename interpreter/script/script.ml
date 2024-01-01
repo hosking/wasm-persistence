@@ -17,7 +17,8 @@ type action = action' Source.phrase
 and action' =
   | Invoke  of var option * Ast.name * literal list
   | TInvoke of var option * Ast.name * literal list
-  | Get of var option * Ast.name
+  | Get  of var option * Ast.name
+  | TGet of var option * Ast.name
 
 type nanop = nanop' Source.phrase
 and nanop' = (Lib.void, Lib.void, nan, nan) Value.op

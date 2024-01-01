@@ -289,7 +289,8 @@ let bind (mods : modules) x_opt m =
   mods.current <- mods.current + 1;
   mods.env  <- Map.add (of_var_opt mods x_opt) exports  mods.env ;
   mods.tenv <- Map.add (of_var_opt mods x_opt) texports mods.tenv;
-  if x_opt <> None then mods.env <- Map.add (current_var mods) exports mods.env
+  if x_opt <> None then mods.env  <- Map.add (current_var mods) exports  mods.env;
+  if x_opt <> None then mods.tenv <- Map.add (current_var mods) texports mods.tenv
 
 let lookup (mods : modules) x_opt name at =
   let exports =
@@ -371,10 +372,8 @@ let tinvoke ft vs at =
 let get t at =
   [], GlobalImport t @@ at, [GlobalGet (subject_idx @@ at) @@ at]
 
-(*
 let tget t at =
   [], TGlobalImport t @@ at, [TGlobalGet (subject_idx @@ at) @@ at]
-*)
 
 let run ts at =
   [], []
@@ -598,6 +597,9 @@ let is_js_val_type = function
 let is_js_global_type = function
   | GlobalT (mut, t) -> is_js_val_type t && mut = Cons
 
+let is_js_tglobal_type = function
+  | TGlobalT (mut, t) -> is_js_val_type t && mut = Cons
+
 let is_js_func_type = function
   | FuncT (ts1, ts2) -> List.for_all is_js_val_type (ts1 @ ts2)
 
@@ -758,6 +760,14 @@ let of_action mods act =
     | ExternGlobalT gt when not (is_js_global_type gt) ->
       let GlobalT (_, t) = gt in
       Some (of_wrapper mods x_opt name (get gt), [t])
+    | _ -> None
+    )
+  | TGet (x_opt, name) ->
+    "tget(" ^ of_var_opt mods x_opt ^ ", " ^ of_name name ^ ")",
+    (match tlookup mods x_opt name act.at with
+    | ExternTGlobalT gt when not (is_js_tglobal_type gt) ->
+      let TGlobalT (_, t) = gt in
+      Some (of_twrapper mods x_opt name (tget gt), [t])
     | _ -> None
     )
 

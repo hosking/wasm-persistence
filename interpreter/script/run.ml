@@ -381,16 +381,14 @@ let run_action act : Value.t list =
     | None -> Assert.error act.at "undefined export"
     )
 
-(*
   | TGet (x_opt, name) ->
     trace ("Getting tglobal \"" ^ Types.string_of_name name ^ "\"...");
     let inst = lookup_instance x_opt act.at in
     (match Instance.texport inst name with
-    | Some (Instance.ExternTGlobal gl) -> [Global.tload gl]
+    | Some (Instance.TExternGlobal gl) -> [Global.tload gl]
     | Some _ -> Assert.error act.at "texport is not a tglobal"
     | None -> Assert.error act.at "undefined texport"
     )
-*)
 
 let assert_nan_pat n nan =
   let open Value in

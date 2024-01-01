@@ -1031,6 +1031,8 @@ let action mode act =
     Node ("tinvoke" ^ access x_opt name, List.map (literal mode) lits)
   | Get (x_opt, name) ->
     Node ("get" ^ access x_opt name, [])
+  | TGet (x_opt, name) ->
+    Node ("tget" ^ access x_opt name, [])
 
 let nan = function
   | CanonicalNan -> "nan:canonical"
