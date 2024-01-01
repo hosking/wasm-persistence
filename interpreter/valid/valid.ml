@@ -804,13 +804,25 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let _tt = table c x in
     [] --> [NumT I32T], []
 
+  | TTableSize x ->
+    let _tt = ttable c x in
+    [] --> [NumT I32T], []
+
   | TableGrow x ->
     let TableT (_lim, rt) = table c x in
     [RefT rt; NumT I32T] --> [NumT I32T], []
 
+  | TTableGrow x ->
+    let TTableT (_lim, rt) = ttable c x in
+    [TRefT rt; NumT I32T] --> [NumT I32T], []
+
   | TableFill x ->
     let TableT (_lim, rt) = table c x in
     [NumT I32T; RefT rt; NumT I32T] --> [], []
+
+  | TTableFill x ->
+    let TTableT (_lim, rt) = ttable c x in
+    [NumT I32T; TRefT rt; NumT I32T] --> [], []
 
   | TableCopy (x, y) ->
     let TableT (_lim1, t1) = table c x in
@@ -818,6 +830,14 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require (match_ref_type c.types t2 t1) x.at
       ("type mismatch: source element type " ^ string_of_ref_type t1 ^
        " does not match destination element type " ^ string_of_ref_type t2);
+    [NumT I32T; NumT I32T; NumT I32T] --> [], []
+
+  | TTableCopy (x, y) ->
+    let TTableT (_lim1, t1) = ttable c x in
+    let TTableT (_lim2, t2) = ttable c y in
+    require (match_tref_type c.types t2 t1) x.at
+      ("type mismatch: source element type " ^ string_of_tref_type t1 ^
+       " does not match destination element type " ^ string_of_tref_type t2);
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TableInit (x, y) ->

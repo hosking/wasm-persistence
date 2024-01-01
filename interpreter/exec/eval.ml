@@ -475,11 +475,22 @@ let rec step (c : config) : config =
       | TableSize x, vs ->
         Num (I32 (Table.size (table c.frame.inst x))) :: vs, []
 
+      | TTableSize x, vs ->
+        Num (I32 (Table.tsize (ttable c.frame.inst x))) :: vs, []
+
       | TableGrow x, Num (I32 delta) :: Ref r :: vs' ->
         let tab = table c.frame.inst x in
         let old_size = Table.size tab in
         let result =
           try Table.grow tab delta r; old_size
+          with Table.SizeOverflow | Table.SizeLimit | Table.OutOfMemory -> -1l
+        in Num (I32 result) :: vs', []
+
+      | TTableGrow x, Num (I32 delta) :: TRef r :: vs' ->
+        let tab = ttable c.frame.inst x in
+        let old_size = Table.tsize tab in
+        let result =
+          try Table.tgrow tab delta r; old_size
           with Table.SizeOverflow | Table.SizeLimit | Table.OutOfMemory -> -1l
         in Num (I32 result) :: vs', []
 
@@ -498,6 +509,23 @@ let rec step (c : config) : config =
             Refer r;
             Plain (Const (I32 (I32.sub n 1l) @@ e.at));
             Plain (TableFill x);
+          ]
+
+      | TTableFill x, Num (I32 n) :: TRef r :: Num (I32 i) :: vs' ->
+        if ttable_oob c.frame x i n then
+          vs', [Trapping (ttable_error e.at Table.Bounds) @@ e.at]
+        else if n = 0l then
+          vs', []
+        else
+          let _ = assert (I32.lt_u i 0xffff_ffffl) in
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            Plain (Const (I32 i @@ e.at));
+            TRefer r;
+            Plain (TTableSet x);
+            Plain (Const (I32 (I32.add i 1l) @@ e.at));
+            TRefer r;
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TTableFill x);
           ]
 
       | TableCopy (x, y), Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
@@ -527,6 +555,35 @@ let rec step (c : config) : config =
             Plain (Const (I32 s @@ e.at));
             Plain (Const (I32 n' @@ e.at));
             Plain (TableCopy (x, y));
+          ]
+
+      | TTableCopy (x, y), Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
+        if ttable_oob c.frame x d n || ttable_oob c.frame y s n then
+          vs', [Trapping (ttable_error e.at Table.Bounds) @@ e.at]
+        else if n = 0l then
+          vs', []
+        else if I32.le_u d s then
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            Plain (Const (I32 d @@ e.at));
+            Plain (Const (I32 s @@ e.at));
+            Plain (TTableGet y);
+            Plain (TTableSet x);
+            Plain (Const (I32 (I32.add d 1l) @@ e.at));
+            Plain (Const (I32 (I32.add s 1l) @@ e.at));
+            Plain (Const (I32 (I32.sub n 1l) @@ e.at));
+            Plain (TTableCopy (x, y));
+          ]
+        else (* d > s *)
+          let n' = I32.sub n 1l in
+          vs', List.map (Lib.Fun.flip (@@) e.at) [
+            Plain (Const (I32 (I32.add d n') @@ e.at));
+            Plain (Const (I32 (I32.add s n') @@ e.at));
+            Plain (TTableGet y);
+            Plain (TTableSet x);
+            Plain (Const (I32 d @@ e.at));
+            Plain (Const (I32 s @@ e.at));
+            Plain (Const (I32 n' @@ e.at));
+            Plain (TTableCopy (x, y));
           ]
 
       | TableInit (x, y), Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->

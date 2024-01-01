@@ -250,11 +250,16 @@ rule token = parse
       | "ttable.get" -> TTABLE_GET
       | "table.set"  -> TABLE_SET
       | "ttable.set" -> TTABLE_SET
-      | "table.size" -> TABLE_SIZE
-      | "table.grow" -> TABLE_GROW
-      | "table.fill" -> TABLE_FILL
-      | "table.copy" -> TABLE_COPY
-      | "table.init" -> TABLE_INIT
+      | "table.size"  -> TABLE_SIZE
+      | "ttable.size" -> TTABLE_SIZE
+      | "table.grow"  -> TABLE_GROW
+      | "ttable.grow" -> TTABLE_GROW
+      | "table.fill"  -> TABLE_FILL
+      | "ttable.fill" -> TTABLE_FILL
+      | "table.copy"  -> TABLE_COPY
+      | "ttable.copy" -> TTABLE_COPY
+      | "table.init"  -> TABLE_INIT
+      | "ttable.init" -> TTABLE_INIT
       | "elem.drop"  -> ELEM_DROP
       | "telem.drop" -> TELEM_DROP
 

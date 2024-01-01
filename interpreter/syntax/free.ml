@@ -260,9 +260,10 @@ let rec instr (e : instr) =
   | TGlobalGet x | TGlobalSet x -> tglobals (idx x)
   | TableGet x | TableSet x | TableSize x | TableGrow x | TableFill x ->
     tables (idx x)
-  | TTableGet x | TTableSet x ->
+  | TTableGet x | TTableSet x | TTableSize x | TTableGrow x | TTableFill x ->
     ttables (idx x)
-  | TableCopy (x, y) -> tables (idx x) ++ tables (idx y)
+  | TableCopy  (x, y) -> tables  (idx x) ++ tables  (idx y)
+  | TTableCopy (x, y) -> ttables (idx x) ++ ttables (idx y)
   | TableInit  (x, y) -> tables  (idx x) ++ elems  (idx y)
   | TTableInit (x, y) -> ttables (idx x) ++ telems (idx y)
   | ElemDrop  x -> elems  (idx x)

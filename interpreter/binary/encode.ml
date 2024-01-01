@@ -364,10 +364,14 @@ struct
     | TTableGet x -> op 0xfa; op 0x25; var x
     | TableSet  x ->          op 0x26; var x
     | TTableSet x -> op 0xfa; op 0x26; var x
-    | TableSize x -> op 0xfc; u32 0x10l; var x
-    | TableGrow x -> op 0xfc; u32 0x0fl; var x
-    | TableFill x -> op 0xfc; u32 0x11l; var x
-    | TableCopy (x, y) -> op 0xfc; u32 0x0el; var x; var y
+    | TableSize  x ->          op 0xfc; u32 0x10l; var x
+    | TTableSize x -> op 0xfa; op 0xfc; u32 0x10l; var x
+    | TableGrow  x ->          op 0xfc; u32 0x0fl; var x
+    | TTableGrow x -> op 0xfa; op 0xfc; u32 0x0fl; var x
+    | TableFill  x ->          op 0xfc; u32 0x11l; var x
+    | TTableFill x -> op 0xfa; op 0xfc; u32 0x11l; var x
+    | TableCopy  (x, y) ->          op 0xfc; u32 0x0el; var x; var y
+    | TTableCopy (x, y) -> op 0xfa; op 0xfc; u32 0x0el; var x; var y
     | TableInit  (x, y) ->          op 0xfc; u32 0x0cl; var y; var x
     | TTableInit (x, y) -> op 0xfa; op 0xfc; u32 0x0cl; var y; var x
     | ElemDrop  x ->          op 0xfc; u32 0x0dl; var x

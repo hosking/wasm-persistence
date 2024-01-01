@@ -755,7 +755,18 @@ let rec instr s =
       | 0x09 -> tdata_drop (at var s)
       | 0x0a -> zero s; zero s; tmemory_copy
       | 0x0b -> zero s; tmemory_fill
+      | 0x0c ->
+        let y = at var s in
+        let x = at var s in
+        ttable_init x y
       | 0x0d -> telem_drop (at var s)
+      | 0x0e ->
+        let x = at var s in
+        let y = at var s in
+        ttable_copy x y
+      | 0x0f -> ttable_grow (at var s)
+      | 0x10 -> ttable_size (at var s)
+      | 0x11 -> ttable_fill (at var s)
       | n -> illegal s pos b
       )
     | 0xfd ->

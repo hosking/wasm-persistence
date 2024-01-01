@@ -334,7 +334,8 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token RETURN_CALL_INDIRECT RETURN_TCALL_INDIRECT
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
 %token TABLE_GET TTABLE_GET TABLE_SET TTABLE_SET
-%token TABLE_SIZE TABLE_GROW TABLE_FILL TABLE_COPY TABLE_INIT ELEM_DROP TELEM_DROP
+%token TABLE_SIZE TTABLE_SIZE TABLE_GROW TTABLE_GROW TABLE_FILL TTABLE_FILL
+%token TABLE_COPY TTABLE_COPY TABLE_INIT TTABLE_INIT ELEM_DROP TELEM_DROP
 %token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL TMEMORY_FILL
 %token MEMORY_COPY TMEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP TDATA_DROP
 %token<int option -> Memory.offset -> Ast.instr'> LOAD TLOAD STORE TSTORE
@@ -685,22 +686,34 @@ plain_instr :
   | TTABLE_GET var { fun c -> ttable_get ($2 c ttable) }
   | TABLE_SET  var { fun c -> table_set  ($2 c table ) }
   | TTABLE_SET var { fun c -> ttable_set ($2 c ttable) }
-  | TABLE_SIZE var { fun c -> table_size ($2 c table) }
-  | TABLE_GROW var { fun c -> table_grow ($2 c table) }
-  | TABLE_FILL var { fun c -> table_fill ($2 c table) }
-  | TABLE_COPY var var { fun c -> table_copy ($2 c table) ($3 c table) }
-  | TABLE_INIT var var { fun c -> table_init ($2 c table) ($3 c elem) }
+  | TABLE_SIZE  var { fun c -> table_size  ($2 c table ) }
+  | TTABLE_SIZE var { fun c -> ttable_size ($2 c ttable) }
+  | TABLE_GROW  var { fun c -> table_grow  ($2 c table ) }
+  | TTABLE_GROW var { fun c -> ttable_grow ($2 c ttable) }
+  | TABLE_FILL  var { fun c -> table_fill  ($2 c table ) }
+  | TTABLE_FILL var { fun c -> ttable_fill ($2 c ttable) }
+  | TABLE_COPY  var var { fun c -> table_copy  ($2 c table ) ($3 c table ) }
+  | TTABLE_COPY var var { fun c -> ttable_copy ($2 c ttable) ($3 c ttable) }
+  | TABLE_INIT  var var { fun c -> table_init  ($2 c table ) ($3 c elem ) }
+  | TTABLE_INIT var var { fun c -> ttable_init ($2 c ttable) ($3 c telem) }
   | TABLE_GET  { let at = at () in fun c -> table_get  (0l @@ at) }  /* Sugar */
   | TTABLE_GET { let at = at () in fun c -> ttable_get (0l @@ at) }  /* Sugar */
   | TABLE_SET  { let at = at () in fun c -> table_set  (0l @@ at) }  /* Sugar */
   | TTABLE_SET { let at = at () in fun c -> ttable_set (0l @@ at) }  /* Sugar */
-  | TABLE_SIZE { let at = at () in fun c -> table_size (0l @@ at) }  /* Sugar */
-  | TABLE_GROW { let at = at () in fun c -> table_grow (0l @@ at) }  /* Sugar */
-  | TABLE_FILL { let at = at () in fun c -> table_fill (0l @@ at) }  /* Sugar */
+  | TABLE_SIZE  { let at = at () in fun c -> table_size  (0l @@ at) }  /* Sugar */
+  | TTABLE_SIZE { let at = at () in fun c -> ttable_size (0l @@ at) }  /* Sugar */
+  | TABLE_GROW  { let at = at () in fun c -> table_grow  (0l @@ at) }  /* Sugar */
+  | TTABLE_GROW { let at = at () in fun c -> ttable_grow (0l @@ at) }  /* Sugar */
+  | TABLE_FILL  { let at = at () in fun c -> table_fill  (0l @@ at) }  /* Sugar */
+  | TTABLE_FILL { let at = at () in fun c -> ttable_fill (0l @@ at) }  /* Sugar */
   | TABLE_COPY  /* Sugar */
     { let at = at () in fun c -> table_copy (0l @@ at) (0l @@ at) }
+  | TTABLE_COPY  /* Sugar */
+    { let at = at () in fun c -> ttable_copy (0l @@ at) (0l @@ at) }
   | TABLE_INIT var  /* Sugar */
     { let at = at () in fun c -> table_init (0l @@ at) ($2 c elem) }
+  | TTABLE_INIT var  /* Sugar */
+    { let at = at () in fun c -> ttable_init (0l @@ at) ($2 c telem) }
   | ELEM_DROP  var { fun c -> elem_drop  ($2 c elem ) }
   | TELEM_DROP var { fun c -> telem_drop ($2 c telem) }
   | LOAD  offset_opt align_opt { fun c -> $1 $3 $2 }
