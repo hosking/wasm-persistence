@@ -732,7 +732,8 @@ plain_instr :
     { let at = at () in fun c -> $1 $3 $2 (vec_lane_index $4 at) }
   | TVEC_STORE_LANE offset_opt align_opt NAT
     { let at = at () in fun c -> $1 $3 $2 (vec_lane_index $4 at) }
-  | MEMORY_SIZE { fun c -> memory_size }
+  | MEMORY_SIZE  { fun c -> memory_size  }
+  | TMEMORY_SIZE { fun c -> tmemory_size }
   | MEMORY_GROW  { fun c -> memory_grow  }
   | TMEMORY_GROW { fun c -> tmemory_grow }
   | MEMORY_FILL  { fun c -> memory_fill  }
@@ -1746,7 +1747,7 @@ module_fields1 :
       if ttabs <> [] && m.imports <> [] then
         error (List.hd m.imports).at "import after ttable definition";
       if ttabs <> [] && m.timports <> [] then
-        error (List.hd m.timports).at "timport after table definition";
+        error (List.hd m.timports).at "timport after ttable definition";
       { m with ttables = ttabs @ m.ttables; telems = telems @ m.telems;
         timports = tims @ m.timports; texports = texs @ m.texports} }
   | memory module_fields

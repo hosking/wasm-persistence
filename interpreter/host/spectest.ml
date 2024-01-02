@@ -87,6 +87,11 @@ let lookup name t =
 let tlookup name t =
   match Utf8.encode name, t with
   | "tprint_i32", _ -> tfunc print (TFuncT ([NumT I32T], []))
+  | "tprint_i64", _ -> tfunc print (TFuncT ([NumT I64T], []))
+  | "tprint_f32", _ -> tfunc print (TFuncT ([NumT F32T], []))
+  | "tprint_f64", _ -> tfunc print (TFuncT ([NumT F64T], []))
+  | "tprint_i32_f32", _ -> tfunc print (TFuncT ([NumT I32T; NumT F32T], []))
+  | "tprint_f64_f64", _ -> tfunc print (TFuncT ([NumT F64T; NumT F64T], []))
   | "tglobal_i32", _ -> tglobal (TGlobalT (Cons, NumT I32T))
   | "tglobal_i64", _ -> tglobal (TGlobalT (Cons, NumT I64T))
   | "tglobal_f32", _ -> tglobal (TGlobalT (Cons, NumT F32T))

@@ -1652,6 +1652,8 @@ let check_module (m : module_) =
   in
   require (List.length c.memories <= 1) m.at
     "multiple memories are not allowed (yet)";
+  require (List.length c.tmemories <= 1) m.at
+    "multiple tmemories are not allowed (yet)";
   List.iter (check_func_body c) m.it.funcs;
   List.iter (check_tfunc_body c) m.it.tfuncs;
   Option.iter (check_start c) m.it.start;
