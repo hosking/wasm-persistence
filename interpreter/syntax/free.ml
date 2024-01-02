@@ -356,7 +356,8 @@ let timport_desc (d : timport_desc) =
 let texport (e : texport) = texport_desc e.it.tedesc
 let timport (i : timport) = timport_desc i.it.tidesc
 
-let start (s : start) = funcs (idx s.it.sfunc)
+let start  (s : start ) = funcs  (idx s.it.sfunc )
+let tstart (s : tstart) = tfuncs (idx s.it.tsfunc)
 
 let module_ (m : module_) =
   list type_ m.it.types ++
@@ -368,7 +369,8 @@ let module_ (m : module_) =
   list tmemory m.it.tmemories ++
   list func  m.it.funcs  ++
   list tfunc m.it.tfuncs ++
-  opt start m.it.start ++
+  opt start  m.it.start  ++
+  opt tstart m.it.tstart ++
   list elem  m.it.elems  ++
   list telem m.it.telems ++
   list data  m.it.datas  ++

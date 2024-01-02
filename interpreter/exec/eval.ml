@@ -2041,6 +2041,9 @@ let run_tdata i data =
 let run_start start =
   [Call start.it.sfunc @@ start.at]
 
+let run_tstart tstart =
+  [TCall tstart.it.tsfunc @@ tstart.at]
+
 
 let init_list f xs (inst : module_inst) : module_inst =
   List.fold_left f inst xs
@@ -2077,6 +2080,7 @@ let init (m : module_) (exts : extern list) (texts : textern list) : module_inst
   let es_telem = List.concat (Lib.List32.mapi run_telem m.it.telems) in
   let es_data = List.concat (Lib.List32.mapi run_data m.it.datas) in
   let es_tdata = List.concat (Lib.List32.mapi run_tdata m.it.tdatas) in
-  let es_start = Lib.Option.get (Lib.Option.map run_start m.it.start) [] in
-  ignore (eval (config inst [] (List.map plain (es_elem @ es_telem @ es_data @ es_tdata @ es_start))));
+  let es_start  = Lib.Option.get (Lib.Option.map run_start  m.it.start ) [] in
+  let es_tstart = Lib.Option.get (Lib.Option.map run_tstart m.it.tstart) [] in
+  ignore (eval (config inst [] (List.map plain (es_elem @ es_telem @ es_data @ es_tdata @ es_start @ es_tstart))));
   inst

@@ -1570,6 +1570,12 @@ let check_start (c : context) (start : start) =
   require (ft = FuncT ([], [])) start.at
     "start function must not have parameters or results"
 
+let check_tstart (c : context) (tstart : tstart) =
+  let {tsfunc} = tstart.it in
+  let ft = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c tsfunc))) in
+  require (ft = TFuncT ([], [])) tstart.at
+    "tstart function must not have parameters or results"
+
 let check_import (c : context) (im : import) : context =
   let {module_name = _; item_name = _; idesc} = im.it in
   match idesc.it with
@@ -1631,7 +1637,7 @@ let check_list f xs (c : context) : context =
   List.fold_left f c xs
 
 let check_module (m : module_) =
-  let refs = Free.module_ ({m.it with funcs = []; start = None} @@ m.at) in
+  let refs = Free.module_ ({m.it with funcs = []; start = None; tstart = None} @@ m.at) in
   let c =
     {empty_context with refs}
     |> check_list check_type m.it.types
@@ -1656,6 +1662,7 @@ let check_module (m : module_) =
     "multiple tmemories are not allowed (yet)";
   List.iter (check_func_body c) m.it.funcs;
   List.iter (check_tfunc_body c) m.it.tfuncs;
-  Option.iter (check_start c) m.it.start;
+  Option.iter (check_start  c) m.it.start ;
+  Option.iter (check_tstart c) m.it.tstart;
   ignore (List.fold_left (check_export c) NameSet.empty m.it.exports);
   ignore (List.fold_left (check_texport c) NameSet.empty m.it.texports)

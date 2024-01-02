@@ -1250,6 +1250,15 @@ struct
   let start_section xo =
     section 8 (opt start) xo (xo <> None)
 
+  (* TStart section *)
+
+  let tstart st =
+    let {tsfunc} = st.it in
+    var tsfunc
+
+  let tstart_section xo =
+    section 23 (opt tstart) xo (xo <> None)
+
 
   (* Code section *)
 
@@ -1454,6 +1463,7 @@ struct
     export_section m.it.exports;
     texport_section m.it.texports;
     start_section m.it.start;
+    tstart_section m.it.tstart;
     elem_section m.it.elems;
     telem_section m.it.telems;
     data_count_section m.it.datas m;

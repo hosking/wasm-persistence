@@ -1278,6 +1278,7 @@ let id s =
     | 20 -> `TCodeSection
     | 21 -> `TDataSection
     | 22 -> `TDataCountSection
+    | 23 -> `TStartSection
     | _ -> error s (pos s) "malformed section id"
     ) bo
 
@@ -1482,6 +1483,16 @@ let start s =
 
 let start_section s =
   section `StartSection (opt (at start) true) None s
+
+
+(* TStart section *)
+
+let tstart s =
+  let tsfunc = at var s in
+  {tsfunc}
+
+let tstart_section s =
+  section `TStartSection (opt (at tstart) true) None s
 
 
 (* Code section *)
@@ -1757,6 +1768,8 @@ let module_ s =
   iterate custom_section s;
   let start = start_section s in
   iterate custom_section s;
+  let tstart = tstart_section s in
+  iterate custom_section s;
   let elems = elem_section s in
   iterate custom_section s;
   let telems = telem_section s in
@@ -1793,7 +1806,7 @@ let module_ s =
   let tfuncs =
     List.map2 (fun t f -> {f.it with tftype = t} @@ f.at) tfunc_types tfunc_bodies
   in {types; tables; ttables; memories; tmemories; globals; tglobals; funcs; tfuncs;
-      imports; exports; timports; texports; elems; telems; datas; tdatas; start}
+      imports; exports; timports; texports; elems; telems; datas; tdatas; start; tstart}
 
 
 let decode name bs = at module_ (stream name bs)

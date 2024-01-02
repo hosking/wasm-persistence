@@ -884,6 +884,7 @@ rule token = parse
       | "param" -> PARAM
       | "result" -> RESULT
       | "start" -> START
+      | "tstart" -> TSTART
       | "local" -> LOCAL
       | "global" -> GLOBAL
       | "table" -> TABLE

@@ -927,6 +927,9 @@ let tglobal off i g =
 let start s =
   Node ("start " ^ var s.it.sfunc, [])
 
+let tstart s =
+  Node ("tstart " ^ var s.it.tsfunc, [])
+
 
 (* Modules *)
 
@@ -955,7 +958,8 @@ let module_with_var_opt x_opt m =
     listi (tfunc_with_index !fx) m.it.tfuncs @
     list export  m.it.exports  @
     list texport m.it.texports @
-    opt start m.it.start @
+    opt start  m.it.start  @
+    opt tstart m.it.tstart @
     listi elem  m.it.elems  @
     listi telem m.it.telems @
     listi data  m.it.datas  @

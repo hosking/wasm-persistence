@@ -467,6 +467,12 @@ and start' =
   sfunc : idx;
 }
 
+type tstart = tstart' Source.phrase
+and tstart' =
+{
+  tsfunc : idx;
+}
+
 type module_ = module_' Source.phrase
 and module_' =
 {
@@ -479,7 +485,8 @@ and module_' =
   tmemories : tmemory list;
   funcs : func list;
   tfuncs : tfunc list;
-  start : start option;
+  start  : start  option;
+  tstart : tstart option;
   elems : elem_segment list;
   telems : telem_segment list;
   datas : data_segment list;
@@ -504,7 +511,8 @@ let empty_module =
   tmemories = [];
   funcs = [];
   tfuncs = [];
-  start = None;
+  start  = None;
+  tstart = None;
   elems = [];
   telems = [];
   datas = [];

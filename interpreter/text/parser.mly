@@ -364,7 +364,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token<Ast.instr'> VEC_SHIFT VEC_BITMASK VEC_SPLAT
 %token VEC_SHUFFLE
 %token<int -> Ast.instr'> VEC_EXTRACT VEC_REPLACE
-%token FUNC TFUNC START TYPE PARAM RESULT LOCAL GLOBAL TGLOBAL
+%token FUNC TFUNC START TSTART TYPE PARAM RESULT LOCAL GLOBAL TGLOBAL
 %token TABLE TTABLE ELEM TELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM TITEM IMPORT TIMPORT EXPORT TEXPORT
 %token MODULE BIN QUOTE
 %token SCRIPT REGISTER TREGISTER INVOKE TINVOKE GET TGET
@@ -1699,7 +1699,11 @@ type_ :
 
 start :
   | LPAR START var RPAR
-    { let at = at () in fun c -> {sfunc = $3 c func} @@ at }
+    { let at = at () in fun c -> {sfunc = $3 c func } @@ at }
+
+tstart :
+  | LPAR TSTART var RPAR
+    { let at = at () in fun c -> {tsfunc = $3 c tfunc} @@ at }
 
 module_fields :
   | /* empty */
@@ -1813,9 +1817,17 @@ module_fields1 :
       fun () -> let mf = mff () in
       fun () -> let m = mf () in
       let x = $1 c in
-      match m.start with
-      | Some _ -> error x.at "multiple start sections"
-      | None -> {m with start = Some x} }
+      match (m.start, m.tstart) with
+      | (None, None) -> {m with start = Some x}
+      | _ -> error x.at "multiple start/tstart sections" }
+  | tstart module_fields
+    { fun c -> let mff = $2 c in
+      fun () -> let mf = mff () in
+      fun () -> let m = mf () in
+      let x = $1 c in
+      match (m.start, m.tstart) with
+      | (None, None) -> {m with tstart = Some x}
+      | _ -> error x.at "multiple start/tstart sections" }
   | import module_fields
     { fun c -> let imf = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
