@@ -303,7 +303,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
       bind "local" c.locals (Lib.List32.length ts1) at
     )
   else if ft <> tfunc_type c x then
-    error at "inline function type does not match explicit type";
+    error at "inline tfunction type does not match explicit type";
   x
 
 %}
