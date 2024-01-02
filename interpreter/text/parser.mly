@@ -1953,7 +1953,8 @@ result :
   | LPAR TREF_TSTRUCT RPAR { TRefResult (TRefTypePat (TPermNone, TStructHT)) @@ at () }
   | LPAR REF_ARRAY   RPAR { RefResult  (RefTypePat   ArrayHT) @@ at () }
   | LPAR TREF_TARRAY RPAR { TRefResult (TRefTypePat (TPermNone, TArrayHT)) @@ at () }
-  | LPAR REF_NULL RPAR { RefResult NullPat @@ at () }
+  | LPAR REF_NULL  RPAR { RefResult  NullPat  @@ at () }
+  | LPAR TREF_NULL RPAR { TRefResult TNullPat @@ at () }
   | LPAR REF_FUNC   RPAR { RefResult  (RefTypePat  FuncHT ) @@ at () }
   | LPAR TREF_TFUNC RPAR { TRefResult (TRefTypePat (TPermNone, TFuncHT)) @@ at () }
   | LPAR REF_EXTERN   RPAR { RefResult  (RefTypePat  ExternHT ) @@ at () }
