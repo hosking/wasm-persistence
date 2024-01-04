@@ -1637,7 +1637,7 @@ let check_list f xs (c : context) : context =
   List.fold_left f c xs
 
 let check_module (m : module_) =
-  let refs = Free.module_ ({m.it with funcs = []; start = None; tstart = None} @@ m.at) in
+  let refs = Free.module_ ({m.it with funcs = []; tfuncs = []; start = None; tstart = None} @@ m.at) in
   let c =
     {empty_context with refs}
     |> check_list check_type m.it.types
