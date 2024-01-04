@@ -8,6 +8,8 @@ JSSHELL=./noderun.sh $(SHARED_MEM)
 
 TARGETDIR=../core
 
+TTARGETDIR=$(TARGETDIR)/simple-transactions
+
 .PHONY: all
 
 all: $(TARGETDIR)/memory_copy.wast \
@@ -15,12 +17,12 @@ all: $(TARGETDIR)/memory_copy.wast \
 	$(TARGETDIR)/memory_fill.wast \
 	$(TARGETDIR)/table_copy.wast \
 	$(TARGETDIR)/table_init.wast \
-	$(TARGETDIR)/tmemory_copy.wast
+	$(TTARGETDIR)/tmemory_copy.wast
 
 $(TARGETDIR)/memory_copy.wast: generate_memory_copy.js common.js Makefile
 	$(JSSHELL) $< > $@
 
-$(TARGETDIR)/tmemory_copy.wast: generate_tmemory_copy.js common.js Makefile
+$(TTARGETDIR)/tmemory_copy.wast: generate_tmemory_copy.js common.js Makefile
 	$(JSSHELL) $< > $@
 
 $(TARGETDIR)/memory_init.wast: generate_memory_init.js common.js Makefile

@@ -751,7 +751,7 @@
     "  (tcall_indirect (type $sig) (result i32) (i32.const 0))"
     ")"
   )
-  "inline function type"
+  "inline tfunction type"
 )
 (assert_malformed
   (module quote
@@ -761,7 +761,7 @@
     "  (tcall_indirect (type $sig) (result i32) (i32.const 0))"
     ")"
   )
-  "inline function type"
+  "inline tfunction type"
 )
 (assert_malformed
   (module quote
@@ -771,7 +771,7 @@
     "  (tcall_indirect (type $sig) (param i32) (i32.const 0) (i32.const 0))"
     ")"
   )
-  "inline function type"
+  "inline tfunction type"
 )
 (assert_malformed
   (module quote
@@ -783,7 +783,7 @@
     "  )"
     ")"
   )
-  "inline function type"
+  "inline tfunction type"
 )
 
 ;; Invalid typing

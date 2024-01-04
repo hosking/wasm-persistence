@@ -45,7 +45,7 @@
 (assert_malformed (module binary "\00asm\00\00\00\01") "unknown binary version")
 
 ;; Invalid section id.
-(assert_malformed (module binary "\00asm" "\01\00\00\00" "\17\01\00") "malformed section id")
+(assert_malformed (module binary "\00asm" "\01\00\00\00" "\18\01\00") "malformed section id")
 (assert_malformed (module binary "\00asm" "\01\00\00\00" "\7f\01\00") "malformed section id")
 (assert_malformed (module binary "\00asm" "\01\00\00\00" "\80\01\00\01\01\00") "malformed section id")
 (assert_malformed (module binary "\00asm" "\01\00\00\00" "\81\01\00\01\01\00") "malformed section id")
