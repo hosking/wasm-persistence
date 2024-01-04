@@ -22,8 +22,29 @@ function checkRangeCode() {
 `;
 }
 
+function tcheckRangeCode() {
+    return `
+  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+    (loop $cont
+      (if (i32.eq (local.get $from) (local.get $to))
+        (then
+          (return (i32.const -1))))
+      (if (i32.eq (i32.tload8_u (local.get $from)) (local.get $expected))
+        (then
+          (local.set $from (i32.add (local.get $from) (i32.const 1)))
+          (br $cont))))
+    (return (local.get $from)))
+`;
+}
+
 function checkRange(from, to, expected) {
     print(
 `(assert_return (invoke "checkRange" (i32.const ${from}) (i32.const ${to}) (i32.const ${expected}))
+               (i32.const -1))`);
+}
+
+function tcheckRange(from, to, expected) {
+    print(
+`(assert_return (tinvoke "checkRange" (i32.const ${from}) (i32.const ${to}) (i32.const ${expected}))
                (i32.const -1))`);
 }

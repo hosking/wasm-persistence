@@ -1,10 +1,10 @@
 SHARED_MEM=false
 
 # SpiderMonkey shell
-JSSHELL=~/mozilla-central/js/src/build-debug/dist/bin/js -e 'const WITH_SHARED_MEMORY=$(SHARED_MEM);' -f common.js
+#JSSHELL=~/mozilla-central/js/src/build-debug/dist/bin/js -e 'const WITH_SHARED_MEMORY=$(SHARED_MEM);' -f common.js
 
 # Node.js
-#JSSHELL=./noderun.sh $(SHARED_MEM)
+JSSHELL=./noderun.sh $(SHARED_MEM)
 
 TARGETDIR=../core
 
@@ -14,9 +14,13 @@ all: $(TARGETDIR)/memory_copy.wast \
 	$(TARGETDIR)/memory_init.wast \
 	$(TARGETDIR)/memory_fill.wast \
 	$(TARGETDIR)/table_copy.wast \
-	$(TARGETDIR)/table_init.wast
+	$(TARGETDIR)/table_init.wast \
+	$(TARGETDIR)/tmemory_copy.wast
 
 $(TARGETDIR)/memory_copy.wast: generate_memory_copy.js common.js Makefile
+	$(JSSHELL) $< > $@
+
+$(TARGETDIR)/tmemory_copy.wast: generate_tmemory_copy.js common.js Makefile
 	$(JSSHELL) $< > $@
 
 $(TARGETDIR)/memory_init.wast: generate_memory_init.js common.js Makefile
