@@ -1574,7 +1574,7 @@ let check_tstart (c : context) (tstart : tstart) =
   let {tsfunc} = tstart.it in
   let ft = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c tsfunc))) in
   require (ft = TFuncT ([], [])) tstart.at
-    "tstart function must not have parameters or results"
+    "tstart tfunction must not have parameters or results"
 
 let check_import (c : context) (im : import) : context =
   let {module_name = _; item_name = _; idesc} = im.it in
