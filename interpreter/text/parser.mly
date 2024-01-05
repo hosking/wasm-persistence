@@ -974,6 +974,11 @@ expr1 :  /* Sugar */
   | RETURN_CALL_INDIRECT call_expr_type  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in es, return_call_indirect (0l @@ at1) x }
+  | RETURN_TCALL_INDIRECT var tcall_expr_type
+    { fun c -> let x, es = $3 c in es, return_tcall_indirect ($2 c ttable) x }
+  | RETURN_TCALL_INDIRECT tcall_expr_type  /* Sugar */
+    { let at1 = ati 1 in
+      fun c -> let x, es = $2 c in es, return_tcall_indirect (0l @@ at1) x }
   | BLOCK labeling_opt block
     { fun c -> let c' = $2 c [] in let bt, es = $3 c' in [], block bt es }
   | LOOP labeling_opt block
