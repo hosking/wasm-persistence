@@ -1,3 +1,6 @@
+;; TODO: the cases where the block type is the signature
+;; of a function - what about a tfunc's signature?
+
 ;; Test `block` operator
 
 (module
