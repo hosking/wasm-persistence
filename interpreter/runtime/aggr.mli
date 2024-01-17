@@ -8,8 +8,10 @@ type field =
 type struct_ = Struct of def_type * field list
 type array = Array of def_type * field list
 
-type tstruct_ = TStruct of def_type * field list
-type tarray = TArray of def_type * field list
+type txn_info
+
+type tstruct_ = TStruct of def_type * field list * txn_info
+type tarray = TArray of def_type * field list * txn_info
 
 type ref_ += StructRef of struct_
 type ref_ += ArrayRef of array

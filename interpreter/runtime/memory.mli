@@ -1,5 +1,6 @@
 open Types
 
+type memory'
 type memory
 type t = memory
 

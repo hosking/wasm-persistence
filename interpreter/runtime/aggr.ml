@@ -1,14 +1,16 @@
 open Types
 open Value
 
+type txn_info = int ref * int ref  (* version, transaction id *)
+
 type field =
   | ValField of value ref
   | PackField of Pack.pack_size * int ref
 
 type struct_  = Struct  of def_type * field list
-type tstruct_ = TStruct of def_type * field list
+type tstruct_ = TStruct of def_type * field list * txn_info
 type array  = Array  of def_type * field list
-type tarray = TArray of def_type * field list
+type tarray = TArray of def_type * field list * txn_info
 
 type ref_ += StructRef of struct_
 type ref_ += ArrayRef of array
@@ -56,7 +58,7 @@ let tread_field fld exto =
   | _, _ -> failwith "read_field"
 
 let array_length  (Array  (_, fs)) = Lib.List32.length fs
-let tarray_length (TArray (_, fs)) = Lib.List32.length fs
+let tarray_length (TArray (_, fs, _)) = Lib.List32.length fs
 
 
 let alloc_struct dt vs =
@@ -67,7 +69,7 @@ let alloc_struct dt vs =
 let alloc_tstruct dt vs =
   assert Free.((def_type dt).types = Set.empty);
   let TStructT fts = as_tstruct_str_type (as_tstr_type (expand_def_type dt)) in
-  TStruct (dt, List.map2 alloc_field fts vs)
+  TStruct (dt, List.map2 alloc_field fts vs, (ref 1, ref 0))
 
 let alloc_array dt vs =
   assert Free.((def_type dt).types = Set.empty);
@@ -77,7 +79,7 @@ let alloc_array dt vs =
 let alloc_tarray dt vs =
   assert Free.((def_type dt).types = Set.empty);
   let TArrayT ft = as_tarray_str_type (as_tstr_type (expand_def_type dt)) in
-  TArray (dt, List.map (alloc_field ft) vs)
+  TArray (dt, List.map (alloc_field ft) vs, (ref 1, ref 0))
 
 
 let type_of_struct (Struct (dt, _)) = dt
@@ -91,8 +93,8 @@ let () =
     | r -> type_of_ref' r
 
 
-let type_of_tstruct (TStruct (dt, _)) = dt
-let type_of_tarray  (TArray  (dt, _)) = dt
+let type_of_tstruct (TStruct (dt, _, _)) = dt
+let type_of_tarray  (TArray  (dt, _, _)) = dt
 
 let () =
   let type_of_tref' = !Value.type_of_tref' in
@@ -115,22 +117,26 @@ let string_of_fields nest fs =
     else fs, []
   in " " ^ String.concat " " (List.map string_of_field fs' @ ell)
 
-let string_of_aggr name nest fs =
-  Fun.protect (fun () -> incr nest; "(" ^ name ^ string_of_fields nest fs ^ ")")
+let string_of_opt_ti = function
+  | Some (version, txn) -> "(" ^ string_of_int !version ^ ", " ^ string_of_int !txn ^ ")"
+  | None -> ""
+
+let string_of_aggr name nest fs opt_ti =
+  Fun.protect (fun () -> incr nest; "(" ^ name ^ string_of_fields nest fs ^ string_of_opt_ti opt_ti ^ ")")
     ~finally:(fun () -> decr nest)
 
 let () =
   let string_of_ref' = !Value.string_of_ref' in
   let nest = ref 0 in
   Value.string_of_ref' := function
-    | StructRef (Struct (_, fs)) -> string_of_aggr "struct" nest fs
-    | ArrayRef (Array (_, fs)) -> string_of_aggr "array" nest fs
+    | StructRef (Struct (_, fs)) -> string_of_aggr "struct" nest fs None
+    | ArrayRef (Array (_, fs)) -> string_of_aggr "array" nest fs None
     | r -> string_of_ref' r
 
 let () =
   let string_of_tref' = !Value.string_of_tref' in
   let nest = ref 0 in
   Value.string_of_tref' := function
-    | TStructRef (TStruct (_, fs)) -> string_of_aggr "tstruct" nest fs
-    | TArrayRef (TArray (_, fs)) -> string_of_aggr "tarray" nest fs
+    | TStructRef (TStruct (_, fs, ti)) -> string_of_aggr "tstruct" nest fs (Some ti)
+    | TArrayRef (TArray (_, fs, ti)) -> string_of_aggr "tarray" nest fs (Some ti)
     | r -> string_of_tref' r

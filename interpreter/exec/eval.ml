@@ -1104,7 +1104,7 @@ let rec step (c : config) : config =
         (try Aggr.read_field f exto :: vs', []
         with Failure _ -> Crash.error e.at "type mismatch reading field")
 
-      | TStructGet (x, y, exto), TRef Aggr.(TStructRef (TStruct (_, fs))) :: vs' ->
+      | TStructGet (x, y, exto), TRef Aggr.(TStructRef (TStruct (_, fs, _))) :: vs' ->
         let f =
           try Lib.List32.nth fs y.it
           with Failure _ -> Crash.error y.at "undefined field"
@@ -1126,7 +1126,7 @@ let rec step (c : config) : config =
         (try Aggr.write_field f v; vs', []
         with Failure _ -> Crash.error e.at "type mismatch writing field")
 
-      | TStructSet (x, y), v :: TRef Aggr.(TStructRef (TStruct (_, fs))) :: vs' ->
+      | TStructSet (x, y), v :: TRef Aggr.(TStructRef (TStruct (_, fs, _))) :: vs' ->
         let f =
           try Lib.List32.nth fs y.it
           with Failure _ -> Crash.error y.at "undefined field"
@@ -1252,7 +1252,7 @@ let rec step (c : config) : config =
         (try Aggr.read_field (Lib.List32.nth fs i) exto :: vs', []
         with Failure _ -> Crash.error e.at "type mismatch reading array")
 
-      | TArrayGet (x, exto), Num (I32 i) :: TRef Aggr.(TArrayRef (TArray (_, fs))) :: vs' ->
+      | TArrayGet (x, exto), Num (I32 i) :: TRef Aggr.(TArrayRef (TArray (_, fs, _))) :: vs' ->
         (try Aggr.tread_field (Lib.List32.nth fs i) exto :: vs', []
         with Failure _ -> Crash.error e.at "type mismatch reading tarray")
 
@@ -1274,7 +1274,7 @@ let rec step (c : config) : config =
         (try Aggr.write_field (Lib.List32.nth fs i) v; vs', []
         with Failure _ -> Crash.error e.at "type mismatch writing array")
 
-      | TArraySet x, v :: Num (I32 i) :: TRef Aggr.(TArrayRef (TArray (_, fs))) :: vs' ->
+      | TArraySet x, v :: Num (I32 i) :: TRef Aggr.(TArrayRef (TArray (_, fs, _))) :: vs' ->
         (try Aggr.twrite_field (Lib.List32.nth fs i) v; vs', []
         with Failure _ -> Crash.error e.at "type mismatch writing tarray")
 
@@ -1287,7 +1287,7 @@ let rec step (c : config) : config =
       | ArrayLen, Ref Aggr.(ArrayRef (Array (_, fs))) :: vs' ->
         Num (I32 (Lib.List32.length fs)) :: vs', []
 
-      | TArrayLen, TRef Aggr.(TArrayRef (TArray (_, fs))) :: vs' ->
+      | TArrayLen, TRef Aggr.(TArrayRef (TArray (_, fs, _))) :: vs' ->
         Num (I32 (Lib.List32.length fs)) :: vs', []
 
       | ArrayCopy (x, y),
