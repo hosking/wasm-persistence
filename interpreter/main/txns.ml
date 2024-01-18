@@ -18,7 +18,6 @@ type undo =
   | UndoMemoryGrow of tmemory ref * int
 
 (* Pairs of undo action and transaction id *)
-(*   should be run in reverse order *)
 
 let undos : (undo * int) list ref = ref []
 
@@ -34,7 +33,7 @@ module Transaction = Error.Make ()
 exception Transaction = Transaction.Error
 
 let add_undo at u =
-  if !current_txn > 0 then undos := !undos @ [(u, !current_txn)]
+  if !current_txn > 0 then undos := (u, !current_txn) :: !undos
   else ignore (Transaction.Error (at, "adding undo when not in transaction"))
 
 let run_undo u =
@@ -47,7 +46,7 @@ let run_undo u =
 
 let run_undos i =
   let (us, rest) = List.partition (fun elt -> (snd elt) = i) !undos in
-  ignore (List.map run_undo (List.map fst (List.rev us)));
+  ignore (List.map run_undo (List.map fst us));
   undos := rest;
   ()
 
@@ -61,7 +60,7 @@ let add_granule at g nv =
     ignore (Transaction.Error (at, "adding granule when not in transaction"));
   if List.for_all (fun (g, tid, ov) -> (tid == !current_txn) || (nv >= 0 && ov >= 0)) !granules
   then
-    granules := !granules @ [(g, !current_txn, nv)]
+    granules := (g, !current_txn, nv) :: !granules
   else
     ignore (Transaction.Error (at, "transaction conflict"))
 
