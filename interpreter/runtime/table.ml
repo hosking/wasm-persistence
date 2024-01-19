@@ -8,8 +8,14 @@ type count = int32
 type table = {mutable ty : table_type; mutable content : ref_ array}
 type t = table
 
-type ttable = {mutable tty : ttable_type; mutable tcontent : tref_ array}
+type ttable = {mutable tty : ttable_type; mutable tcontent : tref_ array;
+               ginfo : granule_info_array; sz_ginfo : granule_info}
 type tt = ttable
+
+let ttable_gsize = !Flags.ttable_granule
+
+let ttable_gidx idx = Int32.of_int (idx / ttable_gsize)
+let ttable_base_idx gidx = Int32.mul gidx (Int32.of_int ttable_gsize)
 
 exception Type
 exception Bounds
@@ -34,7 +40,9 @@ let alloc (TableT (lim, t) as ty) r =
 let talloc (TTableT (lim, t) as tty) r =
   assert Free.((tref_type t).types = Set.empty);
   if not (valid_limits lim) then raise Type;
-  {tty; tcontent = create lim.min r}
+  let ginfo = new_granule_info_array (Int32.to_int lim.min) ttable_gsize in
+  let sz_ginfo = new_granule_info () in
+  {tty; tcontent = create lim.min r; ginfo; sz_ginfo}
 
 let size tab =
   Lib.Array32.length tab.content
@@ -99,3 +107,40 @@ let blit tab offset rs =
   let len = Lib.Array32.length data in
   if offset < 0l || offset > Int32.sub (Lib.Array32.length tab.content) len then raise Bounds;
   Lib.Array32.blit data 0l tab.content offset len
+
+let ttable_ginfo tab idx =
+  Lib.Array32.get tab.ginfo (ttable_gidx idx)
+
+let ttable_sz_ginfo tab = tab.sz_ginfo
+
+let ttable_get_granule_data tab gidx =
+  let base = ttable_base_idx gidx in
+  (* formula below is careful about the size of the last granule *)
+  Lib.Array32.init (Int32.min (Int32.of_int ttable_gsize) (Int32.sub (tsize tab) base))
+    (fun i -> Lib.Array32.get tab.tcontent (Int32.add base (Int32.of_int i)))
+
+let ttable_set_granule_data tab gidx data =
+  let base = ttable_base_idx gidx in
+  Lib.Array32.blit data 0l
+                   tab.tcontent base
+                   (Lib.Array32.length data)
+
+type granule += GranuleTable of ttable * int32
+
+let granule_of_ttable tab idx =
+  GranuleTable (tab, ttable_gidx idx)
+
+type granule += GranuleTableSize of ttable
+
+let granule_of_ttable_size tab = GranuleTableSize tab
+
+type undo += UndoTable of ttable * int32 * tref_ array
+
+let undo_of_table tab idx =
+  let gidx = ttable_gidx idx in
+  UndoTable (tab, gidx, ttable_get_granule_data tab gidx)
+
+type undo += UndoTableSize of ttable * int32
+
+let undo_of_table_size tab =
+  UndoTableSize (tab, tsize tab)

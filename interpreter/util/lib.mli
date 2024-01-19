@@ -51,6 +51,7 @@ sig
   val get : 'a array -> int32 -> 'a
   val set : 'a array -> int32 -> 'a -> unit
   val blit : 'a array -> int32 -> 'a array -> int32 -> int32 -> unit
+  val init : int32 -> (int -> 'a) -> 'a array
 end
 
 module Bigarray :

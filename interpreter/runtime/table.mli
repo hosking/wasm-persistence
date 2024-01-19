@@ -33,3 +33,25 @@ val tload : ttable -> index -> tref_ (* raises Bounds *)
 val store  : table  -> index -> ref_  -> unit (* raises Type, Bounds *)
 val tstore : ttable -> index -> tref_ -> unit (* raises Type, Bounds *)
 val blit : table -> index -> ref_ list -> unit (* raises Bounds *)
+
+val ttable_ginfo : ttable -> int -> granule_info
+val ttable_sz_ginfo : ttable -> granule_info
+
+val ttable_get_granule_data : ttable -> int32 -> tref_ array
+val ttable_set_granule_data : ttable -> int32 -> tref_ array -> unit
+
+type granule += GranuleTable of ttable * int32
+
+val granule_of_ttable : ttable -> int -> granule
+
+type granule += GranuleTableSize of ttable
+
+val granule_of_ttable_size : ttable -> granule
+
+type undo += UndoTable of ttable * int32 * tref_ array
+
+val undo_of_table : ttable -> int -> undo
+
+type undo += UndoTableSize of ttable * int32
+
+val undo_of_table_size : ttable -> undo

@@ -1,23 +1,60 @@
 open Types
 open Value
 
-type txn_info = int ref * int ref  (* version, transaction id *)
-
 type field =
   | ValField of value ref
   | PackField of Pack.pack_size * int ref
 
+let copy_field = function
+  | ValField vr -> ValField (ref !vr)
+  | PackField (sz, ri) -> PackField (sz, ref !ri)
+
+let restore_field fld saved =
+  match (fld, saved) with
+  | (ValField vr), (ValField vr') -> vr := !vr'
+  | (PackField (sz,ri)), (PackField (sz',ri')) -> ri := !ri'
+  | _ -> ()  (* TODO: throw an error! *)
+
 type struct_  = Struct  of def_type * field list
-type tstruct_ = TStruct of def_type * field list * txn_info
-type array  = Array  of def_type * field list
-type tarray = TArray of def_type * field list * txn_info
+type tstruct_ = TStruct of def_type * field list * granule_info
+type array_  = Array  of def_type * field list
+type tarray_ = TArray of def_type * field list * granule_info
 
 type ref_ += StructRef of struct_
-type ref_ += ArrayRef of array
+type ref_ += ArrayRef of array_
 
 type tref_ += TStructRef of tstruct_
-type tref_ += TArrayRef of tarray
+type tref_ += TArrayRef of tarray_
 
+type granule += GranuleStruct of tref_
+type granule += GranuleArray  of tref_
+
+let granule_of_struct = function
+  | ((TStructRef s) as r) -> GranuleStruct r
+  | _ -> GranuleNone  (* TODO: throw error *)
+
+let granule_of_array = function
+  | ((TArrayRef s) as r) -> GranuleArray r
+  | _ -> GranuleNone  (* TODO: throw error *)
+
+let tref_version tr =
+  match tr with
+  | TStructRef (TStruct (dt, flds, v)) -> !v
+  | TArrayRef  (TArray  (dt, flds, v)) -> !v
+  | _ -> -2  (* TODO put something more reasonable here *)
+
+type undo += UndoStruct of tref_ * field list
+type undo += UndoArray  of tref_ * field list
+
+let undo_of_struct = function
+  | ((TStructRef (TStruct (dt, flds, gi))) as r) ->
+    UndoStruct (r, List.map (fun fld -> copy_field fld) flds)
+  | _ -> UndoNone  (* TODO: throw error *)
+
+let undo_of_array = function
+  | ((TArrayRef (TArray (dt, flds, gi))) as r) ->
+    UndoArray (r, List.map (fun fld -> copy_field fld) flds)
+  | _ -> UndoNone  (* TODO: throw error *)
 
 let gap sz = 32 - 8 * Pack.packed_size sz
 let wrap sz i = Int32.(to_int (logand i (shift_right_logical (-1l) (gap sz))))
@@ -69,7 +106,7 @@ let alloc_struct dt vs =
 let alloc_tstruct dt vs =
   assert Free.((def_type dt).types = Set.empty);
   let TStructT fts = as_tstruct_str_type (as_tstr_type (expand_def_type dt)) in
-  TStruct (dt, List.map2 alloc_field fts vs, (ref 1, ref 0))
+  TStruct (dt, List.map2 alloc_field fts vs, new_granule_info ())
 
 let alloc_array dt vs =
   assert Free.((def_type dt).types = Set.empty);
@@ -79,7 +116,7 @@ let alloc_array dt vs =
 let alloc_tarray dt vs =
   assert Free.((def_type dt).types = Set.empty);
   let TArrayT ft = as_tarray_str_type (as_tstr_type (expand_def_type dt)) in
-  TArray (dt, List.map (alloc_field ft) vs, (ref 1, ref 0))
+  TArray (dt, List.map (alloc_field ft) vs, new_granule_info ())
 
 
 let type_of_struct (Struct (dt, _)) = dt
@@ -118,7 +155,7 @@ let string_of_fields nest fs =
   in " " ^ String.concat " " (List.map string_of_field fs' @ ell)
 
 let string_of_opt_ti = function
-  | Some (version, txn) -> "(" ^ string_of_int !version ^ ", " ^ string_of_int !txn ^ ")"
+  | Some version -> "(" ^ string_of_int !version ^ ")"
   | None -> ""
 
 let string_of_aggr name nest fs opt_ti =

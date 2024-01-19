@@ -18,6 +18,22 @@ type ref_ += NullRef of heap_type
 type tref_ = ..
 type tref_ += NullTRef of theap_type
 
+type granule = ..
+type undo = ..
+
+type granule += GranuleNone  (* useful placeholder *)
+
+type granule_info = int ref (* version number *)
+type granule_info_array = granule_info array
+
+let new_granule_info u = ref 1
+
+let new_granule_info_array count gsize =
+  let n = (count + gsize - 1) /gsize in
+    Lib.Array32.init (Int32.of_int n) (fun i -> new_granule_info ())
+
+type undo += UndoNone  (* useful placeholder *)
+
 type value =
   | Num of num
   | Vec of vec

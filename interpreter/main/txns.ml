@@ -1,21 +1,21 @@
 open Aggr
-open Memory
-open Table
 open Value
 
-(* Each possibility describes an unit of concurrency control *)
-
-type granule =
+(*
   | HeapItem  of tref_ 
   | TxnTable  of ttable  ref * int
   | TxnMemory of tmemory ref * int
+  | TxnTableSize  of ttable ref
+  | TxnMemorySize of tmemory ref
+*)
 
-type undo =
-  | UndoHeapItem of tref_ * field list
-  | UndoTableSet  of granule * tref_ list
-  | UndoTableGrow of ttable ref * int
-  | UndoMemorySet  of granule * memory'
+(*
+  | UndoHeapItem   of ref_ * field list
+  | UndoTableSet   of ttable  ref * int * tref_ array
+  | UndoMemorySet  of tmemory ref * int * memory'
+  | UndoTableGrow  of ttable  ref * int
   | UndoMemoryGrow of tmemory ref * int
+*)
 
 (* Pairs of undo action and transaction id *)
 
@@ -43,11 +43,11 @@ let add_undo at u =
 
 let run_undo u =
   match u with
-  | UndoHeapItem (r, flds) -> ()
-  | UndoTableSet (g, a) -> ()
-  | UndoTableGrow (r, i) -> ()
-  | UndoMemorySet (g, m) -> ()
-  | UndoMemoryGrow (r, i) -> ()
+  | UndoStruct (TStructRef (TStruct (dt, flds, gi)), oflds) ->
+    List.iteri (fun idx fld -> restore_field fld (List.nth oflds idx)) flds
+  | UndoArray  (TArrayRef  (TArray  (dt, flds, gi)), oflds) ->
+    List.iteri (fun idx fld -> restore_field fld (List.nth oflds idx)) flds
+  | _ -> ()  (* TODO: throw an error *)
 
 let run_undos i =
   let (us, rest) = List.partition (fun elt -> (snd elt) = i) !undos in
@@ -71,11 +71,13 @@ let existing_version ng =
    Option.map (fun (og, tid, ov) -> ov)
      (List.find_opt (fun (og, tid, ov) -> (ng == og) && (!current_txn == tid)) !granules)
 
-let check_granule g v = true
+let current_version g = 0
+
+let check_granule g v = current_version g == v
 
 let check_granules i =
   List.for_all (fun (g, tid, v) -> check_granule g v)
-    (List.filter (fun (g, tid, v) -> i == tid) !granules)
+    (List.filter (fun (g, tid, v) -> i == tid && v >= 0) !granules)
 
 let drop_granules i =
   granules := List.filter (fun (g, tid, v) -> tid != i) !granules;
@@ -118,8 +120,6 @@ let handle_conflict at tid =
   else if !other_commit_on_conflict
     then commit_other_txn at
     else abort_other_txn
-
-let current_version g = 0
 
 let add_granule_checked at ng nv =
   if !current_txn <= 0 then

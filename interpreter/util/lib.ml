@@ -191,6 +191,11 @@ struct
   let set a i x = Array.set a (index_of_int32 i) x
   let blit a1 i1 a2 i2 n =
     Array.blit a1 (index_of_int32 i1) a2 (index_of_int32 i2) (index_of_int32 n)
+
+  let init n f =
+    if n < 0l || Int64.of_int32 n > Int64.of_int max_int then
+      invalid_arg "Array32.init";
+    Array.init (Int32.to_int n) f
 end
 
 module Bigarray =
