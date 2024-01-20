@@ -1,4 +1,5 @@
 open Types
+open Value
 
 type memory'
 type memory
@@ -31,6 +32,28 @@ val tbound : tmemory -> address
 val grow  : memory  -> size -> unit
 val tgrow : tmemory -> size -> unit
   (* raises SizeLimit, SizeOverflow, OutOfMemory *)
+
+val tmemory_ginfo : tmemory -> int -> granule_info
+val tmemory_sz_ginfo : tmemory -> granule_info
+
+val tmemory_get_granule_data : tmemory -> int -> memory'
+val tmemory_set_granule_data : tmemory -> int -> memory' -> unit
+
+type granule += GranuleMemory of tmemory * int
+
+val granule_of_tmemory : tmemory -> int -> granule
+
+type granule += GranuleMemorySize of tmemory
+
+val granule_of_tmemory_size : tmemory -> granule
+
+type undo += UndoMemory of tmemory * int * memory'
+
+val undo_of_memory : tmemory -> int -> undo
+
+type undo += UndoMemorySize of tmemory * int32
+
+val undo_of_memory_size : tmemory -> undo
 
 val load_byte  : memory  -> address -> int (* raises Bounds *)
 val tload_byte : tmemory -> address -> int (* raises Bounds *)

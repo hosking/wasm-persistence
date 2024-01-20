@@ -61,6 +61,7 @@ sig
   module Array1_64 :
   sig
     val create : ('a, 'b) kind -> 'c layout -> int64 -> ('a, 'b, 'c) Array1.t
+    val init   : ('a, 'b) kind -> 'c layout -> int64 -> (int -> 'a) -> ('a, 'b, 'c) Array1.t
     val dim : ('a, 'b, 'c) Array1.t -> int64
     val get : ('a, 'b, 'c) Array1.t -> int64 -> 'a
     val set : ('a, 'b, 'c) Array1.t -> int64 -> 'a -> unit

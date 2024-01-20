@@ -215,6 +215,11 @@ struct
       if i < 0L || i > Int64.of_int max_int then -1 else
       Int64.to_int i
 
+    let init kind layout n f =
+      if n < 0L || n > Int64.of_int max_int then
+        invalid_arg "Bigarray.Array1_64.init";
+      Array1.init kind layout (Int64.to_int n) f
+
     let get a i = Array1.get a (index_of_int64 i)
     let set a i x = Array1.set a (index_of_int64 i) x
     let sub a i n = Array1.sub a (index_of_int64 i) (index_of_int64 n)

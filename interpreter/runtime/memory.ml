@@ -1,6 +1,7 @@
 open Types
 open Bigarray
 open Lib.Bigarray
+open Value
 
 type size = int32  (* number of pages *)
 type address = int64
@@ -11,8 +12,14 @@ type memory' = (int, int8_unsigned_elt, c_layout) Array1.t
 type memory = {mutable ty : memory_type; mutable content : memory'}
 type t = memory
 
-type tmemory = {mutable tty : tmemory_type; mutable tcontent : memory'}
+type tmemory = {mutable tty : tmemory_type; mutable tcontent : memory';
+                mutable ginfo : granule_info_array; sz_ginfo : granule_info}
 type tt = tmemory
+
+let tmemory_gsize = !Flags.tmemory_granule
+
+let tmemory_gidx idx = idx / tmemory_gsize
+let tmemory_base_idx gidx = Int64.of_int (gidx * tmemory_gsize)
 
 exception Type = Value.Type
 exception Bounds
@@ -44,7 +51,9 @@ let alloc (MemoryT lim as ty) =
 let talloc (TMemoryT lim as tty) =
   assert Free.((tmemory_type tty).types = Set.empty);
   if not (valid_limits lim) then raise Type;
-  {tty; tcontent = create lim.min}
+  let ginfo = new_granule_info_array (Int32.to_int lim.min) tmemory_gsize in
+  let sz_ginfo = new_granule_info () in
+  {tty; tcontent = create lim.min; ginfo; sz_ginfo}
 
 let bound mem =
   Array1_64.dim mem.content
@@ -89,8 +98,51 @@ let tgrow mem delta =
   let after = create new_size in
   let dim = Array1_64.dim mem.tcontent in
   Array1.blit (Array1_64.sub mem.tcontent 0L dim) (Array1_64.sub after 0L dim);
+  let gafter = new_granule_info_array (Int64.to_int dim) tmemory_gsize in
+  let gdim = Array.length mem.ginfo in
+  Array.blit mem.ginfo 0 gafter 0 gdim;
   mem.tty <- TMemoryT lim';
-  mem.tcontent <- after
+  mem.tcontent <- after;
+  mem.ginfo <- gafter
+
+let tmemory_ginfo mem idx =
+  Array.get mem.ginfo (tmemory_gidx idx)
+
+let tmemory_sz_ginfo mem = mem.sz_ginfo
+
+let tmemory_get_granule_data mem gidx =
+  let base = tmemory_base_idx gidx in
+  (* formula below is careful about the size of the last granule *)
+  Array1_64.init Int8_unsigned C_layout
+    (Int64.min (Int64.of_int tmemory_gsize) (Int64.sub (tbound mem) base))
+    (fun i -> Array1_64.get mem.tcontent (Int64.add base (Int64.of_int i)))
+
+let tmemory_set_granule_data mem gidx data =
+  let base = tmemory_base_idx gidx in
+  let dim = Array1_64.dim data in
+  Array1.blit (Array1_64.sub data 0L dim)
+              (Array1_64.sub mem.tcontent base dim)
+
+type granule += GranuleMemory of tmemory * int
+
+let granule_of_tmemory mem idx =
+  GranuleMemory (mem, tmemory_gidx idx)
+
+type granule += GranuleMemorySize of tmemory
+
+let granule_of_tmemory_size mem = GranuleMemorySize mem
+
+type undo += UndoMemory of tmemory * int * memory'
+
+let undo_of_memory mem idx =
+  let gidx = tmemory_gidx idx in
+  UndoMemory (mem, gidx, tmemory_get_granule_data mem gidx)
+
+type undo += UndoMemorySize of tmemory * int32
+
+let undo_of_memory_size mem =
+  UndoMemorySize (mem, tsize mem)
+
 
 let load_byte mem a =
   if a < 0L || a >= Array1_64.dim mem.content then raise Bounds;
@@ -131,7 +183,6 @@ let tstore_bytes mem a bs =
   for i = String.length bs - 1 downto 0 do
     tstore_byte mem Int64.(add a (of_int i)) (Char.code bs.[i])
   done
-
 
 (* Typed accessors *)
 

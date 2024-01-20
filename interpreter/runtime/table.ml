@@ -9,7 +9,7 @@ type table = {mutable ty : table_type; mutable content : ref_ array}
 type t = table
 
 type ttable = {mutable tty : ttable_type; mutable tcontent : tref_ array;
-               ginfo : granule_info_array; sz_ginfo : granule_info}
+               mutable ginfo : granule_info_array; sz_ginfo : granule_info}
 type tt = ttable
 
 let ttable_gsize = !Flags.ttable_granule
@@ -79,8 +79,12 @@ let tgrow tab delta r =
   if not (valid_limits lim') then raise SizeLimit else
   let after = create new_size r in
   Array.blit tab.tcontent 0 after 0 (Array.length tab.tcontent);
+  let gafter = new_granule_info_array (Int32.to_int new_size) ttable_gsize in
+  let gdim = Array.length tab.ginfo in
+  Array.blit tab.ginfo 0 gafter 0 gdim;
   tab.tty <- TTableT (lim', t);
-  tab.tcontent <- after
+  tab.tcontent <- after;
+  tab.ginfo <- gafter
 
 let load tab i =
   if i < 0l || i >= Lib.Array32.length tab.content then raise Bounds;
@@ -109,7 +113,7 @@ let blit tab offset rs =
   Lib.Array32.blit data 0l tab.content offset len
 
 let ttable_ginfo tab idx =
-  Lib.Array32.get tab.ginfo (ttable_gidx idx)
+  Array.get tab.ginfo (Int32.to_int (ttable_gidx idx))
 
 let ttable_sz_ginfo tab = tab.sz_ginfo
 

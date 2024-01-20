@@ -30,7 +30,7 @@ let new_granule_info u = ref 1
 
 let new_granule_info_array count gsize =
   let n = (count + gsize - 1) /gsize in
-    Lib.Array32.init (Int32.of_int n) (fun i -> new_granule_info ())
+    Array.init n (fun i -> new_granule_info ())
 
 type undo += UndoNone  (* useful placeholder *)
 
