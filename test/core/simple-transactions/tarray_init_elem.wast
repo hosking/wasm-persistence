@@ -8,7 +8,7 @@
 
     (telem $e1 tfuncref)
 
-    (func (export "tarray.init_elem-immutable") (param $1 (tref $a))
+    (tfunc (texport "tarray.init_elem-immutable") (param $1 (tref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
     )
   )
@@ -21,7 +21,7 @@
 
     (telem $e1 tfuncref)
 
-    (func (export "tarray.init_elem-invalid-1") (param $1 (tref $a))
+    (tfunc (texport "tarray.init_elem-invalid-1") (param $1 (tref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
     )
   )
@@ -34,7 +34,7 @@
 
     (telem $e1 texterntref)
 
-    (func (export "tarray.init_elem-invalid-2") (param $1 (ref $a))
+    (tfunc (texport "tarray.init_elem-invalid-2") (param $1 (ref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
     )
   )

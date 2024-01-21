@@ -182,10 +182,10 @@
   (tfunc (texport "as-local.tee-value") (result i32)
     (local i32) (local.tee 0 (block (result i32) (i32.const 1)))
   )
-  (global $a (mut i32) (i32.const 10))
-  (tfunc (texport "as-global.set-value") (result i32)
-    (global.set $a (block (result i32) (i32.const 1)))
-    (global.get $a)
+  (tglobal $a (mut i32) (i32.const 10))
+  (tfunc (texport "as-tglobal.set-value") (result i32)
+    (tglobal.set $a (block (result i32) (i32.const 1)))
+    (tglobal.get $a)
   )
 
   (tfunc (texport "as-tload-operand") (result i32)
@@ -391,7 +391,7 @@
 (assert_return (tinvoke "as-br-value") (i32.const 1))
 (assert_return (tinvoke "as-local.set-value") (i32.const 1))
 (assert_return (tinvoke "as-local.tee-value") (i32.const 1))
-(assert_return (tinvoke "as-global.set-value") (i32.const 1))
+(assert_return (tinvoke "as-tglobal.set-value") (i32.const 1))
 (assert_return (tinvoke "as-tload-operand") (i32.const 1))
 
 (assert_return (tinvoke "as-unary-operand") (i32.const 0))

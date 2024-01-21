@@ -12,7 +12,6 @@ exception Invalid = Invalid.Error
 let error = Invalid.error
 let require b at s = if not b then error at s
 
-
 (* Context *)
 
 type context =
@@ -34,6 +33,7 @@ type context =
   results : val_type list;
   labels : result_type list;
   refs : Free.t;
+  in_tfunc : bool
 }
 
 let empty_context =
@@ -43,7 +43,8 @@ let empty_context =
     tfuncs = []; tglobals = []; ttables = []; tmemories = [];
     telems = []; tdatas = [];
     results = []; labels = [];
-    refs = Free.empty
+    refs = Free.empty;
+    in_tfunc = false
   }
 
 let lookup category list x =
@@ -517,18 +518,25 @@ let check_block_type (c : context) (bt : block_type) at : instr_type =
   | VarBlockType x ->
     let FuncT (ts1, ts2) = func_type c x in InstrT (ts1, ts2, [])
 
+let require_tfunc    c at = require c.in_tfunc       at "must be in a tfunc"
+let require_no_tfunc c at = require (not c.in_tfunc) at "must not be in a tfunc"
+
 let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_instr_type =
   match e.it with
   | Unreachable ->
+    (* ok in func and tfunc *)
     [] -->... [], []
 
   | Nop ->
+    (* ok in func and tfunc *)
     [] --> [], []
 
   | Drop ->
+    (* ok in func and tfunc *)
     [peek 0 s] --> [], []
 
   | Select None ->
+    (* ok in func and tfunc *)
     let t = peek 1 s in
     require (is_num_type t || is_vec_type t) e.at
       ("type mismatch: instruction requires numeric or vector type" ^
@@ -536,34 +544,41 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [t; t; NumT I32T] --> [t], []
 
   | Select (Some ts) ->
+    (* ok in func and tfunc *)
     require (List.length ts = 1) e.at
       "invalid result arity other than 1 is not (yet) allowed";
     check_result_type c ts e.at;
     (ts @ ts @ [NumT I32T]) --> ts, []
 
   | Block (bt, es) ->
+    (* ok in func and tfunc *)
     let InstrT (ts1, ts2, xs) as it = check_block_type c bt e.at in
     check_block {c with labels = ts2 :: c.labels} es it e.at;
     ts1 --> ts2, List.map (fun x -> x @@ e.at) xs
 
   | Loop (bt, es) ->
+    (* ok in func and tfunc *)
     let InstrT (ts1, ts2, xs) as it = check_block_type c bt e.at in
     check_block {c with labels = ts1 :: c.labels} es it e.at;
     ts1 --> ts2, List.map (fun x -> x @@ e.at) xs
 
   | If (bt, es1, es2) ->
+    (* ok in func and tfunc *)
     let InstrT (ts1, ts2, xs) as it = check_block_type c bt e.at in
     check_block {c with labels = ts2 :: c.labels} es1 it e.at;
     check_block {c with labels = ts2 :: c.labels} es2 it e.at;
     (ts1 @ [NumT I32T]) --> ts2, List.map (fun x -> x @@ e.at) xs
 
   | Br x ->
+    (* ok in func and tfunc *)
     label c x -->... [], []
 
   | BrIf x ->
+    (* ok in func and tfunc *)
     (label c x @ [NumT I32T]) --> label c x, []
 
   | BrTable (xs, x) ->
+    (* ok in func and tfunc *)
     let n = List.length (label c x) in
     let ts = List.init n (fun i -> peek (n - i) s) in
     check_stack c ts (label c x) x.at;
@@ -571,14 +586,17 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts @ [NumT I32T]) -->... [], []
 
   | BrOnNull x ->
+    (* ok in func and tfunc *)
     let (_nul, ht) = peek_ref 0 s e.at in
     (label c x @ [RefT (Null, ht)]) --> (label c x @ [RefT (NoNull, ht)]), []
 
   | BrOnTNull x ->
+    (* ok in func and tfunc *)
     let (_nul, _perm, ht) = peek_tref 0 s e.at in
     (label c x @ [TRefT (Null, _perm, ht)]) --> (label c x @ [TRefT (NoNull, _perm, ht)]), []
 
   | BrOnNonNull x ->
+    (* ok in func and tfunc *)
     let (_nul, ht) = peek_ref 0 s e.at in
     let t' = RefT (NoNull, ht) in
     require (label c x <> []) e.at
@@ -591,6 +609,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts0 @ [RefT (Null, ht)]) --> ts0, []
 
   | BrOnTNonNull x ->
+    (* ok in func and tfunc *)
     let (_nul, _perm, ht) = peek_tref 0 s e.at in
     let t' = TRefT (NoNull, _perm, ht) in
     require (label c x <> []) e.at
@@ -603,6 +622,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts0 @ [TRefT (Null, _perm, ht)]) --> ts0, []
 
   | BrOnCast (x, rt1, rt2) ->
+    (* ok in func and tfunc *)
     check_ref_type c rt1 e.at;
     check_ref_type c rt2 e.at;
     require
@@ -619,6 +639,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts0 @ [RefT rt1]) --> (ts0 @ [RefT (diff_ref_type rt1 rt2)]), []
 
   | BrOnTCast (x, rt1, rt2) ->
+    (* ok in func and tfunc *)
     check_tref_type c rt1 e.at;
     check_tref_type c rt2 e.at;
     require
@@ -635,6 +656,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts0 @ [TRefT rt1]) --> (ts0 @ [TRefT (diff_tref_type rt1 rt2)]), []
 
   | BrOnCastFail (x, rt1, rt2) ->
+    (* ok in func and tfunc *)
     check_ref_type c rt1 e.at;
     check_ref_type c rt2 e.at;
     let rt1' = diff_ref_type rt1 rt2 in
@@ -652,6 +674,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts0 @ [RefT rt1]) --> (ts0 @ [RefT rt2]), []
 
   | BrOnTCastFail (x, rt1, rt2) ->
+    (* ok in func and tfunc *)
     check_tref_type c rt1 e.at;
     check_tref_type c rt2 e.at;
     let rt1' = diff_tref_type rt1 rt2 in
@@ -669,25 +692,31 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts0 @ [TRefT rt1]) --> (ts0 @ [TRefT rt2]), []
 
   | Return ->
+    (* ok in func and tfunc *)
     c.results -->... [], []
 
   | Call x ->
+    (* ok in func and tfunc *)
     let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (func c x))) in
     ts1 --> ts2, []
 
   | TCall x ->
+    (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c x))) in
     ts1 --> ts2, []
 
   | CallRef x ->
+    (* ok in func and tfunc *)
     let FuncT (ts1, ts2) = func_type c x in
     (ts1 @ [RefT (Null, IHT (DefHT (type_ c x)))]) --> ts2, []
 
   | TCallRef x ->
+    (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = tfunc_type c x in
     (ts1 @ [TRefT (Null, TPermNone, TIHT (DefHT (type_ c x)))]) --> ts2, []
 
   | CallIndirect (x, y) ->
+    (* ok in func and tfunc *)
     let TableT (lim, t) = table c x in
     let FuncT (ts1, ts2) = func_type c y in
     require (match_ref_type c.types t (Null, FuncHT)) x.at
@@ -696,6 +725,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [NumT I32T]) --> ts2, []
 
   | TCallIndirect (x, y) ->
+    (* ok in func and tfunc *)
     let TTableT (lim, t) = ttable c x in
     let TFuncT (ts1, ts2) = tfunc_type c y in
     require (match_tref_type c.types t (Null, TPermNone, TFuncHT)) x.at
@@ -704,6 +734,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [NumT I32T]) --> ts2, []
 
   | ReturnCall x ->
+    (* ok in func and tfunc *)
     let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (func c x))) in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current function requires result type " ^
@@ -712,6 +743,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     ts1 -->... [], []
 
   | ReturnTCall x ->
+    (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c x))) in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current tfunction requires result type " ^
@@ -720,6 +752,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     ts1 -->... [], []
 
   | ReturnCallRef x ->
+    (* ok in func and tfunc *)
     let FuncT (ts1, ts2) = func_type c x in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current function requires result type " ^
@@ -728,6 +761,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [RefT (Null, IHT (DefHT (type_ c x)))]) -->... [], []
 
   | ReturnTCallRef x ->
+    (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = tfunc_type c x in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current tfunction requires result type " ^
@@ -736,6 +770,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [TRefT (Null, TPermNone, TIHT (DefHT (type_ c x)))]) -->... [], []
 
   | ReturnCallIndirect (x, y) ->
+    (* ok in func and tfunc *)
     let TableT (_lim, t) = table c x in
     let FuncT (ts1, ts2) = func_type c y in
     require (match_result_type c.types ts2 c.results) e.at
@@ -745,6 +780,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [NumT I32T]) -->... [], []
 
   | ReturnTCallIndirect (x, y) ->
+    (* ok in func and tfunc *)
     let TTableT (_lim, t) = ttable c x in
     let TFuncT (ts1, ts2) = tfunc_type c y in
     require (match_result_type c.types ts2 c.results) e.at
@@ -754,77 +790,95 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [NumT I32T]) -->... [], []
 
   | LocalGet x ->
+    (* ok in func and tfunc *)
     let LocalT (init, t) = local c x in
     require (init = Set) x.at "uninitialized local";
     [] --> [t], []
 
   | LocalSet x ->
+    (* ok in func and tfunc *)
     let LocalT (_init, t) = local c x in
     [t] --> [], [x]
 
   | LocalTee x ->
+    (* ok in func and tfunc *)
     let LocalT (_init, t) = local c x in
     [t] --> [t], [x]
 
   | GlobalGet x ->
+    require_no_tfunc c e.at;
     let GlobalT (_mut, t) = global c x in
     [] --> [t], []
 
   | TGlobalGet x ->
+    require_tfunc c e.at;
     let TGlobalT (_mut, t) = tglobal c x in
     [] --> [t], []
 
   | GlobalSet x ->
+    require_no_tfunc c e.at;
     let GlobalT (mut, t) = global c x in
     require (mut = Var) x.at "immutable global";
     [t] --> [], []
 
   | TGlobalSet x ->
+    require_tfunc c e.at;
     let TGlobalT (mut, t) = tglobal c x in
     require (mut = Var) x.at "immutable tglobal";
     [t] --> [], []
 
   | TableGet x ->
+    require_no_tfunc c e.at;
     let TableT (_lim, rt) = table c x in
     [NumT I32T] --> [RefT rt], []
 
   | TTableGet x ->
+    require_tfunc c e.at;
     let TTableT (_lim, rt) = ttable c x in
     [NumT I32T] --> [TRefT rt], []
 
   | TableSet x ->
+    require_no_tfunc c e.at;
     let TableT (_lim, rt) = table c x in
     [NumT I32T; RefT rt] --> [], []
 
   | TTableSet x ->
+    require_tfunc c e.at;
     let TTableT (_lim, rt) = ttable c x in
     [NumT I32T; TRefT rt] --> [], []
 
   | TableSize x ->
+    require_no_tfunc c e.at;
     let _tt = table c x in
     [] --> [NumT I32T], []
 
   | TTableSize x ->
+    require_tfunc c e.at;
     let _tt = ttable c x in
     [] --> [NumT I32T], []
 
   | TableGrow x ->
+    require_no_tfunc c e.at;
     let TableT (_lim, rt) = table c x in
     [RefT rt; NumT I32T] --> [NumT I32T], []
 
   | TTableGrow x ->
+    require_tfunc c e.at;
     let TTableT (_lim, rt) = ttable c x in
     [TRefT rt; NumT I32T] --> [NumT I32T], []
 
   | TableFill x ->
+    require_no_tfunc c e.at;
     let TableT (_lim, rt) = table c x in
     [NumT I32T; RefT rt; NumT I32T] --> [], []
 
   | TTableFill x ->
+    require_tfunc c e.at;
     let TTableT (_lim, rt) = ttable c x in
     [NumT I32T; TRefT rt; NumT I32T] --> [], []
 
   | TableCopy (x, y) ->
+    require_no_tfunc c e.at;
     let TableT (_lim1, t1) = table c x in
     let TableT (_lim2, t2) = table c y in
     require (match_ref_type c.types t2 t1) x.at
@@ -833,6 +887,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TTableCopy (x, y) ->
+    require_tfunc c e.at;
     let TTableT (_lim1, t1) = ttable c x in
     let TTableT (_lim2, t2) = ttable c y in
     require (match_tref_type c.types t2 t1) x.at
@@ -841,6 +896,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TableInit (x, y) ->
+    require_no_tfunc c e.at;
     let TableT (_lim1, t1) = table c x in
     let t2 = elem c y in
     require (match_ref_type c.types t2 t1) x.at
@@ -849,6 +905,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TTableInit (x, y) ->
+    require_tfunc c e.at;
     let TTableT (_lim1, t1) = ttable c x in
     let t2 = telem c y in
     require (match_tref_type c.types t2 t1) x.at
@@ -857,202 +914,249 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | ElemDrop x ->
+    require_no_tfunc c e.at;
     ignore (elem c x);
     [] --> [], []
 
   | TElemDrop x ->
+    require_tfunc c e.at;
     ignore (telem c x);
     [] --> [], []
 
   | Load memop ->
+    require_no_tfunc c e.at;
     let t = check_memop c memop num_size (Lib.Option.map fst) e.at in
     [NumT I32T] --> [NumT t], []
 
   | TLoad memop ->
+    require_tfunc c e.at;
     let t = check_tmemop c memop num_size (Lib.Option.map fst) e.at in
     [NumT I32T] --> [NumT t], []
 
   | Store memop ->
+    require_no_tfunc c e.at;
     let t = check_memop c memop num_size (fun sz -> sz) e.at in
     [NumT I32T; NumT t] --> [], []
 
   | TStore memop ->
+    require_tfunc c e.at;
     let t = check_tmemop c memop num_size (fun sz -> sz) e.at in
     [NumT I32T; NumT t] --> [], []
 
   | VecLoad memop ->
+    require_no_tfunc c e.at;
     let t = check_memop c memop vec_size (Lib.Option.map fst) e.at in
     [NumT I32T] --> [VecT t], []
 
   | TVecLoad memop ->
+    require_tfunc c e.at;
     let t = check_tmemop c memop vec_size (Lib.Option.map fst) e.at in
     [NumT I32T] --> [VecT t], []
 
   | VecStore memop ->
+    require_no_tfunc c e.at;
     let t = check_memop c memop vec_size (fun _ -> None) e.at in
     [NumT I32T; VecT t] --> [], []
 
   | TVecStore memop ->
+    require_tfunc c e.at;
     let t = check_tmemop c memop vec_size (fun _ -> None) e.at in
     [NumT I32T; VecT t] --> [], []
 
   | VecLoadLane (memop, i) ->
+    require_no_tfunc c e.at;
     let t = check_memop c memop vec_size (fun sz -> Some sz) e.at in
     require (i < vec_size t / Pack.packed_size memop.pack) e.at
       "invalid lane index";
     [NumT I32T; VecT t] -->  [VecT t], []
 
   | TVecLoadLane (memop, i) ->
+    require_tfunc c e.at;
     let t = check_tmemop c memop vec_size (fun sz -> Some sz) e.at in
     require (i < vec_size t / Pack.packed_size memop.pack) e.at
       "invalid lane index";
     [NumT I32T; VecT t] -->  [VecT t], []
 
   | VecStoreLane (memop, i) ->
+    require_no_tfunc c e.at;
     let t = check_memop c memop vec_size (fun sz -> Some sz) e.at in
     require (i < vec_size t / Pack.packed_size memop.pack) e.at
       "invalid lane index";
     [NumT I32T; VecT t] -->  [], []
 
   | TVecStoreLane (memop, i) ->
+    require_tfunc c e.at;
     let t = check_tmemop c memop vec_size (fun sz -> Some sz) e.at in
     require (i < vec_size t / Pack.packed_size memop.pack) e.at
       "invalid lane index";
     [NumT I32T; VecT t] -->  [], []
 
   | MemorySize ->
+    require_no_tfunc c e.at;
     let _mt = memory c (0l @@ e.at) in
     [] --> [NumT I32T], []
 
   | TMemorySize ->
+    require_tfunc c e.at;
     let _mt = tmemory c (0l @@ e.at) in
     [] --> [NumT I32T], []
 
   | MemoryGrow ->
+    require_no_tfunc c e.at;
     let _mt = memory c (0l @@ e.at) in
     [NumT I32T] --> [NumT I32T], []
 
   | TMemoryGrow ->
+    require_tfunc c e.at;
     let _mt = tmemory c (0l @@ e.at) in
     [NumT I32T] --> [NumT I32T], []
 
   | MemoryFill ->
+    require_no_tfunc c e.at;
     let _mt = memory c (0l @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TMemoryFill ->
+    require_tfunc c e.at;
     let _mt = tmemory c (0l @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | MemoryCopy ->
+    require_no_tfunc c e.at;
     let _mt = memory c (0l @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TMemoryCopy ->
+    require_tfunc c e.at;
     let _mt = tmemory c (0l @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | MemoryInit x ->
+    require_no_tfunc c e.at;
     let _mt = memory c (0l @@ e.at) in
     let () = data c x in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TMemoryInit x ->
+    require_tfunc c e.at;
     let _mt = tmemory c (0l @@ e.at) in
     let () = tdata c x in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | DataDrop x ->
+    require_no_tfunc c e.at;
     let () = data c x in
     [] --> [], []
 
   | TDataDrop x ->
+    require_tfunc c e.at;
     let () = tdata c x in
     [] --> [], []
 
   | RefNull ht ->
+    (* ok in func and tfunc *)
     check_heap_type c ht e.at;
     [] --> [RefT (Null, ht)], []
 
   | TRefNull tht ->
+    (* ok in func and tfunc *)
     check_theap_type c tht e.at;
     [] --> [TRefT (Null, TPermWrite, tht)], []
 
   | RefFunc x ->
+    (* ok in func and tfunc *)
     let dt = func c x in
     refer_func c x;
     [] --> [RefT (NoNull, IHT (DefHT dt))], []
 
   | TRefTFunc x ->
+    (* ok in func and tfunc *)
     let dt = tfunc c x in
     refer_tfunc c x;
     [] --> [TRefT (NoNull, TPermNone, TIHT (DefHT dt))], []
 
   | RefIsNull ->
+    (* ok in func and tfunc *)
     let (_nul, ht) = peek_ref 0 s e.at in
     [RefT (Null, ht)] --> [NumT I32T], []
 
   | TRefIsNull ->
+    (* ok in func and tfunc *)
     let (_nul, p, ht) = peek_tref 0 s e.at in
     [TRefT (Null, p, ht)] --> [NumT I32T], []
 
   | RefAsNonNull ->
+    (* ok in func and tfunc *)
     let (_nul, ht) = peek_ref 0 s e.at in
     [RefT (Null, ht)] --> [RefT (NoNull, ht)], []
 
   | TRefAsNonNull ->
+    (* ok in func and tfunc *)
     let (_nul, p, ht) = peek_tref 0 s e.at in
     [TRefT (Null, p, ht)] --> [TRefT (NoNull, p, ht)], []
 
   | RefTest rt ->
+    (* ok in func and tfunc *)
     let (_nul, ht) = rt in
     check_ref_type c rt e.at;
     [RefT (Null, top_of_heap_type c.types ht)] --> [NumT I32T], []
 
   | TRefTest rt ->
+    (* ok in func and tfunc *)
     let (_nul, p, ht) = rt in
     check_tref_type c rt e.at;
     [TRefT (Null, p, top_of_theap_type c.types ht)] --> [NumT I32T], []
 
   | RefCast rt ->
+    (* ok in func and tfunc *)
     let (nul, ht) = rt in
     check_ref_type c rt e.at;
     [RefT (Null, top_of_heap_type c.types ht)] --> [RefT (nul, ht)], []
 
   | TRefCast rt ->
+    (* ok in func and tfunc *)
     let (nul, p, ht) = rt in
     check_tref_type c rt e.at;
     [TRefT (Null, p, top_of_theap_type c.types ht)] --> [TRefT (nul, p, ht)], []
 
   | TRefCastRead ->
+    require_tfunc c e.at;
     let (nul, p, ht) = peek_tref 0 s e.at in
     (* EBM: should the nul be NoNull? *)
     [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (NoNull, TPermRead, ht)], []
 
   | TRefCastWrite ->
+    require_tfunc c e.at;
     let (nul, p, ht) = peek_tref 0 s e.at in
     (* EBM: should the nul be NoNull? *)
     [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (NoNull, TPermWrite, ht)], []
 
   | RefEq ->
+    (* ok in func and tfunc *)
     [RefT (Null, EqHT); RefT (Null, EqHT)] --> [NumT I32T], []
 
   | TRefEq ->
+    (* ok in func and tfunc *)
     [TRefT (Null, TPermNone, TEqHT); TRefT (Null, TPermNone, TEqHT)] --> [NumT I32T], []
 
   | RefI31 ->
+    (* ok in func and tfunc *)
     [NumT I32T] --> [RefT (NoNull, I31HT)], []
 
   | TRefTI31 ->
+    (* ok if not in tfunc *)
     [NumT I32T] --> [TRefT (NoNull, TPermNone, TI31HT)], []
 
   | I31Get ext ->
+    (* ok in func and tfunc *)
     [RefT (Null, I31HT)] --> [NumT I32T], []
 
   | TI31Get ext ->
+    (* ok in func and tfunc *)
     [TRefT (Null, TPermNone, TI31HT)] --> [NumT I32T], []
 
   | StructNew (x, initop) ->
+    require_no_tfunc c e.at;
     let StructT fts = struct_type c x in
     require
       ( initop = Explicit || List.for_all (fun ft ->
@@ -1062,6 +1166,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     ts --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | TStructNew (x, initop) ->
+    require_tfunc c e.at;
     let TStructT fts = tstruct_type c x in
     require
       ( initop = Explicit || List.for_all (fun ft ->
@@ -1071,6 +1176,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     ts --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
 
   | StructGet (x, y, exto) ->
+    require_no_tfunc c e.at;
     let StructT fts = struct_type c x in
     require (y.it < Lib.List32.length fts) y.at
       ("unknown field " ^ I32.to_string_u y.it);
@@ -1081,6 +1187,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [RefT (Null, IHT (DefHT (type_ c x)))] --> [t], []
 
   | TStructGet (x, y, exto) ->
+    require_tfunc c e.at;
     let TStructT fts = tstruct_type c x in
     require (y.it < Lib.List32.length fts) y.at
       ("unknown field " ^ I32.to_string_u y.it);
@@ -1091,6 +1198,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [TRefT (Null, TPermRead, TIHT (DefHT (type_ c x)))] --> [t], []
 
   | StructSet (x, y) ->
+    require_no_tfunc c e.at;
     let StructT fts = struct_type c x in
     require (y.it < Lib.List32.length fts) y.at
       ("unknown field " ^ I32.to_string_u y.it);
@@ -1100,6 +1208,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [RefT (Null, IHT (DefHT (type_ c x))); t] --> [], []
 
   | TStructSet (x, y) ->
+    require_tfunc c e.at;
     let TStructT fts = tstruct_type c x in
     require (y.it < Lib.List32.length fts) y.at
       ("unknown field " ^ I32.to_string_u y.it);
@@ -1109,6 +1218,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); t] --> [], []
 
   | ArrayNew (x, initop) ->
+    require_no_tfunc c e.at;
     let ArrayT ft = array_type c x in
     require
       (initop = Explicit || defaultable (unpacked_field_type ft)) x.at
@@ -1117,6 +1227,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts @ [NumT I32T]) --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | TArrayNew (x, initop) ->
+    require_tfunc c e.at;
     let TArrayT ft = tarray_type c x in
     require
       (initop = Explicit || defaultable (unpacked_field_type ft)) x.at
@@ -1126,17 +1237,20 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts @ [NumT I32T]) --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
 
   | ArrayNewFixed (x, n) ->
+    require_no_tfunc c e.at;
     let ArrayT ft = array_type c x in
     let ts = Lib.List32.make n (unpacked_field_type ft) in
     ts --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | TArrayNewFixed (x, n) ->
+    require_tfunc c e.at;
     let TArrayT ft = tarray_type c x in
     let ts = Lib.List32.make n (unpacked_field_type ft) in
     (* EBM: TODO: adjust perm according to mutability of field *)
     ts --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
 
   | ArrayNewElem (x, y) ->
+    require_no_tfunc c e.at;
     let ArrayT ft = array_type c x in
     let rt = elem c y in
     require (match_val_type c.types (RefT rt) (unpacked_field_type ft)) x.at
@@ -1145,6 +1259,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T] --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | TArrayNewElem (x, y) ->
+    require_tfunc c e.at;
     let TArrayT ft = tarray_type c x in
     let rt = telem c y in
     require (match_val_type c.types (TRefT rt) (unpacked_field_type ft)) x.at
@@ -1154,6 +1269,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T] --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
 
   | ArrayNewData (x, y) ->
+    require_no_tfunc c e.at;
     let ArrayT ft = array_type c x in
     let () = data c y in
     let t = unpacked_field_type ft in
@@ -1162,6 +1278,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T] --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | TArrayNewData (x, y) ->
+    require_tfunc c e.at;
     let TArrayT ft = tarray_type c x in
     let () = tdata c y in
     let t = unpacked_field_type ft in
@@ -1171,6 +1288,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T] --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
 
   | ArrayGet (x, exto) ->
+    require_no_tfunc c e.at;
     let ArrayT (FieldT (_mut, st)) = array_type c x in
     require ((exto <> None) == is_packed_storage_type st) e.at
       ("array is " ^ (if exto = None then "packed" else "unpacked"));
@@ -1178,6 +1296,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T] --> [t], []
 
   | TArrayGet (x, exto) ->
+    require_tfunc c e.at;
     let TArrayT (FieldT (_mut, st)) = tarray_type c x in
     require ((exto <> None) == is_packed_storage_type st) e.at
       ("tarray is " ^ (if exto = None then "packed" else "unpacked"));
@@ -1185,24 +1304,29 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [TRefT (Null, TPermRead, TIHT (DefHT (type_ c x))); NumT I32T] --> [t], []
 
   | ArraySet x ->
+    require_no_tfunc c e.at;
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut == Var) e.at "array is immutable";
     let t = unpacked_storage_type st in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; t] --> [], []
 
   | TArraySet x ->
+    require_tfunc c e.at;
     let TArrayT (FieldT (mut, st)) = tarray_type c x in
     require (mut == Var) e.at "tarray is immutable";
     let t = unpacked_storage_type st in
     [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; t] --> [], []
 
   | ArrayLen ->
+    (* ok in func and tfunc *)
     [RefT (Null, ArrayHT)] --> [NumT I32T], []
 
   | TArrayLen ->
+    (* ok in func and tfunc *)
     [TRefT (Null, TPermNone, TArrayHT)] --> [NumT I32T], []
 
   | ArrayCopy (x, y) ->
+    require_no_tfunc c e.at;
     let ArrayT (FieldT (mutd, std)) = array_type c x in
     let ArrayT (FieldT (_muts, sts)) = array_type c y in
     require (mutd = Var) e.at "destination array is immutable";
@@ -1210,6 +1334,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; RefT (Null, IHT (DefHT (type_ c y))); NumT I32T; NumT I32T] --> [], []
 
   | TArrayCopy (x, y) ->
+    require_tfunc c e.at;
     let TArrayT (FieldT (mutd, std)) = tarray_type c x in
     let TArrayT (FieldT (_muts, sts)) = tarray_type c y in
     require (mutd = Var) e.at "destination tarray is immutable";
@@ -1217,18 +1342,21 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; TRefT (Null, TPermRead, TIHT (DefHT (type_ c y))); NumT I32T; NumT I32T] --> [], []
 
   | ArrayFill x ->
+    require_no_tfunc c e.at;
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";
     let t = unpacked_storage_type st in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; t; NumT I32T] --> [], []
 
   | TArrayFill x ->
+    require_tfunc c e.at;
     let TArrayT (FieldT (mut, st)) = tarray_type c x in
     require (mut = Var) e.at "tarray is immutable";
     let t = unpacked_storage_type st in
     [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; t; NumT I32T] --> [], []
 
   | ArrayInitData (x, y) ->
+    require_no_tfunc c e.at;
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";
     let () = data c y in
@@ -1238,6 +1366,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TArrayInitData (x, y) ->
+    require_tfunc c e.at;
     let TArrayT (FieldT (mut, st)) = tarray_type c x in
     require (mut = Var) e.at "tarray is immutable";
     let () = tdata c y in
@@ -1247,6 +1376,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | ArrayInitElem (x, y) ->
+    require_no_tfunc c e.at;
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";
     let rt = elem c y in
@@ -1256,6 +1386,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TArrayInitElem (x, y) ->
+    require_tfunc c e.at;
     let TArrayT (FieldT (mut, st)) = tarray_type c x in
     require (mut = Var) e.at "tarray is immutable";
     let rt = telem c y in
@@ -1265,14 +1396,18 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | ExternConvert op ->
+    (* ok in func and tfunc *)
     let ht1, ht2 = type_externop op in
     let (nul, _ht) = peek_ref 0 s e.at in
     [RefT (nul, ht1)] --> [RefT (nul, ht2)], []
 
   | TExternConvert op ->
+    (* ok in func and tfunc *)
     let ht1, ht2 = type_texternop op in
     let (nul, perm,  _ht) = peek_tref 0 s e.at in
     [TRefT (nul, perm, ht1)] --> [TRefT (nul, perm, ht2)], []
+
+  (* numeric / cmputational instruction are ok in both funcs and tfuncs *)
 
   | Const v ->
     let t = NumT (type_num v.it) in
@@ -1435,7 +1570,8 @@ let check_tfunc_body (c : context) (f : tfunc) =
     { c with
       locals = List.map (fun t -> LocalT (Set, t)) ts1 @ lts;
       results = ts2;
-      labels = [ts2]
+      labels = [ts2];
+      in_tfunc = true
     }
   in check_block c' tbody (InstrT ([], ts2, [])) f.at
 
@@ -1472,7 +1608,7 @@ let check_tglobal (c : context) (glob : tglobal) : context =
   let {tgtype; tginit} = glob.it in
   let TGlobalT (_mut, t) = tgtype in
   check_tglobal_type c tgtype glob.at;
-  check_const c tginit t;
+  check_const {c with in_tfunc = true} tginit t;
   {c with tglobals = c.tglobals @ [tgtype]}
 
 let check_table (c : context) (tab : table) : context =
@@ -1486,7 +1622,7 @@ let check_ttable (c : context) (ttab : ttable) : context =
   let {tttype; ttinit} = ttab.it in
   let TTableT (_lim, rt) = tttype in
   check_ttable_type c tttype ttab.at;
-  check_const c ttinit (TRefT rt);
+  check_const {c with in_tfunc = true} ttinit (TRefT rt);
   {c with ttables = c.ttables @ [tttype]}
 
 let check_memory (c : context) (mem : memory) : context =
@@ -1525,13 +1661,13 @@ let check_telem_mode (c : context) (t : tref_type) (mode : segment_mode) =
     require (match_tref_type c.types t et) mode.at
       ("type mismatch: telement segment's type " ^ string_of_tref_type t ^
        " does not match ttable's telement type " ^ string_of_tref_type et);
-    check_const c offset (NumT I32T)
+    check_const {c with in_tfunc = true} offset (NumT I32T)
   | Declarative -> ()
 
 let check_telem (c : context) (seg : telem_segment) : context =
   let {tetype; teinit; temode} = seg.it in
   check_tref_type c tetype seg.at;
-  List.iter (fun const -> check_const c const (TRefT tetype)) teinit;
+  List.iter (fun const -> check_const {c with in_tfunc = true} const (TRefT tetype)) teinit;
   check_telem_mode c tetype temode;
   {c with telems = c.telems @ [tetype]}
 
@@ -1548,7 +1684,7 @@ let check_tdata_mode (c : context) (mode : segment_mode) =
   | Passive -> ()
   | Active {index; offset} ->
     ignore (tmemory c index);
-    check_const c offset (NumT I32T)
+    check_const {c with in_tfunc = true} offset (NumT I32T)
   | Declarative -> assert false
 
 let check_data (c : context) (seg : data_segment) : context =
@@ -1558,7 +1694,7 @@ let check_data (c : context) (seg : data_segment) : context =
 
 let check_tdata (c : context) (seg : tdata_segment) : context =
   let {tdinit; tdmode} = seg.it in
-  check_tdata_mode c tdmode;
+  check_tdata_mode {c with in_tfunc = true} tdmode;
   {c with tdatas = c.tdatas @ [()]}
 
 
