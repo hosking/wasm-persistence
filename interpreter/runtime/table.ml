@@ -86,6 +86,22 @@ let tgrow tab delta r =
   tab.tcontent <- after;
   tab.ginfo <- gafter
 
+let trestore tab old_size r =
+  let TTableT (lim, t) = tab.tty in
+  assert (lim.min = tsize tab);
+  let curr_size = Array.length tab.tcontent in
+  (* TODO: change error below to something else *)
+  if I32.gt_u old_size (Int32.of_int curr_size) then raise SizeOverflow else
+  let lim' = {lim with min = old_size} in
+  let after = create old_size r in
+  Array.blit tab.tcontent 0 after 0 (Int32.to_int old_size);
+  let gafter = new_granule_info_array (Int32.to_int old_size) ttable_gsize in
+  let gdim = Array.length gafter in
+  Array.blit tab.ginfo 0 gafter 0 gdim;
+  tab.tty <- TTableT (lim', t);
+  tab.tcontent <- after;
+  tab.ginfo <- gafter
+
 let load tab i =
   if i < 0l || i >= Lib.Array32.length tab.content then raise Bounds;
   Lib.Array32.get tab.content i
@@ -144,7 +160,7 @@ let undo_of_table tab idx =
   let gidx = ttable_gidx idx in
   UndoTable (tab, gidx, ttable_get_granule_data tab gidx)
 
-type undo += UndoTableSize of ttable * int32
+type undo += UndoTableSize of ttable * int32 * tref_
 
-let undo_of_table_size tab =
-  UndoTableSize (tab, tsize tab)
+let undo_of_table_size tab r =
+  UndoTableSize (tab, tsize tab, r)

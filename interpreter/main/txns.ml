@@ -1,4 +1,6 @@
 open Aggr
+open Table
+open Memory
 open Value
 
 (*
@@ -43,10 +45,13 @@ let add_undo at u =
 
 let run_undo u =
   match u with
-  | UndoStruct (TStructRef (TStruct (dt, flds, gi)), oflds) ->
-    List.iteri (fun idx fld -> restore_field fld (List.nth oflds idx)) flds
-  | UndoArray  (TArrayRef  (TArray  (dt, flds, gi)), oflds) ->
-    List.iteri (fun idx fld -> restore_field fld (List.nth oflds idx)) flds
+  | UndoStruct (TStructRef (TStruct (_, flds, _)), oflds)
+  | UndoArray  (TArrayRef  (TArray  (_, flds, _)), oflds) ->
+    restore_fields flds oflds
+  | UndoTable (tab, gidx, refs) -> Table.ttable_set_granule_data tab gidx refs
+  | UndoTableSize (tab, osize, r) -> Table.trestore tab osize r
+  | UndoMemory (mem, gidx, data) -> Memory.tmemory_set_granule_data mem gidx data
+  | UndoMemorySize (mem, osize) -> Memory.trestore mem osize
   | _ -> ()  (* TODO: throw an error *)
 
 let run_undos i =

@@ -105,6 +105,24 @@ let tgrow mem delta =
   mem.tcontent <- after;
   mem.ginfo <- gafter
 
+let trestore mem old_size =
+  let TMemoryT lim = mem.tty in
+  assert (lim.min = tsize mem);
+  let curr_size = lim.min in
+  (* TODO: use a more sensible error in the line below *)
+  if I32.gt_u old_size curr_size then raise SizeOverflow else
+  let lim' = {lim with min = old_size} in
+  if not (valid_limits lim') then raise SizeLimit else
+  let after = create old_size in
+  let dim = Array1_64.dim after in
+  Array1.blit (Array1_64.sub mem.tcontent 0L dim) (Array1_64.sub after 0L dim);
+  let gafter = new_granule_info_array (Int64.to_int dim) tmemory_gsize in
+  let gdim = Array.length gafter in
+  Array.blit mem.ginfo 0 gafter 0 gdim;
+  mem.tty <- TMemoryT lim';
+  mem.tcontent <- after;
+  mem.ginfo <- gafter
+
 let tmemory_ginfo mem idx =
   Array.get mem.ginfo (tmemory_gidx idx)
 

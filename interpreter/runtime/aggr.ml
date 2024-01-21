@@ -15,6 +15,9 @@ let restore_field fld saved =
   | (PackField (sz,ri)), (PackField (sz',ri')) -> ri := !ri'
   | _ -> ()  (* TODO: throw an error! *)
 
+let restore_fields flds saved_flds =
+  List.iteri (fun idx fld -> restore_field fld (List.nth saved_flds idx)) flds
+
 type struct_  = Struct  of def_type * field list
 type tstruct_ = TStruct of def_type * field list * granule_info
 type array_  = Array  of def_type * field list

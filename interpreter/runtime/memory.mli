@@ -32,6 +32,8 @@ val tbound : tmemory -> address
 val grow  : memory  -> size -> unit
 val tgrow : tmemory -> size -> unit
   (* raises SizeLimit, SizeOverflow, OutOfMemory *)
+val trestore : tmemory -> size -> unit
+  (* raises SizeLimit, SizeOverflow, OutOfMemory *)
 
 val tmemory_ginfo : tmemory -> int -> granule_info
 val tmemory_sz_ginfo : tmemory -> granule_info

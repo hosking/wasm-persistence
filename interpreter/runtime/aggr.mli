@@ -5,7 +5,7 @@ type field =
   | ValField of value ref
   | PackField of Pack.pack_size * int ref
 
-val restore_field : field -> field -> unit
+val restore_fields : field list -> field list -> unit
 
 type struct_ = Struct of def_type * field list
 type array_ = Array of def_type * field list

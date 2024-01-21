@@ -27,6 +27,8 @@ val grow  : table  -> size -> ref_  -> unit
   (* raises SizeOverflow, SizeLimit, OutOfMemory *)
 val tgrow : ttable -> size -> tref_ -> unit
   (* raises SizeOverflow, SizeLimit, OutOfMemory *)
+val trestore : ttable -> size -> tref_ -> unit
+  (* raises SizeLimit, OutOfMemory *)
 
 val load  : table  -> index -> ref_  (* raises Bounds *)
 val tload : ttable -> index -> tref_ (* raises Bounds *)
@@ -52,6 +54,6 @@ type undo += UndoTable of ttable * int32 * tref_ array
 
 val undo_of_table : ttable -> int -> undo
 
-type undo += UndoTableSize of ttable * int32
+type undo += UndoTableSize of ttable * int32 * tref_
 
-val undo_of_table_size : ttable -> undo
+val undo_of_table_size : ttable -> tref_ -> undo
