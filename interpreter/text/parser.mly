@@ -332,6 +332,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token CALL TCALL CALL_REF TCALL_REF CALL_INDIRECT TCALL_INDIRECT
 %token RETURN RETURN_CALL RETURN_TCALL RETURN_CALL_REF RETURN_TCALL_REF
 %token RETURN_CALL_INDIRECT RETURN_TCALL_INDIRECT
+%token ONFAIL
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
 %token TABLE_GET TTABLE_GET TABLE_SET TTABLE_SET
 %token TABLE_SIZE TTABLE_SIZE TABLE_GROW TTABLE_GROW TABLE_FILL TTABLE_FILL
@@ -653,6 +654,10 @@ instr1 :
   | block_instr { let at = at () in fun c -> [$1 c @@ at] }
   | expr { $1 }  /* Sugar */
 
+fail_clause :
+  | /* empty */ { fun c -> [] }
+  | LPAR ONFAIL instr_list RPAR { $3 }
+
 plain_instr :
   | UNREACHABLE { fun c -> unreachable }
   | NOP { fun c -> nop }
@@ -667,14 +672,14 @@ plain_instr :
   | BR_ON_CAST  var ref_type  ref_type  { fun c -> $1 ($2 c label) ($3 c) ($4 c) }
   | BR_ON_TCAST var tref_type tref_type { fun c -> $1 ($2 c label) ($3 c) ($4 c) }
   | RETURN { fun c -> return }
-  | CALL  var { fun c -> call  ($2 c func ) }
-  | TCALL var { fun c -> tcall ($2 c tfunc) }
-  | CALL_REF  var { fun c -> call_ref  ($2 c type_) }
-  | TCALL_REF var { fun c -> tcall_ref ($2 c type_) }
-  | RETURN_CALL  var { fun c -> return_call  ($2 c func ) }
-  | RETURN_TCALL var { fun c -> return_tcall ($2 c tfunc) }
-  | RETURN_CALL_REF  var { fun c -> return_call_ref  ($2 c type_) }
-  | RETURN_TCALL_REF var { fun c -> return_tcall_ref ($2 c type_) }
+  | CALL  var             { fun c -> call  ($2 c func )        }
+  | TCALL var fail_clause { fun c -> tcall ($2 c tfunc) ($3 c) }
+  | CALL_REF  var             { fun c -> call_ref  ($2 c type_)        }
+  | TCALL_REF var fail_clause { fun c -> tcall_ref ($2 c type_) ($3 c) }
+  | RETURN_CALL  var             { fun c -> return_call  ($2 c func )        }
+  | RETURN_TCALL var fail_clause { fun c -> return_tcall ($2 c tfunc) ($3 c) }
+  | RETURN_CALL_REF  var             { fun c -> return_call_ref  ($2 c type_)        }
+  | RETURN_TCALL_REF var fail_clause { fun c -> return_tcall_ref ($2 c type_) ($3 c) }
   | LOCAL_GET var { fun c -> local_get ($2 c local) }
   | LOCAL_SET var { fun c -> local_set ($2 c local) }
   | LOCAL_TEE var { fun c -> local_tee ($2 c local) }
@@ -845,22 +850,22 @@ call_instr_instr_list :
       (return_call_indirect (0l @@ at1) x @@ at1) :: es }
 
 tcall_instr_instr_list :
-  | TCALL_INDIRECT var tcall_instr_type_instr_list
+  | TCALL_INDIRECT var tcall_instr_type_instr_list fail_clause
     { let at1 = ati 1 in
       fun c -> let x, es = $3 c in
-      (tcall_indirect ($2 c ttable) x @@ at1) :: es }
-  | TCALL_INDIRECT tcall_instr_type_instr_list  /* Sugar */
+      (tcall_indirect ($2 c ttable) x ($4 c) @@ at1) :: es }
+  | TCALL_INDIRECT tcall_instr_type_instr_list fail_clause  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in
-      (tcall_indirect (0l @@ at1) x @@ at1) :: es }
-  | RETURN_TCALL_INDIRECT var tcall_instr_type_instr_list
+      (tcall_indirect (0l @@ at1) x ($3 c) @@ at1) :: es }
+  | RETURN_TCALL_INDIRECT var tcall_instr_type_instr_list fail_clause
     { let at1 = ati 1 in
       fun c -> let x, es = $3 c in
-      (return_tcall_indirect ($2 c ttable) x @@ at1) :: es }
-  | RETURN_TCALL_INDIRECT tcall_instr_type_instr_list  /* Sugar */
+      (return_tcall_indirect ($2 c ttable) x ($4 c) @@ at1) :: es }
+  | RETURN_TCALL_INDIRECT tcall_instr_type_instr_list fail_clause  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in
-      (return_tcall_indirect (0l @@ at1) x @@ at1) :: es }
+      (return_tcall_indirect (0l @@ at1) x ($3 c) @@ at1) :: es }
 
 call_instr_type_instr_list :
   | type_use call_instr_params_instr_list
@@ -964,21 +969,21 @@ expr1 :  /* Sugar */
   | CALL_INDIRECT call_expr_type  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in es, call_indirect (0l @@ at1) x }
-  | TCALL_INDIRECT var tcall_expr_type
-    { fun c -> let x, es = $3 c in es, tcall_indirect ($2 c ttable) x }
-  | TCALL_INDIRECT tcall_expr_type  /* Sugar */
+  | TCALL_INDIRECT var tcall_expr_type fail_clause
+    { fun c -> let x, es = $3 c in es, tcall_indirect ($2 c ttable) x ($4 c) }
+  | TCALL_INDIRECT tcall_expr_type fail_clause  /* Sugar */
     { let at1 = ati 1 in
-      fun c -> let x, es = $2 c in es, tcall_indirect (0l @@ at1) x }
+      fun c -> let x, es = $2 c in es, tcall_indirect (0l @@ at1) x ($3 c) }
   | RETURN_CALL_INDIRECT var call_expr_type
     { fun c -> let x, es = $3 c in es, return_call_indirect ($2 c table) x }
   | RETURN_CALL_INDIRECT call_expr_type  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in es, return_call_indirect (0l @@ at1) x }
-  | RETURN_TCALL_INDIRECT var tcall_expr_type
-    { fun c -> let x, es = $3 c in es, return_tcall_indirect ($2 c ttable) x }
-  | RETURN_TCALL_INDIRECT tcall_expr_type  /* Sugar */
+  | RETURN_TCALL_INDIRECT var tcall_expr_type fail_clause
+    { fun c -> let x, es = $3 c in es, return_tcall_indirect ($2 c ttable) x ($4 c) }
+  | RETURN_TCALL_INDIRECT tcall_expr_type fail_clause  /* Sugar */
     { let at1 = ati 1 in
-      fun c -> let x, es = $2 c in es, return_tcall_indirect (0l @@ at1) x }
+      fun c -> let x, es = $2 c in es, return_tcall_indirect (0l @@ at1) x ($3 c) }
   | BLOCK labeling_opt block
     { fun c -> let c' = $2 c [] in let bt, es = $3 c' in [], block bt es }
   | LOOP labeling_opt block

@@ -574,21 +574,21 @@ let rec instr e =
       "br_on_tcast_fail " ^ var x, [Atom (tref_type t1); Atom (tref_type t2)]
     | Return -> "return", []
     | Call  x -> "call "  ^ var x, []
-    | TCall x -> "tcall " ^ var x, []
+    | TCall (x, es) -> "tcall " ^ var x, [Node ("onfail", list instr es)]
     | CallRef  x -> "call_ref "  ^ var x, []
-    | TCallRef x -> "tcall_ref " ^ var x, []
+    | TCallRef (x, es) -> "tcall_ref " ^ var x, [Node ("onfail", list instr es)]
     | CallIndirect (x, y) ->
       "call_indirect " ^ var x, [Node ("type " ^ var y, [])]
-    | TCallIndirect (x, y) ->
-      "tcall_indirect " ^ var x, [Node ("type " ^ var y, [])]
+    | TCallIndirect (x, y, es) ->
+      "tcall_indirect " ^ var x, [Node ("type " ^ var y, [])] @ [Node ("onfail", list instr es)]
     | ReturnCall  x -> "return_call "  ^ var x, []
-    | ReturnTCall x -> "return_tcall " ^ var x, []
+    | ReturnTCall (x, es) -> "return_tcall " ^ var x, [Node ("onfail", list instr es)]
     | ReturnCallRef  x -> "return_call_ref "  ^ var x, []
-    | ReturnTCallRef x -> "return_tcall_ref " ^ var x, []
+    | ReturnTCallRef (x, es) -> "return_tcall_ref " ^ var x, [Node ("onfail", list instr es)]
     | ReturnCallIndirect (x, y) ->
       "return_call_indirect " ^ var x, [Node ("type " ^ var y, [])]
-    | ReturnTCallIndirect (x, y) ->
-      "return_tcall_indirect " ^ var x, [Node ("type " ^ var y, [])]
+    | ReturnTCallIndirect (x, y, es) ->
+      "return_tcall_indirect " ^ var x, [Node ("type " ^ var y, [])] @ [Node ("onfail", list instr es)]
     | LocalGet x -> "local.get " ^ var x, []
     | LocalSet x -> "local.set " ^ var x, []
     | LocalTee x -> "local.tee " ^ var x, []

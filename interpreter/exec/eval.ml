@@ -332,19 +332,19 @@ let rec step (c : config) : config =
       | Call x, vs ->
         vs, [Invoke (func c.frame.inst x) @@ e.at]
 
-      | TCall x, vs ->
+      | TCall (x, es), vs ->
         vs, [TInvoke (tfunc c.frame.inst x) @@ e.at]
 
       | CallRef _x, Ref (NullRef _) :: vs ->
         vs, [Trapping "null function reference" @@ e.at]
 
-      | TCallRef _x, TRef (NullTRef _) :: vs ->
+      | TCallRef (_x, es), TRef (NullTRef _) :: vs ->
         vs, [Trapping "null tfunction reference" @@ e.at]
 
       | CallRef _x, Ref (FuncRef f) :: vs ->
         vs, [Invoke f @@ e.at]
 
-      | TCallRef _x, TRef (TFuncRef f) :: vs ->
+      | TCallRef (_x, es), TRef (TFuncRef f) :: vs ->
         vs, [TInvoke f @@ e.at]
 
       | CallIndirect (x, y), Num (I32 i) :: vs ->
@@ -356,7 +356,7 @@ let rec step (c : config) : config =
             string_of_def_type (type_ c.frame.inst y) ^ " but got " ^
             string_of_def_type (Func.type_of f)) @@ e.at]
 
-      | TCallIndirect (x, y), Num (I32 i) :: vs ->
+      | TCallIndirect (x, y, es), Num (I32 i) :: vs ->
         let f = tfunc_ref c.frame.inst x i e.at in
         if Match.match_def_type [] (Func.ttype_of f) (type_ c.frame.inst y) then
           vs, [TInvoke f @@ e.at]
@@ -368,7 +368,7 @@ let rec step (c : config) : config =
       | ReturnCallRef _x, Ref (NullRef _) :: vs ->
         vs, [Trapping "null function reference" @@ e.at]
 
-      | ReturnTCallRef _x, TRef (NullTRef _) :: vs ->
+      | ReturnTCallRef (_x, es), TRef (NullTRef _) :: vs ->
         vs, [Trapping "null tfunction reference" @@ e.at]
 
       | ReturnCallRef x, vs ->
@@ -378,8 +378,8 @@ let rec step (c : config) : config =
         | _ -> assert false
         )
 
-      | ReturnTCallRef x, vs ->
-        (match (step {c with code = (vs, [Plain (TCallRef x) @@ e.at])}).code with
+      | ReturnTCallRef (x, es), vs ->
+        (match (step {c with code = (vs, [Plain (TCallRef (x, es)) @@ e.at])}).code with
         | vs', [{it = TInvoke a; at}] -> vs', [ReturningTInvoke (vs', a) @@ at]
         | vs', [{it = Trapping s; at}] -> vs', [Trapping s @@ at]
         | _ -> assert false
@@ -391,8 +391,8 @@ let rec step (c : config) : config =
         | _ -> assert false
         )
 
-      | ReturnTCall x, vs ->
-        (match (step {c with code = (vs, [Plain (TCall x) @@ e.at])}).code with
+      | ReturnTCall (x, es), vs ->
+        (match (step {c with code = (vs, [Plain (TCall (x, es)) @@ e.at])}).code with
         | vs', [{it = TInvoke a; at}] -> vs', [ReturningTInvoke (vs', a) @@ at]
         | _ -> assert false
         )
@@ -406,9 +406,9 @@ let rec step (c : config) : config =
         | _ -> assert false
         )
 
-      | ReturnTCallIndirect (x, y), vs ->
+      | ReturnTCallIndirect (x, y, es), vs ->
         (match
-          (step {c with code = (vs, [Plain (TCallIndirect (x, y)) @@ e.at])}).code
+          (step {c with code = (vs, [Plain (TCallIndirect (x, y, es)) @@ e.at])}).code
         with
         | vs', [{it = TInvoke a; at}] -> vs', [ReturningTInvoke (vs', a) @@ at]
         | vs', [{it = Trapping s; at}] -> vs', [Trapping s @@ at]
@@ -2042,7 +2042,7 @@ let run_start start =
   [Call start.it.sfunc @@ start.at]
 
 let run_tstart tstart =
-  [TCall tstart.it.tsfunc @@ tstart.at]
+  [TCall (tstart.it.tsfunc, []) @@ tstart.at]
 
 
 let init_list f xs (inst : module_inst) : module_inst =

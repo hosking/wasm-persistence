@@ -819,19 +819,19 @@ let rec instr s =
       | 0x5d -> let a, o = memop s in v128_tload64_zero a o
       | n -> illegal s pos n
       )
-    | 0x10 -> tcall (at var s)
+    | 0x10 -> tcall (at var s) (instr_block s)
     | 0x11 ->
       let y = at var s in
       let x = at var s in
-      tcall_indirect x y
-    | 0x12 -> return_tcall (at var s)
+      tcall_indirect x y (instr_block s)
+    | 0x12 -> return_tcall (at var s) (instr_block s)
     | 0x13 ->
       let y = at var s in
       let x = at var s in
-      return_tcall_indirect x y
+      return_tcall_indirect x y (instr_block s)
 
-    | 0x14 -> tcall_ref (at var s)
-    | 0x15 -> return_tcall_ref (at var s)
+    | 0x14 -> tcall_ref (at var s) (instr_block s)
+    | 0x15 -> return_tcall_ref (at var s) (instr_block s)
 
     | 0x23 -> tglobal_get (at var s)
     | 0x24 -> tglobal_set (at var s)

@@ -335,18 +335,18 @@ struct
       let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
       op 0xfa; op 0xfb; op 0x19; byte flags; var x; theap_type t1; theap_type t2
     | Return -> op 0x0f
-    | Call  x ->          op 0x10; var x
-    | TCall x -> op 0xfa; op 0x10; var x
-    | CallRef  x ->          op 0x14; var x
-    | TCallRef x -> op 0xfa; op 0x14; var x
-    | CallIndirect  (x, y) ->          op 0x11; var y; var x
-    | TCallIndirect (x, y) -> op 0xfa; op 0x11; var y; var x
-    | ReturnCall  x ->          op 0x12; var x
-    | ReturnTCall x -> op 0xfa; op 0x12; var x
-    | ReturnCallRef  x ->          op 0x15; var x
-    | ReturnTCallRef x -> op 0xfa; op 0x15; var x
-    | ReturnCallIndirect  (x, y) ->          op 0x13; var y; var x
-    | ReturnTCallIndirect (x, y) -> op 0xfa; op 0x13; var y; var x
+    | Call  x       ->          op 0x10; var x
+    | TCall (x, es) -> op 0xfa; op 0x10; var x; list instr es; end_ ()
+    | CallRef  x       ->          op 0x14; var x
+    | TCallRef (x, es) -> op 0xfa; op 0x14; var x; list instr es; end_ ()
+    | CallIndirect  (x, y)     ->          op 0x11; var y; var x
+    | TCallIndirect (x, y, es) -> op 0xfa; op 0x11; var y; var x; list instr es; end_ ()
+    | ReturnCall  x       ->          op 0x12; var x
+    | ReturnTCall (x, es) -> op 0xfa; op 0x12; var x; list instr es; end_ ()
+    | ReturnCallRef  x       ->          op 0x15; var x
+    | ReturnTCallRef (x, es) -> op 0xfa; op 0x15; var x; list instr es; end_ ()
+    | ReturnCallIndirect  (x, y)     ->          op 0x13; var y; var x
+    | ReturnTCallIndirect (x, y, es) -> op 0xfa; op 0x13; var y; var x; list instr es; end_ ()
 
     | Drop -> op 0x1a
     | Select None -> op 0x1b

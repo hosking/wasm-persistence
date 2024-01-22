@@ -248,13 +248,13 @@ let rec instr (e : instr) =
   | BrTable (xs, x) -> list (fun x -> labels (idx x)) (x::xs)
   | Return -> empty
   | Call  x | ReturnCall  x -> funcs  (idx x)
-  | TCall x | ReturnTCall x -> tfuncs (idx x)
+  | TCall (x, es) | ReturnTCall (x, es) -> tfuncs (idx x) ++ list instr es
   | CallRef  x | ReturnCallRef  x -> types (idx x)
-  | TCallRef x | ReturnTCallRef x -> types (idx x)
+  | TCallRef (x, es) | ReturnTCallRef (x, es) -> types (idx x) ++ list instr es
   | CallIndirect (x, y) | ReturnCallIndirect (x, y) ->
     tables (idx x) ++ types (idx y)
-  | TCallIndirect (x, y) | ReturnTCallIndirect (x, y) ->
-    ttables (idx x) ++ types (idx y)
+  | TCallIndirect (x, y, es) | ReturnTCallIndirect (x, y, es) ->
+    ttables (idx x) ++ types (idx y) ++ list instr es
   | LocalGet x | LocalSet x | LocalTee x -> locals (idx x)
   | GlobalGet  x | GlobalSet  x -> globals  (idx x)
   | TGlobalGet x | TGlobalSet x -> tglobals (idx x)
