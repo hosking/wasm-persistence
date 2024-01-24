@@ -239,6 +239,7 @@ let rec instr (e : instr) =
   | Const _ | Test _ | Compare _ | Unary _ | Binary _ | Convert _ -> empty
   | Block (bt, es) | Loop (bt, es) -> block_type bt ++ block es
   | If (bt, es1, es2) -> block_type bt ++ block es1 ++ block es2
+  | OnTFail (bt, es1, es2) -> block_type bt ++ block es1 ++ block es2
   | Br x | BrIf x | BrOnNull x | BrOnNonNull x -> labels (idx x)
   | BrOnTNull x | BrOnTNonNull x -> labels (idx x)
   | BrOnCast (x, t1, t2) | BrOnCastFail (x, t1, t2) ->
@@ -248,13 +249,13 @@ let rec instr (e : instr) =
   | BrTable (xs, x) -> list (fun x -> labels (idx x)) (x::xs)
   | Return -> empty
   | Call  x | ReturnCall  x -> funcs  (idx x)
-  | TCall (x, es) | ReturnTCall (x, es) -> tfuncs (idx x) ++ list instr es
+  | TCall x | ReturnTCall x -> tfuncs (idx x)
   | CallRef  x | ReturnCallRef  x -> types (idx x)
-  | TCallRef (x, es) | ReturnTCallRef (x, es) -> types (idx x) ++ list instr es
+  | TCallRef x | ReturnTCallRef x -> types (idx x)
   | CallIndirect (x, y) | ReturnCallIndirect (x, y) ->
     tables (idx x) ++ types (idx y)
-  | TCallIndirect (x, y, es) | ReturnTCallIndirect (x, y, es) ->
-    ttables (idx x) ++ types (idx y) ++ list instr es
+  | TCallIndirect (x, y) | ReturnTCallIndirect (x, y) ->
+    ttables (idx x) ++ types (idx y)
   | LocalGet x | LocalSet x | LocalTee x -> locals (idx x)
   | GlobalGet  x | GlobalSet  x -> globals  (idx x)
   | TGlobalGet x | TGlobalSet x -> tglobals (idx x)

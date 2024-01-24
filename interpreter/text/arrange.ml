@@ -556,6 +556,8 @@ let rec instr e =
     | If (bt, es1, es2) ->
       "if", block_type bt @
         [Node ("then", list instr es1); Node ("else", list instr es2)]
+    | OnTFail (bt, es1, es2) ->
+      "on_tfail", block_type bt @ list instr es1 @ [Node ("else", list instr es2)]
     | Br x -> "br " ^ var x, []
     | BrIf x -> "br_if " ^ var x, []
     | BrTable (xs, x) ->
@@ -574,21 +576,21 @@ let rec instr e =
       "br_on_tcast_fail " ^ var x, [Atom (tref_type t1); Atom (tref_type t2)]
     | Return -> "return", []
     | Call  x -> "call "  ^ var x, []
-    | TCall (x, es) -> "tcall " ^ var x, [Node ("onfail", list instr es)]
+    | TCall x -> "tcall " ^ var x, []
     | CallRef  x -> "call_ref "  ^ var x, []
-    | TCallRef (x, es) -> "tcall_ref " ^ var x, [Node ("onfail", list instr es)]
+    | TCallRef x -> "tcall_ref " ^ var x, []
     | CallIndirect (x, y) ->
       "call_indirect " ^ var x, [Node ("type " ^ var y, [])]
-    | TCallIndirect (x, y, es) ->
-      "tcall_indirect " ^ var x, [Node ("type " ^ var y, [])] @ [Node ("onfail", list instr es)]
+    | TCallIndirect (x, y) ->
+      "tcall_indirect " ^ var x, [Node ("type " ^ var y, [])]
     | ReturnCall  x -> "return_call "  ^ var x, []
-    | ReturnTCall (x, es) -> "return_tcall " ^ var x, [Node ("onfail", list instr es)]
+    | ReturnTCall x -> "return_tcall " ^ var x, []
     | ReturnCallRef  x -> "return_call_ref "  ^ var x, []
-    | ReturnTCallRef (x, es) -> "return_tcall_ref " ^ var x, [Node ("onfail", list instr es)]
+    | ReturnTCallRef x -> "return_tcall_ref " ^ var x, []
     | ReturnCallIndirect (x, y) ->
       "return_call_indirect " ^ var x, [Node ("type " ^ var y, [])]
-    | ReturnTCallIndirect (x, y, es) ->
-      "return_tcall_indirect " ^ var x, [Node ("type " ^ var y, [])] @ [Node ("onfail", list instr es)]
+    | ReturnTCallIndirect (x, y) ->
+      "return_tcall_indirect " ^ var x, [Node ("type " ^ var y, [])]
     | LocalGet x -> "local.get " ^ var x, []
     | LocalSet x -> "local.set " ^ var x, []
     | LocalTee x -> "local.tee " ^ var x, []

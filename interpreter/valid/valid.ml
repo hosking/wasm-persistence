@@ -569,6 +569,13 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     check_block {c with labels = ts2 :: c.labels} es2 it e.at;
     (ts1 @ [NumT I32T]) --> ts2, List.map (fun x -> x @@ e.at) xs
 
+  | OnTFail (bt, es1, es2) ->
+    (* ok in func and tfunc *)
+    let InstrT (ts1, ts2, xs) as it = check_block_type c bt e.at in
+    check_block {c with labels = ts2 :: c.labels} es1 it e.at;
+    check_block {c with labels = ts2 :: c.labels} es2 it e.at;
+    ts1 --> ts2, List.map (fun x -> x @@ e.at) xs
+
   | Br x ->
     (* ok in func and tfunc *)
     label c x -->... [], []
@@ -696,27 +703,27 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     c.results -->... [], []
 
   | Call x ->
-    (* ok in func and tfunc *)
+    require_no_tfunc c e.at;
     let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (func c x))) in
     ts1 --> ts2, []
 
-  | TCall (x, es) ->
+  | TCall x ->
     (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c x))) in
     ts1 --> ts2, []
 
   | CallRef x ->
-    (* ok in func and tfunc *)
+    require_no_tfunc c e.at;
     let FuncT (ts1, ts2) = func_type c x in
     (ts1 @ [RefT (Null, IHT (DefHT (type_ c x)))]) --> ts2, []
 
-  | TCallRef (x, es) ->
+  | TCallRef x ->
     (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = tfunc_type c x in
     (ts1 @ [TRefT (Null, TPermNone, TIHT (DefHT (type_ c x)))]) --> ts2, []
 
   | CallIndirect (x, y) ->
-    (* ok in func and tfunc *)
+    require_no_tfunc c e.at;
     let TableT (lim, t) = table c x in
     let FuncT (ts1, ts2) = func_type c y in
     require (match_ref_type c.types t (Null, FuncHT)) x.at
@@ -724,7 +731,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " but table has element type " ^ string_of_ref_type t);
     (ts1 @ [NumT I32T]) --> ts2, []
 
-  | TCallIndirect (x, y, es) ->
+  | TCallIndirect (x, y) ->
     (* ok in func and tfunc *)
     let TTableT (lim, t) = ttable c x in
     let TFuncT (ts1, ts2) = tfunc_type c y in
@@ -734,7 +741,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [NumT I32T]) --> ts2, []
 
   | ReturnCall x ->
-    (* ok in func and tfunc *)
+    require_no_tfunc c e.at;
     let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (func c x))) in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current function requires result type " ^
@@ -742,7 +749,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " but callee returns " ^ string_of_result_type ts2);
     ts1 -->... [], []
 
-  | ReturnTCall (x, es) ->
+  | ReturnTCall x ->
     (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c x))) in
     require (match_result_type c.types ts2 c.results) e.at
@@ -752,7 +759,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     ts1 -->... [], []
 
   | ReturnCallRef x ->
-    (* ok in func and tfunc *)
+    require_no_tfunc c e.at;
     let FuncT (ts1, ts2) = func_type c x in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current function requires result type " ^
@@ -760,7 +767,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " but callee returns " ^ string_of_result_type ts2);
     (ts1 @ [RefT (Null, IHT (DefHT (type_ c x)))]) -->... [], []
 
-  | ReturnTCallRef (x, es) ->
+  | ReturnTCallRef x ->
     (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = tfunc_type c x in
     require (match_result_type c.types ts2 c.results) e.at
@@ -770,7 +777,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (ts1 @ [TRefT (Null, TPermNone, TIHT (DefHT (type_ c x)))]) -->... [], []
 
   | ReturnCallIndirect (x, y) ->
-    (* ok in func and tfunc *)
+    require_no_tfunc c e.at;
     let TableT (_lim, t) = table c x in
     let FuncT (ts1, ts2) = func_type c y in
     require (match_result_type c.types ts2 c.results) e.at
@@ -779,7 +786,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
        " but callee returns " ^ string_of_result_type ts2);
     (ts1 @ [NumT I32T]) -->... [], []
 
-  | ReturnTCallIndirect (x, y, es) ->
+  | ReturnTCallIndirect (x, y) ->
     (* ok in func and tfunc *)
     let TTableT (_lim, t) = ttable c x in
     let TFuncT (ts1, ts2) = tfunc_type c y in

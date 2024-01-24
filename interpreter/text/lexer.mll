@@ -237,7 +237,8 @@ rule token = parse
       | "return_tcall_ref" -> RETURN_TCALL_REF
       | "return_call_indirect"  -> RETURN_CALL_INDIRECT
       | "return_tcall_indirect" -> RETURN_TCALL_INDIRECT
-      | "onfail" -> ONFAIL
+      | "tfail" -> TFAIL
+      | "on_tfail" -> ON_TFAIL
 
       | "local.get" -> LOCAL_GET
       | "local.set" -> LOCAL_SET

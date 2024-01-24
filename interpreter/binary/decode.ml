@@ -819,19 +819,38 @@ let rec instr s =
       | 0x5d -> let a, o = memop s in v128_tload64_zero a o
       | n -> illegal s pos n
       )
-    | 0x10 -> tcall (at var s) (instr_block s)
+    | 0x04 ->
+      let bt = block_type s in
+      let es1 = instr_block s in
+      if peek s = Some 0x05 then begin
+        expect 0x05 s "ELSE or END opcode expected";
+        let es2 = instr_block s in
+        end_ s;
+        on_tfail bt es1 es2
+      end else begin
+        end_ s;
+        on_tfail bt es1 []
+      end
+    | 0x10 ->
+      let x = at var s in
+      tcall x
     | 0x11 ->
       let y = at var s in
       let x = at var s in
-      tcall_indirect x y (instr_block s)
-    | 0x12 -> return_tcall (at var s) (instr_block s)
+      tcall_indirect x y
+    | 0x12 ->
+      let x = at var s in
+      return_tcall x
     | 0x13 ->
       let y = at var s in
       let x = at var s in
-      return_tcall_indirect x y (instr_block s)
-
-    | 0x14 -> tcall_ref (at var s) (instr_block s)
-    | 0x15 -> return_tcall_ref (at var s) (instr_block s)
+      return_tcall_indirect x y
+    | 0x14 ->
+      let x = at var s in
+      tcall_ref x
+    | 0x15 ->
+      let x = at var s in
+      return_tcall_ref x
 
     | 0x23 -> tglobal_get (at var s)
     | 0x24 -> tglobal_set (at var s)
