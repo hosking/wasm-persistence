@@ -4,6 +4,7 @@ open Source
 open Types
 open Value
 open Instance
+open Txns
 
 
 (* Errors *)
@@ -77,6 +78,9 @@ and admin_instr' =
   | Invoke of func_inst
   | TInvoke of tfunc_inst
   | Trapping of string
+  | Txn of int * code
+  | Aborting of int32
+  | TxnCatch of int * code * instr list
   | Returning of value stack
   | ReturningInvoke  of value stack * func_inst
   | ReturningTInvoke of value stack * tfunc_inst
@@ -89,11 +93,12 @@ type config =
   frame : frame;
   code : code;
   budget : int;  (* to model stack overflow *)
+  tid : int;  (* transaction id; 0 means none *)
 }
 
 let frame inst locals = {inst; locals}
 let config inst vs es =
-  {frame = frame inst []; code = vs, es; budget = !Flags.budget}
+  {frame = frame inst []; code = vs, es; budget = !Flags.budget; tid = 0}
 
 let plain e = Plain e.it @@ e.at
 
@@ -106,7 +111,10 @@ let admin_instr_of_value (v : value) at : admin_instr' =
 
 let is_jumping e =
   match e.it with
-  | Trapping _ | Returning _ | ReturningInvoke _ | ReturningTInvoke _ | Breaking _ -> true
+  | Trapping _
+  | Returning _ | ReturningInvoke _ | ReturningTInvoke _
+  | Breaking _
+  | Aborting _ -> true
   | _ -> false
 
 let lookup category list x =
@@ -258,6 +266,20 @@ let rec step (c : config) : config =
           vs', [Plain (Block (bt, es2)) @@ e.at]
         else
           vs', [Plain (Block (bt, es1)) @@ e.at]
+
+      | TTry (bt, es1, es2), vs ->
+        let InstrT (ts1, ts2, _xs) = block_type c.frame.inst bt e.at in
+        let n1 = List.length ts1 in
+        let n2 = List.length ts2 in
+        let args, vs' = split n1 vs e.at in
+        if c.tid = 0 then
+          vs', [TxnCatch (n2, (args, List.map plain es1), es2) @@ e.at]
+        else
+          (* just run es1 as a block *)
+          vs', [Label (n2, [e' @@ e.at], (args, List.map plain es1)) @@ e.at]
+
+      | TFail, Num (I32 i) :: vs' ->
+        vs', [Aborting i @@ e.at]
 
       | Br x, vs ->
         [], [Breaking (x.it, vs) @@ e.at]
@@ -1678,6 +1700,9 @@ let rec step (c : config) : config =
     | Breaking _, vs ->
       Crash.error e.at "undefined label"
 
+    | Aborting _, vs ->
+      Crash.error e.at "uncaught transaction failure"
+
     | Label (n, es0, (vs', [])), vs ->
       vs' @ vs, []
 
@@ -1694,11 +1719,51 @@ let rec step (c : config) : config =
       let c' = step {c with code = code'} in
       vs, [Label (n, es0, c'.code) @@ e.at]
 
+    | Txn (n, (vs', [])), vs ->
+      (* do commit work here *)
+      vs' @ vs, []
+
+    | Txn (n, (vs', {it = Aborting i; at} :: es')), vs ->
+      (* do abort work here *)
+      vs, [Aborting i @@ at]
+
+    | Txn (n, (vs', {it = Trapping msg; at} :: es')), vs ->
+      vs, [Trapping msg @@ at]
+
+    | Txn (n, code'), vs ->
+      let c' = step {c with code = code'; tid = n} in
+      vs, [Txn (n, c'.code) @@ e.at]
+
+    | TxnCatch (n, (vs', []), es1), vs ->
+      vs' @ vs, []
+
+    | TxnCatch (n, (vs', {it = Aborting i; at} :: es'), es1), vs ->
+      vs, [Label (n, [], (Num (I32 i) :: vs, List.map plain es1)) @@ e.at]
+
+    | TxnCatch (n, (vs', {it = Breaking (0l, vs0); at} :: es'), es1), vs ->
+      take n vs0 e.at @ vs, []
+
+    | TxnCatch (n, (vs', {it = Breaking (k, vs0); at} :: es'), es1), vs ->
+      vs, [Breaking (Int32.sub k 1l, vs0) @@ at]
+
+    | TxnCatch (n, (vs', {it = Trapping msg; at} :: es'), es1), vs ->
+      vs, [Trapping msg @@ at]
+
+    | TxnCatch (n, (vs', {it = Returning vs0; at} :: es'), es1), vs ->
+      vs, [Returning vs0 @@ at]
+
+    | TxnCatch (n, code', es1), vs ->
+      let c' = step {c with code = code'} in
+      vs, [TxnCatch (n, c'.code, es1) @@ e.at]
+
     | Frame (n, frame', (vs', [])), vs ->
       vs' @ vs, []
 
     | Frame (n, frame', (vs', {it = Trapping msg; at} :: es')), vs ->
       vs, [Trapping msg @@ at]
+
+    | Frame (n, frame', (vs', {it = Aborting i; at} :: es')), vs ->
+      vs, [Aborting i @@ at]
 
     | Frame (n, frame', (vs', {it = Returning vs0; at} :: es')), vs ->
       take n vs0 e.at @ vs, []
@@ -1712,7 +1777,7 @@ let rec step (c : config) : config =
       take (List.length ts1) vs0 e.at @ vs, [TInvoke f @@ at]
 
     | Frame (n, frame', code'), vs ->
-      let c' = step {frame = frame'; code = code'; budget = c.budget - 1} in
+      let c' = step {frame = frame'; code = code'; budget = c.budget - 1; tid = c.tid} in
       vs, [Frame (n, frame', c'.code) @@ e.at]
 
     | Invoke f, vs when c.budget = 0 ->
@@ -1720,6 +1785,10 @@ let rec step (c : config) : config =
 
     | TInvoke f, vs when c.budget = 0 ->
       Exhaustion.error e.at "call stack exhausted"
+
+    | TInvoke f, vs when c.tid = 0 ->
+      let tid = get_next_txn_id () in
+      vs, [Txn (tid, c.code) @@ e.at]
 
     | Invoke f, vs ->
       let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of f))) in

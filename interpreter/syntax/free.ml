@@ -239,7 +239,8 @@ let rec instr (e : instr) =
   | Const _ | Test _ | Compare _ | Unary _ | Binary _ | Convert _ -> empty
   | Block (bt, es) | Loop (bt, es) -> block_type bt ++ block es
   | If (bt, es1, es2) -> block_type bt ++ block es1 ++ block es2
-  | OnTFail (bt, es1, es2) -> block_type bt ++ block es1 ++ block es2
+  | TTry (bt, es1, es2) -> block_type bt ++ block es1 ++ block es2
+  | TFail -> empty
   | Br x | BrIf x | BrOnNull x | BrOnNonNull x -> labels (idx x)
   | BrOnTNull x | BrOnTNonNull x -> labels (idx x)
   | BrOnCast (x, t1, t2) | BrOnCastFail (x, t1, t2) ->

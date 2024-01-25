@@ -26,7 +26,8 @@ let select t = Select t
 let block bt es = Block (bt, es)
 let loop bt es = Loop (bt, es)
 let if_ bt es1 es2 = If (bt, es1, es2)
-let on_tfail bt es1 es2 = OnTFail (bt, es1, es2)
+let ttry bt es1 es2 = TTry (bt, es1, es2)
+let tfail = TFail
 
 let br x = Br x
 let br_if x = BrIf x

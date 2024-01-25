@@ -332,7 +332,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token CALL TCALL CALL_REF TCALL_REF CALL_INDIRECT TCALL_INDIRECT
 %token RETURN RETURN_CALL RETURN_TCALL RETURN_CALL_REF RETURN_TCALL_REF
 %token RETURN_CALL_INDIRECT RETURN_TCALL_INDIRECT
-%token TFAIL ON_TFAIL
+%token TFAIL TTRY
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
 %token TABLE_GET TTABLE_GET TABLE_SET TTABLE_SET
 %token TABLE_SIZE TTABLE_SIZE TABLE_GROW TTABLE_GROW TABLE_FILL TTABLE_FILL
@@ -922,11 +922,11 @@ block_instr :
   | IF labeling_opt block ELSE labeling_end_opt instr_list END labeling_end_opt
     { fun c -> let c' = $2 c ($5 @ $8) in
       let ts, es1 = $3 c' in if_ ts es1 ($6 c') }
-  | ON_TFAIL labeling_opt block END labeling_end_opt
-    { fun c -> let c' = $2 c $5 in let bt, es = $3 c' in on_tfail bt es [] }
-  | ON_TFAIL labeling_opt block ELSE labeling_end_opt instr_list END labeling_end_opt
+  | TTRY labeling_opt block END labeling_end_opt
+    { fun c -> let c' = $2 c $5 in let bt, es = $3 c' in ttry bt es [] }
+  | TTRY labeling_opt block ELSE labeling_end_opt instr_list END labeling_end_opt
     { fun c -> let c' = $2 c ($5 @ $8) in
-      let ts, es1 = $3 c' in on_tfail ts es1 ($6 c') }
+      let ts, es1 = $3 c' in ttry ts es1 ($6 c') }
 
 block :
   | type_use block_param_body

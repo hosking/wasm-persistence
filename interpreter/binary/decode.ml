@@ -826,11 +826,12 @@ let rec instr s =
         expect 0x05 s "ELSE or END opcode expected";
         let es2 = instr_block s in
         end_ s;
-        on_tfail bt es1 es2
+        ttry bt es1 es2
       end else begin
         end_ s;
-        on_tfail bt es1 []
+        ttry bt es1 []
       end
+    | 0x0f -> tfail
     | 0x10 ->
       let x = at var s in
       tcall x

@@ -314,10 +314,11 @@ struct
       op 0x04; block_type bt; list instr es1;
       if es2 <> [] then op 0x05;
       list instr es2; end_ ()
-    | OnTFail (bt, es1, es2) ->
+    | TTry (bt, es1, es2) ->
       op 0xfa; op 0x04; block_type bt; list instr es1;
       if es2 <> [] then op 0x05;
       list instr es2; end_ ()
+    | TFail -> op 0xfa; op 0x0f
 
     | Br x -> op 0x0c; var x
     | BrIf x -> op 0x0d; var x
