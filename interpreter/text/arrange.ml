@@ -557,7 +557,7 @@ let rec instr e =
       "if", block_type bt @
         [Node ("then", list instr es1); Node ("else", list instr es2)]
     | TTry (bt, es1, es2) ->
-      "ttry", block_type bt @ list instr es1 @ [Node ("else", list instr es2)]
+      "ttry", block_type bt @ [Node ("", list instr es1)] @ [Node ("else", list instr es2)]
     | TFail -> "tfail", []
     | Br x -> "br " ^ var x, []
     | BrIf x -> "br_if " ^ var x, []

@@ -26,4 +26,9 @@ val commit_other_txn : Source.region -> unit
 val commit_txn : int -> bool
 val abort_txn : int -> unit
 
-val add_granule_checked : Source.region -> int-> granule -> int -> bool
+type granule_status =
+  | GSAbortSelf
+  | GSOld
+  | GSNew
+
+val denied_granule : Source.region -> int -> granule -> int -> (unit -> undo) -> bool

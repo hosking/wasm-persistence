@@ -676,6 +676,7 @@ plain_instr :
   | RETURN_TCALL var { fun c -> return_tcall ($2 c tfunc) }
   | RETURN_CALL_REF  var { fun c -> return_call_ref  ($2 c type_) }
   | RETURN_TCALL_REF var { fun c -> return_tcall_ref ($2 c type_) }
+  | TFAIL { fun c -> tfail }
   | LOCAL_GET var { fun c -> local_get ($2 c local) }
   | LOCAL_SET var { fun c -> local_set ($2 c local) }
   | LOCAL_TEE var { fun c -> local_tee ($2 c local) }
@@ -992,6 +993,9 @@ expr1 :  /* Sugar */
   | IF labeling_opt if_block
     { fun c -> let c' = $2 c [] in
       let bt, (es, es1, es2) = $3 c c' in es, if_ bt es1 es2 }
+  | TTRY labeling_opt ttry_block
+    { fun c -> let c' = $2 c [] in
+      let bt, (es1, es2) = $3 c c' in [], ttry bt es1 es2 }
 
 select_expr_results :
   | LPAR RESULT val_type_list RPAR select_expr_results
@@ -1084,6 +1088,40 @@ if_ :
     { fun c c' -> [], $3 c', $7 c' }
   | LPAR THEN instr_list RPAR  /* Sugar */
     { fun c c' -> [], $3 c', [] }
+
+ttry_block :
+  | type_use ttry_block_param_body
+    { let at = at () in
+      fun c c' -> let ft, es = $2 c c' in
+      let x = inline_func_type_explicit c ($1 c) ft at in
+      VarBlockType x, es }
+  | ttry_block_param_body  /* Sugar */
+    { let at = at () in
+      fun c c' -> let ft, es = $1 c c' in
+      let bt =
+        match ft with
+        | FuncT ([], []) -> ValBlockType None
+        | FuncT ([], [t]) -> ValBlockType (Some t)
+        | ft ->  VarBlockType (inline_func_type c ft at)
+      in bt, es }
+
+ttry_block_param_body :
+  | ttry_block_result_body { $1 }
+  | LPAR PARAM val_type_list RPAR ttry_block_param_body
+    { fun c c' -> let FuncT (ts1, ts2), es = $5 c c' in
+      FuncT (snd $3 c @ ts1, ts2), es }
+
+ttry_block_result_body :
+  | ttry { fun c c' -> FuncT ([], []), $1 c c' }
+  | LPAR RESULT val_type_list RPAR ttry_block_result_body
+    { fun c c' -> let FuncT (ts1, ts2), es = $5 c c' in
+      FuncT (ts1, snd $3 c @ ts2), es }
+
+ttry :
+  | LPAR instr_list RPAR LPAR ELSE instr_list RPAR  /* Sugar */
+    { fun c c' -> $2 c', $6 c' }
+  | LPAR instr_list RPAR  /* Sugar */
+    { fun c c' -> $2 c', [] }
 
 expr_list :
   | /* empty */ { fun c -> [] }

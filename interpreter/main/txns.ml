@@ -123,30 +123,43 @@ let handle_conflict at tid conf_tid =
   (* abort the one with the later timestamp *)
   abort_for_conflict at (if conf_tid < tid then tid else conf_tid)
 
+type granule_status =
+  | GSAbortSelf
+  | GSOld
+  | GSNew
+
 let add_granule_checked at tid ng nv =
   if tid <= 0 then
     ignore (Transaction.Error (at, "adding granule when not in transaction"));
-  match conflicter tid ng nv with
-  | Some cfr -> handle_conflict at tid cfr
-  | None -> (
-    let cv = current_version ng in
-    let (add_new, remove_old, problem) =
-      match existing_version ng with
-      | Some ov ->
-        if ov < 0 then (false, false, false)
-        else if cv != ov then (false, false, true)
-        else if nv = ov then (false, false, false)
-        else if nv < 0 then (true, true, false)
-        else (false, false, true)
-      | None -> (true, false, false) in
-    if problem then
-      false
+  let cf = conflicter tid ng nv in
+    if Option.is_some cf && not (handle_conflict at tid (Option.get cf)) then
+      GSAbortSelf
     else (
-      if remove_old then
-        granules := List.filter (fun (og, tid, ov) -> (og != ng) || ( tid != !current_txn)) !granules;
-      if add_new then
-        granules := (ng, !current_txn, nv) :: !granules;
-      true
+      let cv = current_version ng in
+      let (add_new, remove_old, problem) =
+        match existing_version ng with
+        | Some ov ->
+          if ov < 0 then (false, false, false)
+          else if cv != ov then (false, false, true)
+          else if nv = ov then (false, false, false)
+          else if nv < 0 then (true, true, false)
+          else (false, false, true)
+        | None -> (true, false, false) in
+      if problem then
+        GSAbortSelf
+      else (
+        if remove_old then
+          granules := List.filter (fun (og, tid, ov) -> (og != ng) || ( tid != !current_txn)) !granules;
+        if add_new then (
+          granules := (ng, !current_txn, nv) :: !granules;
+          GSNew)
+        else
+          GSOld
+        )
       )
-    )
 
+let denied_granule at tid gr v uf =
+  match add_granule_checked at tid gr v with
+  | GSAbortSelf -> true
+  | GSOld -> false
+  | GSNew -> add_undo at tid (uf ()); false

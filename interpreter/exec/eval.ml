@@ -6,7 +6,6 @@ open Value
 open Instance
 open Txns
 
-
 (* Errors *)
 
 module Link = Error.Make ()
@@ -466,7 +465,16 @@ let rec step (c : config) : config =
         Global.load (global c.frame.inst x) :: vs, []
 
       | TGlobalGet x, vs ->
-        Global.tload (tglobal c.frame.inst x) :: vs, []
+        let tg = (tglobal c.frame.inst x) in
+        let TGlobalT (mut, _) = Global.ttype_of tg in
+        if mut = Var &&
+          denied_granule e.at c.tid
+                         (Global.granule_of_tglobal tg)
+                         !(Global.tglobal_ginfo tg)
+                         (fun () -> Global.undo_of_global tg) then
+          vs, [Aborting 0l @@ e.at]
+        else
+          Global.tload (tglobal c.frame.inst x) :: vs, []
 
       | GlobalSet x, v :: vs' ->
         (try Global.store (global c.frame.inst x) v; vs', []
