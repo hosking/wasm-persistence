@@ -573,7 +573,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     (* ok in func and tfunc *)
     let InstrT (ts1, ts2, xs) as it = check_block_type c bt e.at in
     check_block {c with labels = ts2 :: c.labels} es1 it e.at;
-    check_block {c with labels = ts2 :: c.labels} es2 it e.at;
+    check_block {c with labels = [NumT I32T] :: ts2 :: c.labels} es2 it e.at;
     ts1 --> ts2, List.map (fun x -> x @@ e.at) xs
 
   | TFail ->

@@ -1720,14 +1720,17 @@ let rec step (c : config) : config =
       vs, [Label (n, es0, c'.code) @@ e.at]
 
     | Txn (n, (vs', [])), vs ->
-      (* do commit work here *)
-      vs' @ vs, []
+      if commit_txn n then
+        vs', []
+      else
+        vs, [Aborting 0l @@ e.at]
 
     | Txn (n, (vs', {it = Aborting i; at} :: es')), vs ->
-      (* do abort work here *)
+      abort_txn n;
       vs, [Aborting i @@ at]
 
     | Txn (n, (vs', {it = Trapping msg; at} :: es')), vs ->
+      (* Wondering: should we abort? *)
       vs, [Trapping msg @@ at]
 
     | Txn (n, code'), vs ->
