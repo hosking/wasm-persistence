@@ -33,7 +33,8 @@ let argspec = Arg.align
   "-u", Arg.Set Flags.unchecked, " unchecked, do not perform validation";
   "-j", Arg.Clear Flags.harness, " exclude harness for JS conversion";
   "-d", Arg.Set Flags.dry, " dry, do not run program";
-  "-t", Arg.Set Flags.trace, " trace execution";
+  "-t" , Arg.Set Flags.trace , " trace execution";
+  "-tt", Arg.Set Flags.ttrace, " trace transactions";
   "-v", Arg.Unit banner, " show version";
   "-T"  , Arg.Int (fun n -> Flags.timestamp    := n), " initial timestamp for transactions";
   "-Tlo", Arg.Int (fun n -> Flags.lo_timestamp := n), " initial low timestamp for transactions";

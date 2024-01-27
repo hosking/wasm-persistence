@@ -11,6 +11,7 @@
 (executable
  (public_name wasm)
  (modules wasm)
+ (modes exe byte)
  (libraries wasm)
  (flags
   (-open Wasm)))

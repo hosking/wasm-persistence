@@ -17,10 +17,10 @@ val drop_undos : int -> unit
 val check_granules : int ->bool
 val drop_granules : int -> unit
 
-val abort_current_txn : unit
-val abort_other_txn   : unit
+val abort_current_txn : unit -> unit
+val abort_other_txn   : unit -> unit
 
-val commit_current_txn : bool
+val commit_current_txn : unit -> bool
 val commit_other_txn : Source.region -> unit
 
 val commit_txn : int -> bool
@@ -31,4 +31,4 @@ type granule_status =
   | GSOld
   | GSNew
 
-val denied_granule : Source.region -> int -> granule -> int -> (unit -> undo) -> bool
+val denied_granule : Source.region -> int -> granule -> granule_info -> int -> (unit -> undo option) -> bool

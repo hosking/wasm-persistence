@@ -29,7 +29,7 @@ type granule_info_array = granule_info array
 let new_granule_info u = ref 1
 
 let new_granule_info_array count gsize =
-  let n = (count + gsize - 1) /gsize in
+  let n = (count + gsize - 1) / gsize in
     Array.init n (fun i -> new_granule_info ())
 
 type undo += UndoNone  (* useful placeholder *)

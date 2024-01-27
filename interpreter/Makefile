@@ -40,6 +40,11 @@ $(NAME):
 	dune build $@.exe
 	ln $(BUILDDIR)/$@.exe $@
 
+$(NAME).bc:
+	rm -f $@
+	dune build $@
+	ln $(BUILDDIR)/$@ $@
+
 $(JSLIB):
 	rm -f $@
 	dune build $(@:%.js=%.bc.js)

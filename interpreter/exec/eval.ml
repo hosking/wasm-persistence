@@ -467,14 +467,17 @@ let rec step (c : config) : config =
       | TGlobalGet x, vs ->
         let tg = (tglobal c.frame.inst x) in
         let TGlobalT (mut, _) = Global.ttype_of tg in
+        let gi = Global.tglobal_ginfo tg in
         if mut = Var &&
           denied_granule e.at c.tid
                          (Global.granule_of_tglobal tg)
-                         !(Global.tglobal_ginfo tg)
-                         (fun () -> Global.undo_of_global tg) then
-          vs, [Aborting 0l @@ e.at]
-        else
-          Global.tload (tglobal c.frame.inst x) :: vs, []
+                         gi !gi
+                         (fun () -> Option.none) then (
+          if !Flags.ttrace then print_endline "TGlobalGet aborting";
+          vs, [Aborting 0l @@ e.at])
+        else (
+          if !Flags.ttrace then print_endline "TGlobalGet ok";
+          Global.tload (tglobal c.frame.inst x) :: vs, [])
 
       | GlobalSet x, v :: vs' ->
         (try Global.store (global c.frame.inst x) v; vs', []
@@ -482,7 +485,21 @@ let rec step (c : config) : config =
            | Global.Type -> Crash.error e.at "type mismatch at global write")
 
       | TGlobalSet x, v :: vs' ->
-        (try Global.tstore (tglobal c.frame.inst x) v; vs', []
+        (try
+          let tg = (tglobal c.frame.inst x) in
+          let TGlobalT (mut, _) = Global.ttype_of tg in
+          let gi = Global.tglobal_ginfo tg in
+          if mut = Var &&
+            denied_granule e.at c.tid
+                           (Global.granule_of_tglobal tg)
+                           gi (-1)
+                           (fun () -> Option.some (Global.undo_of_global tg)) then (
+            if !Flags.ttrace then print_endline "TGlobalSet aborting";
+            vs, [Aborting 0l @@ e.at])
+          else (
+            if !Flags.ttrace then print_endline "TGlobalSet ok";
+            Global.tstore (tglobal c.frame.inst x) v; vs', []
+          )
         with Global.NotMutable -> Crash.error e.at "write to immutable tglobal"
            | Global.Type -> Crash.error e.at "type mismatch at tglobal write")
 
@@ -1738,12 +1755,19 @@ let rec step (c : config) : config =
       vs, [Aborting i @@ at]
 
     | Txn (n, (vs', {it = Trapping msg; at} :: es')), vs ->
-      (* Wondering: should we abort? *)
+      if !Flags.ttrace then print_endline "Txn trapping abort";
+      abort_txn n;
       vs, [Trapping msg @@ at]
 
     | Txn (n, code'), vs ->
-      let c' = step {c with code = code'; tid = n} in
-      vs, [Txn (n, c'.code) @@ e.at]
+      (try
+         let c' = step {c with code = code'; tid = n} in
+         vs, [Txn (n, c'.code) @@ e.at]
+       with exn -> (
+         if !Flags.ttrace then print_endline "Crash abort";
+         abort_txn n;
+         raise exn
+       ))
 
     | TxnCatch (n, (vs', []), es1), vs ->
       vs' @ vs, []
@@ -1798,8 +1822,10 @@ let rec step (c : config) : config =
       Exhaustion.error e.at "call stack exhausted"
 
     | TInvoke f, vs when c.tid = 0 ->
-      let tid = get_next_txn_id () in
-      vs, [Txn (tid, c.code) @@ e.at]
+      let tid = get_next_txn_id () in (
+      if !Flags.ttrace then
+        print_endline ("TInvoke new txn id = " ^ string_of_int tid);
+      vs, [Txn (tid, c.code) @@ e.at])
 
     | Invoke f, vs ->
       let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of f))) in
