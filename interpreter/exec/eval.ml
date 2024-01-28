@@ -77,7 +77,7 @@ and admin_instr' =
   | Invoke of func_inst
   | TInvoke of tfunc_inst
   | Trapping of string
-  | Txn of int * code
+  | Txn of int * int * int * code
   | Aborting of int32
   | TxnCatch of int * code * instr list
   | Returning of value stack
@@ -1744,28 +1744,28 @@ let rec step (c : config) : config =
       let c' = step {c with code = code'} in
       vs, [Label (n, es0, c'.code) @@ e.at]
 
-    | Txn (n, (vs', [])), vs ->
-      if commit_txn n then
-        vs', []
+    | Txn (tid, m, n, (vs', [])), vs ->
+      if commit_txn tid then
+        (take n vs' e.at) @ (drop m vs e.at), []
       else
-        vs, [Aborting 0l @@ e.at]
+        (drop m vs e.at), [Aborting 0l @@ e.at]
 
-    | Txn (n, (vs', {it = Aborting i; at} :: es')), vs ->
-      abort_txn n;
-      vs, [Aborting i @@ at]
+    | Txn (tid, m, n, (vs', {it = Aborting i; at} :: es')), vs ->
+      abort_txn tid;
+      (drop m vs e.at), [Aborting i @@ at]
 
-    | Txn (n, (vs', {it = Trapping msg; at} :: es')), vs ->
+    | Txn (tid, m, n, (vs', {it = Trapping msg; at} :: es')), vs ->
       if !Flags.ttrace then print_endline "Txn trapping abort";
-      abort_txn n;
-      vs, [Trapping msg @@ at]
+      abort_txn tid;
+      (drop m vs e.at), [Trapping msg @@ at]
 
-    | Txn (n, code'), vs ->
+    | Txn (tid, m, n, code'), vs ->
       (try
-         let c' = step {c with code = code'; tid = n} in
-         vs, [Txn (n, c'.code) @@ e.at]
+         let c' = step {c with code = code'; tid = tid} in
+         vs, [Txn (tid, m, n, c'.code) @@ e.at]
        with exn -> (
          if !Flags.ttrace then print_endline "Crash abort";
-         abort_txn n;
+         abort_txn tid;
          raise exn
        ))
 
@@ -1825,7 +1825,9 @@ let rec step (c : config) : config =
       let tid = get_next_txn_id () in (
       if !Flags.ttrace then
         print_endline ("TInvoke new txn id = " ^ string_of_int tid);
-      vs, [Txn (tid, c.code) @@ e.at])
+      let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f))) in
+      let n1, n2 = List.length ts1, List.length ts2 in
+      vs, [Txn (tid, n1, n2, c.code) @@ e.at])
 
     | Invoke f, vs ->
       let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of f))) in

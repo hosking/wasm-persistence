@@ -924,7 +924,7 @@ block_instr :
     { fun c -> let c' = $2 c ($5 @ $8) in
       let ts, es1 = $3 c' in if_ ts es1 ($6 c') }
   | TTRY labeling_opt block END labeling_end_opt
-    { fun c -> let c' = $2 c $5 in let bt, es = $3 c' in ttry bt es [] }
+    { fun c -> let c' = $2 c $5 in let bt, es = $3 c' in ttry bt es [drop @@ (ati 4)] }
   | TTRY labeling_opt block ELSE labeling_end_opt instr_list END labeling_end_opt
     { fun c -> let c' = $2 c ($5 @ $8) in
       let ts, es1 = $3 c' in ttry ts es1 ($6 c') }
@@ -1121,7 +1121,7 @@ ttry :
   | LPAR instr_list RPAR LPAR ELSE instr_list RPAR  /* Sugar */
     { fun c c' -> $2 c', $6 c' }
   | LPAR instr_list RPAR  /* Sugar */
-    { fun c c' -> $2 c', [] }
+    { fun c c' -> $2 c', [drop @@ (ati 3)] }
 
 expr_list :
   | /* empty */ { fun c -> [] }

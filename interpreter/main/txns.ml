@@ -1,4 +1,5 @@
 open Aggr
+open Global
 open Table
 open Memory
 open Value
@@ -37,6 +38,7 @@ let run_undo u =
   | UndoStruct (TStructRef (TStruct (_, flds, _)), oflds)
   | UndoArray  (TArrayRef  (TArray  (_, flds, _)), oflds) ->
     restore_fields flds oflds
+  | UndoGlobal (gl, v) -> tglobal_set_granule_data gl v
   | UndoTable (tab, gidx, refs) -> Table.ttable_set_granule_data tab gidx refs
   | UndoTableSize (tab, osize, r) -> Table.trestore tab osize r
   | UndoMemory (mem, gidx, data) -> Memory.tmemory_set_granule_data mem gidx data
