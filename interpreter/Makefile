@@ -36,7 +36,7 @@ zip:		$(ZIP)
 .PHONY:                $(NAME) $(JSLIB)
 
 $(NAME):
-	rm -f $@
+	rm -f $@ $@.bc
 	dune build $@.exe
 	ln $(BUILDDIR)/$@.exe $@
 

@@ -1827,7 +1827,7 @@ let rec step (c : config) : config =
         print_endline ("TInvoke new txn id = " ^ string_of_int tid);
       let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f))) in
       let n1, n2 = List.length ts1, List.length ts2 in
-      vs, [Txn (tid, n1, n2, c.code) @@ e.at])
+      vs, [Txn (tid, n1, n2, (vs, [e])) @@ e.at])
 
     | Invoke f, vs ->
       let FuncT (ts1, ts2) = as_func_str_type (as_str_type (expand_def_type (Func.type_of f))) in
