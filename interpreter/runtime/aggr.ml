@@ -32,13 +32,11 @@ type tref_ += TArrayRef of tarray_
 type granule += GranuleStruct of tref_
 type granule += GranuleArray  of tref_
 
-let granule_of_struct = function
-  | ((TStructRef s) as r) -> GranuleStruct r
-  | _ -> GranuleNone  (* TODO: throw error *)
-
-let granule_of_array = function
-  | ((TArrayRef s) as r) -> GranuleArray r
-  | _ -> GranuleNone  (* TODO: throw error *)
+let granule_of_aggr at r =
+  match r with
+  | TStructRef s -> GranuleStruct r
+  | TArrayRef  s -> GranuleArray  r
+  | _ -> GranuleNone
 
 let tref_version tr =
   match tr with

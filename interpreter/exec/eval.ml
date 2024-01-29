@@ -1074,10 +1074,42 @@ let rec step (c : config) : config =
             string_of_tref_type (type_of_tref r)) @@ e.at]
 
       | TRefCastRead, TRef r :: vs' ->
-        TRef r :: vs', []
+        if match r with
+           | Aggr.TStructRef (Aggr.TStruct (_, _, gi))
+           | Aggr.TArrayRef  (Aggr.TArray  (_, _, gi)) ->
+             if denied_granule e.at c.tid
+                               (Aggr.granule_of_aggr e.at r)
+                               gi !gi
+                               (fun () -> Option.none) then (
+                if !Flags.ttrace then print_endline "TRefCastRead aborting";
+                false)
+             else (
+               if !Flags.ttrace then print_endline "TRefCastRead ok";
+               true)
+           | _ -> true
+        then
+          TRef r :: vs', []
+        else
+          vs, [Aborting 0l @@ e.at]
 
       | TRefCastWrite, TRef r :: vs' ->
-        TRef r :: vs', []
+        if match r with
+           | Aggr.TStructRef (Aggr.TStruct (_, _, gi)) 
+           | Aggr.TArrayRef  (Aggr.TArray  (_, _, gi)) ->
+             if denied_granule e.at c.tid
+                               (Aggr.granule_of_aggr e.at r)
+                               gi (-1)
+                               (fun () -> Option.none) then (
+                if !Flags.ttrace then print_endline "TRefCastWrite aborting";
+                false)
+             else (
+               if !Flags.ttrace then print_endline "TRefCastWrite ok";
+               true)
+           | _ -> true
+        then
+          TRef r :: vs', []
+        else
+          vs, [Aborting 0l @@ e.at]
 
       | RefEq, Ref r1 :: Ref r2 :: vs' ->
         value_of_bool (eq_ref r1 r2) :: vs', []
