@@ -27,10 +27,9 @@ val tref_version : tref_ -> int
 type undo += UndoStruct of tref_ * field list
 type undo += UndoArray  of tref_ * field list
 
-val undo_of_struct : tref_ -> undo
-val undo_of_array  : tref_ -> undo
-
 val granule_of_aggr : Source.region -> tref_ -> granule
+
+val undo_of_aggr : Source.region -> tref_ -> undo
 
 val alloc_struct : def_type -> value list -> struct_
 val alloc_array : def_type -> value list -> array_

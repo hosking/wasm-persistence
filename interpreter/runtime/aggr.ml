@@ -47,15 +47,13 @@ let tref_version tr =
 type undo += UndoStruct of tref_ * field list
 type undo += UndoArray  of tref_ * field list
 
-let undo_of_struct = function
-  | ((TStructRef (TStruct (dt, flds, gi))) as r) ->
+let undo_of_aggr at r =
+  match r with
+  | TStructRef (TStruct (_, flds, _)) ->
     UndoStruct (r, List.map (fun fld -> copy_field fld) flds)
-  | _ -> UndoNone  (* TODO: throw error *)
-
-let undo_of_array = function
-  | ((TArrayRef (TArray (dt, flds, gi))) as r) ->
-    UndoArray (r, List.map (fun fld -> copy_field fld) flds)
-  | _ -> UndoNone  (* TODO: throw error *)
+  | TArrayRef  (TArray  (_, flds, _)) ->
+    UndoArray  (r, List.map (fun fld -> copy_field fld) flds)
+  | _ -> UndoNone
 
 let gap sz = 32 - 8 * Pack.packed_size sz
 let wrap sz i = Int32.(to_int (logand i (shift_right_logical (-1l) (gap sz))))

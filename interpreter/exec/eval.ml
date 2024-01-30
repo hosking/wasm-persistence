@@ -1099,7 +1099,7 @@ let rec step (c : config) : config =
              if denied_granule e.at c.tid
                                (Aggr.granule_of_aggr e.at r)
                                gi (-1)
-                               (fun () -> Option.none) then (
+                               (fun () -> Option.some (Aggr.undo_of_aggr e.at r)) then (
                 if !Flags.ttrace then print_endline "TRefCastWrite aborting";
                 false)
              else (
