@@ -96,8 +96,8 @@ type config =
 }
 
 let frame inst locals = {inst; locals}
-let config inst vs es =
-  {frame = frame inst []; code = vs, es; budget = !Flags.budget; tid = 0}
+let config inst vs es tid =
+  {frame = frame inst []; code = vs, es; budget = !Flags.budget; tid = tid}
 
 let plain e = Plain e.it @@ e.at
 
@@ -508,16 +508,44 @@ let rec step (c : config) : config =
         with exn -> vs', [Trapping (table_error e.at exn) @@ e.at])
 
       | TTableGet x, Num (I32 i) :: vs' ->
-        (try TRef (Table.tload (ttable c.frame.inst x) i) :: vs', []
-        with exn -> vs', [Trapping (ttable_error e.at exn) @@ e.at])
+        let tab = (ttable c.frame.inst x) in
+        let idx = Int32.to_int i in
+        let tsize = Int32.to_int (Table.tsize tab) in
+        if idx >= 0 && idx < tsize && c.tid >= 0 &&
+           (let gi = Table.ttable_ginfo tab idx in
+            denied_granule e.at c.tid
+                           (Table.granule_of_ttable tab idx)
+                           gi !gi
+                           (fun () -> Option.none)) then (
+          if !Flags.ttrace then print_endline "TTableGet aborting";
+          vs, [Aborting 0l @@ e.at])
+        else (
+          if !Flags.ttrace then print_endline "TTableGet ok";
+          (try TRef (Table.tload (ttable c.frame.inst x) i) :: vs', []
+          with exn -> vs', [Trapping (ttable_error e.at exn) @@ e.at])
+        )
 
       | TableSet x, Ref r :: Num (I32 i) :: vs' ->
         (try Table.store (table c.frame.inst x) i r; vs', []
         with exn -> vs', [Trapping (table_error e.at exn) @@ e.at])
 
       | TTableSet x, TRef r :: Num (I32 i) :: vs' ->
-        (try Table.tstore (ttable c.frame.inst x) i r; vs', []
-        with exn -> vs', [Trapping (ttable_error e.at exn) @@ e.at])
+        let tab = (ttable c.frame.inst x) in
+        let idx = Int32.to_int i in
+        let tsize = Int32.to_int (Table.tsize tab) in
+        if idx >= 0 && idx < tsize && c.tid >= 0 && 
+           (let gi = Table.ttable_ginfo tab idx in
+            denied_granule e.at c.tid
+                           (Table.granule_of_ttable tab idx)
+                           gi (-1)
+                           (fun () -> Option.some (Table.undo_of_table tab idx))) then (
+            if !Flags.ttrace then print_endline "TTableSet aborting";
+            vs, [Aborting 0l @@ e.at])
+        else (
+          if !Flags.ttrace then print_endline "TTableSet ok";
+          (try Table.tstore (ttable c.frame.inst x) i r; vs', []
+          with exn -> vs', [Trapping (ttable_error e.at exn) @@ e.at])
+        )
 
       | TableSize x, vs ->
         Num (I32 (Table.size (table c.frame.inst x))) :: vs, []
@@ -1932,7 +1960,7 @@ let invoke (func : func_inst) (vs : value list) : value list =
     Crash.error at "wrong number of arguments";
   if not (List.for_all2 (fun v -> Match.match_val_type [] (type_of_value v)) vs ts1) then
     Crash.error at "wrong types of arguments";
-  let c = config empty_module_inst (List.rev vs) [Invoke func @@ at] in
+  let c = config empty_module_inst (List.rev vs) [Invoke func @@ at] 0 in
   try List.rev (eval c) with Stack_overflow ->
     Exhaustion.error at "call stack exhausted"
 
@@ -1943,12 +1971,12 @@ let tinvoke (func : tfunc_inst) (vs : value list) : value list =
     Crash.error at "wrong number of arguments";
   if not (List.for_all2 (fun v -> Match.match_val_type [] (type_of_value v)) vs ts1) then
     Crash.error at "wrong types of arguments";
-  let c = config empty_module_inst (List.rev vs) [TInvoke func @@ at] in
+  let c = config empty_module_inst (List.rev vs) [TInvoke func @@ at] 0 in
   try List.rev (eval c) with Stack_overflow ->
     Exhaustion.error at "call stack exhausted"
 
 let eval_const (inst : module_inst) (const : const) : value =
-  let c = config inst [] (List.map plain const.it) in
+  let c = config inst [] (List.map plain const.it) 0 in
   match eval c with
   | [v] -> v
   | vs -> Crash.error const.at "wrong number of results on stack"
@@ -2222,5 +2250,7 @@ let init (m : module_) (exts : extern list) (texts : textern list) : module_inst
   let es_tdata = List.concat (Lib.List32.mapi run_tdata m.it.tdatas) in
   let es_start  = Lib.Option.get (Lib.Option.map run_start  m.it.start ) [] in
   let es_tstart = Lib.Option.get (Lib.Option.map run_tstart m.it.tstart) [] in
-  ignore (eval (config inst [] (List.map plain (es_elem @ es_telem @ es_data @ es_tdata @ es_start @ es_tstart))));
+  ignore (
+    eval (config inst [] (List.map plain (es_elem @ es_telem @ es_data @ es_tdata @ es_start @ es_tstart)) (-1))
+  );
   inst

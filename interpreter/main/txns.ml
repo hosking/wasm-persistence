@@ -31,7 +31,7 @@ let ttracei i s = ttrace ("T" ^ string_of_int i ^ ": " ^ s)
 let add_undo at tid u =
   if !Flags.ttrace then ttracei tid "add undo";
   if tid > 0 then undos := (u, tid) :: !undos
-  else ignore (Transaction.Error (at, "adding undo when not in transaction"))
+  else Transaction.error at "adding undo when not in transaction"
 
 let run_undo u =
   match u with
@@ -58,8 +58,19 @@ let drop_undos i =
   undos := rest;
   ()
 
+let granules_equal g1 g2 =
+  match (g1, g2) with
+  | (GranuleStruct r1, GranuleStruct r2)
+  | (GranuleArray  r1, GranuleArray  r2) -> r1 = r2
+  | (GranuleGlobal gg1, GranuleGlobal gg2) -> gg1 = gg2
+  | (GranuleTable (t1, i1), GranuleTable (t2, i2)) -> t1 == t2 && i1 = i2
+  | (GranuleTableSize t1, GranuleTableSize t2) -> t1 == t2
+  | (GranuleMemory (m1, i1), GranuleMemory (m2, i2)) -> m1 == m2 && i1 = i2
+  | (GranuleMemorySize m1, GranuleMemorySize m2) -> m1 == m2
+  | _ -> false
+
 let conflicting tid ng nv otid og ov =
-  (ng = og) && (tid != otid) && (nv < 0 || ov < 0)
+  (granules_equal ng og) && (tid != otid) && (nv < 0 || ov < 0)
 
 let conflicter tid ng nv =
   List.find_map (fun (og, otid, ov, ogi) ->
@@ -67,7 +78,7 @@ let conflicter tid ng nv =
 
 let existing_version ntid ng =
    Option.map (fun (og, otid, ov, ogi) -> ov)
-     (List.find_opt (fun (og, otid, ov, ogi) -> (og = ng) && (otid = ntid)) !granules)
+     (List.find_opt (fun (og, otid, ov, ogi) -> (granules_equal og ng) && (otid = ntid)) !granules)
 
 let check_granule gi v = !gi = v
 
@@ -117,8 +128,7 @@ let commit_txn tid =
 
 let commit_other_txn at =
   if not (commit_txn !other_txn) then
-    ignore (Transaction.Error (at, "other txn could not commit"));
-  ()
+    Transaction.error at "other txn could not commit"
 
 let commit_current_txn () = commit_txn !current_txn
 
@@ -128,7 +138,7 @@ let abort_for_conflict at tid =
   else if tid = !other_txn then (
     if !other_commit_on_conflict then (
       if not (commit_txn tid) then
-        ignore (Transaction.Error (at, "other txn could not commit"));
+        Transaction.error at "other txn could not commit";
       true
     )
     else (
@@ -136,10 +146,8 @@ let abort_for_conflict at tid =
       true
     )
   )
-  else (
-    ignore (Transaction.Error (at, "unexpected tid"));
-    true (* value doesn't matter *)
-  )
+  else
+    Transaction.error at "unexpected tid"
 
 let handle_conflict at tid conf_tid =
   (* abort the one with the later timestamp *)
@@ -152,7 +160,7 @@ type granule_status =
 
 let add_granule_checked at tid ng gi nv =
   if tid <= 0 then
-    ignore (Transaction.Error (at, "adding granule when not in transaction"));
+    Transaction.error at "adding granule when not in transaction";
   let cf = conflicter tid ng nv in
     if Option.is_some cf && not (handle_conflict at tid (Option.get cf)) then (
       if !Flags.ttrace then ttrace (
