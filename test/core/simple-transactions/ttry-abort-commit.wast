@@ -1,5 +1,14 @@
 (module
 
+  (tfunc (result i32)  ;; index 0
+    (i32.const 1)
+  )
+  (tfunc (result i32)  ;; index 1
+    (i32.const 2)
+  )
+  (ttable $tab0 2 2 tfuncref)
+  (telem (ttable $tab0) (i32.const 0) tfunc 0 1)
+
   (type $ts (tstruct (field (mut i32) (mut i32))))
   (type $ta (tarray  (mut i32)))
 
@@ -114,6 +123,52 @@
     (tcall $add-array-fields (local.get 2))
   )
 
+  (type $dummy (tfunc (result i32)))
+
+  (ttable $tab1 10 (tref null $dummy))
+
+  (tfunc $set-table (param (tref null $dummy) i32)
+    (ttable.set $tab1 (local.get 1) (local.get 0))
+  )
+
+  (tfunc $get-table (param i32) (result (tref null $dummy))
+    (ttable.get $tab1 (local.get 0))
+  )
+
+  (tfunc $get-table-value (param i32) (result i32)
+    (local (tref null $dummy))
+    (tcall $get-table (local.get 0))
+    (local.tee 1)
+    (if (result i32) (tref.is_null)
+      (then (i32.const 0))
+      (else (local.get 1) (tcall_ref $dummy)))
+  )
+
+  (tfunc $two-sets-table (param i32 i32 i32 (tref null $dummy) i32 (tref null $dummy))
+    (tcall $set-table (local.get 3) (local.get 2))
+    (tcall $maybe-fail (local.get 0))
+    (tcall $set-table (local.get 5) (local.get 4))
+    (tcall $maybe-fail (local.get 1))
+   )
+
+  (tfunc $add-table-elements (param i32 i32 i32) (result i32)
+    (tcall $get-table-value (local.get 0))
+    (tcall $get-table-value (local.get 1))
+    (tcall $get-table-value (local.get 2))
+    (i32.add)
+    (i32.add)
+  )
+
+  (func (export "try-table") (param i32 i32) (result i32)
+    (tcall $set-table (tref.null $dummy) (i32.const 0))
+    (tcall $set-table (tref.null $dummy) (i32.const 4))
+    (tcall $set-table (tref.null $dummy) (i32.const 8))
+    (ttry ((tcall $two-sets-table (local.get 0) (local.get 1)
+                                  (i32.const 4) (tref.tfunc 0)
+                                  (i32.const 8) (tref.tfunc 1))))
+    (tcall $add-table-elements (i32.const 0) (i32.const 4) (i32.const 8))
+  )
+
 )
 
 (assert_return (invoke "try-global" (i32.const 0) (i32.const 0)) (i32.const 3))
@@ -130,3 +185,8 @@
 (assert_return (invoke "try-array" (i32.const 1) (i32.const 0)) (i32.const 0))
 (assert_return (invoke "try-array" (i32.const 0) (i32.const 1)) (i32.const 0))
 (assert_return (invoke "try-array" (i32.const 1) (i32.const 1)) (i32.const 0))
+
+(assert_return (invoke "try-table" (i32.const 0) (i32.const 0)) (i32.const 3))
+(assert_return (invoke "try-table" (i32.const 1) (i32.const 0)) (i32.const 0))
+(assert_return (invoke "try-table" (i32.const 0) (i32.const 1)) (i32.const 0))
+(assert_return (invoke "try-table" (i32.const 1) (i32.const 1)) (i32.const 0))
