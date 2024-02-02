@@ -551,7 +551,18 @@ let rec step (c : config) : config =
         Num (I32 (Table.size (table c.frame.inst x))) :: vs, []
 
       | TTableSize x, vs ->
-        Num (I32 (Table.tsize (ttable c.frame.inst x))) :: vs, []
+        let tab = (ttable c.frame.inst x) in
+        let gi = Table.ttable_sz_ginfo tab in
+        if denied_granule e.at c.tid
+                          (Table.granule_of_ttable_size tab)
+                          gi !gi
+                          (fun () -> Option.none) then (
+          if !Flags.ttrace then print_endline "TTableSize aborting";
+          vs, [Aborting 0l @@ e.at])
+        else (
+          if !Flags.ttrace then print_endline "TTableSize ok";
+          Num (I32 (Table.tsize (ttable c.frame.inst x))) :: vs, []
+        )
 
       | TableGrow x, Num (I32 delta) :: Ref r :: vs' ->
         let tab = table c.frame.inst x in
@@ -562,12 +573,23 @@ let rec step (c : config) : config =
         in Num (I32 result) :: vs', []
 
       | TTableGrow x, Num (I32 delta) :: TRef r :: vs' ->
-        let tab = ttable c.frame.inst x in
+        let tab = (ttable c.frame.inst x) in
         let old_size = Table.tsize tab in
-        let result =
-          try Table.tgrow tab delta r; old_size
-          with Table.SizeOverflow | Table.SizeLimit | Table.OutOfMemory -> -1l
-        in Num (I32 result) :: vs', []
+        let gi = Table.ttable_sz_ginfo tab in
+        if denied_granule e.at c.tid
+                          (Table.granule_of_ttable_size tab)
+                          gi (-1)
+                          (fun () -> Option.some (Table.undo_of_table_size tab r))
+        then (
+          if !Flags.ttrace then print_endline "TTableSet aborting";
+          vs, [Aborting 0l @@ e.at])
+        else (
+          if !Flags.ttrace then print_endline "TTableSet ok";
+          let result =
+            try Table.tgrow tab delta r; old_size
+            with Table.SizeOverflow | Table.SizeLimit | Table.OutOfMemory -> -1l
+          in Num (I32 result) :: vs', []
+        )
 
       | TableFill x, Num (I32 n) :: Ref r :: Num (I32 i) :: vs' ->
         if table_oob c.frame x i n then

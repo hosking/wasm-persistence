@@ -169,6 +169,30 @@
     (tcall $add-table-elements (i32.const 0) (i32.const 4) (i32.const 8))
   )
 
+  (tfunc $get-table-size (result i32)
+    (ttable.size $tab1)
+  )
+
+  (tfunc $table-grow (param i32)
+    (ttable.grow $tab1 (tref.null $dummy) (local.get 0))
+    (drop)
+  )
+
+  (tfunc $table-grow-twice (param i32 i32 i32 i32)
+    (tcall $table-grow (local.get 2))
+    (tcall $maybe-fail (local.get 0))
+    (tcall $table-grow (local.get 3))
+    (tcall $maybe-fail (local.get 1))
+   )
+
+  (func (export "try-table-grow") (param i32 i32) (result i32)
+    (ttry ((tcall $table-grow-twice (local.get 0) (local.get 1)
+                                    (i32.const 2) (i32.const 4))))
+    (tcall $get-table-size)
+  )
+
+
+
 )
 
 (assert_return (invoke "try-global" (i32.const 0) (i32.const 0)) (i32.const 3))
@@ -190,3 +214,8 @@
 (assert_return (invoke "try-table" (i32.const 1) (i32.const 0)) (i32.const 0))
 (assert_return (invoke "try-table" (i32.const 0) (i32.const 1)) (i32.const 0))
 (assert_return (invoke "try-table" (i32.const 1) (i32.const 1)) (i32.const 0))
+
+(assert_return (invoke "try-table-grow" (i32.const 1) (i32.const 1)) (i32.const 10))
+(assert_return (invoke "try-table-grow" (i32.const 0) (i32.const 1)) (i32.const 10))
+(assert_return (invoke "try-table-grow" (i32.const 1) (i32.const 0)) (i32.const 10))
+(assert_return (invoke "try-table-grow" (i32.const 0) (i32.const 0)) (i32.const 16))
