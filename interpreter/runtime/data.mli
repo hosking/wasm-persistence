@@ -1,6 +1,6 @@
 type data
 type t = data
-type address = Memory.address
+type address = Memory_types.address
 
 type tdata
 type tt = tdata

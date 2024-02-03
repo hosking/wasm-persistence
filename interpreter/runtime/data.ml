@@ -1,6 +1,6 @@
 type data = string ref
 type t = data
-type address = Memory.address
+type address = Memory_types.address
 
 type tdata = string ref
 type tt = tdata

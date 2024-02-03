@@ -339,7 +339,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token TABLE_COPY TTABLE_COPY TABLE_INIT TTABLE_INIT ELEM_DROP TELEM_DROP
 %token MEMORY_SIZE TMEMORY_SIZE MEMORY_GROW TMEMORY_GROW MEMORY_FILL TMEMORY_FILL
 %token MEMORY_COPY TMEMORY_COPY MEMORY_INIT TMEMORY_INIT DATA_DROP TDATA_DROP
-%token<int option -> Memory.offset -> Ast.instr'> LOAD TLOAD STORE TSTORE
+%token<int option -> Memory_types.offset -> Ast.instr'> LOAD TLOAD STORE TSTORE
 %token<string> OFFSET_EQ_NAT ALIGN_EQ_NAT
 %token<string Source.phrase -> Ast.instr' * Value.num> CONST
 %token<Ast.instr'> UNARY BINARY TEST COMPARE CONVERT
@@ -358,8 +358,8 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token ARRAY_COPY TARRAY_COPY ARRAY_FILL TARRAY_FILL
 %token ARRAY_INIT_DATA TARRAY_INIT_DATA ARRAY_INIT_ELEM TARRAY_INIT_ELEM
 %token<Ast.instr'> EXTERN_CONVERT TEXTERN_CONVERT
-%token<int option -> Memory.offset -> Ast.instr'> VEC_LOAD TVEC_LOAD VEC_STORE TVEC_STORE
-%token<int option -> Memory.offset -> int -> Ast.instr'> VEC_LOAD_LANE TVEC_LOAD_LANE VEC_STORE_LANE TVEC_STORE_LANE
+%token<int option -> Memory_types.offset -> Ast.instr'> VEC_LOAD TVEC_LOAD VEC_STORE TVEC_STORE
+%token<int option -> Memory_types.offset -> int -> Ast.instr'> VEC_LOAD_LANE TVEC_LOAD_LANE VEC_STORE_LANE TVEC_STORE_LANE
 %token<V128.shape -> string Source.phrase list -> Source.region -> Ast.instr' * Value.vec> VEC_CONST
 %token<Ast.instr'> VEC_UNARY VEC_BINARY VEC_TERNARY VEC_TEST
 %token<Ast.instr'> VEC_SHIFT VEC_BITMASK VEC_SPLAT

@@ -34,15 +34,15 @@ let ttable_error at = function
 
 let memory_error at = function
   | Memory.Bounds -> "out of bounds memory access"
-  | Memory.SizeOverflow -> "memory size overflow"
-  | Memory.SizeLimit -> "memory size limit reached"
+  | Memory_types.SizeOverflow -> "memory size overflow"
+  | Memory_types.SizeLimit -> "memory size limit reached"
   | Memory.Type -> Crash.error at "type mismatch at memory access"
   | exn -> raise exn
 
 let tmemory_error at = function
   | Memory.Bounds -> "out of bounds tmemory access"
-  | Memory.SizeOverflow -> "tmemory size overflow"
-  | Memory.SizeLimit -> "tmemory size limit reached"
+  | Memory_types.SizeOverflow -> "tmemory size overflow"
+  | Memory_types.SizeLimit -> "tmemory size limit reached"
   | Memory.Type -> Crash.error at "type mismatch at tmemory access"
   | exn -> raise exn
 
@@ -200,7 +200,7 @@ let mem_oob frame x i n =
 
 let tmem_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
-    (Memory.tbound (tmemory frame.inst x))
+    (Memory_types.tbound (tmemory frame.inst x))
 
 let data_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
@@ -744,10 +744,13 @@ let rec step (c : config) : config =
         (try
           let n =
             match pack with
-            | None -> Memory.tload_num mem a offset ty
-            | Some (sz, ext) -> Memory.tload_num_packed sz ext mem a offset ty
-          in Num n :: vs', []
-        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
+            | None -> Memory.tload_num mem a offset ty e.at c.tid
+            | Some (sz, ext) -> Memory.tload_num_packed sz ext mem a offset ty e.at c.tid
+          in
+            Num n :: vs', []
+         with
+         | Memory.MemConflict (_, _) -> vs', [Aborting 0l @@ e.at]
+         | exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
 
       | Store {offset; pack; _}, Num n :: Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -765,11 +768,13 @@ let rec step (c : config) : config =
         let a = I64_convert.extend_i32_u i in
         (try
           (match pack with
-          | None -> Memory.tstore_num mem a offset n
-          | Some sz -> Memory.tstore_num_packed sz mem a offset n
+          | None -> Memory.tstore_num mem a offset n e.at c.tid
+          | Some sz -> Memory.tstore_num_packed sz mem a offset n e.at c.tid
           );
           vs', []
-        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at]);
+        with
+        | Memory.MemConflict (_, _) -> vs', [Aborting 0l @@ e.at]
+        | exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at]);
 
       | VecLoad {offset; ty; pack; _}, Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -788,10 +793,13 @@ let rec step (c : config) : config =
         (try
           let v =
             match pack with
-            | None -> Memory.tload_vec mem a offset ty
-            | Some (sz, ext) -> Memory.tload_vec_packed sz ext mem a offset ty
-          in Vec v :: vs', []
-        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
+            | None -> Memory.tload_vec mem a offset ty e.at c.tid
+            | Some (sz, ext) -> Memory.tload_vec_packed sz ext mem a offset ty e.at c.tid
+          in
+            Vec v :: vs', []
+        with
+        | Memory.MemConflict (_, _) -> vs', [Aborting 0l @@ e.at]
+        | exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
 
       | VecStore {offset; _}, Vec v :: Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -805,9 +813,11 @@ let rec step (c : config) : config =
         let mem = tmemory c.frame.inst (0l @@ e.at) in
         let addr = I64_convert.extend_i32_u i in
         (try
-          Memory.tstore_vec mem addr offset v;
+          Memory.tstore_vec mem addr offset v e.at c.tid;
           vs', []
-        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at]);
+        with
+        | Memory.MemConflict (_, _) -> vs', [Aborting 0l @@ e.at]
+        | exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at]);
 
       | VecLoadLane ({offset; ty; pack; _}, j), Vec (V128 v) :: Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -838,18 +848,20 @@ let rec step (c : config) : config =
             match pack with
             | Pack8 ->
               V128.I8x16.replace_lane j v
-                (I32Num.of_num 0 (Memory.tload_num_packed Pack8 SX mem addr offset I32T))
+                (I32Num.of_num 0 (Memory.tload_num_packed Pack8 SX mem addr offset I32T e.at c.tid))
             | Pack16 ->
               V128.I16x8.replace_lane j v
-                (I32Num.of_num 0 (Memory.tload_num_packed Pack16 SX mem addr offset I32T))
+                (I32Num.of_num 0 (Memory.tload_num_packed Pack16 SX mem addr offset I32T e.at c.tid))
             | Pack32 ->
               V128.I32x4.replace_lane j v
-                (I32Num.of_num 0 (Memory.tload_num mem addr offset I32T))
+                (I32Num.of_num 0 (Memory.tload_num mem addr offset I32T e.at c.tid))
             | Pack64 ->
               V128.I64x2.replace_lane j v
-                (I64Num.of_num 0 (Memory.tload_num mem addr offset I64T))
+                (I64Num.of_num 0 (Memory.tload_num mem addr offset I64T e.at c.tid))
           in Vec (V128 v) :: vs', []
-        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
+        with
+        | Memory.MemConflict (_, _) -> vs', [Aborting 0l @@ e.at]
+        | exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
 
       | VecStoreLane ({offset; ty; pack; _}, j), Vec (V128 v) :: Num (I32 i) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -874,16 +886,18 @@ let rec step (c : config) : config =
         (try
           (match pack with
           | Pack8 ->
-            Memory.tstore_num_packed Pack8 mem addr offset (I32 (V128.I8x16.extract_lane_s j v))
+            Memory.tstore_num_packed Pack8 mem addr offset (I32 (V128.I8x16.extract_lane_s j v)) e.at c.tid
           | Pack16 ->
-            Memory.tstore_num_packed Pack16 mem addr offset (I32 (V128.I16x8.extract_lane_s j v))
+            Memory.tstore_num_packed Pack16 mem addr offset (I32 (V128.I16x8.extract_lane_s j v)) e.at c.tid
           | Pack32 ->
-            Memory.tstore_num mem addr offset (I32 (V128.I32x4.extract_lane_s j v))
+            Memory.tstore_num mem addr offset (I32 (V128.I32x4.extract_lane_s j v)) e.at c.tid
           | Pack64 ->
-            Memory.tstore_num mem addr offset (I64 (V128.I64x2.extract_lane_s j v))
+            Memory.tstore_num mem addr offset (I64 (V128.I64x2.extract_lane_s j v)) e.at c.tid
           );
           vs', []
-        with exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
+        with
+        | Memory.MemConflict (_, _) -> vs', [Aborting 0l @@ e.at]
+        | exn -> vs', [Trapping (tmemory_error e.at exn) @@ e.at])
 
       | MemorySize, vs ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -891,22 +905,22 @@ let rec step (c : config) : config =
 
       | TMemorySize, vs ->
         let mem = tmemory c.frame.inst (0l @@ e.at) in
-        Num (I32 (Memory.tsize mem)) :: vs, []
+        Num (I32 (Memory_types.tsize mem)) :: vs, []
 
       | MemoryGrow, Num (I32 delta) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
         let old_size = Memory.size mem in
         let result =
           try Memory.grow mem delta; old_size
-          with Memory.SizeOverflow | Memory.SizeLimit | Memory.OutOfMemory -> -1l
+          with Memory_types.SizeOverflow | Memory_types.SizeLimit | Memory_types.OutOfMemory -> -1l
         in Num (I32 result) :: vs', []
 
       | TMemoryGrow, Num (I32 delta) :: vs' ->
         let mem = tmemory c.frame.inst (0l @@ e.at) in
-        let old_size = Memory.tsize mem in
+        let old_size = Memory_types.tsize mem in
         let result =
           try Memory.tgrow mem delta; old_size
-          with Memory.SizeOverflow | Memory.SizeLimit | Memory.OutOfMemory -> -1l
+          with Memory_types.SizeOverflow | Memory_types.SizeLimit | Memory_types.OutOfMemory -> -1l
         in Num (I32 result) :: vs', []
 
       | MemoryFill, Num (I32 n) :: Num k :: Num (I32 i) :: vs' ->

@@ -1,8 +1,5 @@
-open Aggr
-open Global
-open Table
-open Memory
 open Value
+open Txns2
 
 (* Pairs of undo action and transaction id *)
 
@@ -33,6 +30,7 @@ let add_undo at tid u =
   if tid > 0 then undos := (u, tid) :: !undos
   else Transaction.error at "adding undo when not in transaction"
 
+(*
 let run_undo u =
   match u with
   | UndoStruct (TStructRef (TStruct (_, flds, _)), oflds)
@@ -44,6 +42,7 @@ let run_undo u =
   | UndoMemory (mem, gidx, data) -> Memory.tmemory_set_granule_data mem gidx data
   | UndoMemorySize (mem, osize) -> Memory.trestore mem osize
   | _ -> ()  (* TODO: throw an error *)
+*)
 
 let run_undos i =
   if !Flags.ttrace then ttracei i "run_undos";
@@ -58,6 +57,7 @@ let drop_undos i =
   undos := rest;
   ()
 
+(*
 let granules_equal g1 g2 =
   match (g1, g2) with
   | (GranuleStruct r1, GranuleStruct r2)
@@ -68,6 +68,7 @@ let granules_equal g1 g2 =
   | (GranuleMemory (m1, i1), GranuleMemory (m2, i2)) -> m1 == m2 && i1 = i2
   | (GranuleMemorySize m1, GranuleMemorySize m2) -> m1 == m2
   | _ -> false
+*)
 
 let conflicting tid ng nv otid og ov =
   (granules_equal ng og) && (tid != otid) && (nv < 0 || ov < 0)
