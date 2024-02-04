@@ -226,6 +226,28 @@
     (tcall $add-memory-elements (i32.const 0) (i32.const 64) (i32.const 128))
   )
 
+  (tfunc $get-memory-size (result i32)
+    (tmemory.size)
+  )
+
+  (tfunc $memory-grow (param i32)
+    (tmemory.grow (local.get 0))
+    (drop)
+  )
+
+  (tfunc $memory-grow-twice (param i32 i32 i32 i32)
+    (tcall $memory-grow (local.get 2))
+    (tcall $maybe-fail (local.get 0))
+    (tcall $memory-grow (local.get 3))
+    (tcall $maybe-fail (local.get 1))
+   )
+
+  (func (export "try-memory-grow") (param i32 i32) (result i32)
+    (ttry ((tcall $memory-grow-twice (local.get 0) (local.get 1)
+                                     (i32.const 2) (i32.const 4))))
+    (tcall $get-memory-size)
+  )
+
 )
 
 (assert_return (invoke "try-global" (i32.const 0) (i32.const 0)) (i32.const 3))
@@ -257,3 +279,8 @@
 (assert_return (invoke "try-memory" (i32.const 1) (i32.const 0)) (i32.const  0))
 (assert_return (invoke "try-memory" (i32.const 0) (i32.const 1)) (i32.const  0))
 (assert_return (invoke "try-memory" (i32.const 1) (i32.const 1)) (i32.const  0))
+
+(assert_return (invoke "try-memory-grow" (i32.const 1) (i32.const 1)) (i32.const 1))
+(assert_return (invoke "try-memory-grow" (i32.const 0) (i32.const 1)) (i32.const 1))
+(assert_return (invoke "try-memory-grow" (i32.const 1) (i32.const 0)) (i32.const 1))
+(assert_return (invoke "try-memory-grow" (i32.const 0) (i32.const 0)) (i32.const 7))

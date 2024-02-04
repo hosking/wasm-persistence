@@ -581,10 +581,10 @@ let rec step (c : config) : config =
                           gi (-1)
                           (fun () -> Option.some (Table.undo_of_table_size tab r))
         then (
-          if !Flags.ttrace then print_endline "TTableSet aborting";
+          if !Flags.ttrace then print_endline "TTableGrow aborting";
           vs, [Aborting 0l @@ e.at])
         else (
-          if !Flags.ttrace then print_endline "TTableSet ok";
+          if !Flags.ttrace then print_endline "TTableGrow ok";
           let result =
             try Table.tgrow tab delta r; old_size
             with Table.SizeOverflow | Table.SizeLimit | Table.OutOfMemory -> -1l
@@ -905,7 +905,18 @@ let rec step (c : config) : config =
 
       | TMemorySize, vs ->
         let mem = tmemory c.frame.inst (0l @@ e.at) in
-        Num (I32 (Memory_types.tsize mem)) :: vs, []
+        let gi = Memory.tmemory_sz_ginfo mem in
+        if denied_granule e.at c.tid
+                          (Memory.granule_of_tmemory_size mem)
+                          gi !gi
+                          (fun () -> Option.some (Memory.undo_of_memory_size mem))
+        then (
+          if !Flags.ttrace then print_endline "TMemorySize aborting";
+          vs, [Aborting 0l @@ e.at])
+        else (
+          if !Flags.ttrace then print_endline "TMemorySize ok";
+          Num (I32 (Memory_types.tsize mem)) :: vs, []
+        )
 
       | MemoryGrow, Num (I32 delta) :: vs' ->
         let mem = memory c.frame.inst (0l @@ e.at) in
@@ -918,10 +929,21 @@ let rec step (c : config) : config =
       | TMemoryGrow, Num (I32 delta) :: vs' ->
         let mem = tmemory c.frame.inst (0l @@ e.at) in
         let old_size = Memory_types.tsize mem in
-        let result =
-          try Memory.tgrow mem delta; old_size
-          with Memory_types.SizeOverflow | Memory_types.SizeLimit | Memory_types.OutOfMemory -> -1l
-        in Num (I32 result) :: vs', []
+        let gi = Memory.tmemory_sz_ginfo mem in
+        if denied_granule e.at c.tid
+                          (Memory.granule_of_tmemory_size mem)
+                          gi (-1)
+                          (fun () -> Option.some (Memory.undo_of_memory_size mem))
+        then (
+          if !Flags.ttrace then print_endline "TMemoryGrow aborting";
+          vs, [Aborting 0l @@ e.at])
+        else (
+          if !Flags.ttrace then print_endline "TMemoryGrow ok";
+          let result =
+            try Memory.tgrow mem delta; old_size
+            with Memory_types.SizeOverflow | Memory_types.SizeLimit | Memory_types.OutOfMemory -> -1l
+          in Num (I32 result) :: vs', []
+        )
 
       | MemoryFill, Num (I32 n) :: Num k :: Num (I32 i) :: vs' ->
         if mem_oob c.frame (0l @@ e.at) i n then
