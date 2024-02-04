@@ -9,6 +9,8 @@
   (ttable $tab0 2 2 tfuncref)
   (telem (ttable $tab0) (i32.const 0) tfunc 0 1)
 
+  (tmemory 1)
+
   (type $ts (tstruct (field (mut i32) (mut i32))))
   (type $ta (tarray  (mut i32)))
 
@@ -191,7 +193,38 @@
     (tcall $get-table-size)
   )
 
+  (tfunc $set-memory (param i32 i32)
+    (i32.tstore (local.get 0) (local.get 1))
+  )
 
+  (tfunc $get-memory (param i32) (result i32)
+    (i32.tload (local.get 0))
+  )
+
+  (tfunc $two-sets-memory (param i32 i32 i32 i32 i32 i32)
+    (tcall $set-memory (local.get 2) (local.get 3))
+    (tcall $maybe-fail (local.get 0))
+    (tcall $set-memory (local.get 4) (local.get 5))
+    (tcall $maybe-fail (local.get 1))
+   )
+
+  (tfunc $add-memory-elements (param i32 i32 i32) (result i32)
+    (tcall $get-memory (local.get 0))
+    (tcall $get-memory (local.get 1))
+    (tcall $get-memory (local.get 2))
+    (i32.add)
+    (i32.add)
+  )
+
+  (func (export "try-memory") (param i32 i32) (result i32)
+    (tcall $set-memory (i32.const   0) (i32.const 0))
+    (tcall $set-memory (i32.const  64) (i32.const 0))
+    (tcall $set-memory (i32.const 128) (i32.const 0))
+    (ttry ((tcall $two-sets-memory (local.get 0) (local.get 1)
+                                   (i32.const  64) (i32.const 17)
+                                   (i32.const 128) (i32.const 31))))
+    (tcall $add-memory-elements (i32.const 0) (i32.const 64) (i32.const 128))
+  )
 
 )
 
@@ -219,3 +252,8 @@
 (assert_return (invoke "try-table-grow" (i32.const 0) (i32.const 1)) (i32.const 10))
 (assert_return (invoke "try-table-grow" (i32.const 1) (i32.const 0)) (i32.const 10))
 (assert_return (invoke "try-table-grow" (i32.const 0) (i32.const 0)) (i32.const 16))
+
+(assert_return (invoke "try-memory" (i32.const 0) (i32.const 0)) (i32.const 48))
+(assert_return (invoke "try-memory" (i32.const 1) (i32.const 0)) (i32.const  0))
+(assert_return (invoke "try-memory" (i32.const 0) (i32.const 1)) (i32.const  0))
+(assert_return (invoke "try-memory" (i32.const 1) (i32.const 1)) (i32.const  0))
