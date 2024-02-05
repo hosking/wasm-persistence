@@ -1,6 +1,6 @@
 open Aggr
 open Global
-open Table
+open Table_types
 open Memory_types
 
 let run_undo u =
@@ -9,8 +9,8 @@ let run_undo u =
   | UndoArray  (TArrayRef  (TArray  (_, flds, _)), oflds) ->
     restore_fields flds oflds
   | UndoGlobal (gl, v) -> tglobal_set_granule_data gl v
-  | UndoTable (tab, gidx, refs) -> Table.ttable_set_granule_data tab gidx refs
-  | UndoTableSize (tab, osize, r) -> Table.trestore tab osize r
+  | UndoTable (tab, gidx, refs) -> Table_types.ttable_set_granule_data tab gidx refs
+  | UndoTableSize (tab, osize, r) -> Table_types.trestore tab osize r
   | UndoMemory (mem, gidx, data) -> Memory_types.tmemory_set_granule_data mem gidx data
   | UndoMemorySize (mem, osize) -> Memory_types.trestore mem osize
   | _ -> ()  (* TODO: throw an error *)

@@ -49,7 +49,7 @@ let grow mem delta =
   mem.ty <- MemoryT lim';
   mem.content <- after
 
-let tgrow mem delta =
+let tgrow mem delta tid =
   let TMemoryT lim = mem.tty in
   assert (lim.min = tsize mem);
   let old_size = lim.min in
@@ -61,8 +61,12 @@ let tgrow mem delta =
   let dim = Array1_64.dim mem.tcontent in
   Array1.blit (Array1_64.sub mem.tcontent 0L dim) (Array1_64.sub after 0L dim);
   let gafter = new_granule_info_array (Int64.to_int (Array1_64.dim after)) tmemory_gsize in
+  let ngs = Array.length gafter in
   let gdim = Array.length mem.ginfo in
   Array.blit mem.ginfo 0 gafter 0 gdim;
+  for gidx = gdim to (ngs - 1) do
+    Txns.add_granule_direct (GranuleMemory (mem, gidx)) tid (-1) (Array.get gafter gidx)
+  done;
   mem.tty <- TMemoryT lim';
   mem.tcontent <- after;
   mem.ginfo <- gafter

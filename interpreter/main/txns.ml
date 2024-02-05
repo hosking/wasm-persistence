@@ -30,20 +30,6 @@ let add_undo at tid u =
   if tid > 0 then undos := (u, tid) :: !undos
   else Transaction.error at "adding undo when not in transaction"
 
-(*
-let run_undo u =
-  match u with
-  | UndoStruct (TStructRef (TStruct (_, flds, _)), oflds)
-  | UndoArray  (TArrayRef  (TArray  (_, flds, _)), oflds) ->
-    restore_fields flds oflds
-  | UndoGlobal (gl, v) -> tglobal_set_granule_data gl v
-  | UndoTable (tab, gidx, refs) -> Table.ttable_set_granule_data tab gidx refs
-  | UndoTableSize (tab, osize, r) -> Table.trestore tab osize r
-  | UndoMemory (mem, gidx, data) -> Memory.tmemory_set_granule_data mem gidx data
-  | UndoMemorySize (mem, osize) -> Memory.trestore mem osize
-  | _ -> ()  (* TODO: throw an error *)
-*)
-
 let run_undos i =
   if !Flags.ttrace then ttracei i "run_undos";
   let (us, rest) = List.partition (fun elt -> (snd elt) = i) !undos in
@@ -56,19 +42,6 @@ let drop_undos i =
   let (us, rest) = List.partition (fun elt -> (snd elt) = i) !undos in
   undos := rest;
   ()
-
-(*
-let granules_equal g1 g2 =
-  match (g1, g2) with
-  | (GranuleStruct r1, GranuleStruct r2)
-  | (GranuleArray  r1, GranuleArray  r2) -> r1 = r2
-  | (GranuleGlobal gg1, GranuleGlobal gg2) -> gg1 = gg2
-  | (GranuleTable (t1, i1), GranuleTable (t2, i2)) -> t1 == t2 && i1 = i2
-  | (GranuleTableSize t1, GranuleTableSize t2) -> t1 == t2
-  | (GranuleMemory (m1, i1), GranuleMemory (m2, i2)) -> m1 == m2 && i1 = i2
-  | (GranuleMemorySize m1, GranuleMemorySize m2) -> m1 == m2
-  | _ -> false
-*)
 
 let conflicting tid ng nv otid og ov =
   (granules_equal ng og) && (tid != otid) && (nv < 0 || ov < 0)
@@ -159,6 +132,9 @@ type granule_status =
   | GSOld
   | GSNew
 
+let add_granule_direct ng tid nv gi =
+  granules := (ng, tid, nv, gi) :: !granules
+
 let add_granule_checked at tid ng gi nv =
   if tid <= 0 then
     Transaction.error at "adding granule when not in transaction";
@@ -196,7 +172,7 @@ let add_granule_checked at tid ng gi nv =
         );
         if add_new then (
           if !Flags.ttrace then ttracei tid "adding new granule";
-          granules := (ng, tid, nv, gi) :: !granules;
+          add_granule_direct ng tid nv gi;
           GSNew)
         else
           GSOld

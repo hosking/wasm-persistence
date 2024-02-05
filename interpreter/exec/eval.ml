@@ -20,14 +20,14 @@ exception Exhaustion = Exhaustion.Error
 
 let table_error at = function
   | Table.Bounds -> "out of bounds table access"
-  | Table.SizeOverflow -> "table size overflow"
+  | Table_types.SizeOverflow -> "table size overflow"
   | Table.SizeLimit -> "table size limit reached"
   | Table.Type -> Crash.error at "type mismatch at table access"
   | exn -> raise exn
 
 let ttable_error at = function
   | Table.Bounds -> "out of bounds ttable access"
-  | Table.SizeOverflow -> "ttable size overflow"
+  | Table_types.SizeOverflow -> "ttable size overflow"
   | Table.SizeLimit -> "ttable size limit reached"
   | Table.Type -> Crash.error at "type mismatch at ttable access"
   | exn -> raise exn
@@ -216,7 +216,7 @@ let table_oob frame x i n =
 
 let ttable_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
-    (I64_convert.extend_i32_u (Table.tsize (ttable frame.inst x)))
+    (I64_convert.extend_i32_u (Table_types.tsize (ttable frame.inst x)))
 
 let elem_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
@@ -510,7 +510,7 @@ let rec step (c : config) : config =
       | TTableGet x, Num (I32 i) :: vs' ->
         let tab = (ttable c.frame.inst x) in
         let idx = Int32.to_int i in
-        let tsize = Int32.to_int (Table.tsize tab) in
+        let tsize = Int32.to_int (Table_types.tsize tab) in
         if idx >= 0 && idx < tsize && c.tid >= 0 &&
            (let gi = Table.ttable_ginfo tab idx in
             denied_granule e.at c.tid
@@ -532,7 +532,7 @@ let rec step (c : config) : config =
       | TTableSet x, TRef r :: Num (I32 i) :: vs' ->
         let tab = (ttable c.frame.inst x) in
         let idx = Int32.to_int i in
-        let tsize = Int32.to_int (Table.tsize tab) in
+        let tsize = Int32.to_int (Table_types.tsize tab) in
         if idx >= 0 && idx < tsize && c.tid >= 0 && 
            (let gi = Table.ttable_ginfo tab idx in
             denied_granule e.at c.tid
@@ -561,7 +561,7 @@ let rec step (c : config) : config =
           vs, [Aborting 0l @@ e.at])
         else (
           if !Flags.ttrace then print_endline "TTableSize ok";
-          Num (I32 (Table.tsize (ttable c.frame.inst x))) :: vs, []
+          Num (I32 (Table_types.tsize (ttable c.frame.inst x))) :: vs, []
         )
 
       | TableGrow x, Num (I32 delta) :: Ref r :: vs' ->
@@ -569,12 +569,12 @@ let rec step (c : config) : config =
         let old_size = Table.size tab in
         let result =
           try Table.grow tab delta r; old_size
-          with Table.SizeOverflow | Table.SizeLimit | Table.OutOfMemory -> -1l
+          with Table_types.SizeOverflow | Table.SizeLimit | Table_types.OutOfMemory -> -1l
         in Num (I32 result) :: vs', []
 
       | TTableGrow x, Num (I32 delta) :: TRef r :: vs' ->
         let tab = (ttable c.frame.inst x) in
-        let old_size = Table.tsize tab in
+        let old_size = Table_types.tsize tab in
         let gi = Table.ttable_sz_ginfo tab in
         if denied_granule e.at c.tid
                           (Table.granule_of_ttable_size tab)
@@ -586,8 +586,8 @@ let rec step (c : config) : config =
         else (
           if !Flags.ttrace then print_endline "TTableGrow ok";
           let result =
-            try Table.tgrow tab delta r; old_size
-            with Table.SizeOverflow | Table.SizeLimit | Table.OutOfMemory -> -1l
+            try Table.tgrow tab delta r c.tid; old_size
+            with Table_types.SizeOverflow | Table.SizeLimit | Table_types.OutOfMemory -> -1l
           in Num (I32 result) :: vs', []
         )
 
@@ -940,7 +940,7 @@ let rec step (c : config) : config =
         else (
           if !Flags.ttrace then print_endline "TMemoryGrow ok";
           let result =
-            try Memory.tgrow mem delta; old_size
+            try Memory.tgrow mem delta c.tid; old_size
             with Memory_types.SizeOverflow | Memory_types.SizeLimit | Memory_types.OutOfMemory -> -1l
           in Num (I32 result) :: vs', []
         )
