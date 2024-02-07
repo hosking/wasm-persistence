@@ -26,9 +26,10 @@ sys.argv = sys.argv[:1]
 main_test_files = glob.glob(os.path.join(inputDir, "*.wast"))
 # Other test files are in subdirectories
 simd_test_files = glob.glob(os.path.join(inputDir, "simd", "*.wast"))
+tsimd_test_files = glob.glob(os.path.join(inputDir, "tsimd", "*.wast"))
 gc_test_files = glob.glob(os.path.join(inputDir, "gc", "*.wast"))
 st_test_files = glob.glob(os.path.join(inputDir, "simple-transactions", "*.wast"))
-all_test_files = main_test_files + simd_test_files + gc_test_files + st_test_files
+all_test_files = main_test_files + simd_test_files + tsimd_test_files + gc_test_files + st_test_files
 
 wasmCommand = arguments.wasm
 jsCommand = arguments.js
