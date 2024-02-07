@@ -1968,7 +1968,7 @@ let rec step (c : config) : config =
         (try
           let p = Lib.Promise.make () in (
             Lib.Promise.fulfill p c.frame.inst;
-            List.rev (f p e.at (List.rev args)) @ vs', []
+            List.rev (f p e.at c.tid (List.rev args)) @ vs', []
           )
         with Crash (_, msg) -> Crash.error e.at msg)
       )
@@ -1994,7 +1994,7 @@ let rec step (c : config) : config =
         (try
           let p = Lib.Promise.make () in (
             Lib.Promise.fulfill p c.frame.inst;
-            List.rev (f p e.at (List.rev args)) @ vs', []
+            List.rev (f p e.at c.tid (List.rev args)) @ vs', []
           )
         with Crash (_, msg) -> Crash.error e.at msg)
       )

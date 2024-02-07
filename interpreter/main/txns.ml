@@ -12,7 +12,7 @@ let granules : (granule * int * int * granule_info) list ref = ref []
 
 let current_txn : int ref = ref (!Flags.timestamp   )
 let lo_txn :      int ref = ref (!Flags.lo_timestamp)
-let hi_txn :      int ref = ref (!Flags.lo_timestamp)
+let hi_txn :      int ref = ref (!Flags.hi_timestamp)
 
 let other_txn   : int ref = ref (-1)
 let other_commit_at_end     : bool ref = ref true

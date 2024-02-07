@@ -121,11 +121,15 @@ let host_abort_txn _ args =
     (* not well-formed: bad arguments *)
     [Num (I32 0l)]
 
-let run_as_txn _ p at args =
+let current_tid _ p at otid args =
+  [Num (I32 (Int32.of_int otid))]
+
+let run_as_txn _ p at otid args =
   match args with
   | [Num (I32 tid); TRef (TFuncRef f); TRef r] ->
     let itid = Int32.to_int tid in
-    if !Txns.other_txn != (-1) && !Txns.other_txn != itid
+    if (!Txns.other_txn != (-1) && !Txns.other_txn != itid) ||
+       itid = otid
     then
       (* bad tid *)
       [Num (I32 0l); TRef (NullTRef TI31HT)]
@@ -166,6 +170,7 @@ let lookup name t =
   | "next_hi_tid", _ -> func next_hi_tid (FuncT ([], [NumT I32T]))
   | "commit_txn", _ -> func host_commit_txn (FuncT ([NumT I32T], [NumT I32T; NumT I32T]))
   | "abort_txn" , _ -> func host_abort_txn  (FuncT ([NumT I32T], [NumT I32T]))
+  | "current_tid", _ -> specfunc current_tid (FuncT ([], [NumT I32T]))
   | "run_as_txn", _ -> specfunc run_as_txn (FuncT ([NumT I32T;
                                                     TRefT (Null, TPermNone, TFuncHT);
                                                     TRefT (Null, TPermNone, TI31HT)],
@@ -192,9 +197,10 @@ let tlookup name t =
   | "tnext_hi_tid", _ -> tfunc next_hi_tid (TFuncT ([], [NumT I32T]))
   | "tcommit_txn", _ -> tfunc host_commit_txn (TFuncT ([NumT I32T], [NumT I32T; NumT I32T]))
   | "tabort_txn" , _ -> tfunc host_abort_txn  (TFuncT ([NumT I32T], [NumT I32T]))
+  | "tcurrent_tid", _ -> spectfunc current_tid (TFuncT ([], [NumT I32T]))
   | "trun_as_txn", _ -> spectfunc run_as_txn (TFuncT ([NumT I32T;
-                                                      TRefT (Null, TPermNone, TFuncHT);
-                                                      TRefT (Null, TPermNone, TI31HT)],
-                                                     [NumT I32T;
-                                                      TRefT (Null, TPermNone, TI31HT)]))
+                                                       TRefT (Null, TPermNone, TFuncHT);
+                                                       TRefT (Null, TPermNone, TI31HT)],
+                                                      [NumT I32T;
+                                                       TRefT (Null, TPermNone, TI31HT)]))
   | _ -> raise Not_found

@@ -8,7 +8,21 @@ exception Exhaustion of Source.region * string
 
 type 'a stack = 'a list
 type admin_instr
-type config
+
+type frame =
+{
+  inst : module_inst;
+  locals : value option ref list;
+}
+type code = value stack * admin_instr list
+type config =
+{
+  frame : frame;
+  code : code;
+  budget : int;  (* to model stack overflow *)
+  tid : int;  (* transaction id; 0 means none *)
+}
+
 
 val init : Ast.module_ -> extern list -> textern list -> module_inst (* raises Link, Trap *)
 val invoke  : func_inst  -> value list -> value list (* raises Trap *)
