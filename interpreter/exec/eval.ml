@@ -1961,9 +1961,15 @@ let rec step (c : config) : config =
         let frame' = {inst = m; locals = List.map ref locs'} in
         let instr' = [Label (n2, [], ([], List.map plain body)) @@ func.at] in
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
-
       | Func.HostFunc (_, f) ->
         (try List.rev (f (List.rev args)) @ vs', []
+        with Crash (_, msg) -> Crash.error e.at msg)
+      | Func.SpecialFunc (_, f) ->
+        (try
+          let p = Lib.Promise.make () in (
+            Lib.Promise.fulfill p c.frame.inst;
+            List.rev (f p e.at (List.rev args)) @ vs', []
+          )
         with Crash (_, msg) -> Crash.error e.at msg)
       )
 
@@ -1983,6 +1989,13 @@ let rec step (c : config) : config =
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
       | Func.HostTFunc (_, f) ->
         (try List.rev (f (List.rev args)) @ vs', []
+        with Crash (_, msg) -> Crash.error e.at msg)
+      | Func.SpecialTFunc (_, f) ->
+        (try
+          let p = Lib.Promise.make () in (
+            Lib.Promise.fulfill p c.frame.inst;
+            List.rev (f p e.at (List.rev args)) @ vs', []
+          )
         with Crash (_, msg) -> Crash.error e.at msg)
       )
 
@@ -2006,10 +2019,12 @@ let rec eval (c : config) : value stack =
 let at_func = function
  | Func.AstFunc (_, _, f) -> f.at
  | Func.HostFunc _ -> no_region
+ | Func.SpecialFunc (_, _) -> no_region
 
 let at_tfunc = function
  | Func.AstTFunc (_, _, f) -> f.at
  | Func.HostTFunc _ -> no_region
+ | Func.SpecialTFunc (_, _) -> no_region
 
 let invoke (func : func_inst) (vs : value list) : value list =
   let at = at_func func in

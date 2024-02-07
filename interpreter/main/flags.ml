@@ -10,5 +10,5 @@ let budget = ref 256
 let tmemory_granule = ref 64
 let ttable_granule = ref 16
 let timestamp = ref 10000
-let lo_timestamp = ref 1
+let lo_timestamp = ref 0
 let hi_timestamp = ref 100000

@@ -57,6 +57,14 @@ let tfunc f ft =
   let dt = DefT (RecT [SubT (Final, [], TST (DefTFuncT ft))], 0l) in
   TExternFunc (Func.talloc_host dt (f ft))
 
+let specfunc f ft =
+  let dt = DefT (RecT [SubT (Final, [], ST (DefFuncT ft))], 0l) in
+  ExternFunc (Func.alloc_special dt (f ft))
+
+let spectfunc f ft =
+  let dt = DefT (RecT [SubT (Final, [], TST (DefTFuncT ft))], 0l) in
+  TExternFunc (Func.talloc_special dt (f ft))
+
 let print_value v =
   Printf.printf "%s : %s\n"
     (string_of_value v) (string_of_val_type (type_of_value v))
@@ -66,6 +74,78 @@ let print _ vs =
   flush_all ();
   []
 
+let next_lo_tid _ args =
+  let tid = Txns.get_next_lo_txn_id () in
+  [Num (I32 (Int32.of_int tid))]
+
+let next_hi_tid _ args =
+  let tid = Txns.get_next_hi_txn_id () in
+  [Num (I32 (Int32.of_int tid))]
+
+let host_commit_txn _ args =
+  match args with
+  | [Num (I32 tid)] ->
+    let itid = Int32.to_int tid in
+    if itid = !Txns.other_txn
+    then
+      if Txns.commit_txn itid
+      then (
+        Txns.other_txn := (-1);
+        (* well-formed and success *)
+        [Num (I32 1l); Num (I32 1l)]
+        )
+      else
+        (* well-formed and failure *)
+        [Num (I32 1l); Num (I32 0l)]
+    else
+      (* not well-formed: tid is not other_txn *)
+      [Num (I32 0l); Num (I32 0l)]
+  | _ -> (* not well-formed: bad arguments *)
+    [Num (I32 0l); Num (I32 0l)]
+
+let host_abort_txn _ args =
+  match args with
+  | [Num (I32 tid)] ->
+    let itid = Int32.to_int tid in
+    if itid = !Txns.other_txn
+    then (
+      Txns.abort_txn itid;
+      Txns.other_txn := (-1);
+      (* well-formed *)
+      [Num (I32 1l)]
+      )
+    else
+      (* not well-formed: tid is not other_txn *)
+      [Num (I32 0l); Num (I32 0l)]
+  | _ ->
+    (* not well-formed: bad arguments *)
+    [Num (I32 0l)]
+
+let run_as_txn _ p at args =
+  match args with
+  | [Num (I32 tid); TRef (TFuncRef f); TRef r] ->
+    let itid = Int32.to_int tid in
+    if !Txns.other_txn != (-1) && !Txns.other_txn != itid
+    then
+      (* bad tid *)
+      [Num (I32 0l); TRef (NullTRef TI31HT)]
+    else (
+      Txns.other_txn := itid;
+      let vs = [] in
+      let inst = Lib.Promise.value p in
+(*
+        vs, [TInvoke f @@ at]
+*)
+      let vs' = Eval.eval (Eval.config inst vs [(* admins *)] itid) in
+      match vs' with
+      | TRef r :: _ ->
+        [Num (I32 1l); TRef r]
+      | _ ->
+        [Num (I32 0l); TRef (NullTRef TI31HT)]
+    )
+  | _ ->
+    (* not well-formed: bad arguments *)
+    [Num (I32 0l); TRef (NullTRef TI31HT)]
 
 let lookup name t =
   match Utf8.encode name, t with
@@ -82,6 +162,15 @@ let lookup name t =
   | "global_f64", _ -> global (GlobalT (Cons, NumT F64T))
   | "table", _ -> table
   | "memory", _ -> memory
+  | "next_lo_tid", _ -> func next_lo_tid (FuncT ([], [NumT I32T]))
+  | "next_hi_tid", _ -> func next_hi_tid (FuncT ([], [NumT I32T]))
+  | "commit_txn", _ -> func host_commit_txn (FuncT ([NumT I32T], [NumT I32T; NumT I32T]))
+  | "abort_txn" , _ -> func host_abort_txn  (FuncT ([NumT I32T], [NumT I32T]))
+  | "run_as_txn", _ -> specfunc run_as_txn (FuncT ([NumT I32T;
+                                                    TRefT (Null, TPermNone, TFuncHT);
+                                                    TRefT (Null, TPermNone, TI31HT)],
+                                                   [NumT I32T;
+                                                    TRefT (Null, TPermNone, TI31HT)]))
   | _ -> raise Not_found
 
 let tlookup name t =
@@ -99,4 +188,13 @@ let tlookup name t =
   | "tglobal_f64", _ -> tglobal (TGlobalT (Cons, NumT F64T))
   | "ttable", _ -> ttable
   | "tmemory", _ -> tmemory
+  | "tnext_lo_tid", _ -> tfunc next_lo_tid (TFuncT ([], [NumT I32T]))
+  | "tnext_hi_tid", _ -> tfunc next_hi_tid (TFuncT ([], [NumT I32T]))
+  | "tcommit_txn", _ -> tfunc host_commit_txn (TFuncT ([NumT I32T], [NumT I32T; NumT I32T]))
+  | "tabort_txn" , _ -> tfunc host_abort_txn  (TFuncT ([NumT I32T], [NumT I32T]))
+  | "trun_as_txn", _ -> spectfunc run_as_txn (TFuncT ([NumT I32T;
+                                                      TRefT (Null, TPermNone, TFuncHT);
+                                                      TRefT (Null, TPermNone, TI31HT)],
+                                                     [NumT I32T;
+                                                      TRefT (Null, TPermNone, TI31HT)]))
   | _ -> raise Not_found

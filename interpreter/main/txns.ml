@@ -10,7 +10,10 @@ let undos : (undo * int) list ref = ref []
 
 let granules : (granule * int * int * granule_info) list ref = ref []
 
-let current_txn : int ref = ref 0
+let current_txn : int ref = ref (!Flags.timestamp   )
+let lo_txn :      int ref = ref (!Flags.lo_timestamp)
+let hi_txn :      int ref = ref (!Flags.lo_timestamp)
+
 let other_txn   : int ref = ref (-1)
 let other_commit_at_end     : bool ref = ref true
 let other_commit_on_conflict: bool ref = ref true
@@ -18,6 +21,14 @@ let other_commit_on_conflict: bool ref = ref true
 let get_next_txn_id () =
   current_txn := !current_txn + 1;
   !current_txn
+
+let get_next_lo_txn_id () =
+  lo_txn := !lo_txn + 1;
+  !lo_txn
+
+let get_next_hi_txn_id () =
+  hi_txn := !hi_txn + 1;
+  !hi_txn
 
 module Transaction = Error.Make ()
 exception Transaction = Transaction.Error
