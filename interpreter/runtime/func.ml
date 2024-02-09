@@ -5,13 +5,13 @@ type 'inst t = 'inst func
 and 'inst func =
   | AstFunc of def_type * 'inst * Ast.func
   | HostFunc of def_type * (value list -> value list)
-  | SpecialFunc of def_type * ('inst -> Source.region -> int -> value list -> value list)
+  | SpecialFunc of def_type * (int -> value list -> value list)
 
 type 'inst tt = 'inst tfunc
 and 'inst tfunc =
   | AstTFunc of def_type * 'inst * Ast.tfunc
   | HostTFunc of def_type * (value list -> value list)
-  | SpecialTFunc of def_type * ('inst -> Source.region -> int -> value list -> value list)
+  | SpecialTFunc of def_type * (int -> value list -> value list)
 
 let alloc dt inst f =
   ignore (as_func_str_type (as_str_type (expand_def_type dt)));

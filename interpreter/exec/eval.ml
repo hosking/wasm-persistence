@@ -1966,11 +1966,8 @@ let rec step (c : config) : config =
         with Crash (_, msg) -> Crash.error e.at msg)
       | Func.SpecialFunc (_, f) ->
         (try
-          let p = Lib.Promise.make () in (
-            Lib.Promise.fulfill p c.frame.inst;
-            List.rev (f p e.at c.tid (List.rev args)) @ vs', []
-          )
-        with Crash (_, msg) -> Crash.error e.at msg)
+           List.rev (f c.tid (List.rev args)) @ vs', []
+         with Crash (_, msg) -> Crash.error e.at msg)
       )
 
     | TInvoke f, vs ->
@@ -1992,11 +1989,8 @@ let rec step (c : config) : config =
         with Crash (_, msg) -> Crash.error e.at msg)
       | Func.SpecialTFunc (_, f) ->
         (try
-          let p = Lib.Promise.make () in (
-            Lib.Promise.fulfill p c.frame.inst;
-            List.rev (f p e.at c.tid (List.rev args)) @ vs', []
-          )
-        with Crash (_, msg) -> Crash.error e.at msg)
+          List.rev (f c.tid (List.rev args)) @ vs', []
+         with Crash (_, msg) -> Crash.error e.at msg)
       )
 
   in {c with code = vs', es' @ List.tl es}
@@ -2037,14 +2031,14 @@ let invoke (func : func_inst) (vs : value list) : value list =
   try List.rev (eval c) with Stack_overflow ->
     Exhaustion.error at "call stack exhausted"
 
-let tinvoke (func : tfunc_inst) (vs : value list) : value list =
+let tinvoke (func : tfunc_inst) (vs : value list) tid : value list =
   let at = at_tfunc func in
   let TFuncT (ts1, _ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of func))) in
   if List.length vs <> List.length ts1 then
     Crash.error at "wrong number of arguments";
   if not (List.for_all2 (fun v -> Match.match_val_type [] (type_of_value v)) vs ts1) then
     Crash.error at "wrong types of arguments";
-  let c = config empty_module_inst (List.rev vs) [TInvoke func @@ at] 0 in
+  let c = config empty_module_inst (List.rev vs) [TInvoke func @@ at] tid in
   try List.rev (eval c) with Stack_overflow ->
     Exhaustion.error at "call stack exhausted"
 

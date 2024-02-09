@@ -367,7 +367,7 @@ let run_action act : Value.t list =
         if not (Match.match_val_type [] (Value.type_of_value v.it) t) then
           Script.error v.at "wrong type of argument"
       ) vs ts1;
-      Eval.tinvoke f (List.map (fun v -> v.it) vs)
+      Eval.tinvoke f (List.map (fun v -> v.it) vs) 0
     | Some _ -> Assert.error act.at "texport is not a function"
     | None -> Assert.error act.at "undefined texport"
     )
