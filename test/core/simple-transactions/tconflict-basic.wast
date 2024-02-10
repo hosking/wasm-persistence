@@ -19,6 +19,10 @@
     (result (;ok;) i32  (;result;) tanyref)
   )
 
+  (func $abort_txn (import "spectest" "abort_txn")
+    (param $tid i32) (result (;well-formed;) i32)
+  )
+
   (tfunc $tabort_txn (timport "spectest" "tabort_txn")
     (param $tid i32) (result (;well-formed;) i32)
   )
@@ -57,6 +61,22 @@
 
   (ttable $ttab0 3 3 tfuncref)
   (telem (ttable $ttab0) (i32.const 0) tfunc 7 8 9)
+
+  (func (export "abort_txn")
+    (param $tid i32)
+    (result  (;well-formed;) i32)
+    (call $abort_txn (local.get $tid))
+  )
+
+  (tfunc $tget_tglobal (texport "tget_tglobal")
+    (result i32)
+    (tglobal.get $tg)
+  )
+
+  (tfunc $tset_tglobal (texport "tset_tglobal")
+    (param $value i32)
+    (tglobal.set $tg (local.get $value))
+  )
 
   (func (export "get_tid") (result (;tid;) i32)
     (call $current_tid)
@@ -160,6 +180,76 @@
     )
     (tglobal.get $tg)
   )
+
+  (tfunc $ttable_get (param $which i32) (result tfuncref)
+    (ttable.get (local.get $which))
+  )
+
+  (func $do_tglobal_conflict_current_first (export "global_conflict_current_first")
+    (param $use_lo i32) (param $cvalue i32) (param $ovalue i32) (param $commit_other i32)
+    (result  (;current commit ok        ;) i32
+             (;other commit/abort result;) i32
+             (;other failed             ;) i32
+             (;other wf                 ;) i32
+             (;other retval             ;) i32
+             (;value at end             ;) i32)
+    (local $other_failed i32)
+    (local $other_wf i32)
+    (local $retval i32)
+    (local $otid i32)
+    (local $ctid i32)
+    (local $cset_worked i32)
+    (local $ccommit_ok i32)
+
+    (if (result i32 i32)
+      (local.get $use_lo)
+      (then (tcall $tnext_lo_tid)
+            (tcall $tnext_hi_tid))
+      (else (tcall $tnext_hi_tid)
+            (tcall $tnext_lo_tid)))
+    (local.set $ctid)
+    (local.set $otid)
+
+    (tcall $tdo_run_as_tid (local.get $ctid) (tcall $ttable_get (i32.const 2)) (tref.ti31 (local.get $cvalue)))
+    (drop)
+    (local.set $cset_worked)
+
+    (local.set $retval (i32.const 0))
+    (local.set $other_wf (i32.const 0))
+    (ttry
+      ((local.set $other_failed (i32.const 0))
+       (tcall $tdo_run_as_tid (local.get $otid) (tcall $ttable_get (i32.const 2)) (tref.ti31 (local.get $ovalue)))
+       (block $l (param tanyref) (result (tref ti31))
+         (br_on_tcast $l tanyref (tref ti31))
+         (drop)
+         (tref.ti31 (i32.const -1))
+       )
+       (ti31.get_s)
+       (local.set $retval)
+       (local.set $other_wf)
+      )
+      (else (drop)
+            (local.set $other_failed (i32.const 1))
+      ))
+
+    (tcall $tcommit_txn (local.get $ctid))
+    (local.set $ccommit_ok)
+    (drop)
+    (local.get $ccommit_ok)
+
+    (if (result i32)
+      (local.get $commit_other)
+      (then (tcall $tcommit_txn (local.get $otid))
+            (i32.add))
+      (else (tcall $tabort_txn (local.get $otid))
+      )
+    )
+
+    (local.get $other_failed)
+    (local.get $other_wf)
+    (local.get $retval)
+    (tcall $tget_tglobal)
+  )
 )
 
 (assert_return (invoke "get_tid") (i32.const 0))
@@ -167,9 +257,13 @@
 (assert_return (invoke "call_tget_tid") (i32.const 10002))
 
 (assert_return (invoke "get_next_lo_tid") (i32.const 1))
+(assert_return (invoke "abort_txn" (i32.const 1)) (i32.const 1))
 (assert_return (tinvoke "tget_next_lo_tid") (i32.const 2))
+(assert_return (invoke "abort_txn" (i32.const 2)) (i32.const 1))
 (assert_return (invoke "get_next_hi_tid") (i32.const 100001))
+(assert_return (invoke "abort_txn" (i32.const 100001)) (i32.const 1))
 (assert_return (tinvoke "tget_next_hi_tid") (i32.const 100002))
+(assert_return (invoke "abort_txn" (i32.const 100002)) (i32.const 1))
 
 (assert_return (tinvoke "trun_identity_as_tid_i32" (i32.const 0) (i32.const 2)) (i32.const 1) (i32.const 2))
 (assert_return (tinvoke "trun_identity_as_tid_i32" (i32.const 1) (i32.const 2)) (i32.const 1) (i32.const 2))
@@ -185,3 +279,13 @@
                (i32.const 1) (i32.const 2) (i32.const 100))
 (assert_return (tinvoke "trun_tglobal_set_as_tid" (i32.const 0) (i32.const 200) (i32.const 1))
                (i32.const 1) (i32.const 2) (i32.const 200))
+
+;; results are: current ok, other c/a result, other failed, other wf, other retval, final global val
+(assert_return (invoke "global_conflict_current_first" (i32.const 1) (i32.const 101) (i32.const 201) (i32.const 0))
+               (i32.const 0) (i32.const 1) (i32.const 0) (i32.const 1) (i32.const 201) (i32.const 200))
+(assert_return (invoke "global_conflict_current_first" (i32.const 1) (i32.const 101) (i32.const 201) (i32.const 1))
+               (i32.const 0) (i32.const 2) (i32.const 0) (i32.const 1) (i32.const 201) (i32.const 201))
+(assert_return (invoke "global_conflict_current_first" (i32.const 0) (i32.const 102) (i32.const 202) (i32.const 0))
+               (i32.const 1) (i32.const 1) (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 102))
+(assert_return (invoke "global_conflict_current_first" (i32.const 0) (i32.const 103) (i32.const 203) (i32.const 1))
+               (i32.const 1) (i32.const 2) (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 103))

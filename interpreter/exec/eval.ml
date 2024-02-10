@@ -1986,11 +1986,15 @@ let rec step (c : config) : config =
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
       | Func.HostTFunc (_, f) ->
         (try List.rev (f (List.rev args)) @ vs', []
-        with Crash (_, msg) -> Crash.error e.at msg)
+         with
+         | Crash (_, "uncaught transaction failure") -> vs', [Aborting 0l @@ e.at]
+         | Crash (_, msg) -> Crash.error e.at msg)
       | Func.SpecialTFunc (_, f) ->
         (try
           List.rev (f c.tid (List.rev args)) @ vs', []
-         with Crash (_, msg) -> Crash.error e.at msg)
+         with
+         | Crash (_, "uncaught transaction failure") -> vs', [Aborting 0l @@ e.at]
+         | Crash (_, msg) -> Crash.error e.at msg)
       )
 
   in {c with code = vs', es' @ List.tl es}

@@ -1,5 +1,6 @@
 open Value
 open Txns2
+open Free
 
 (* Pairs of undo action and transaction id *)
 
@@ -14,20 +15,21 @@ let current_txn : int ref = ref (!Flags.timestamp   )
 let lo_txn :      int ref = ref (!Flags.lo_timestamp)
 let hi_txn :      int ref = ref (!Flags.hi_timestamp)
 
-let other_txn   : int ref = ref (-1)
-let other_commit_at_end     : bool ref = ref true
-let other_commit_on_conflict: bool ref = ref true
+let pending_txns : Set.t ref = ref Set.empty
 
 let get_next_txn_id () =
   current_txn := !current_txn + 1;
+  pending_txns := Set.add (Int32.of_int !current_txn) !pending_txns;
   !current_txn
 
 let get_next_lo_txn_id () =
   lo_txn := !lo_txn + 1;
+  pending_txns := Set.add (Int32.of_int !lo_txn) !pending_txns;
   !lo_txn
 
 let get_next_hi_txn_id () =
   hi_txn := !hi_txn + 1;
+  pending_txns := Set.add (Int32.of_int !hi_txn) !pending_txns;
   !hi_txn
 
 module Transaction = Error.Make ()
@@ -94,10 +96,10 @@ let drop_granules i =
 let abort_txn tid =
   if !Flags.ttrace then ttracei tid "aborting";
   run_undos tid;
-  drop_granules tid
+  drop_granules tid;
+  pending_txns := Set.remove (Int32.of_int tid) !pending_txns
 
 let abort_current_txn () = abort_txn !current_txn
-let abort_other_txn   () = abort_txn !other_txn
 
 let commit_txn tid =
   if check_granules tid (* validate *)
@@ -106,37 +108,29 @@ let commit_txn tid =
     drop_undos tid;
     apply_granules tid;
     drop_granules tid;
+    pending_txns := Set.remove (Int32.of_int tid) !pending_txns;
     true)
   else (
     abort_txn tid;
     false)
 
-let commit_other_txn at =
-  if not (commit_txn !other_txn) then
-    Transaction.error at "other txn could not commit"
-
 let commit_current_txn () = commit_txn !current_txn
 
-let abort_for_conflict at tid =
-  if tid = !current_txn then
+let abort_for_conflict at loser tid =
+  if tid = loser then
+    true
+  else (
+    let loser32 = Int32.of_int loser in
+    if Set.mem loser32 !pending_txns then (
+      abort_txn loser;
+      pending_txns := Set.remove loser32 !pending_txns;
+    );
     false
-  else if tid = !other_txn then (
-    if !other_commit_on_conflict then (
-      if not (commit_txn tid) then
-        Transaction.error at "other txn could not commit";
-      true
-    )
-    else (
-      abort_txn tid;
-      true
-    )
   )
-  else
-    Transaction.error at "unexpected tid"
 
 let handle_conflict at tid conf_tid =
   (* abort the one with the later timestamp *)
-  abort_for_conflict at (if conf_tid < tid then tid else conf_tid)
+  abort_for_conflict at (max tid conf_tid) tid
 
 type granule_status =
   | GSAbortSelf
@@ -150,7 +144,7 @@ let add_granule_checked at tid ng gi nv =
   if tid <= 0 then
     Transaction.error at "adding granule when not in transaction";
   let cf = conflicter tid ng nv in
-    if Option.is_some cf && not (handle_conflict at tid (Option.get cf)) then (
+    if Option.is_some cf && handle_conflict at tid (Option.get cf) then (
       if !Flags.ttrace then ttrace (
         "conflicter and handle_conflict victim; tid = " ^ string_of_int tid ^
         "; otid = " ^ string_of_int (Option.get cf));
