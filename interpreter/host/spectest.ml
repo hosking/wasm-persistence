@@ -98,7 +98,7 @@ let host_commit_txn _ args =
         (* well-formed and failure *)
         [Num (I32 1l); Num (I32 0l)]
     else
-      (* not well-formed: tid is not other_txn *)
+      (* not well-formed: tid is not around *)
       [Num (I32 0l); Num (I32 0l)]
   | _ -> (* not well-formed: bad arguments *)
     [Num (I32 0l); Num (I32 0l)]
@@ -114,7 +114,7 @@ let host_abort_txn _ args =
       [Num (I32 1l)]
       )
     else
-      (* not well-formed: tid is not other_txn *)
+      (* not well-formed: tid is not around *)
       [Num (I32 0l)]
   | _ ->
     (* not well-formed: bad arguments *)
