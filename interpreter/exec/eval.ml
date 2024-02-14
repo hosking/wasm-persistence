@@ -277,6 +277,23 @@ let rec step (c : config) : config =
           (* just run es1 as a block *)
           vs', [Label (n2, [e' @@ e.at], (args, List.map plain es1)) @@ e.at]
 
+      | TBlock (bt, es1, es2), vs ->
+        let InstrT (ts1, ts2, _xs) = block_type c.frame.inst bt e.at in
+        let n1 = List.length ts1 in
+        let n2 = List.length ts2 in
+        let args, vs' = split n1 vs e.at in
+        if c.tid = 0 then (
+          let tid = get_next_txn_id () in (
+            if !Flags.ttrace then
+              print_endline ("TBlock new txn id = " ^ string_of_int tid);
+            let txn = [Txn (tid, n1, n2, (args, List.map plain es1)) @@ e.at] in
+            vs', [TxnCatch (n2, (args, txn), es2) @@ e.at]
+          )
+        )
+        else
+          (* just run es1 as a block *)
+          vs', [Label (n2, [e' @@ e.at], (args, List.map plain es1)) @@ e.at]
+
       | TFail, Num (I32 i) :: vs' ->
         vs', [Aborting i @@ e.at]
 
@@ -1986,11 +2003,15 @@ let rec step (c : config) : config =
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
       | Func.HostTFunc (_, f) ->
         (try List.rev (f (List.rev args)) @ vs', []
-        with Crash (_, msg) -> Crash.error e.at msg)
+         with
+         | Crash (_, "uncaught transaction failure") -> vs', [Aborting 0l @@ e.at]
+         | Crash (_, msg) -> Crash.error e.at msg)
       | Func.SpecialTFunc (_, f) ->
         (try
           List.rev (f c.tid (List.rev args)) @ vs', []
-         with Crash (_, msg) -> Crash.error e.at msg)
+         with
+         | Crash (_, "uncaught transaction failure") -> vs', [Aborting 0l @@ e.at]
+         | Crash (_, msg) -> Crash.error e.at msg)
       )
 
   in {c with code = vs', es' @ List.tl es}

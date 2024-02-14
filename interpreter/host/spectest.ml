@@ -5,7 +5,8 @@
 open Types
 open Value
 open Instance
-
+open Txns
+open Free
 
 let global (GlobalT (_, t) as gt) =
   let v =
@@ -86,11 +87,10 @@ let host_commit_txn _ args =
   match args with
   | [Num (I32 tid)] ->
     let itid = Int32.to_int tid in
-    if itid = !Txns.other_txn
+    if Set.mem tid !pending_txns
     then
       if Txns.commit_txn itid
       then (
-        Txns.other_txn := (-1);
         (* well-formed and success *)
         [Num (I32 1l); Num (I32 1l)]
         )
@@ -98,7 +98,7 @@ let host_commit_txn _ args =
         (* well-formed and failure *)
         [Num (I32 1l); Num (I32 0l)]
     else
-      (* not well-formed: tid is not other_txn *)
+      (* not well-formed: tid is not around *)
       [Num (I32 0l); Num (I32 0l)]
   | _ -> (* not well-formed: bad arguments *)
     [Num (I32 0l); Num (I32 0l)]
@@ -107,16 +107,15 @@ let host_abort_txn _ args =
   match args with
   | [Num (I32 tid)] ->
     let itid = Int32.to_int tid in
-    if itid = !Txns.other_txn
+    if Set.mem tid !pending_txns
     then (
       Txns.abort_txn itid;
-      Txns.other_txn := (-1);
       (* well-formed *)
       [Num (I32 1l)]
       )
     else
-      (* not well-formed: tid is not other_txn *)
-      [Num (I32 0l); Num (I32 0l)]
+      (* not well-formed: tid is not around *)
+      [Num (I32 0l)]
   | _ ->
     (* not well-formed: bad arguments *)
     [Num (I32 0l)]
@@ -128,13 +127,11 @@ let run_as_tid _ otid args =
   match args with
   | [Num (I32 tid); TRef (TFuncRef f); TRef r] ->
     let itid = Int32.to_int tid in
-    if (!Txns.other_txn != (-1) && !Txns.other_txn != itid) ||
-       itid = otid
+    if itid = otid
     then
       (* bad tid *)
       [Num (I32 0l); TRef (NullTRef TAnyHT)]
     else (
-      Txns.other_txn := itid;
       let vs = [TRef r] in
       let vs' = Eval.tinvoke f vs itid in
       match vs' with

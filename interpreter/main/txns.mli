@@ -1,13 +1,13 @@
 open Value
+open Free
 
 val current_txn : int ref
-val other_txn   : int ref
-val other_commit_at_end     : bool ref
-val other_commit_on_conflict: bool ref
 
 val get_next_txn_id    : unit -> int
 val get_next_lo_txn_id : unit -> int
 val get_next_hi_txn_id : unit -> int
+
+val pending_txns : Set.t ref
 
 exception Transaction of Source.region * string
 
@@ -20,10 +20,8 @@ val check_granules : int ->bool
 val drop_granules : int -> unit
 
 val abort_current_txn : unit -> unit
-val abort_other_txn   : unit -> unit
 
 val commit_current_txn : unit -> bool
-val commit_other_txn : Source.region -> unit
 
 val commit_txn : int -> bool
 val abort_txn : int -> unit
