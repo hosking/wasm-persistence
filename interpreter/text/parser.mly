@@ -332,7 +332,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token CALL TCALL CALL_REF TCALL_REF CALL_INDIRECT TCALL_INDIRECT
 %token RETURN RETURN_CALL RETURN_TCALL RETURN_CALL_REF RETURN_TCALL_REF
 %token RETURN_CALL_INDIRECT RETURN_TCALL_INDIRECT
-%token TFAIL TTRY
+%token TFAIL TTRY TBLOCK
 %token LOCAL_GET LOCAL_SET LOCAL_TEE GLOBAL_GET TGLOBAL_GET GLOBAL_SET TGLOBAL_SET
 %token TABLE_GET TTABLE_GET TABLE_SET TTABLE_SET
 %token TABLE_SIZE TTABLE_SIZE TABLE_GROW TTABLE_GROW TABLE_FILL TTABLE_FILL
@@ -928,6 +928,11 @@ block_instr :
   | TTRY labeling_opt block ELSE labeling_end_opt instr_list END labeling_end_opt
     { fun c -> let c' = $2 c ($5 @ $8) in
       let ts, es1 = $3 c' in ttry ts es1 ($6 c') }
+  | TBLOCK labeling_opt block END labeling_end_opt
+    { fun c -> let c' = $2 c $5 in let bt, es = $3 c' in tblock bt es [drop @@ (ati 4)] }
+  | TBLOCK labeling_opt block ELSE labeling_end_opt instr_list END labeling_end_opt
+    { fun c -> let c' = $2 c ($5 @ $8) in
+      let ts, es1 = $3 c' in tblock ts es1 ($6 c') }
 
 block :
   | type_use block_param_body
@@ -996,6 +1001,9 @@ expr1 :  /* Sugar */
   | TTRY labeling_opt ttry_block
     { fun c -> let c' = $2 c [] in
       let bt, (es1, es2) = $3 c c' in [], ttry bt es1 es2 }
+  | TBLOCK labeling_opt tblock_block
+    { fun c -> let c' = $2 c [] in
+      let bt, (es1, es2) = $3 c c' in [], tblock bt es1 es2 }
 
 select_expr_results :
   | LPAR RESULT val_type_list RPAR select_expr_results
@@ -1118,6 +1126,40 @@ ttry_block_result_body :
       FuncT (ts1, snd $3 c @ ts2), es }
 
 ttry :
+  | LPAR instr_list RPAR LPAR ELSE instr_list RPAR  /* Sugar */
+    { fun c c' -> $2 c', $6 c' }
+  | LPAR instr_list RPAR  /* Sugar */
+    { fun c c' -> $2 c', [drop @@ (ati 3)] }
+
+tblock_block :
+  | type_use tblock_param_body
+    { let at = at () in
+      fun c c' -> let ft, es = $2 c c' in
+      let x = inline_func_type_explicit c ($1 c) ft at in
+      VarBlockType x, es }
+  | tblock_param_body  /* Sugar */
+    { let at = at () in
+      fun c c' -> let ft, es = $1 c c' in
+      let bt =
+        match ft with
+        | FuncT ([], []) -> ValBlockType None
+        | FuncT ([], [t]) -> ValBlockType (Some t)
+        | ft ->  VarBlockType (inline_func_type c ft at)
+      in bt, es }
+
+tblock_param_body :
+  | tblock_result_body { $1 }
+  | LPAR PARAM val_type_list RPAR tblock_param_body
+    { fun c c' -> let FuncT (ts1, ts2), es = $5 c c' in
+      FuncT (snd $3 c @ ts1, ts2), es }
+
+tblock_result_body :
+  | tblock { fun c c' -> FuncT ([], []), $1 c c' }
+  | LPAR RESULT val_type_list RPAR tblock_result_body
+    { fun c c' -> let FuncT (ts1, ts2), es = $5 c c' in
+      FuncT (ts1, snd $3 c @ ts2), es }
+
+tblock :
   | LPAR instr_list RPAR LPAR ELSE instr_list RPAR  /* Sugar */
     { fun c c' -> $2 c', $6 c' }
   | LPAR instr_list RPAR  /* Sugar */

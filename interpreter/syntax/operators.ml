@@ -27,6 +27,7 @@ let block bt es = Block (bt, es)
 let loop bt es = Loop (bt, es)
 let if_ bt es1 es2 = If (bt, es1, es2)
 let ttry bt es1 es2 = TTry (bt, es1, es2)
+let tblock bt es1 es2 = TBlock (bt, es1, es2)
 let tfail = TFail
 
 let br x = Br x

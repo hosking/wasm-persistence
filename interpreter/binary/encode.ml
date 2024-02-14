@@ -309,6 +309,10 @@ struct
     | Nop -> op 0x01
 
     | Block (bt, es) -> op 0x02; block_type bt; list instr es; end_ ()
+    | TBlock (bt, es1, es2) ->
+      op 0xfa; op 0x02; block_type bt; list instr es1;
+      if es1 <> [] then op 0x05;
+      list instr es2; end_ ()
     | Loop (bt, es) -> op 0x03; block_type bt; list instr es; end_ ()
     | If (bt, es1, es2) ->
       op 0x04; block_type bt; list instr es1;

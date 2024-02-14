@@ -577,6 +577,16 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     check_block {c with labels = ts2 :: c.labels} es2 it2 e.at;
     ts1 --> ts2, List.map (fun x -> x @@ e.at) xs
 
+  | TBlock (bt, es1, es2) ->
+    (* ok in func and tfunc *)
+    let InstrT (ts1, ts2, xs) as it = check_block_type c bt e.at in
+    (* transactional items allowed *)
+    check_block {c with labels = ts2 :: c.labels; in_tfunc = true} es1 it e.at;
+    let it2 = InstrT (([NumT I32T] @ ts1), ts2, xs) in
+    (* transactional items not allowed (unless already in tfunc or tblock) *)
+    check_block {c with labels = ts2 :: c.labels} es2 it2 e.at;
+    ts1 --> ts2, List.map (fun x -> x @@ e.at) xs
+
   | TFail ->
     require_tfunc c e.at;
     [NumT I32T] --> [], []

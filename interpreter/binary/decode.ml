@@ -819,6 +819,18 @@ let rec instr s =
       | 0x5d -> let a, o = memop s in v128_tload64_zero a o
       | n -> illegal s pos n
       )
+    | 0x02 ->
+      let bt = block_type s in
+      let es1 = instr_block s in
+      if peek s = Some 0x05 then begin
+        expect 0x05 s "ELSE or END opcode expected";
+        let es2 = instr_block s in
+        end_ s;
+        tblock bt es1 es2
+      end else begin
+        end_ s;
+        tblock bt es1 []
+      end
     | 0x04 ->
       let bt = block_type s in
       let es1 = instr_block s in
