@@ -87,7 +87,7 @@
   )
 
   (func (export "call_tget_tid") (result (;tid;) i32)
-    (ttry (result i32) ((tcall $tget_tid)) (else (drop) (i32.const -2)))
+    (tblock (result i32) ((tcall $tget_tid)) (else (drop) (i32.const -2)))
   )
 
   (func (export "get_next_lo_tid") (result (;tid;) i32)
@@ -109,7 +109,7 @@
   (func $do_run_as_tid (export "do_run_as_tid")
     (param $tid i32) (param $func tfuncref) (param $arg tanyref)
     (result (;ok;) i32  (;result;) tanyref)
-    (ttry (result i32 tanyref)
+    (tblock (result i32 tanyref)
       ((tcall $trun_as (local.get $tid) (local.get $func) (local.get $arg)))
       (else (tref.null tany))
     )
@@ -215,11 +215,20 @@
     (local.set $stid)
     (local.set $ftid)
 
-    (tcall $tdo_run_as_tid (local.get $ftid) (tcall $ttable_get (i32.const 2)) (tref.ti31 (local.get $fvalue)))
-    (block $l (param tanyref) (result (tref ti31))
-      (br_on_tcast $l tanyref (tref ti31))
-      (drop)
-      (tref.ti31 (i32.const -1))
+    (tblock
+      (result i32 (tref ti31))
+      ((tcall $tdo_run_as_tid (local.get $ftid) (ttable.get (i32.const 2)) (tref.ti31 (local.get $fvalue)))
+       (block $l (param tanyref) (result (tref ti31))
+         (br_on_tcast $l tanyref (tref ti31))
+         (drop)
+         (tref.ti31 (i32.const -1))
+       )
+      )
+      (else
+        (drop)
+        (i32.const 0)
+        (tref.ti31 (i32.const -1))
+      )
     )
     (ti31.get_s)
     (local.set $fretval)
@@ -227,9 +236,9 @@
 
     (local.set $sretval (i32.const -1))
     (local.set $sok     (i32.const  0))
-    (ttry
+    (tblock
       ((local.set $sfailed (i32.const 0))
-       (tcall $tdo_run_as_tid (local.get $stid) (tcall $ttable_get (i32.const 2)) (tref.ti31 (local.get $svalue)))
+       (tcall $tdo_run_as_tid (local.get $stid) (ttable.get (i32.const 2)) (tref.ti31 (local.get $svalue)))
        (block $l (param tanyref) (result (tref ti31))
          (br_on_tcast $l tanyref (tref ti31))
          (drop)
@@ -265,7 +274,10 @@
     (local.get $sfailed)
     (local.get $scresult)
 
-    (tcall $tget_tglobal)
+    (tblock (result i32)
+      (tglobal.get $tg)
+      (else (drop) (i32.const -1))
+    )
   )
 )
 
