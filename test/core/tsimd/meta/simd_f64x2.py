@@ -30,7 +30,7 @@ class Simdf64x2Case(Simdf32x4Case):
         template = Simdf32x4ArithmeticCase.gen_test_func_template(self)
 
         # Function template
-        tpl_func = '  (func (export "{func}"){params} (result v128) ({op} {operand_1}{operand_2}))'
+        tpl_func = '  (tfunc (texport "{func}"){params} (result v128) ({op} {operand_1}{operand_2}))'
 
         # Raw data list specific for "const vs const" and "param vs const" tests"
         const_test_raw_data = [
@@ -181,7 +181,7 @@ class Simdf64x2Case(Simdf32x4Case):
 
         # Template for assert
         tpl_assert = '(assert_return\n' \
-                     '  (invoke "{func}"\n' \
+                     '  (tinvoke "{func}"\n' \
                      '    {operand_1}\n' \
                      '    {operand_2}\n' \
                      '  )\n' \
@@ -379,7 +379,7 @@ class Simdf64x2Case(Simdf32x4Case):
         return '\n'.join(cases)
 
     def gen_test_cases(self):
-        wast_filename = '../simd_{lane_type}.wast'.format(lane_type=self.LANE_TYPE)
+        wast_filename = '../tsimd_{lane_type}.wast'.format(lane_type=self.LANE_TYPE)
         with open(wast_filename, 'w') as fp:
             txt_test_case = self.get_all_cases()
             txt_test_case = txt_test_case.replace('f64x2 arithmetic', 'f64x2 [abs, min, max]')

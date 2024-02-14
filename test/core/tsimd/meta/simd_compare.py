@@ -22,16 +22,16 @@ class SimdCmpCase(object):
 ;; Test all the {lane_type} comparison operators on major boundary values and all special values.
 
 (module
-  (func (export "eq") (param $x v128) (param $y v128) (result v128) ({lane_type}.eq (local.get $x) (local.get $y)))
-  (func (export "ne") (param $x v128) (param $y v128) (result v128) ({lane_type}.ne (local.get $x) (local.get $y)))
-  (func (export "lt_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.lt_s (local.get $x) (local.get $y)))
-  (func (export "lt_u") (param $x v128) (param $y v128) (result v128) ({lane_type}.lt_u (local.get $x) (local.get $y)))
-  (func (export "le_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.le_s (local.get $x) (local.get $y)))
-  (func (export "le_u") (param $x v128) (param $y v128) (result v128) ({lane_type}.le_u (local.get $x) (local.get $y)))
-  (func (export "gt_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.gt_s (local.get $x) (local.get $y)))
-  (func (export "gt_u") (param $x v128) (param $y v128) (result v128) ({lane_type}.gt_u (local.get $x) (local.get $y)))
-  (func (export "ge_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.ge_s (local.get $x) (local.get $y)))
-  (func (export "ge_u") (param $x v128) (param $y v128) (result v128) ({lane_type}.ge_u (local.get $x) (local.get $y)))
+  (tfunc (texport "eq") (param $x v128) (param $y v128) (result v128) ({lane_type}.eq (local.get $x) (local.get $y)))
+  (tfunc (texport "ne") (param $x v128) (param $y v128) (result v128) ({lane_type}.ne (local.get $x) (local.get $y)))
+  (tfunc (texport "lt_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.lt_s (local.get $x) (local.get $y)))
+  (tfunc (texport "lt_u") (param $x v128) (param $y v128) (result v128) ({lane_type}.lt_u (local.get $x) (local.get $y)))
+  (tfunc (texport "le_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.le_s (local.get $x) (local.get $y)))
+  (tfunc (texport "le_u") (param $x v128) (param $y v128) (result v128) ({lane_type}.le_u (local.get $x) (local.get $y)))
+  (tfunc (texport "gt_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.gt_s (local.get $x) (local.get $y)))
+  (tfunc (texport "gt_u") (param $x v128) (param $y v128) (result v128) ({lane_type}.gt_u (local.get $x) (local.get $y)))
+  (tfunc (texport "ge_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.ge_s (local.get $x) (local.get $y)))
+  (tfunc (texport "ge_u") (param $x v128) (param $y v128) (result v128) ({lane_type}.ge_u (local.get $x) (local.get $y)))
 )
 
 {normal_case}
@@ -39,289 +39,289 @@ class SimdCmpCase(object):
 
 ;; Type check
 
-(assert_invalid (module (func (result v128) ({lane_type}.eq (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.ge_s (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.ge_u (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.gt_s (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.gt_u (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.le_s (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.le_u (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.lt_s (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.lt_u (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.ne (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.eq (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.ge_s (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.ge_u (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.gt_s (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.gt_u (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.le_s (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.le_u (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.lt_s (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.lt_u (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.ne (i32.const 0) (f32.const 0)))) "type mismatch")
 
 
 ;; combination
 
-(module (memory 1)
-  (func (export "eq-in-block")
+(module (tmemory 1)
+  (tfunc (texport "eq-in-block")
     (block
       (drop
         (block (result v128)
           ({lane_type}.eq
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "ne-in-block")
+  (tfunc (texport "ne-in-block")
     (block
       (drop
         (block (result v128)
           ({lane_type}.ne
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "lt_s-in-block")
+  (tfunc (texport "lt_s-in-block")
     (block
       (drop
         (block (result v128)
           ({lane_type}.lt_s
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "le_u-in-block")
+  (tfunc (texport "le_u-in-block")
     (block
       (drop
         (block (result v128)
           ({lane_type}.le_u
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "gt_u-in-block")
+  (tfunc (texport "gt_u-in-block")
     (block
       (drop
         (block (result v128)
           ({lane_type}.gt_u
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "ge_s-in-block")
+  (tfunc (texport "ge_s-in-block")
     (block
       (drop
         (block (result v128)
           ({lane_type}.ge_s
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "nested-eq")
+  (tfunc (texport "nested-eq")
     (drop
       ({lane_type}.eq
         ({lane_type}.eq
           ({lane_type}.eq
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.eq
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         ({lane_type}.eq
           ({lane_type}.eq
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.eq
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-ne")
+  (tfunc (texport "nested-ne")
     (drop
       ({lane_type}.ne
         ({lane_type}.ne
           ({lane_type}.ne
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.ne
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         ({lane_type}.ne
           ({lane_type}.ne
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.ne
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-lt_s")
+  (tfunc (texport "nested-lt_s")
     (drop
       ({lane_type}.lt_s
         ({lane_type}.lt_s
           ({lane_type}.lt_s
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.lt_s
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         ({lane_type}.lt_s
           ({lane_type}.lt_s
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.lt_s
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-le_u")
+  (tfunc (texport "nested-le_u")
     (drop
       ({lane_type}.le_u
         ({lane_type}.le_u
           ({lane_type}.le_u
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.le_u
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         ({lane_type}.le_u
           ({lane_type}.le_u
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.le_u
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-gt_u")
+  (tfunc (texport "nested-gt_u")
     (drop
       ({lane_type}.gt_u
         ({lane_type}.gt_u
           ({lane_type}.gt_u
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.gt_u
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         ({lane_type}.gt_u
           ({lane_type}.gt_u
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.gt_u
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-ge_s")
+  (tfunc (texport "nested-ge_s")
     (drop
       ({lane_type}.ge_s
         ({lane_type}.ge_s
           ({lane_type}.ge_s
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.ge_s
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         ({lane_type}.ge_s
           ({lane_type}.ge_s
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.ge_s
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "as-param")
+  (tfunc (texport "as-param")
     (drop
       ({lane_type}.ge_u
         ({lane_type}.eq
           ({lane_type}.lt_s
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.le_u
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         ({lane_type}.ne
           ({lane_type}.gt_s
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           ({lane_type}.lt_u
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
 )
-(assert_return (invoke "eq-in-block"))
-(assert_return (invoke "ne-in-block"))
-(assert_return (invoke "lt_s-in-block"))
-(assert_return (invoke "le_u-in-block"))
-(assert_return (invoke "gt_u-in-block"))
-(assert_return (invoke "ge_s-in-block"))
-(assert_return (invoke "nested-eq"))
-(assert_return (invoke "nested-ne"))
-(assert_return (invoke "nested-lt_s"))
-(assert_return (invoke "nested-le_u"))
-(assert_return (invoke "nested-gt_u"))
-(assert_return (invoke "nested-ge_s"))
-(assert_return (invoke "as-param"))
+(assert_return (tinvoke "eq-in-block"))
+(assert_return (tinvoke "ne-in-block"))
+(assert_return (tinvoke "lt_s-in-block"))
+(assert_return (tinvoke "le_u-in-block"))
+(assert_return (tinvoke "gt_u-in-block"))
+(assert_return (tinvoke "ge_s-in-block"))
+(assert_return (tinvoke "nested-eq"))
+(assert_return (tinvoke "nested-ne"))
+(assert_return (tinvoke "nested-lt_s"))
+(assert_return (tinvoke "nested-le_u"))
+(assert_return (tinvoke "nested-gt_u"))
+(assert_return (tinvoke "nested-ge_s"))
+(assert_return (tinvoke "as-param"))
 
 """
 
@@ -407,6 +407,6 @@ class SimdCmpCase(object):
 
     # Generate test case file
     def gen_test_cases(self):
-        with open('../simd_{}_cmp.wast'.format(self.LANE_TYPE), 'w+') as f_out:
+        with open('../tsimd_{}_cmp.wast'.format(self.LANE_TYPE), 'w+') as f_out:
             f_out.write(self.get_all_cases())
             f_out.close()

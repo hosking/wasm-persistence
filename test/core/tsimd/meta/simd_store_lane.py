@@ -38,14 +38,14 @@ class SimdStoreLane:
             i32_addr = s.const(addr, "i32")
             v128_val = s.v128_const(list_stringify(ret), self.LANE_TYPE)
             result = s.const(ret[addr], "i64")
-            instr = "v128.store{lane_len}_lane_{idx}".format(lane_len=self.LANE_LEN, idx=addr)
+            instr = "v128.tstore{lane_len}_lane_{idx}".format(lane_len=self.LANE_LEN, idx=addr)
             cases.append(str(AssertReturn(instr, [i32_addr, v128_val], result)))
 
         # store using offset
         for (addr, ret) in self.get_case_data():
             v128_val = s.v128_const(list_stringify(ret), self.LANE_TYPE)
             result = s.const(ret[addr], "i64")
-            instr = "v128.store{lane_len}_lane_{idx}_offset_{idx}".format(lane_len=self.LANE_LEN, idx=addr)
+            instr = "v128.tstore{lane_len}_lane_{idx}_offset_{idx}".format(lane_len=self.LANE_LEN, idx=addr)
             cases.append(str(AssertReturn(instr, [v128_val], result)))
 
         # store using offset with alignment
@@ -54,7 +54,7 @@ class SimdStoreLane:
                 i32_addr = s.const(addr, "i32")
                 v128_val = s.v128_const(list_stringify(ret), self.LANE_TYPE)
                 result = s.const(ret[addr], "i64")
-                instr = "v128.store{lane_len}_lane_{idx}_align_{align}".format(lane_len=self.LANE_LEN, idx=addr, align=align)
+                instr = "v128.tstore{lane_len}_lane_{idx}_align_{align}".format(lane_len=self.LANE_LEN, idx=addr, align=align)
                 cases.append(str(AssertReturn(instr, [i32_addr, v128_val], result)))
 
         return '\n'.join(cases)
@@ -63,8 +63,8 @@ class SimdStoreLane:
         template = [
             ';; Tests for store lane operations.\n\n',
             '(module',
-            '  (memory 1)',
-            '  (global $zero (mut v128) (v128.const i32x4 0 0 0 0))',
+            '  (tmemory 1)',
+            '  (tglobal $zero (mut v128) (v128.const i32x4 0 0 0 0))',
             ]
 
         lane_indices = list(range(self.NUM_LANES))
@@ -72,22 +72,22 @@ class SimdStoreLane:
         # store using i32.const arg
         for idx in lane_indices:
             template.append(
-                '  (func (export "v128.store{lane_len}_lane_{idx}")\n'
+                '  (tfunc (texport "v128.tstore{lane_len}_lane_{idx}")\n'
                 '    (param $address i32) (param $x v128) (result i64) (local $ret i64)\n'
-                '    (v128.store{lane_len}_lane {idx} (local.get $address) (local.get $x))\n'
-                '    (local.set $ret (i64.load (local.get $address)))\n'
-                '    (v128.store (local.get $address) (global.get $zero))'
+                '    (v128.tstore{lane_len}_lane {idx} (local.get $address) (local.get $x))\n'
+                '    (local.set $ret (i64.tload (local.get $address)))\n'
+                '    (v128.tstore (local.get $address) (tglobal.get $zero))'
                 '    (local.get $ret))'
                 .format(idx=idx, lane_len=self.LANE_LEN))
 
         # store using memarg offset
         for idx in lane_indices:
             template.append(
-                '  (func (export "v128.store{lane_len}_lane_{idx}_offset_{idx}")\n'
+                '  (tfunc (texport "v128.tstore{lane_len}_lane_{idx}_offset_{idx}")\n'
                 '    (param $x v128) (result i64) (local $ret i64)\n'
-                '    (v128.store{lane_len}_lane offset={idx} {idx} (i32.const 0) (local.get $x))\n'
-                '    (local.set $ret (i64.load offset={idx} (i32.const 0)))\n'
-                '    (v128.store offset={idx} (i32.const 0) (global.get $zero))\n'
+                '    (v128.tstore{lane_len}_lane offset={idx} {idx} (i32.const 0) (local.get $x))\n'
+                '    (local.set $ret (i64.tload offset={idx} (i32.const 0)))\n'
+                '    (v128.tstore offset={idx} (i32.const 0) (tglobal.get $zero))\n'
                 '    (local.get $ret))'
                 .format(idx=idx, lane_len=self.LANE_LEN))
 
@@ -95,11 +95,11 @@ class SimdStoreLane:
         for idx in lane_indices:
             for align in self.valid_alignments():
                 template.append(
-                    '  (func (export "v128.store{lane_len}_lane_{idx}_align_{align}")\n'
+                    '  (tfunc (texport "v128.tstore{lane_len}_lane_{idx}_align_{align}")\n'
                     '    (param $address i32) (param $x v128) (result i64) (local $ret i64)\n'
-                    '    (v128.store{lane_len}_lane align={align} {idx} (local.get $address) (local.get $x))\n'
-                    '    (local.set $ret (i64.load (local.get $address)))\n'
-                    '    (v128.store offset={idx} (i32.const 0) (global.get $zero))\n'
+                    '    (v128.tstore{lane_len}_lane align={align} {idx} (local.get $address) (local.get $x))\n'
+                    '    (local.set $ret (i64.tload (local.get $address)))\n'
+                    '    (v128.tstore offset={idx} (i32.const 0) (tglobal.get $zero))\n'
                     '    (local.get $ret))'
                     .format(idx=idx, lane_len=self.LANE_LEN, align=align))
 
@@ -118,18 +118,18 @@ class SimdStoreLane:
         invalid_cases = [';; type check']
         invalid_cases.append(
             '(assert_invalid'
-            '  (module (memory 1)\n'
-            '          (func (param $x v128) (result v128)\n'
-            '            (v128.store{lane_len}_lane 0 (local.get $x) (i32.const 0))))\n'
+            '  (module (tmemory 1)\n'
+            '          (tfunc (param $x v128) (result v128)\n'
+            '            (v128.tstore{lane_len}_lane 0 (local.get $x) (i32.const 0))))\n'
             '  "type mismatch")'.format(lane_len=self.LANE_LEN))
         invalid_cases.append('')
 
         invalid_cases.append(';; invalid lane index')
         invalid_cases.append(
             '(assert_invalid'
-            '  (module (memory 1)\n'
-            '          (func (param $x v128) (result v128)\n'
-            '            (v128.store{lane_len}_lane {idx} (i32.const 0) (local.get $x))))\n'
+            '  (module (tmemory 1)\n'
+            '          (tfunc (param $x v128) (result v128)\n'
+            '            (v128.tstore{lane_len}_lane {idx} (i32.const 0) (local.get $x))))\n'
             '  "invalid lane index")'.format(idx=self.NUM_LANES, lane_len=self.LANE_LEN))
 
         invalid_cases.append('')
@@ -137,9 +137,9 @@ class SimdStoreLane:
         invalid_cases.append(';; invalid memarg alignment')
         invalid_cases.append(
             '(assert_invalid\n'
-            '  (module (memory 1)\n'
-            '          (func (param $x v128) (result v128)\n'
-            '          (v128.store{lane_len}_lane align={align} 0 (i32.const 0) (local.get $x))))\n'
+            '  (module (tmemory 1)\n'
+            '          (tfunc (param $x v128) (result v128)\n'
+            '          (v128.tstore{lane_len}_lane align={align} 0 (i32.const 0) (local.get $x))))\n'
             '  "alignment must not be larger than natural")'
             .format(lane_len=self.LANE_LEN, align=self.MAX_ALIGN*2))
         return '\n'.join(invalid_cases)
@@ -152,7 +152,7 @@ class SimdStoreLane:
         return self.gen_test_template().format(**case_data)
 
     def gen_test_cases(self):
-        wast_filename = '../simd_store{lane_type}_lane.wast'.format(lane_type=self.LANE_LEN)
+        wast_filename = '../tsimd_store{lane_type}_lane.wast'.format(lane_type=self.LANE_LEN)
         with open(wast_filename, 'w') as fp:
             fp.write(self.get_all_cases())
 

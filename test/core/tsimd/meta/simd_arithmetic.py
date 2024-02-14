@@ -163,10 +163,10 @@ class SimdArithmeticCase:
                 self.TEST_FUNC_TEMPLATE_HEADER.format(self.LANE_TYPE), '(module']
 
         for op in self.BINARY_OPS:
-            template.append('  (func (export "{op}") (param v128 v128) (result v128) '
+            template.append('  (tfunc (texport "{op}") (param v128 v128) (result v128) '
                             '({op} (local.get 0) (local.get 1)))'.format(op=self.op_name(op)))
         for op in self.UNARY_OPS:
-            template.append('  (func (export "{op}") (param v128) (result v128) '
+            template.append('  (tfunc (texport "{op}") (param v128) (result v128) '
                             '({op} (local.get 0)))'.format(op=self.op_name(op)))
 
         template.append(')\n')
@@ -213,9 +213,9 @@ class SimdArithmeticCase:
     def get_invalid_cases(self):
         invalid_cases = [';; type check']
 
-        unary_template = '(assert_invalid (module (func (result v128) '\
+        unary_template = '(assert_invalid (module (tfunc (result v128) '\
                          '({name} ({operand})))) "type mismatch")'
-        binary_template = '(assert_invalid (module (func (result v128) '\
+        binary_template = '(assert_invalid (module (tfunc (result v128) '\
                           '({name} ({operand_1}) ({operand_2})))) "type mismatch")'
 
 
@@ -264,7 +264,7 @@ class SimdArithmeticCase:
 
     def get_combine_cases(self):
         combine_cases = [';; combination\n(module']
-        ternary_func_template = '  (func (export "{func}") (param v128 v128 v128) (result v128)\n' \
+        ternary_func_template = '  (tfunc (texport "{func}") (param v128 v128 v128) (result v128)\n' \
                               '    ({lane}.{op1} ({lane}.{op2} (local.get 0) (local.get 1))'\
                               '(local.get 2)))'
         for func in sorted(self.combine_ternary_arith_test_data):
@@ -273,7 +273,7 @@ class SimdArithmeticCase:
                                                             lane=self.LANE_TYPE,
                                                             op1=func_parts[0],
                                                             op2=func_parts[1]))
-        binary_func_template = '  (func (export "{func}") (param v128 v128) (result v128)\n'\
+        binary_func_template = '  (tfunc (texport "{func}") (param v128 v128) (result v128)\n'\
                              '    ({lane}.{op1} ({lane}.{op2} (local.get 0)) (local.get 1)))'
         for func in sorted(self.combine_binary_arith_test_data):
             func_parts = func.split('-')
@@ -323,6 +323,6 @@ class SimdArithmeticCase:
         return self.gen_test_template().format(**case_data)
 
     def gen_test_cases(self):
-        wast_filename = '../simd_{lane_type}_arith.wast'.format(lane_type=self.LANE_TYPE)
+        wast_filename = '../tsimd_{lane_type}_arith.wast'.format(lane_type=self.LANE_TYPE)
         with open(wast_filename, 'w') as fp:
             fp.write(self.get_all_cases())

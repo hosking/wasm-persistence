@@ -23,288 +23,288 @@ class Simdf32x4CmpCase(SimdCmpCase):
     CASE_TXT = """;; Test all the {lane_type} comparison operators on major boundary values and all special values.
 
 (module
-  (func (export "eq") (param $x v128) (param $y v128) (result v128) (f32x4.eq (local.get $x) (local.get $y)))
-  (func (export "ne") (param $x v128) (param $y v128) (result v128) (f32x4.ne (local.get $x) (local.get $y)))
-  (func (export "lt") (param $x v128) (param $y v128) (result v128) (f32x4.lt (local.get $x) (local.get $y)))
-  (func (export "le") (param $x v128) (param $y v128) (result v128) (f32x4.le (local.get $x) (local.get $y)))
-  (func (export "gt") (param $x v128) (param $y v128) (result v128) (f32x4.gt (local.get $x) (local.get $y)))
-  (func (export "ge") (param $x v128) (param $y v128) (result v128) (f32x4.ge (local.get $x) (local.get $y)))
+  (tfunc (texport "eq") (param $x v128) (param $y v128) (result v128) (f32x4.eq (local.get $x) (local.get $y)))
+  (tfunc (texport "ne") (param $x v128) (param $y v128) (result v128) (f32x4.ne (local.get $x) (local.get $y)))
+  (tfunc (texport "lt") (param $x v128) (param $y v128) (result v128) (f32x4.lt (local.get $x) (local.get $y)))
+  (tfunc (texport "le") (param $x v128) (param $y v128) (result v128) (f32x4.le (local.get $x) (local.get $y)))
+  (tfunc (texport "gt") (param $x v128) (param $y v128) (result v128) (f32x4.gt (local.get $x) (local.get $y)))
+  (tfunc (texport "ge") (param $x v128) (param $y v128) (result v128) (f32x4.ge (local.get $x) (local.get $y)))
 )
 {normal_case}
 
 
 ;; Type check
 
-(assert_invalid (module (func (result v128) (f32x4.eq (i64.const 0) (f64.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) (f32x4.ge (i64.const 0) (f64.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) (f32x4.gt (i64.const 0) (f64.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) (f32x4.le (i64.const 0) (f64.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) (f32x4.lt (i64.const 0) (f64.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) (f32x4.ne (i64.const 0) (f64.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) (f32x4.eq (i64.const 0) (f64.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) (f32x4.ge (i64.const 0) (f64.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) (f32x4.gt (i64.const 0) (f64.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) (f32x4.le (i64.const 0) (f64.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) (f32x4.lt (i64.const 0) (f64.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) (f32x4.ne (i64.const 0) (f64.const 0)))) "type mismatch")
 
 
 ;; Unknown operators
 
-(assert_malformed (module quote "(memory 1) (func (param $x v128) (param $y v128) (result v128) (f4x32.eq (local.get $x) (local.get $y)))") "unknown operator")
-(assert_malformed (module quote "(memory 1) (func (param $x v128) (param $y v128) (result v128) (f4x32.ge (local.get $x) (local.get $y)))") "unknown operator")
-(assert_malformed (module quote "(memory 1) (func (param $x v128) (param $y v128) (result v128) (f4x32.gt (local.get $x) (local.get $y)))") "unknown operator")
-(assert_malformed (module quote "(memory 1) (func (param $x v128) (param $y v128) (result v128) (f4x32.le (local.get $x) (local.get $y)))") "unknown operator")
-(assert_malformed (module quote "(memory 1) (func (param $x v128) (param $y v128) (result v128) (f4x32.lt (local.get $x) (local.get $y)))") "unknown operator")
-(assert_malformed (module quote "(memory 1) (func (param $x v128) (param $y v128) (result v128) (f4x32.ne (local.get $x) (local.get $y)))") "unknown operator")
+(assert_malformed (module quote "(tmemory 1) (tfunc (param $x v128) (param $y v128) (result v128) (f4x32.eq (local.get $x) (local.get $y)))") "unknown operator")
+(assert_malformed (module quote "(tmemory 1) (tfunc (param $x v128) (param $y v128) (result v128) (f4x32.ge (local.get $x) (local.get $y)))") "unknown operator")
+(assert_malformed (module quote "(tmemory 1) (tfunc (param $x v128) (param $y v128) (result v128) (f4x32.gt (local.get $x) (local.get $y)))") "unknown operator")
+(assert_malformed (module quote "(tmemory 1) (tfunc (param $x v128) (param $y v128) (result v128) (f4x32.le (local.get $x) (local.get $y)))") "unknown operator")
+(assert_malformed (module quote "(tmemory 1) (tfunc (param $x v128) (param $y v128) (result v128) (f4x32.lt (local.get $x) (local.get $y)))") "unknown operator")
+(assert_malformed (module quote "(tmemory 1) (tfunc (param $x v128) (param $y v128) (result v128) (f4x32.ne (local.get $x) (local.get $y)))") "unknown operator")
 
 
 ;; Combination
 
-(module (memory 1)
-  (func (export "eq-in-block")
+(module (tmemory 1)
+  (tfunc (texport "eq-in-block")
     (block
       (drop
         (block (result v128)
           (f32x4.eq
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "ne-in-block")
+  (tfunc (texport "ne-in-block")
     (block
       (drop
         (block (result v128)
           (f32x4.ne
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "lt-in-block")
+  (tfunc (texport "lt-in-block")
     (block
       (drop
         (block (result v128)
           (f32x4.lt
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "le-in-block")
+  (tfunc (texport "le-in-block")
     (block
       (drop
         (block (result v128)
           (f32x4.le
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "gt-in-block")
+  (tfunc (texport "gt-in-block")
     (block
       (drop
         (block (result v128)
           (f32x4.gt
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "ge-in-block")
+  (tfunc (texport "ge-in-block")
     (block
       (drop
         (block (result v128)
           (f32x4.ge
-            (block (result v128) (v128.load (i32.const 0)))
-            (block (result v128) (v128.load (i32.const 1)))
+            (block (result v128) (v128.tload (i32.const 0)))
+            (block (result v128) (v128.tload (i32.const 1)))
           )
         )
       )
     )
   )
-  (func (export "nested-eq")
+  (tfunc (texport "nested-eq")
     (drop
       (f32x4.eq
         (f32x4.eq
           (f32x4.eq
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.eq
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         (f32x4.eq
           (f32x4.eq
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.eq
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-ne")
+  (tfunc (texport "nested-ne")
     (drop
       (f32x4.ne
         (f32x4.ne
           (f32x4.ne
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.ne
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         (f32x4.ne
           (f32x4.ne
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.ne
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-lt")
+  (tfunc (texport "nested-lt")
     (drop
       (f32x4.lt
         (f32x4.lt
           (f32x4.lt
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.lt
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         (f32x4.lt
           (f32x4.lt
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.lt
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-le")
+  (tfunc (texport "nested-le")
     (drop
       (f32x4.le
         (f32x4.le
           (f32x4.le
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.le
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         (f32x4.le
           (f32x4.le
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.le
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-gt")
+  (tfunc (texport "nested-gt")
     (drop
       (f32x4.gt
         (f32x4.gt
           (f32x4.gt
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.gt
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         (f32x4.gt
           (f32x4.gt
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.gt
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "nested-ge")
+  (tfunc (texport "nested-ge")
     (drop
       (f32x4.ge
         (f32x4.ge
           (f32x4.ge
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.ge
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         (f32x4.ge
           (f32x4.ge
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.ge
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
     )
   )
-  (func (export "as-param")
+  (tfunc (texport "as-param")
     (drop
       (f32x4.ge
         (f32x4.eq
           (f32x4.lt
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.le
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
         (f32x4.ne
           (f32x4.gt
-            (v128.load (i32.const 0))
-            (v128.load (i32.const 1))
+            (v128.tload (i32.const 0))
+            (v128.tload (i32.const 1))
           )
           (f32x4.lt
-            (v128.load (i32.const 2))
-            (v128.load (i32.const 3))
+            (v128.tload (i32.const 2))
+            (v128.tload (i32.const 3))
           )
         )
       )
@@ -312,19 +312,19 @@ class Simdf32x4CmpCase(SimdCmpCase):
   )
 )
 
-(assert_return (invoke "eq-in-block"))
-(assert_return (invoke "ne-in-block"))
-(assert_return (invoke "lt-in-block"))
-(assert_return (invoke "le-in-block"))
-(assert_return (invoke "gt-in-block"))
-(assert_return (invoke "ge-in-block"))
-(assert_return (invoke "nested-eq"))
-(assert_return (invoke "nested-ne"))
-(assert_return (invoke "nested-lt"))
-(assert_return (invoke "nested-le"))
-(assert_return (invoke "nested-gt"))
-(assert_return (invoke "nested-ge"))
-(assert_return (invoke "as-param"))
+(assert_return (tinvoke "eq-in-block"))
+(assert_return (tinvoke "ne-in-block"))
+(assert_return (tinvoke "lt-in-block"))
+(assert_return (tinvoke "le-in-block"))
+(assert_return (tinvoke "gt-in-block"))
+(assert_return (tinvoke "ge-in-block"))
+(assert_return (tinvoke "nested-eq"))
+(assert_return (tinvoke "nested-ne"))
+(assert_return (tinvoke "nested-lt"))
+(assert_return (tinvoke "nested-le"))
+(assert_return (tinvoke "nested-gt"))
+(assert_return (tinvoke "nested-ge"))
+(assert_return (tinvoke "as-param"))
 """
 
     # Overloads base class method and sets test data for f32x4.

@@ -37,14 +37,14 @@ class SimdLoadLane:
             i32_addr = s.const(addr, "i32")
             v128_val = s.v128_const(list_stringify(val), self.LANE_TYPE)
             v128_result = s.v128_const(list_stringify(ret), self.LANE_TYPE)
-            instr = "v128.load{lane_len}_lane_{idx}".format(lane_len=self.LANE_LEN, idx=addr)
+            instr = "v128.tload{lane_len}_lane_{idx}".format(lane_len=self.LANE_LEN, idx=addr)
             cases.append(str(AssertReturn(instr, [i32_addr, v128_val], v128_result)))
 
         # load using offset
         for (addr, val, ret) in self.get_case_data():
             v128_val = s.v128_const(list_stringify(val), self.LANE_TYPE)
             v128_result = s.v128_const(list_stringify(ret), self.LANE_TYPE)
-            instr = "v128.load{lane_len}_lane_{idx}_offset_{idx}".format(lane_len=self.LANE_LEN, idx=addr)
+            instr = "v128.tload{lane_len}_lane_{idx}_offset_{idx}".format(lane_len=self.LANE_LEN, idx=addr)
             cases.append(str(AssertReturn(instr, [v128_val], v128_result)))
 
         # load using offset with alignment
@@ -53,7 +53,7 @@ class SimdLoadLane:
                 i32_addr = s.const(addr, "i32")
                 v128_val = s.v128_const(list_stringify(val), self.LANE_TYPE)
                 v128_result = s.v128_const(list_stringify(ret), self.LANE_TYPE)
-                instr = "v128.load{lane_len}_lane_{idx}_align_{align}".format(lane_len=self.LANE_LEN, idx=addr, align=align)
+                instr = "v128.tload{lane_len}_lane_{idx}_align_{align}".format(lane_len=self.LANE_LEN, idx=addr, align=align)
                 cases.append(str(AssertReturn(instr, [i32_addr, v128_val], v128_result)))
 
         return '\n'.join(cases)
@@ -62,8 +62,8 @@ class SimdLoadLane:
         template = [
             ';; Tests for load lane operations.\n\n',
             '(module',
-            '  (memory 1)',
-            '  (data (i32.const 0) "\\00\\01\\02\\03\\04\\05\\06\\07\\08\\09\\0A\\0B\\0C\\0D\\0E\\0F")',
+            '  (tmemory 1)',
+            '  (tdata (i32.const 0) "\\00\\01\\02\\03\\04\\05\\06\\07\\08\\09\\0A\\0B\\0C\\0D\\0E\\0F")',
             ]
 
         lane_indices = list(range(self.NUM_LANES))
@@ -71,26 +71,26 @@ class SimdLoadLane:
         # load using i32.const arg
         for idx in lane_indices:
             template.append(
-                '  (func (export "v128.load{lane_len}_lane_{idx}")\n'
+                '  (tfunc (texport "v128.tload{lane_len}_lane_{idx}")\n'
                 '    (param $address i32) (param $x v128) (result v128)\n'
-                '    (v128.load{lane_len}_lane {idx} (local.get $address) (local.get $x)))'
+                '    (v128.tload{lane_len}_lane {idx} (local.get $address) (local.get $x)))'
                 .format(idx=idx, lane_len=self.LANE_LEN))
 
         # load using memarg offset
         for idx in lane_indices:
             template.append(
-                '  (func (export "v128.load{lane_len}_lane_{idx}_offset_{idx}")\n'
+                '  (tfunc (texport "v128.tload{lane_len}_lane_{idx}_offset_{idx}")\n'
                 '    (param $x v128) (result v128)\n'
-                '    (v128.load{lane_len}_lane offset={idx} {idx} (i32.const 0) (local.get $x)))'
+                '    (v128.tload{lane_len}_lane offset={idx} {idx} (i32.const 0) (local.get $x)))'
                 .format(idx=idx, lane_len=self.LANE_LEN))
 
         # with memarg aligment
         for idx in lane_indices:
             for align in self.valid_alignments():
                 template.append(
-                    '  (func (export "v128.load{lane_len}_lane_{idx}_align_{align}")\n'
+                    '  (tfunc (texport "v128.tload{lane_len}_lane_{idx}_align_{align}")\n'
                     '    (param $address i32) (param $x v128) (result v128)\n'
-                    '    (v128.load{lane_len}_lane align={align} {idx} (local.get $address) (local.get $x)))'
+                    '    (v128.tload{lane_len}_lane align={align} {idx} (local.get $address) (local.get $x)))'
                     .format(idx=idx, lane_len=self.LANE_LEN, align=align))
 
         template.append(')\n')
@@ -108,18 +108,18 @@ class SimdLoadLane:
         invalid_cases = [';; type check']
         invalid_cases.append(
             '(assert_invalid'
-            '  (module (memory 1)\n'
-            '          (func (param $x v128) (result v128)\n'
-            '            (v128.load{lane_len}_lane 0 (local.get $x) (i32.const 0))))\n'
+            '  (module (tmemory 1)\n'
+            '          (tfunc (param $x v128) (result v128)\n'
+            '            (v128.tload{lane_len}_lane 0 (local.get $x) (i32.const 0))))\n'
             '  "type mismatch")'.format(lane_len=self.LANE_LEN))
         invalid_cases.append('')
 
         invalid_cases.append(';; invalid lane index')
         invalid_cases.append(
             '(assert_invalid'
-            '  (module (memory 1)\n'
-            '          (func (param $x v128) (result v128)\n'
-            '            (v128.load{lane_len}_lane {idx} (i32.const 0) (local.get $x))))\n'
+            '  (module (tmemory 1)\n'
+            '          (tfunc (param $x v128) (result v128)\n'
+            '            (v128.tload{lane_len}_lane {idx} (i32.const 0) (local.get $x))))\n'
             '  "invalid lane index")'.format(idx=self.NUM_LANES, lane_len=self.LANE_LEN))
 
         invalid_cases.append('')
@@ -127,9 +127,9 @@ class SimdLoadLane:
         invalid_cases.append(';; invalid memarg alignment')
         invalid_cases.append(
             '(assert_invalid\n'
-            '  (module (memory 1)\n'
-            '          (func (param $x v128) (result v128)\n'
-            '          (v128.load{lane_len}_lane align={align} 0 (i32.const 0) (local.get $x))))\n'
+            '  (module (tmemory 1)\n'
+            '          (tfunc (param $x v128) (result v128)\n'
+            '          (v128.tload{lane_len}_lane align={align} 0 (i32.const 0) (local.get $x))))\n'
             '  "alignment must not be larger than natural")'
             .format(lane_len=self.LANE_LEN, align=self.MAX_ALIGN*2))
         return '\n'.join(invalid_cases)
@@ -142,7 +142,7 @@ class SimdLoadLane:
         return self.gen_test_template().format(**case_data)
 
     def gen_test_cases(self):
-        wast_filename = '../simd_load{lane_type}_lane.wast'.format(lane_type=self.LANE_LEN)
+        wast_filename = '../tsimd_load{lane_type}_lane.wast'.format(lane_type=self.LANE_LEN)
         with open(wast_filename, 'w') as fp:
             fp.write(self.get_all_cases())
 

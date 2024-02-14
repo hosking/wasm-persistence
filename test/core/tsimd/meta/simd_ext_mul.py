@@ -35,7 +35,7 @@ class SimdExtMulCase(SimdArithmeticCase):
         return []
 
     def gen_test_cases(self):
-        wast_filename = '../simd_{wide}_extmul_{narrow}.wast'.format(
+        wast_filename = '../tsimd_{wide}_extmul_{narrow}.wast'.format(
                 wide=self.LANE_TYPE, narrow=self.SRC_LANE_TYPE)
         with open(wast_filename, 'w') as fp:
             fp.write(self.get_all_cases())

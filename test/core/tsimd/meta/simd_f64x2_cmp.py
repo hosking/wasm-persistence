@@ -53,16 +53,16 @@ class Simdf64x2CmpCase(SimdArithmeticCase):
         return ['f64x2.eq', 'f64x2.ne', 'f64x2.lt', 'f64x2.le', 'f64x2.gt', 'f64x2.ge']
 
     def get_combine_cases(self):
-        combine_cases = [';; combination\n(module (memory 1)']
+        combine_cases = [';; combination\n(module (tmemory 1)']
 
         # append funcs
-        binary_func_template = '  (func (export "{op}-in-block")\n' \
+        binary_func_template = '  (tfunc (texport "{op}-in-block")\n' \
                              '    (block\n' \
                              '      (drop\n' \
                              '        (block (result v128)\n' \
                              '          ({op}\n' \
-                             '            (block (result v128) (v128.load (i32.const 0)))\n' \
-                             '            (block (result v128) (v128.load (i32.const 1)))\n' \
+                             '            (block (result v128) (v128.tload (i32.const 0)))\n' \
+                             '            (block (result v128) (v128.tload (i32.const 1)))\n' \
                              '          )\n' \
                              '        )\n' \
                              '      )\n' \
@@ -71,27 +71,27 @@ class Simdf64x2CmpCase(SimdArithmeticCase):
         for func in self.combine_binary_arith_test_data:
             combine_cases.append(binary_func_template.format(op=func))
 
-        binary_func_template = '  (func (export "nested-{func}")\n' \
+        binary_func_template = '  (tfunc (texport "nested-{func}")\n' \
                              '    (drop\n' \
                              '      ({func}\n' \
                              '        ({func}\n' \
                              '          ({func}\n' \
-                             '            (v128.load (i32.const 0))\n' \
-                             '            (v128.load (i32.const 1))\n' \
+                             '            (v128.tload (i32.const 0))\n' \
+                             '            (v128.tload (i32.const 1))\n' \
                              '          )\n' \
                              '          ({func}\n' \
-                             '            (v128.load (i32.const 2))\n' \
-                             '            (v128.load (i32.const 3))\n' \
+                             '            (v128.tload (i32.const 2))\n' \
+                             '            (v128.tload (i32.const 3))\n' \
                              '          )\n' \
                              '        )\n' \
                              '        ({func}\n' \
                              '          ({func}\n' \
-                             '            (v128.load (i32.const 0))\n' \
-                             '            (v128.load (i32.const 1))\n' \
+                             '            (v128.tload (i32.const 0))\n' \
+                             '            (v128.tload (i32.const 1))\n' \
                              '          )\n' \
                              '          ({func}\n' \
-                             '            (v128.load (i32.const 2))\n' \
-                             '            (v128.load (i32.const 3))\n' \
+                             '            (v128.tload (i32.const 2))\n' \
+                             '            (v128.tload (i32.const 3))\n' \
                              '          )\n' \
                              '        )\n' \
                              '      )\n' \
@@ -101,27 +101,27 @@ class Simdf64x2CmpCase(SimdArithmeticCase):
         for func in self.combine_binary_arith_test_data:
             combine_cases.append(binary_func_template.format(func=func))
 
-        combine_cases.append('  (func (export "as-param")\n'
+        combine_cases.append('  (tfunc (texport "as-param")\n'
                              '    (drop\n'
                              '      (f64x2.eq\n'
                              '        (f64x2.ne\n'
                              '          (f64x2.lt\n'
-                             '            (v128.load (i32.const 0))\n'
-                             '            (v128.load (i32.const 1))\n'
+                             '            (v128.tload (i32.const 0))\n'
+                             '            (v128.tload (i32.const 1))\n'
                              '          )\n'
                              '          (f64x2.le\n'
-                             '            (v128.load (i32.const 2))\n'
-                             '            (v128.load (i32.const 3))\n'
+                             '            (v128.tload (i32.const 2))\n'
+                             '            (v128.tload (i32.const 3))\n'
                              '          )\n'
                              '        )\n'
                              '        (f64x2.gt\n'
                              '          (f64x2.ge\n'
-                             '            (v128.load (i32.const 0))\n'
-                             '            (v128.load (i32.const 1))\n'
+                             '            (v128.tload (i32.const 0))\n'
+                             '            (v128.tload (i32.const 1))\n'
                              '          )\n'
                              '          (f64x2.eq\n'
-                             '            (v128.load (i32.const 2))\n'
-                             '            (v128.load (i32.const 3))\n'
+                             '            (v128.tload (i32.const 2))\n'
+                             '            (v128.tload (i32.const 3))\n'
                              '          )\n'
                              '        )\n'
                              '      )\n'
@@ -131,15 +131,15 @@ class Simdf64x2CmpCase(SimdArithmeticCase):
         combine_cases.append(')')
 
         # append assert
-        binary_case_template = ('(assert_return (invoke "{func}-in-block"))')
+        binary_case_template = ('(assert_return (tinvoke "{func}-in-block"))')
         for func in self.combine_binary_arith_test_data:
             combine_cases.append(binary_case_template.format(func=func))
 
-        binary_case_template = ('(assert_return (invoke "nested-{func}"))')
+        binary_case_template = ('(assert_return (tinvoke "nested-{func}"))')
         for func in self.combine_binary_arith_test_data:
             combine_cases.append(binary_case_template.format(func=func))
 
-        combine_cases.append('(assert_return (invoke "as-param"))\n')
+        combine_cases.append('(assert_return (tinvoke "as-param"))\n')
 
         return '\n'.join(combine_cases)
 
@@ -192,7 +192,7 @@ class Simdf64x2CmpCase(SimdArithmeticCase):
         """Unknown operator cases.
         """
 
-        tpl_assert = "(assert_malformed (module quote \"(memory 1) (func " \
+        tpl_assert = "(assert_malformed (module quote \"(tmemory 1) (tfunc " \
                      " (param $x v128) (param $y v128) (result v128) " \
                      "({lane_type}.{op} (local.get $x) (local.get $y)))\") \"unknown operator\")"
 
@@ -204,7 +204,7 @@ class Simdf64x2CmpCase(SimdArithmeticCase):
                                                op=op))
 
     def gen_test_cases(self):
-        wast_filename = '../simd_{lane_type}_cmp.wast'.format(lane_type=self.LANE_TYPE)
+        wast_filename = '../tsimd_{lane_type}_cmp.wast'.format(lane_type=self.LANE_TYPE)
         with open(wast_filename, 'w') as fp:
             txt_test_case = self.get_all_cases()
             txt_test_case = txt_test_case.replace('f64x2 arithmetic', 'f64x2 comparison')

@@ -44,7 +44,7 @@ class SimdI32x4DotI16x8TestCase(SimdArithmeticCase):
         return ''
 
     def gen_test_cases(self):
-        wast_filename = '../simd_i32x4_dot_i16x8.wast'
+        wast_filename = '../tsimd_i32x4_dot_i16x8.wast'
         with open(wast_filename, 'w') as fp:
             fp.write(self.get_all_cases())
 

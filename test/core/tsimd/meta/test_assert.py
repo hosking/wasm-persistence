@@ -29,7 +29,7 @@ class AssertReturn:
         self.expected_result = expected_result
 
     def __str__(self):
-        assert_return = '(assert_return (invoke "{}"'.format(self.op)
+        assert_return = '(assert_return (tinvoke "{}"'.format(self.op)
 
         head_len = len(assert_return)
 
@@ -59,7 +59,7 @@ class AssertInvalid:
 
         arg_empty_test = '(assert_invalid' \
                          '\n  (module' \
-                         '\n    (func ${op}-{extended_name}{param_type}{result_type}' \
+                         '\n    (tfunc ${op}-{extended_name}{param_type}{result_type}' \
                          '\n      ({op}{params})' \
                          '\n    )' \
                          '\n  )' \
@@ -85,7 +85,7 @@ class AssertMalformed:
 
     @staticmethod
     def get_unknown_op_test(op, result_type, *params):
-        malformed_template = '(assert_malformed (module quote "(memory 1) (func (result {result_type}) ({operator} {param}))") "unknown operator")'
+        malformed_template = '(assert_malformed (module quote "(tmemory 1) (tfunc (result {result_type}) ({operator} {param}))") "unknown operator")'
         return malformed_template.format(
             operator=op, result_type=result_type, param=' '.join(params)
         )

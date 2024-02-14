@@ -13,11 +13,11 @@ class SimdSaturateArithmeticCases(SimdArithmeticCase):
     UNARY_OPS = ()
     BINARY_OPS = ('add_sat_s', 'add_sat_u',
                   'sub_sat_s', 'sub_sat_u')
-    malformed_template = '(assert_malformed (module quote\n    "(func (result v128) ' \
+    malformed_template = '(assert_malformed (module quote\n    "(tfunc (result v128) ' \
                          '({lane_type}.{op} ({operand_1}) ({operand_2})))")\n    "unknown operator")'
 
     def gen_test_cases(self):
-        wast_filename = '../simd_{lane_type}_sat_arith.wast'.format(lane_type=self.LANE_TYPE)
+        wast_filename = '../tsimd_{lane_type}_sat_arith.wast'.format(lane_type=self.LANE_TYPE)
         with open(wast_filename, 'w') as fp:
             fp.write(self.get_all_cases())
 
@@ -134,7 +134,7 @@ class SimdSaturateArithmeticCases(SimdArithmeticCase):
 
     def get_combine_cases(self):
         combine_cases = [';; combination\n(module']
-        ternary_func_template = '  (func (export "{func}") (param v128 v128 v128) (result v128)\n' \
+        ternary_func_template = '  (tfunc (texport "{func}") (param v128 v128 v128) (result v128)\n' \
                               '    ({lane}.{op1} ({lane}.{op2} (local.get 0) (local.get 1))'\
                               '(local.get 2)))'
         for func in sorted(self.combine_ternary_arith_test_data):
@@ -145,7 +145,7 @@ class SimdSaturateArithmeticCases(SimdArithmeticCase):
                                                             lane=self.LANE_TYPE,
                                                             op1=op1,
                                                             op2=op2))
-        binary_func_template = '  (func (export "{func}") (param v128 v128) (result v128)\n'\
+        binary_func_template = '  (tfunc (texport "{func}") (param v128 v128) (result v128)\n'\
                              '    ({lane}.{op1} ({lane}.{op2} (local.get 0)) (local.get 1)))'
         for func in sorted(self.combine_binary_arith_test_data):
             func_parts = func.split('-')

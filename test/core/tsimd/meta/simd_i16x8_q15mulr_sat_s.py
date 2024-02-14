@@ -22,7 +22,7 @@ class SimdI16x8Q15MulRSatS(SimdArithmeticCase):
         return ''
 
     def gen_test_cases(self):
-        wast_filename = '../simd_i16x8_q15mulr_sat_s.wast'
+        wast_filename = '../tsimd_i16x8_q15mulr_sat_s.wast'
         with open(wast_filename, 'w') as fp:
             fp.write(self.get_all_cases())
 

@@ -191,8 +191,8 @@ class SimdLaneWiseInteger:
     @property
     def gen_funcs_normal(self):
         """generate normal functions"""
-        binary_func_template = '\n  (func (export "{lane_type}.{op}") (param v128 v128) (result v128) ({lane_type}.{op} (local.get 0) (local.get 1)))'
-        unary_func_template = '\n  (func (export "{lane_type}.{op}") (param v128) (result v128) ({lane_type}.{op} (local.get 0)))'
+        binary_func_template = '\n  (tfunc (texport "{lane_type}.{op}") (param v128 v128) (result v128) ({lane_type}.{op} (local.get 0) (local.get 1)))'
+        unary_func_template = '\n  (tfunc (texport "{lane_type}.{op}") (param v128) (result v128) ({lane_type}.{op} (local.get 0)))'
         funcs = ''
         for op in self.BINARY_OPS:
             funcs += binary_func_template.format(lane_type=self.LANE_TYPE, op=op)
@@ -203,9 +203,9 @@ class SimdLaneWiseInteger:
     @property
     def gen_funcs_with_const(self):
         """generate functions with const arguments"""
-        binary_func_with_const = '\n  (func (export "{lane_type}.{op}_with_const_{cnt}") (result v128) ({lane_type}.{op} {param_1} {param_2}))'
-        unary_func_with_const = '\n  (func (export "{lane_type}.{op}_with_const_{cnt}") (result v128) ({lane_type}.{op} {param}))'
-        binary_func_with_param_and_const = '\n  (func (export "{lane_type}.{op}_with_const_{cnt}") (param v128) (result v128) ({lane_type}.{op} (local.get 0) {param_1}))'
+        binary_func_with_const = '\n  (tfunc (texport "{lane_type}.{op}_with_const_{cnt}") (result v128) ({lane_type}.{op} {param_1} {param_2}))'
+        unary_func_with_const = '\n  (tfunc (texport "{lane_type}.{op}_with_const_{cnt}") (result v128) ({lane_type}.{op} {param}))'
+        binary_func_with_param_and_const = '\n  (tfunc (texport "{lane_type}.{op}_with_const_{cnt}") (param v128) (result v128) ({lane_type}.{op} (local.get 0) {param_1}))'
         funcs = ''
         cnt = 0
         for op in self.BINARY_OPS:
@@ -354,8 +354,8 @@ class SimdLaneWiseInteger:
     def gen_test_case_type_check(self):
         """generate type check test cases"""
         cases = '\n\n;; Type check'
-        binary_assert_template = '(assert_invalid (module (func (result v128) ({lane_type}.{op} (i32.const 0) (f32.const 0.0)))) "type mismatch")'
-        unary_assert_template = '(assert_invalid (module (func (result v128) ({lane_type}.{op} (f32.const 0.0)))) "type mismatch")'
+        binary_assert_template = '(assert_invalid (module (tfunc (result v128) ({lane_type}.{op} (i32.const 0) (f32.const 0.0)))) "type mismatch")'
+        unary_assert_template = '(assert_invalid (module (tfunc (result v128) ({lane_type}.{op} (f32.const 0.0)))) "type mismatch")'
         for op in self.BINARY_OPS:
             cases += '\n' + binary_assert_template.format(lane_type=self.LANE_TYPE, op=op)
         for op in self.UNARY_OPS:
@@ -369,16 +369,16 @@ class SimdLaneWiseInteger:
         funcs = '\n\n;; Combination'
         funcs += '\n(module'
 
-        binary_vs_binary_assert_template = '  (func (export "{lane_type}.{op1}-{lane_type}.{op2}") (param v128 v128 v128) (result v128) ' \
+        binary_vs_binary_assert_template = '  (tfunc (texport "{lane_type}.{op1}-{lane_type}.{op2}") (param v128 v128 v128) (result v128) ' \
                           '({lane_type}.{op1} ({lane_type}.{op2} (local.get 0) (local.get 1))(local.get 2))' \
                           ')'
-        binary_vs_unary_assert_template = '  (func (export "{lane_type}.{op1}-{lane_type}.{op2}") (param v128 v128) (result v128) ' \
+        binary_vs_unary_assert_template = '  (tfunc (texport "{lane_type}.{op1}-{lane_type}.{op2}") (param v128 v128) (result v128) ' \
                           '({lane_type}.{op1} ({lane_type}.{op2} (local.get 0))(local.get 1))' \
                           ')'
-        unary_vs_binary_assert_template = '  (func (export "{lane_type}.{op1}-{lane_type}.{op2}") (param v128 v128) (result v128) ' \
+        unary_vs_binary_assert_template = '  (tfunc (texport "{lane_type}.{op1}-{lane_type}.{op2}") (param v128 v128) (result v128) ' \
                           '({lane_type}.{op1} ({lane_type}.{op2} (local.get 0) (local.get 1)))' \
                           ')'
-        unary_vs_unary_assert_template = '  (func (export "{lane_type}.{op1}-{lane_type}.{op2}") (param v128) (result v128) ' \
+        unary_vs_unary_assert_template = '  (tfunc (texport "{lane_type}.{op1}-{lane_type}.{op2}") (param v128) (result v128) ' \
                           '({lane_type}.{op1} ({lane_type}.{op2} (local.get 0)))' \
                           ')'
 
@@ -518,7 +518,7 @@ class SimdLaneWiseInteger:
 
     def gen_test_cases(self):
         """generate case file"""
-        wast_filename = '../simd_{lane_type}_arith2.wast'.format(lane_type=self.LANE_TYPE)
+        wast_filename = '../tsimd_{lane_type}_arith2.wast'.format(lane_type=self.LANE_TYPE)
         with open(wast_filename, 'w') as fp:
             fp.write(self.get_all_cases())
 

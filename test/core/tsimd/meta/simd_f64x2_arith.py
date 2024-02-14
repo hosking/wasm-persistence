@@ -138,19 +138,19 @@ class Simdf64x2ArithmeticCase(Simdf32x4ArithmeticCase):
             op = test_type.split('_')[0]
             if op in self.UNARY_OPS:
                 mixed_cases.extend([
-                    '  (func (export "{lane}_{t}") (result v128)'.format(lane=self.LANE_TYPE, t=test_type),
+                    '  (tfunc (texport "{lane}_{t}") (result v128)'.format(lane=self.LANE_TYPE, t=test_type),
                     '    ({lane}.{op} (v128.const {lane} {param})))'.format(
                         lane=self.LANE_TYPE, op=op, param=' '.join(test_data[0]))])
             if op in self.BINARY_OPS:
                 mixed_cases.extend([
-                    '  (func (export "{lane}_{t}") (result v128)'.format(lane=self.LANE_TYPE, t=test_type),
+                    '  (tfunc (texport "{lane}_{t}") (result v128)'.format(lane=self.LANE_TYPE, t=test_type),
                     '    ({lane}.{op} (v128.const {lane} {param1}) (v128.const {lane} {param2})))'.format(
                         lane=self.LANE_TYPE, op=op,
                         param1=' '.join(test_data[0]),
                         param2=' '.join(test_data[1]))])
         mixed_cases.append(')\n')
         for test_type, test_data in sorted(self.mixed_nan_test_data.items()):
-            mixed_cases.append('(assert_return (invoke "{lane}_{t}") (v128.const {lane} {result}))'.format(
+            mixed_cases.append('(assert_return (tinvoke "{lane}_{t}") (v128.const {lane} {result}))'.format(
                 lane=self.LANE_TYPE, t=test_type, result=' '.join(test_data[-1])
             ))
         cases.extend(mixed_cases)

@@ -26,10 +26,10 @@ class Simdf32x4Case(Simdf32x4ArithmeticCase):
         '-0123456789.0123456789'
     )
     NAN_NUMBERS = ('nan', '-nan', 'nan:0x200000', '-nan:0x200000')
-    binary_params_template = ('({assert_type} (invoke "{func}" ', '{operand_1}', '{operand_2})', '{expected_result})')
-    unary_param_template = ('({assert_type} (invoke "{func}" ', '{operand})', '{expected_result})')
-    binary_nan_template = ('({assert_type} (invoke "{func}" ', '{operand_1}', '{operand_2}))')
-    unary_nan_template = ('({assert_type} (invoke "{func}" ', '{operand}))')
+    binary_params_template = ('({assert_type} (tinvoke "{func}" ', '{operand_1}', '{operand_2})', '{expected_result})')
+    unary_param_template = ('({assert_type} (tinvoke "{func}" ', '{operand})', '{expected_result})')
+    binary_nan_template = ('({assert_type} (tinvoke "{func}" ', '{operand_1}', '{operand_2}))')
+    unary_nan_template = ('({assert_type} (tinvoke "{func}" ', '{operand}))')
 
     def full_op_name(self, op_name):
         return self.LANE_TYPE + '.' + op_name
@@ -45,7 +45,7 @@ class Simdf32x4Case(Simdf32x4ArithmeticCase):
         template = Simdf32x4ArithmeticCase.gen_test_func_template(self)
 
         # Function template
-        tpl_func = '  (func (export "{func}"){params} (result v128) ({op} {operand_1}{operand_2}))'
+        tpl_func = '  (tfunc (texport "{func}"){params} (result v128) ({op} {operand_1}{operand_2}))'
 
         # Const data for min and max
         lst_instr_with_const = [
@@ -163,7 +163,7 @@ class Simdf32x4Case(Simdf32x4ArithmeticCase):
 
         # Template for assert
         tpl_assert = '(assert_return\n' \
-                     '  (invoke "{func}"\n' \
+                     '  (tinvoke "{func}"\n' \
                      '    {operand_1}\n' \
                      '    {operand_2}\n' \
                      '  )\n' \
@@ -348,7 +348,7 @@ class Simdf32x4Case(Simdf32x4ArithmeticCase):
         """Unknown operator cases.
         """
 
-        tpl_assert = "(assert_malformed (module quote \"(memory 1) (func (result v128) " \
+        tpl_assert = "(assert_malformed (module quote \"(memory 1) (tfunc (result v128) " \
                      "({lane_type}.{op} {value}))\") \"unknown operator\")"
 
         unknown_op_cases = ['\n\n;; Unknown operators\n']
@@ -360,7 +360,7 @@ class Simdf32x4Case(Simdf32x4ArithmeticCase):
                 cases.append(tpl_assert.format(lane_type=lane_type, op=op, value=' '.join([self.v128_const('i32x4', '0')]*2)))
 
     def gen_test_cases(self):
-        wast_filename = '../simd_{lane_type}.wast'.format(lane_type=self.LANE_TYPE)
+        wast_filename = '../tsimd_{lane_type}.wast'.format(lane_type=self.LANE_TYPE)
         with open(wast_filename, 'w') as fp:
             txt_test_case = self.get_all_cases()
             txt_test_case = txt_test_case.replace('f32x4 arithmetic', 'f32x4 [abs, min, max]')

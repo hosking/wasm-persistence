@@ -21,14 +21,14 @@ class SimdBitWise(SIMD):
     CASE_TXT = """;; Test all the bitwise operators on major boundary values and all special values.
 
 (module
-  (func (export "not") (param $0 v128) (result v128) (v128.not (local.get $0)))
-  (func (export "and") (param $0 v128) (param $1 v128) (result v128) (v128.and (local.get $0) (local.get $1)))
-  (func (export "or") (param $0 v128) (param $1 v128) (result v128) (v128.or (local.get $0) (local.get $1)))
-  (func (export "xor") (param $0 v128) (param $1 v128) (result v128) (v128.xor (local.get $0) (local.get $1)))
-  (func (export "bitselect") (param $0 v128) (param $1 v128) (param $2 v128) (result v128)
+  (tfunc (texport "not") (param $0 v128) (result v128) (v128.not (local.get $0)))
+  (tfunc (texport "and") (param $0 v128) (param $1 v128) (result v128) (v128.and (local.get $0) (local.get $1)))
+  (tfunc (texport "or") (param $0 v128) (param $1 v128) (result v128) (v128.or (local.get $0) (local.get $1)))
+  (tfunc (texport "xor") (param $0 v128) (param $1 v128) (result v128) (v128.xor (local.get $0) (local.get $1)))
+  (tfunc (texport "bitselect") (param $0 v128) (param $1 v128) (param $2 v128) (result v128)
     (v128.bitselect (local.get $0) (local.get $1) (local.get $2))
   )
-  (func (export "andnot") (param $0 v128) (param $1 v128) (result v128) (v128.andnot (local.get $0) (local.get $1)))
+  (tfunc (texport "andnot") (param $0 v128) (param $1 v128) (result v128) (v128.andnot (local.get $0) (local.get $1)))
 )
 {normal_case}"""
 
@@ -131,7 +131,7 @@ class SimdBitWise(SIMD):
 
         lst_ipr = self.init_case_data(case_data)
 
-        str_invalid_case_func_tpl = '\n(assert_invalid (module (func (result v128)' \
+        str_invalid_case_func_tpl = '\n(assert_invalid (module (tfunc (result v128)' \
                                     ' ({op} {operand}))) "type mismatch")'
 
         lst_invalid_case_func = []
@@ -153,7 +153,7 @@ class SimdBitWise(SIMD):
         Generate combination case with test data
         """
 
-        str_in_block_case_func_tpl = '\n  (func (export "{op}-in-block")' \
+        str_in_block_case_func_tpl = '\n  (tfunc (texport "{op}-in-block")' \
                                      '\n    (block' \
                                      '\n      (drop' \
                                      '\n        (block (result v128)' \
@@ -164,7 +164,7 @@ class SimdBitWise(SIMD):
                                      '\n      )' \
                                      '\n    )' \
                                      '\n  )'
-        str_nested_case_func_tpl = '\n  (func (export "nested-{op}")' \
+        str_nested_case_func_tpl = '\n  (tfunc (texport "nested-{op}")' \
                                    '\n    (drop' \
                                    '\n      ({op}' \
                                    '{block_with_result}' \
@@ -190,7 +190,7 @@ class SimdBitWise(SIMD):
 
         for ipr in lst_ipr:
 
-            lst_block = ['\n            (block (result v128) (v128.load {}))'.format(x) for x in ipr[1]]
+            lst_block = ['\n            (block (result v128) (v128.tload {}))'.format(x) for x in ipr[1]]
             lst_in_block_case_func.append(
                 str_in_block_case_func_tpl.format(op=ipr[0], block_with_result=''.join(lst_block))
             )
@@ -201,7 +201,7 @@ class SimdBitWise(SIMD):
             tpl_2 = '\n          ({op}' \
                     '{combined_operation}' \
                     '\n          )'
-            tpl_3 = '\n            (v128.load {value})'
+            tpl_3 = '\n            (v128.tload {value})'
 
             lst_tpl_3 = [tpl_3.format(value=x) for x in ipr[1]]
             lst_tpl_2 = [tpl_2.format(op=ipr[0], combined_operation=''.join(lst_tpl_3))] * len(ipr[1])
@@ -211,33 +211,33 @@ class SimdBitWise(SIMD):
                 str_nested_case_func_tpl.format(op=ipr[0], block_with_result=''.join(lst_tpl_1))
             )
 
-            lst_in_block_case_assert.append('\n(assert_return (invoke "{}-in-block"))'.format(ipr[0]))
-            lst_nested_case_assert.append('\n(assert_return (invoke "nested-{}"))'.format(ipr[0]))
+            lst_in_block_case_assert.append('\n(assert_return (tinvoke "{}-in-block"))'.format(ipr[0]))
+            lst_nested_case_assert.append('\n(assert_return (tinvoke "nested-{}"))'.format(ipr[0]))
 
         return '\n;; Combination\n' \
-               '\n(module (memory 1)' \
+               '\n(module (tmemory 1)' \
                '{in_block_cases}' \
                '{nested_cases}' \
-               '\n  (func (export "as-param")' \
+               '\n  (tfunc (texport "as-param")' \
                '\n    (drop' \
                '\n      (v128.or' \
                '\n        (v128.and' \
                '\n          (v128.not' \
-               '\n            (v128.load (i32.const 0))' \
+               '\n            (v128.tload (i32.const 0))' \
                '\n          )' \
                '\n          (v128.not' \
-               '\n            (v128.load (i32.const 1))' \
+               '\n            (v128.tload (i32.const 1))' \
                '\n          )' \
                '\n        )' \
                '\n        (v128.xor' \
                '\n          (v128.bitselect' \
-               '\n            (v128.load (i32.const 0))' \
-               '\n            (v128.load (i32.const 1))' \
-               '\n            (v128.load (i32.const 2))' \
+               '\n            (v128.tload (i32.const 0))' \
+               '\n            (v128.tload (i32.const 1))' \
+               '\n            (v128.tload (i32.const 2))' \
                '\n          )' \
                '\n          (v128.andnot' \
-               '\n            (v128.load (i32.const 0))' \
-               '\n            (v128.load (i32.const 1))' \
+               '\n            (v128.tload (i32.const 0))' \
+               '\n            (v128.tload (i32.const 1))' \
                '\n          )' \
                '\n        )' \
                '\n      )' \
@@ -246,7 +246,7 @@ class SimdBitWise(SIMD):
                '\n)' \
                '{assert_in_block_cases}' \
                '{assert_of_nested_cases}' \
-               '\n(assert_return (invoke "as-param"))\n'.format(in_block_cases=''.join(lst_in_block_case_func),
+               '\n(assert_return (tinvoke "as-param"))\n'.format(in_block_cases=''.join(lst_in_block_case_func),
                                                     nested_cases=''.join(lst_nested_case_func),
                                                     assert_in_block_cases=''.join(lst_in_block_case_assert),
                                                     assert_of_nested_cases=''.join(lst_nested_case_assert))
@@ -486,7 +486,7 @@ class SimdBitWise(SIMD):
         """
         Generate test case file
         """
-        with open('../simd_bitwise.wast', 'w+') as f_out:
+        with open('../tsimd_bitwise.wast', 'w+') as f_out:
             f_out.write(self.get_all_cases())
 
 

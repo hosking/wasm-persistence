@@ -56,7 +56,7 @@ class Simdf32x4RoundingCase(Simdf32x4ArithmeticCase):
         """Unknown operator cases.
         """
 
-        tpl_assert = "(assert_malformed (module quote \"(memory 1) (func (result v128) " \
+        tpl_assert = "(assert_malformed (module quote \"(tmemory 1) (tfunc (result v128) " \
                      "({lane_type}.{op} {value}))\") \"unknown operator\")"
 
         unknown_op_cases = ['\n\n;; Unknown operators\n']
@@ -67,7 +67,7 @@ class Simdf32x4RoundingCase(Simdf32x4ArithmeticCase):
                 cases.append(tpl_assert.format(lane_type=lane_type, op=op, value=self.v128_const('i32x4', '0')))
 
     def gen_test_cases(self):
-        wast_filename = '../simd_{lane_type}_rounding.wast'.format(lane_type=self.LANE_TYPE)
+        wast_filename = '../tsimd_{lane_type}_rounding.wast'.format(lane_type=self.LANE_TYPE)
         with open(wast_filename, 'w') as fp:
             txt_test_case = self.get_all_cases()
             txt_test_case = txt_test_case.replace(

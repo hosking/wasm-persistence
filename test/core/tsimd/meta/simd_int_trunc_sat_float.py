@@ -135,7 +135,7 @@ class SimdConversionCase(SimdArithmeticCase):
         return test_data
 
     def gen_test_cases(self):
-        wast_filename = "../simd_{}_trunc_sat_{}.wast".format(
+        wast_filename = "../tsimd_{}_trunc_sat_{}.wast".format(
             self.LANE_TYPE, self.SRC_LANE_TYPE
         )
         with open(wast_filename, "w") as fp:

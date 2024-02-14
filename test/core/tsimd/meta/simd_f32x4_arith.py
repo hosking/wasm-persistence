@@ -208,7 +208,7 @@ class Simdf32x4ArithmeticCase(SimdArithmeticCase):
         mixed_cases = ['\n\n;; Mixed f32x4 tests when some lanes are NaNs', '(module\n']
         cases.extend(mixed_cases)
         for test_type, test_data in sorted(self.mixed_sqrt_nan_test_data.items()):
-            func = ['  (func (export "{lane}_{t}") (result v128)'.format(
+            func = ['  (tfunc (texport "{lane}_{t}") (result v128)'.format(
                 lane=self.LANE_TYPE, t=test_type),
                     '    ({lane}.{op} (v128.const {lane} {value})))'.format(
                 lane=self.LANE_TYPE, op=test_type.split('_')[0], value=' '.join(test_data[0]))]
@@ -216,7 +216,7 @@ class Simdf32x4ArithmeticCase(SimdArithmeticCase):
         cases.append(')\n')
 
         for test_type, test_data in sorted(self.mixed_sqrt_nan_test_data.items()):
-            cases.append('(assert_return (invoke "{lane}_{t}") (v128.const {lane} {result}))'.format(
+            cases.append('(assert_return (tinvoke "{lane}_{t}") (v128.const {lane} {result}))'.format(
                 lane=self.LANE_TYPE, t=test_type, result=' '.join(test_data[1])))
 
 

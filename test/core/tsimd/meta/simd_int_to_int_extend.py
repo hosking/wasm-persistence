@@ -96,7 +96,7 @@ class SimdIntToIntExtend(SimdArithmeticCase):
         return "\n".join(cases)
 
     def gen_test_cases(self):
-        wast_filename = "../simd_int_to_int_extend.wast"
+        wast_filename = "../tsimd_int_to_int_extend.wast"
         with open(wast_filename, "w") as fp:
             fp.write(self.get_all_cases())
 

@@ -14,24 +14,24 @@ class Simdi64x2CmpCase(SimdCmpCase):
 ;; Test all the {lane_type} comparison operators on major boundary values and all special values.
 
 (module
-  (func (export "eq") (param $x v128) (param $y v128) (result v128) ({lane_type}.eq (local.get $x) (local.get $y)))
-  (func (export "ne") (param $x v128) (param $y v128) (result v128) ({lane_type}.ne (local.get $x) (local.get $y)))
-  (func (export "lt_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.lt_s (local.get $x) (local.get $y)))
-  (func (export "le_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.le_s (local.get $x) (local.get $y)))
-  (func (export "gt_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.gt_s (local.get $x) (local.get $y)))
-  (func (export "ge_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.ge_s (local.get $x) (local.get $y)))
+  (tfunc (texport "eq") (param $x v128) (param $y v128) (result v128) ({lane_type}.eq (local.get $x) (local.get $y)))
+  (tfunc (texport "ne") (param $x v128) (param $y v128) (result v128) ({lane_type}.ne (local.get $x) (local.get $y)))
+  (tfunc (texport "lt_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.lt_s (local.get $x) (local.get $y)))
+  (tfunc (texport "le_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.le_s (local.get $x) (local.get $y)))
+  (tfunc (texport "gt_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.gt_s (local.get $x) (local.get $y)))
+  (tfunc (texport "ge_s") (param $x v128) (param $y v128) (result v128) ({lane_type}.ge_s (local.get $x) (local.get $y)))
 )
 
 {normal_case}
 
 ;; Type check
 
-(assert_invalid (module (func (result v128) ({lane_type}.eq (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.ne (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.ge_s (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.gt_s (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.le_s (i32.const 0) (f32.const 0)))) "type mismatch")
-(assert_invalid (module (func (result v128) ({lane_type}.lt_s (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.eq (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.ne (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.ge_s (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.gt_s (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.le_s (i32.const 0) (f32.const 0)))) "type mismatch")
+(assert_invalid (module (tfunc (result v128) ({lane_type}.lt_s (i32.const 0) (f32.const 0)))) "type mismatch")
 """
 
     def get_case_data(self):
