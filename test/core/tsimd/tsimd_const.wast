@@ -1565,12 +1565,12 @@
 
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\05\01"                                ;; type   section
-  "\60\00\01\7b"                             ;; type 0 (tfunc)
-  "\03\02\01\00"                             ;; func   section
-  "\07\0f\01\0b"                             ;; export section
-  "\70\61\72\73\65\5f\69\38\78\31\36\00\00"  ;; export name (parse_i8x16)
-  "\0a\16\01"                                ;; code   section
+  "\01\06\01"                                ;; type   section
+  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\0e\02\01\00"                             ;; tfunc   section
+  "\12\0f\01\0b"                             ;; texport section
+  "\70\61\72\73\65\5f\69\38\78\31\36\00\00"  ;; texport name (parse_i8x16)
+  "\14\16\01"                                ;; code   section
   "\14\00\fd\0c"                             ;; func body
   "\00\00\00\00"                             ;; data lane 0~3   (0,    0,    0,    0)
   "\80\80\80\80"                             ;; data lane 4~7   (-128, -128, -128, -128)
@@ -1582,12 +1582,12 @@
 
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\05\01"                                ;; type   section
-  "\60\00\01\7b"                             ;; type 0 (tfunc)
-  "\03\02\01\00"                             ;; func   section
-  "\07\0f\01\0b"                             ;; export section
-  "\70\61\72\73\65\5f\69\31\36\78\38\00\00"  ;; export name (parse_i16x8)
-  "\0a\16\01"                                ;; code   section
+  "\01\06\01"                                ;; type   section
+  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\0e\02\01\00"                             ;; tfunc   section
+  "\12\0f\01\0b"                             ;; texport section
+  "\70\61\72\73\65\5f\69\31\36\78\38\00\00"  ;; texport name (parse_i16x8)
+  "\14\16\01"                                ;; code   section
   "\14\00\fd\0c"                             ;; func body
   "\00\00\00\00"                             ;; data lane 0, 1 (0,      0)
   "\00\80\00\80"                             ;; data lane 2, 3 (-32768, -32768)
@@ -1599,12 +1599,12 @@
 
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\05\01"                                ;; type   section
-  "\60\00\01\7b"                             ;; type 0 (tfunc)
-  "\03\02\01\00"                             ;; func   section
-  "\07\0f\01\0b"                             ;; export section
-  "\70\61\72\73\65\5f\69\33\32\78\34\00\00"  ;; export name (parse_i32x4)
-  "\0a\16\01"                                ;; code   section
+  "\01\06\01"                                ;; type   section
+  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\0e\02\01\00"                             ;; tfunc   section
+  "\12\0f\01\0b"                             ;; texport section
+  "\70\61\72\73\65\5f\69\33\32\78\34\00\00"  ;; texport name (parse_i32x4)
+  "\14\16\01"                                ;; code   section
   "\14\00\fd\0c"                             ;; func body
   "\d1\ff\ff\ff"                             ;; data lane 0 (4294967249)
   "\d1\ff\ff\ff"                             ;; data lane 1 (4294967249)
@@ -1616,12 +1616,12 @@
 
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\05\01"                                ;; type   section
-  "\60\00\01\7b"                             ;; type 0 (tfunc)
-  "\03\02\01\00"                             ;; func   section
-  "\07\0f\01\0b"                             ;; export section
-  "\70\61\72\73\65\5f\69\36\34\78\32\00\00"  ;; export name (parse_i64x2)
-  "\0a\16\01"                                ;; code   section
+  "\01\06\01"                                ;; type   section
+  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\0e\02\01\00"                             ;; tfunc   section
+  "\12\0f\01\0b"                             ;; texport section
+  "\70\61\72\73\65\5f\69\36\34\78\32\00\00"  ;; texport name (parse_i64x2)
+  "\14\16\01"                                ;; code   section
   "\14\00\fd\0c"                             ;; func body
   "\ff\ff\ff\ff\ff\ff\ff\7f"                 ;; data lane 0 (9223372036854775807)
   "\ff\ff\ff\ff\ff\ff\ff\7f"                 ;; data lane 1 (9223372036854775807)
@@ -1633,12 +1633,12 @@
 
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\05\01"                                ;; type   section
-  "\60\00\01\7b"                             ;; type 0 (tfunc)
-  "\03\02\01\00"                             ;; func   section
-  "\07\0f\01\0b"                             ;; export section
-  "\70\61\72\73\65\5f\66\33\32\78\34\00\00"  ;; export name (parse_f32x4)
-  "\0a\16\01"                                ;; code   section
+  "\01\06\01"                                ;; type   section
+  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\0e\02\01\00"                             ;; tfunc   section
+  "\12\0f\01\0b"                             ;; texport section
+  "\70\61\72\73\65\5f\66\33\32\78\34\00\00"  ;; texport name (parse_f32x4)
+  "\14\16\01"                                ;; code   section
   "\14\00\fd\0c"                             ;; func body
   "\00\00\80\4f"                             ;; data lane 0 (4294967249)
   "\00\00\80\4f"                             ;; data lane 1 (4294967249)
@@ -1650,12 +1650,12 @@
 
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\05\01"                                ;; type   section
-  "\60\00\01\7b"                             ;; type 0 (tfunc)
-  "\03\02\01\00"                             ;; func   section
-  "\07\0f\01\0b"                             ;; export section
-  "\70\61\72\73\65\5f\66\36\34\78\32\00\00"  ;; export name (parse_f64x2)
-  "\0a\16\01"                                ;; code   section
+  "\01\06\01"                                ;; type   section
+  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\0e\02\01\00"                             ;; tfunc   section
+  "\12\0f\01\0b"                             ;; texport section
+  "\70\61\72\73\65\5f\66\36\34\78\32\00\00"  ;; texport name (parse_f64x2)
+  "\14\16\01"                                ;; code   section
   "\14\00\fd\0c"                             ;; func body
   "\ff\ff\ff\ff\ff\ff\ef\7f"                 ;; data lane 0 (0x1.fffffffffffffp+1023)
   "\ff\ff\ff\ff\ff\ff\ef\7f"                 ;; data lane 1 (0x1.fffffffffffffp+1023)
