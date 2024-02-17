@@ -82,17 +82,12 @@ let check_granules i =
   List.for_all (fun (g, tid, v, gi) -> check_granule g tid gi v)
     (List.filter (fun (g, tid, v, gi) -> i = tid && v >= 0) !granules)
 
-let apply_granule gi = (gi := !gi + 1)
-
-let apply_granules i =
-  if !Flags.ttrace then ttracei i "apply_granules";
-  List.iter (fun (g, tid, v, gi) -> apply_granule gi)
-            (List.filter (fun (g, tid, v, gi) -> tid = i) !granules)
-
-let drop_granules i =
-  if !Flags.ttrace then ttracei i "drop_granules";
-  granules := List.filter (fun (g, tid, v, gi) -> tid != i) !granules;
-  ()
+let apply_and_drop_granules i =
+  if !Flags.ttrace then ttracei i "apply_and_drop_granules";
+  let (us, others) = List.partition (fun (g, tid, v, gi) -> tid = i) !granules in (
+    List.iter (fun (g, tid, v, gi) -> gi := !gi + 1) us;
+    granules := others
+  )
 
 (* Conflict resolution: *)
 (* Principle: wait-die, i.e., if lower priority (newer, meaning higher tid),
@@ -104,7 +99,8 @@ let drop_granules i =
 let abort_txn tid =
   if !Flags.ttrace then ttracei tid "aborting";
   run_undos tid;
-  drop_granules tid;
+  (* must increment version when aborting since reader may have seen new values *)
+  apply_and_drop_granules tid;
   pending_txns := Set.remove (Int32.of_int tid) !pending_txns
 
 let abort_current_txn () = abort_txn !current_txn
@@ -114,8 +110,7 @@ let commit_txn tid =
   then (
     if !Flags.ttrace then ttracei tid "committing";
     drop_undos tid;
-    apply_granules tid;
-    drop_granules tid;
+    apply_and_drop_granules tid;
     pending_txns := Set.remove (Int32.of_int tid) !pending_txns;
     true)
   else (
