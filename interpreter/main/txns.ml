@@ -57,7 +57,11 @@ let drop_undos i =
   ()
 
 let conflicting tid ng nv otid og ov =
-  (granules_equal ng og) && (tid != otid) && (nv < 0 || ov < 0)
+  (* This rule says: if see a granule already held for writing by somebody  *)
+  (* else, then there is a conflict.  If it's held for reading, given that  *)
+  (* in practice we do not record read locks but rather validate on commit, *)
+  (* then we do not report a conflict at this point in time.                *)
+  (granules_equal ng og) && (tid != otid) && (ov < 0)
 
 let conflicter tid ng nv =
   List.find_map (fun (og, otid, ov, ogi) ->
@@ -67,11 +71,15 @@ let existing_version ntid ng =
    Option.map (fun (og, otid, ov, ogi) -> ov)
      (List.find_opt (fun (og, otid, ov, ogi) -> (granules_equal og ng) && (otid = ntid)) !granules)
 
-let check_granule gi v = !gi = v
+let check_granule g tid gi v =
+  (* This embodies: no committed writer since we sampled the version number, *)
+  (* and no current writer.                                                  *)
+  !gi = v &&
+  not (List.exists (fun (og, otid, ov, ogi) -> conflicting tid g v otid og ov) !granules)
 
 let check_granules i =
   if !Flags.ttrace then ttracei i "check_granules";
-  List.for_all (fun (g, tid, v, gi) -> check_granule gi v)
+  List.for_all (fun (g, tid, v, gi) -> check_granule g tid gi v)
     (List.filter (fun (g, tid, v, gi) -> i = tid && v >= 0) !granules)
 
 let apply_granule gi = (gi := !gi + 1)

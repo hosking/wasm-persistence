@@ -1240,40 +1240,45 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); t] --> [], []
 
   | ArrayNew (x, initop) ->
-    require_no_tfunc c e.at;
     let ArrayT ft = array_type c x in
+    let FieldT (mut, _) = ft in
     require
       (initop = Explicit || defaultable (unpacked_field_type ft)) x.at
       "array type is not defaultable";
+    if mut = Var then require_no_tfunc c e.at;
     let ts = if initop = Implicit then [] else [unpacked_field_type ft] in
     (ts @ [NumT I32T]) --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | TArrayNew (x, initop) ->
-    require_tfunc c e.at;
     let TArrayT ft = tarray_type c x in
+    let FieldT (mut, _) = ft in
     require
       (initop = Explicit || defaultable (unpacked_field_type ft)) x.at
       "tarray type is not defaultable";
+    if mut = Var then require_tfunc c e.at;
     let ts = if initop = Implicit then [] else [unpacked_field_type ft] in
-    (* EBM: TODO: adjust perm according to mutability of field *)
-    (ts @ [NumT I32T]) --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
+    let p = if mut = Var then TPermWrite else TPermRead in
+    (ts @ [NumT I32T]) --> [TRefT (NoNull, p, TIHT (DefHT (type_ c x)))], []
 
   | ArrayNewFixed (x, n) ->
-    require_no_tfunc c e.at;
     let ArrayT ft = array_type c x in
+    let FieldT (mut, _) = ft in
+    if mut = Var then require_no_tfunc c e.at;
     let ts = Lib.List32.make n (unpacked_field_type ft) in
     ts --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | TArrayNewFixed (x, n) ->
-    require_tfunc c e.at;
     let TArrayT ft = tarray_type c x in
+    let FieldT (mut, _) = ft in
+    if mut = Var then require_tfunc c e.at;
     let ts = Lib.List32.make n (unpacked_field_type ft) in
-    (* EBM: TODO: adjust perm according to mutability of field *)
-    ts --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
+    let p = if mut = Var then TPermWrite else TPermRead in
+    ts --> [TRefT (NoNull, p, TIHT (DefHT (type_ c x)))], []
 
   | ArrayNewElem (x, y) ->
-    require_no_tfunc c e.at;
     let ArrayT ft = array_type c x in
+    let FieldT (mut, _) = ft in
+    if mut = Var then require_no_tfunc c e.at;
     let rt = elem c y in
     require (match_val_type c.types (RefT rt) (unpacked_field_type ft)) x.at
       ("type mismatch: element segment's type " ^ string_of_ref_type rt ^
@@ -1281,18 +1286,20 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [NumT I32T; NumT I32T] --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
   | TArrayNewElem (x, y) ->
-    require_tfunc c e.at;
     let TArrayT ft = tarray_type c x in
+    let FieldT (mut, _) = ft in
+    if mut = Var then require_tfunc c e.at;
     let rt = telem c y in
     require (match_val_type c.types (TRefT rt) (unpacked_field_type ft)) x.at
       ("type mismatch: telement segment's type " ^ string_of_tref_type rt ^
        " does not match tarray's field type " ^ string_of_field_type ft);
-    (* EBM: TODO: adjust perm according to mutability of field *)
-    [NumT I32T; NumT I32T] --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
+    let p = if mut = Var then TPermWrite else TPermRead in
+    [NumT I32T; NumT I32T] --> [TRefT (NoNull, p, TIHT (DefHT (type_ c x)))], []
 
   | ArrayNewData (x, y) ->
-    require_no_tfunc c e.at;
     let ArrayT ft = array_type c x in
+    let FieldT (mut, _) = ft in
+    if mut = Var then require_no_tfunc c e.at;
     let () = data c y in
     let t = unpacked_field_type ft in
     require (is_num_type t || is_vec_type t) x.at
@@ -1302,12 +1309,14 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | TArrayNewData (x, y) ->
     require_tfunc c e.at;
     let TArrayT ft = tarray_type c x in
+    let FieldT (mut, _) = ft in
+    if mut = Var then require_tfunc c e.at;
     let () = tdata c y in
     let t = unpacked_field_type ft in
     require (is_num_type t || is_vec_type t) x.at
       "tarray type is not numeric or vector";
-    (* EBM: TODO: adjust perm according to mutability of field *)
-    [NumT I32T; NumT I32T] --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
+    let p = if mut = Var then TPermWrite else TPermRead in
+    [NumT I32T; NumT I32T] --> [TRefT (NoNull, p, TIHT (DefHT (type_ c x)))], []
 
   | ArrayGet (x, exto) ->
     require_no_tfunc c e.at;

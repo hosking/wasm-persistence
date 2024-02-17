@@ -16,7 +16,7 @@ val add_undo : Source.region -> int -> undo -> unit
 val run_undos  : int -> unit
 val drop_undos : int -> unit
 
-val check_granules : int ->bool
+val check_granules : int -> bool
 val drop_granules : int -> unit
 
 val abort_current_txn : unit -> unit

@@ -18,8 +18,8 @@ let run_undo u =
 let granules_equal g1 g2 =
   match (g1, g2) with
   | (GranuleStruct r1, GranuleStruct r2)
-  | (GranuleArray  r1, GranuleArray  r2) -> r1 = r2
-  | (GranuleGlobal gg1, GranuleGlobal gg2) -> gg1 = gg2
+  | (GranuleArray  r1, GranuleArray  r2) -> r1 == r2
+  | (GranuleGlobal gg1, GranuleGlobal gg2) -> gg1 == gg2
   | (GranuleTable (t1, i1), GranuleTable (t2, i2)) -> t1 == t2 && i1 = i2
   | (GranuleTableSize t1, GranuleTableSize t2) -> t1 == t2
   | (GranuleMemory (m1, i1), GranuleMemory (m2, i2)) -> m1 == m2 && i1 = i2
