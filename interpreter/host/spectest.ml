@@ -83,6 +83,13 @@ let next_hi_tid _ args =
   let tid = Txns.get_next_hi_txn_id () in
   [Num (I32 (Int32.of_int tid))]
 
+(*
+  host_commit_txn result code meanings:
+  0: tid was around and commit was successful
+  1: tis was around but commit failed
+  2: tid was not around
+  3: argument type mismatch
+*)
 let host_commit_txn _ args =
   match args with
   | [Num (I32 tid)] ->
@@ -92,17 +99,23 @@ let host_commit_txn _ args =
       if Txns.commit_txn itid
       then (
         (* well-formed and success *)
-        [Num (I32 1l); Num (I32 1l)]
+        [Num (I32 0l)]
         )
       else
         (* well-formed and failure *)
-        [Num (I32 1l); Num (I32 0l)]
+        [Num (I32 1l)]
     else
       (* not well-formed: tid is not around *)
-      [Num (I32 0l); Num (I32 0l)]
+      [Num (I32 2l)]
   | _ -> (* not well-formed: bad arguments *)
-    [Num (I32 0l); Num (I32 0l)]
+    [Num (I32 3l)]
 
+(*
+  host_abort_txn result code meanings:
+  0: tid was around so abort was run
+  1: argument type mismatch
+  2: tid was not around
+*)
 let host_abort_txn _ args =
   match args with
   | [Num (I32 tid)] ->
@@ -111,18 +124,25 @@ let host_abort_txn _ args =
     then (
       Txns.abort_txn itid;
       (* well-formed *)
-      [Num (I32 1l)]
+      [Num (I32 0l)]
       )
     else
       (* not well-formed: tid is not around *)
-      [Num (I32 0l)]
+      [Num (I32 2l)]
   | _ ->
     (* not well-formed: bad arguments *)
-    [Num (I32 0l)]
+    [Num (I32 1l)]
 
 let current_tid _ otid args =
   [Num (I32 (Int32.of_int otid))]
 
+(*
+  run_as_tid result code meanings:
+  0: all went well
+  1: argument type mismatch
+  2: result type mismatch
+  3: tid is not different from current
+*)
 let run_as_tid _ otid args =
   match args with
   | [Num (I32 tid); TRef (TFuncRef f); TRef r] ->
@@ -130,19 +150,19 @@ let run_as_tid _ otid args =
     if itid = otid
     then
       (* bad tid *)
-      [Num (I32 0l); TRef (NullTRef TAnyHT)]
+      [Num (I32 3l); TRef (NullTRef TAnyHT)]
     else (
       let vs = [TRef r] in
       let vs' = Eval.tinvoke f vs itid in
       match vs' with
       | TRef r :: _ ->
-        [Num (I32 1l); TRef r]
+        [Num (I32 0l); TRef r]
       | _ ->
-        [Num (I32 0l); TRef (NullTRef TAnyHT)]
+        [Num (I32 2l); TRef (NullTRef TAnyHT)]
     )
   | _ ->
     (* not well-formed: bad arguments *)
-    [Num (I32 0l); TRef (NullTRef TAnyHT)]
+    [Num (I32 1l); TRef (NullTRef TAnyHT)]
 
 let lookup name t =
   match Utf8.encode name, t with
@@ -161,7 +181,7 @@ let lookup name t =
   | "memory", _ -> memory
   | "next_lo_tid", _ -> func next_lo_tid (FuncT ([], [NumT I32T]))
   | "next_hi_tid", _ -> func next_hi_tid (FuncT ([], [NumT I32T]))
-  | "commit_txn", _ -> func host_commit_txn (FuncT ([NumT I32T], [NumT I32T; NumT I32T]))
+  | "commit_txn", _ -> func host_commit_txn (FuncT ([NumT I32T], [NumT I32T]))
   | "abort_txn" , _ -> func host_abort_txn  (FuncT ([NumT I32T], [NumT I32T]))
   | "current_tid", _ -> specfunc current_tid (FuncT ([], [NumT I32T]))
   | "run_as_tid", _ -> specfunc run_as_tid (FuncT ([NumT I32T;
@@ -188,7 +208,7 @@ let tlookup name t =
   | "tmemory", _ -> tmemory
   | "tnext_lo_tid", _ -> tfunc next_lo_tid (TFuncT ([], [NumT I32T]))
   | "tnext_hi_tid", _ -> tfunc next_hi_tid (TFuncT ([], [NumT I32T]))
-  | "tcommit_txn", _ -> tfunc host_commit_txn (TFuncT ([NumT I32T], [NumT I32T; NumT I32T]))
+  | "tcommit_txn", _ -> tfunc host_commit_txn (TFuncT ([NumT I32T], [NumT I32T]))
   | "tabort_txn" , _ -> tfunc host_abort_txn  (TFuncT ([NumT I32T], [NumT I32T]))
   | "tcurrent_tid", _ -> spectfunc current_tid (TFuncT ([], [NumT I32T]))
   | "trun_as_tid", _ -> spectfunc run_as_tid (TFuncT ([NumT I32T;

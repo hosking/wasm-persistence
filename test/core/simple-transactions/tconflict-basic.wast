@@ -15,23 +15,46 @@
 
   (func $run_as (import "spectest" "run_as_tid")
     (param $tid i32) (param $func tfuncref) (param $arg tanyref)
-    (result (;ok;) i32  (;result;) tanyref)
+    (result (;code;) i32  (;result;) tanyref)
+    ;; result code meanings:
+    ;; 0: all went well
+    ;; 1: argument type mismatch
+    ;; 2: result type mismatch
+    ;; 3: tid is not different from current
   )
   (tfunc $trun_as (timport "spectest" "trun_as_tid")
     (param $tid i32) (param $func tfuncref) (param $arg tanyref)
-    (result (;ok;) i32  (;result;) tanyref)
+    (result (;code;) i32  (;result;) tanyref)
+    ;; result code meanings:
+    ;; 0: all went well
+    ;; 1: argument type mismatch
+    ;; 2: result type mismatch
+    ;; 3: tid is not different from current
   )
 
   (func $abort_txn (import "spectest" "abort_txn")
-    (param $tid i32) (result (;well-formed;) i32)
+    (param $tid i32) (result (;code;) i32)
+    ;; result code meanings:
+    ;; 0: tid was around so abort was run
+    ;; 1: argument type mismatch
+    ;; 2: tid was not around
   )
 
   (tfunc $tabort_txn (timport "spectest" "tabort_txn")
-    (param $tid i32) (result (;well-formed;) i32)
+    (param $tid i32) (result (;code;) i32)
+    ;; result code meanings:
+    ;; 0: tid was around so abort was run
+    ;; 1: argument type mismatch
+    ;; 2: tid was not around
   )
 
   (tfunc $tcommit_txn (timport "spectest" "tcommit_txn")
-    (param $tid i32) (result (;well-formed;) i32  (;ok;) i32)
+    (param $tid i32) (result (;code;) i32)
+    ;; result code meanings:
+    ;; 0: tid was around and commit was successful
+    ;; 1: tid was around but commit failed
+    ;; 2: tid was not around
+    ;; 3: argument type mismatch
   )
 
   (tglobal $tg (mut i32) (i32.const 10))
@@ -199,9 +222,8 @@
     (drop)
     (if (param i32) (result i32 i32)
       (local.get $commit)
-      (then (tcall $tcommit_txn (local.get $tid))
-            (i32.add))
-      (else (tcall $tabort_txn (local.get $tid))
+      (then (tcall $tcommit_txn (local.get $tid)))
+      (else (tcall $tabort_txn  (local.get $tid))
       )
     )
     (tglobal.get $tg)
@@ -221,32 +243,30 @@
 
     ;; declare results, with description in a comment
     (result  (;first return value        ;) i32
-             (;first update ok           ;) i32
-             (;first commit result       ;) i32
+             (;first update result code  ;) i32
+             (;first commit result code  ;) i32
              (;second return value       ;) i32
-             (;second update ok          ;) i32
-             (;second update failed      ;) i32
-             (;second commit/abort result;) i32
+             (;second update result code ;) i32
+             (;second commit/abort code  ;) i32
              (;last return value         ;) i32
-             (;last failed               ;) i32)
+             (;last result code          ;) i32)
 
     ;; declare locals
     (local $ftid i32)
     (local $farg (tref $tai))
     (local $fretval i32)
-    (local $fok i32)
-    (local $fcresult i32)
+    (local $fcode1 i32)
+    (local $fcode2 i32)
 
     (local $stid i32)
     (local $sarg (tref $tai))
     (local $sretval i32)
-    (local $sok i32)
-    (local $sfailed i32)
-    (local $scresult i32)
+    (local $scode1 i32)
+    (local $scode2 i32)
 
     (local $larg (tref $tai))
     (local $lretval i32)
-    (local $lfailed i32)
+    (local $lcode i32)
 
     ;; create tarray objects for passing addr/len/value to functions
     (tarray.new_fixed $tai 3 (local.get $fst_addr) (local.get $fst_len) (local.get $fst_value))
@@ -280,20 +300,19 @@
       )
       (else
         (drop)
-        (i32.const 0)
+        (i32.const 9)
         (tref.ti31 (i32.const -1))
       )
     )
     (ti31.get_s)
     (local.set $fretval)
-    (local.set $fok)
+    (local.set $fcode1)
 
     ;; run the second function
     (local.set $sretval (i32.const -1))
-    (local.set $sok     (i32.const  0))
+    (local.set $scode1     (i32.const  0))
     (tblock
-      ((local.set $sfailed (i32.const 0))
-       (tcall $tdo_run_as_tid (local.get $stid) (ttable.get (local.get $snd_fidx)) (local.get $sarg))
+      ((tcall $tdo_run_as_tid (local.get $stid) (ttable.get (local.get $snd_fidx)) (local.get $sarg))
        (block $l (param tanyref) (result (tref ti31))
          (br_on_tcast $l tanyref (tref ti31))
          (drop)
@@ -301,31 +320,27 @@
        )
        (ti31.get_s)
        (local.set $sretval)
-       (local.set $sok)
+       (local.set $scode1)
       )
       (else (drop)
-            (local.set $sfailed (i32.const 1))
+            (local.set $scode1 (i32.const 9))
       ))
 
     ;; try to commit the first function
     (tcall $tcommit_txn (local.get $ftid))
-    (i32.add)
-    (local.set $fcresult)
+    (local.set $fcode2)
 
     ;; try to commit/abort the second function
     (if (result i32)
       (local.get $commit_snd)
-      (then (tcall $tcommit_txn (local.get $stid))
-            (i32.add))
-      (else (tcall $tabort_txn (local.get $stid))
-      )
+      (then (tcall $tcommit_txn (local.get $stid)))
+      (else (tcall $tabort_txn  (local.get $stid)))
     )
-    (local.set $scresult)
+    (local.set $scode2)
 
     ;; call the last function
     (tblock
-      ((local.set $lfailed (i32.const 0))
-       (tcall_ref $gen_tfunc (local.get $larg) (tref.cast (tref $gen_tfunc) (ttable.get (local.get $lst_fidx))))
+      ((tcall_ref $gen_tfunc (local.get $larg) (tref.cast (tref $gen_tfunc) (ttable.get (local.get $lst_fidx))))
        (block $l (param tanyref) (result (tref ti31))
          (br_on_tcast $l tanyref (tref ti31))
          (drop)
@@ -333,24 +348,25 @@
        )
        (ti31.get_s)
        (local.set $lretval)
+       (local.set $lcode (i32.const 0))
       )
       (else (drop)
-            (local.set $lfailed (i32.const 1))
+            (local.set $lretval (i32.const -1))
+            (local.set $lcode (i32.const 9))
       )
     )
 
     ;; push the results
     (local.get $fretval)
-    (local.get $fok)
-    (local.get $fcresult)
+    (local.get $fcode1)
+    (local.get $fcode2)
 
     (local.get $sretval)
-    (local.get $sok)
-    (local.get $sfailed)
-    (local.get $scresult)
+    (local.get $scode1)
+    (local.get $scode2)
 
     (local.get $lretval)
-    (local.get $lfailed)
+    (local.get $lcode)
   )
 )
 
@@ -359,36 +375,36 @@
 (assert_return (invoke "call_tget_tid") (i32.const 10002))
 
 (assert_return (invoke "get_next_lo_tid") (i32.const 1))
-(assert_return (invoke "abort_txn" (i32.const 1)) (i32.const 1))
+(assert_return (invoke "abort_txn" (i32.const 1)) (i32.const 0))
 (assert_return (tinvoke "tget_next_lo_tid") (i32.const 2))
-(assert_return (invoke "abort_txn" (i32.const 2)) (i32.const 1))
+(assert_return (invoke "abort_txn" (i32.const 2)) (i32.const 0))
 (assert_return (invoke "get_next_hi_tid") (i32.const 100001))
-(assert_return (invoke "abort_txn" (i32.const 100001)) (i32.const 1))
+(assert_return (invoke "abort_txn" (i32.const 100001)) (i32.const 0))
 (assert_return (tinvoke "tget_next_hi_tid") (i32.const 100002))
-(assert_return (invoke "abort_txn" (i32.const 100002)) (i32.const 1))
+(assert_return (invoke "abort_txn" (i32.const 100002)) (i32.const 0))
 
-(assert_return (tinvoke "trun_identity_as_tid_i32" (i32.const 0) (i32.const 2)) (i32.const 1) (i32.const 2))
-(assert_return (tinvoke "trun_identity_as_tid_i32" (i32.const 1) (i32.const 2)) (i32.const 1) (i32.const 2))
+(assert_return (tinvoke "trun_identity_as_tid_i32" (i32.const 0) (i32.const 2)) (i32.const 0) (i32.const 2))
+(assert_return (tinvoke "trun_identity_as_tid_i32" (i32.const 1) (i32.const 2)) (i32.const 0) (i32.const 2))
 
-(assert_return (tinvoke "trun_tglobal_get_as_tid" (i32.const 0)) (i32.const 1) (i32.const 10) (i32.const 1))
-(assert_return (tinvoke "trun_tglobal_get_as_tid" (i32.const 1)) (i32.const 1) (i32.const 10) (i32.const 1))
+(assert_return (tinvoke "trun_tglobal_get_as_tid" (i32.const 0)) (i32.const 0) (i32.const 10) (i32.const 0))
+(assert_return (tinvoke "trun_tglobal_get_as_tid" (i32.const 1)) (i32.const 0) (i32.const 10) (i32.const 0))
 
 (assert_return (tinvoke "trun_tglobal_set_as_tid" (i32.const 1) (i32.const 100) (i32.const 0))
-               (i32.const 1) (i32.const 1) (i32.const 10))
+               (i32.const 0) (i32.const 0) (i32.const 10))
 (assert_return (tinvoke "trun_tglobal_set_as_tid" (i32.const 0) (i32.const 100) (i32.const 0))
-               (i32.const 1) (i32.const 1) (i32.const 10))
+               (i32.const 0) (i32.const 0) (i32.const 10))
 (assert_return (tinvoke "trun_tglobal_set_as_tid" (i32.const 1) (i32.const 100) (i32.const 1))
-               (i32.const 1) (i32.const 2) (i32.const 100))
+               (i32.const 0) (i32.const 0) (i32.const 100))
 (assert_return (tinvoke "trun_tglobal_set_as_tid" (i32.const 0) (i32.const 200) (i32.const 1))
-               (i32.const 1) (i32.const 2) (i32.const 200))
+               (i32.const 0) (i32.const 0) (i32.const 200))
 
 ;; conflict test, tglobal, write/write
 
 ;; args are: fst get lo tid, fn idx for fst, start addr for fst, len for fst, value for fst,
 ;;                           fn idx for snd, start addr for snd, len for snd, value for snd, commit snd
 ;;                           fn idx for lst, start addr for lst, len for lst, value for lst
-;; results are: fst retval, fst update ok, fst c/a value,
-;;              snd retval, snd update ok, snd update failed, snd c/a value
+;; results are: fst retval, fst update code, fst c/a code,
+;;              snd retval, snd update code, snd c/a code,
 ;;              lst retval, lst failed
 (assert_return (invoke "general_conflict_test" (i32.const 0)
                  ;; global_set_generic
@@ -398,8 +414,8 @@
                  (i32.const 0)
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
-               (i32.const 101) (i32.const 1) (i32.const 0)
-               (i32.const 201) (i32.const 1) (i32.const 0) (i32.const 1)
+               (i32.const 101) (i32.const 0) (i32.const 2)
+               (i32.const 201) (i32.const 0) (i32.const 0)
                (i32.const 200) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 0)
                  ;; global_set_generic
@@ -409,8 +425,8 @@
                  (i32.const 1)
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
-               (i32.const 101) (i32.const 1) (i32.const 0)
-               (i32.const 201) (i32.const 1) (i32.const 0) (i32.const 2)
+               (i32.const 101) (i32.const 0) (i32.const 2)
+               (i32.const 201) (i32.const 0) (i32.const 0)
                (i32.const 201) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 1)
                  ;; global_set_generic
@@ -420,8 +436,9 @@
                  (i32.const 0)
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
-               (i32.const 102) (i32.const 1) (i32.const 2)
-               (i32.const  -1) (i32.const 0) (i32.const 1) (i32.const 1)
+               (i32.const 102) (i32.const 0) (i32.const 0)
+               (i32.const  -1) (i32.const 9) (i32.const 0)
+                 ;; inner tid still present above
                (i32.const 102) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 1)
                  ;; global_set_generic
@@ -431,8 +448,10 @@
                  (i32.const 1)
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
-               (i32.const 103) (i32.const 1) (i32.const 2)
-               (i32.const  -1) (i32.const 0) (i32.const 1) (i32.const 2)
+               (i32.const 103) (i32.const 0) (i32.const 0)
+               (i32.const  -1) (i32.const 9) (i32.const 0)
+                 ;; inner tid still present above
+                 ;; commit ok since conflicting granule not added
                (i32.const 103) (i32.const 0))
 
 
@@ -441,8 +460,8 @@
 ;; args are: fst get lo tid, fn idx for fst, start addr for fst, len for fst, value for fst,
 ;;                           fn idx for snd, start addr for snd, len for snd, value for snd, commit snd
 ;;                           fn idx for lst, start addr for lst, len for lst, value for lst
-;; results are: fst retval, fst update ok, fst c/a value,
-;;              snd retval, snd update ok, snd update failed, snd c/a value
+;; results are: fst retval, fst update code, fst c/a code,
+;;              snd retval, snd update code, snd c/a code,
 ;;              lst retval, lst failed
 (assert_return (invoke "general_conflict_test" (i32.const 0)
                  ;; global_get
@@ -452,8 +471,8 @@
                  (i32.const 0)
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
-               (i32.const 103) (i32.const 1) (i32.const 1)
-               (i32.const 204) (i32.const 1) (i32.const 0) (i32.const 1)
+               (i32.const 103) (i32.const 0) (i32.const 1)
+               (i32.const 204) (i32.const 0) (i32.const 0)
                (i32.const 103) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 0)
                  ;; global_get
@@ -463,8 +482,8 @@
                  (i32.const 1)
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
-               (i32.const 103) (i32.const 1) (i32.const 1)
-               (i32.const 205) (i32.const 1) (i32.const 0) (i32.const 2)
+               (i32.const 103) (i32.const 0) (i32.const 1)
+               (i32.const 205) (i32.const 0) (i32.const 0)
                (i32.const 205) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 1)
                  ;; global_get
@@ -474,8 +493,8 @@
                  (i32.const 0)
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
-               (i32.const 205) (i32.const 1) (i32.const 1)
-               (i32.const 206) (i32.const 1) (i32.const 0) (i32.const 1)
+               (i32.const 205) (i32.const 0) (i32.const 1)
+               (i32.const 206) (i32.const 0) (i32.const 0)
                (i32.const 205) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 1)
                  ;; global_get
@@ -485,6 +504,60 @@
                  (i32.const 1)
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
-               (i32.const 205) (i32.const 1) (i32.const 1)
-               (i32.const 207) (i32.const 1) (i32.const 0) (i32.const 2)
+               (i32.const 205) (i32.const 0) (i32.const 1)
+               (i32.const 207) (i32.const 0) (i32.const 0)
                (i32.const 207) (i32.const 0))
+
+
+;; conflict test, tglobal, write/read
+
+;; args are: fst get lo tid, fn idx for fst, start addr for fst, len for fst, value for fst,
+;;                           fn idx for snd, start addr for snd, len for snd, value for snd, commit snd
+;;                           fn idx for lst, start addr for lst, len for lst, value for lst
+;; results are: fst retval, fst update code, fst c/a code,
+;;              snd retval, snd update code, snd c/a code,
+;;              lst retval, lst failed
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; global_set_generic
+                 (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 208)
+                 ;; global_get
+                 (i32.const 1) (i32.const 0) (i32.const 0) (i32.const   0)
+                 (i32.const 0)
+                 ;; global_get
+                 (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 208) (i32.const 0) (i32.const 2)
+               (i32.const 207) (i32.const 0) (i32.const 0)
+               (i32.const 207) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; global_set_generic
+                 (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 209)
+                 ;; global_get
+                 (i32.const 1) (i32.const 0) (i32.const 0) (i32.const   0)
+                 (i32.const 1)
+                 ;; global_get
+                 (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 209) (i32.const 0) (i32.const 2)
+               (i32.const 207) (i32.const 0) (i32.const 1)
+               (i32.const 207) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; global_set_generic
+                 (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 210)
+                 ;; global_get
+                 (i32.const 1) (i32.const 0) (i32.const 0) (i32.const   0)
+                 (i32.const 0)
+                 ;; global_get
+                 (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 210) (i32.const 0) (i32.const 0)
+               (i32.const  -1) (i32.const 9) (i32.const 0)
+               (i32.const 210) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; global_set_generic
+                 (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 211)
+                 ;; global_get
+                 (i32.const 1) (i32.const 0) (i32.const 0) (i32.const   0)
+                 (i32.const 1)
+                 ;; global_get
+                 (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 211) (i32.const 0) (i32.const 0)
+               (i32.const  -1) (i32.const 9) (i32.const 0)
+               (i32.const 211) (i32.const 0))
