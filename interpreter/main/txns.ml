@@ -85,7 +85,7 @@ let check_granules i =
 let apply_and_drop_granules i =
   if !Flags.ttrace then ttracei i "apply_and_drop_granules";
   let (us, others) = List.partition (fun (g, tid, v, gi) -> tid = i) !granules in (
-    List.iter (fun (g, tid, v, gi) -> gi := !gi + 1) us;
+    List.iter (fun (g, tid, v, gi) -> if v < 0 then gi := !gi + 1) us;
     granules := others
   )
 
