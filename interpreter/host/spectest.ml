@@ -86,7 +86,7 @@ let next_hi_tid _ args =
 (*
   host_commit_txn result code meanings:
   0: tid was around and commit was successful
-  1: tis was around but commit failed
+  1: tid was around but commit failed
   2: tid was not around
   3: argument type mismatch
 *)
@@ -113,8 +113,8 @@ let host_commit_txn _ args =
 (*
   host_abort_txn result code meanings:
   0: tid was around so abort was run
-  1: argument type mismatch
   2: tid was not around
+  3: argument type mismatch
 *)
 let host_abort_txn _ args =
   match args with
@@ -131,7 +131,7 @@ let host_abort_txn _ args =
       [Num (I32 2l)]
   | _ ->
     (* not well-formed: bad arguments *)
-    [Num (I32 1l)]
+    [Num (I32 3l)]
 
 let current_tid _ otid args =
   [Num (I32 (Int32.of_int otid))]
@@ -139,9 +139,10 @@ let current_tid _ otid args =
 (*
   run_as_tid result code meanings:
   0: all went well
-  1: argument type mismatch
-  2: result type mismatch
-  3: tid is not different from current
+  1: transaction failed (e.g., conflict)
+  2: tid is not different from current
+  3: argument type mismatch
+  4: result type mismatch
 *)
 let run_as_tid _ otid args =
   match args with
@@ -150,19 +151,24 @@ let run_as_tid _ otid args =
     if itid = otid
     then
       (* bad tid *)
-      [Num (I32 3l); TRef (NullTRef TAnyHT)]
+      [Num (I32 2l); TRef (NullTRef TAnyHT)]
     else (
       let vs = [TRef r] in
-      let vs' = Eval.tinvoke f vs itid in
-      match vs' with
-      | TRef r :: _ ->
-        [Num (I32 0l); TRef r]
-      | _ ->
-        [Num (I32 2l); TRef (NullTRef TAnyHT)]
+      try (
+        let vs' = Eval.tinvoke f vs itid in
+        match vs' with
+        | TRef r :: _ ->
+          [Num (I32 0l); TRef r]
+        | _ ->
+          [Num (I32 4l); TRef (NullTRef TAnyHT)])
+      with Eval.Crash (_, "uncaught transaction failure") -> (
+        abort_txn itid;
+        [Num (I32 1l); TRef (NullTRef TAnyHT)]
+      )
     )
   | _ ->
     (* not well-formed: bad arguments *)
-    [Num (I32 1l); TRef (NullTRef TAnyHT)]
+    [Num (I32 3l); TRef (NullTRef TAnyHT)]
 
 let lookup name t =
   match Utf8.encode name, t with

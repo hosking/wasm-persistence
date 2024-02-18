@@ -18,34 +18,36 @@
     (result (;code;) i32  (;result;) tanyref)
     ;; result code meanings:
     ;; 0: all went well
-    ;; 1: argument type mismatch
-    ;; 2: result type mismatch
-    ;; 3: tid is not different from current
+    ;; 1: transaction failed (e.g., conflict)
+    ;; 2: tid is not different from current
+    ;; 3: argument type mismatch
+    ;; 4: result type mismatch
   )
   (tfunc $trun_as (timport "spectest" "trun_as_tid")
     (param $tid i32) (param $func tfuncref) (param $arg tanyref)
     (result (;code;) i32  (;result;) tanyref)
     ;; result code meanings:
     ;; 0: all went well
-    ;; 1: argument type mismatch
-    ;; 2: result type mismatch
-    ;; 3: tid is not different from current
+    ;; 1: transaction failed (e.g., conflict)
+    ;; 2: tid is not different from current
+    ;; 3: argument type mismatch
+    ;; 4: result type mismatch
   )
 
   (func $abort_txn (import "spectest" "abort_txn")
     (param $tid i32) (result (;code;) i32)
     ;; result code meanings:
     ;; 0: tid was around so abort was run
-    ;; 1: argument type mismatch
     ;; 2: tid was not around
+    ;; 3: argument type mismatch
   )
 
   (tfunc $tabort_txn (timport "spectest" "tabort_txn")
     (param $tid i32) (result (;code;) i32)
     ;; result code meanings:
     ;; 0: tid was around so abort was run
-    ;; 1: argument type mismatch
     ;; 2: tid was not around
+    ;; 3: argument type mismatch
   )
 
   (tfunc $tcommit_txn (timport "spectest" "tcommit_txn")
@@ -437,7 +439,7 @@
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
                (i32.const 102) (i32.const 0) (i32.const 0)
-               (i32.const  -1) (i32.const 9) (i32.const 0)
+               (i32.const  -1) (i32.const 1) (i32.const 2)
                  ;; inner tid still present above
                (i32.const 102) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 1)
@@ -449,7 +451,7 @@
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
                (i32.const 103) (i32.const 0) (i32.const 0)
-               (i32.const  -1) (i32.const 9) (i32.const 0)
+               (i32.const  -1) (i32.const 1) (i32.const 2)
                  ;; inner tid still present above
                  ;; commit ok since conflicting granule not added
                (i32.const 103) (i32.const 0))
@@ -548,7 +550,7 @@
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
                (i32.const 210) (i32.const 0) (i32.const 0)
-               (i32.const  -1) (i32.const 9) (i32.const 0)
+               (i32.const  -1) (i32.const 1) (i32.const 2)
                (i32.const 210) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 1)
                  ;; global_set_generic
@@ -559,5 +561,5 @@
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
                (i32.const 211) (i32.const 0) (i32.const 0)
-               (i32.const  -1) (i32.const 9) (i32.const 0)
+               (i32.const  -1) (i32.const 1) (i32.const 2)
                (i32.const 211) (i32.const 0))
