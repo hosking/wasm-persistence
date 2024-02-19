@@ -59,6 +59,124 @@
     ;; 3: argument type mismatch
   )
 
+  ;; This is taken from Marsaglia on the Internet.
+  ;; It's a reasonable sequence generator, but for crypto.
+  ;; You can grab some bits from the lower part for generating
+  ;; data to store / compare in tests.
+  (func $next_rand
+    ;; requirement: low 32 bits not all 0
+    (param $oldval i64)
+    (result (; x in upper 32 bits, new y in lower 32 bits ;) i64)
+    (local $x i32)
+    (local $y i32)
+
+    (local.get $oldval)
+    (i32.wrap_i64)
+    (local.set $y)
+
+    (local.get $oldval)
+    (i64.const 32)
+    (i64.shr_u)
+    (i32.wrap_i64)
+    (local.set $x)
+
+    (local.get $x) (i32.const 69069) (i32.mul)
+    (i32.const 123) (i32.add)
+    (local.set $x)
+
+    (local.get $y)
+    (local.get $y)
+    (i32.const 13)
+    (i32.shl)
+    (i32.xor)
+    (local.set $y)
+
+    (local.get $y)
+    (local.get $y)
+    (i32.const 17)
+    (i32.shr_u)
+    (i32.xor)
+    (local.set $y)
+
+    (local.get $y)
+    (local.get $y)
+    (i32.const  5)
+    (i32.shl)
+    (i32.xor)
+    (local.set $y)
+
+    (local.get $x)
+    (local.get $y)
+    (i32.add)
+    (i64.extend_i32_u)
+
+    (local.get $x)
+    (i64.extend_i32_u)
+    (i64.const 32)
+    (i64.shl)
+
+    (i64.add)
+    )
+
+  ;; This is taken from Marsaglia on the Internet.
+  ;; It's a reasonable sequence generator, but for crypto.
+  ;; You can grab some bits from the lower part for generating
+  ;; data to store / compare in tests.
+  (tfunc $tnext_rand
+    ;; requirement: low 32 bits not all 0
+    (param $oldval i64)
+    (result (; x in upper 32 bits, new y in lower 32 bits ;) i64)
+    (local $x i32)
+    (local $y i32)
+
+    (local.get $oldval)
+    (i32.wrap_i64)
+    (local.set $y)
+
+    (local.get $oldval)
+    (i64.const 32)
+    (i64.shr_u)
+    (i32.wrap_i64)
+    (local.set $x)
+
+    (local.get $x) (i32.const 69069) (i32.mul)
+    (i32.const 123) (i32.add)
+    (local.set $x)
+
+    (local.get $y)
+    (local.get $y)
+    (i32.const 13)
+    (i32.shl)
+    (i32.xor)
+    (local.set $y)
+
+    (local.get $y)
+    (local.get $y)
+    (i32.const 17)
+    (i32.shr_u)
+    (i32.xor)
+    (local.set $y)
+
+    (local.get $y)
+    (local.get $y)
+    (i32.const  5)
+    (i32.shl)
+    (i32.xor)
+    (local.set $y)
+
+    (local.get $x)
+    (local.get $y)
+    (i32.add)
+    (i64.extend_i32_u)
+
+    (local.get $x)
+    (i64.extend_i32_u)
+    (i64.const 32)
+    (i64.shl)
+
+    (i64.add)
+    )
+
   (tglobal $tg  (mut i32) (i32.const 10))
   (tglobal $tg2 (mut i32) (i32.const 20))
 
