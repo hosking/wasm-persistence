@@ -149,9 +149,8 @@ let type_of_ref = function
 
 let type_of_tref' = ref (function _ -> assert false)
 let type_of_tref = function
-  | NullTRef t -> (Null, TPermNone, Match.bot_of_theap_type [] t)
+  | NullTRef t -> (Null, TPermWrite, Match.bot_of_theap_type [] t)
   | r -> (NoNull, TPermNone, !type_of_tref' r)
-  (* EBM: is the TPermNone right? *)
 
 let type_of_value = function
   | Num n -> NumT (type_of_num n)

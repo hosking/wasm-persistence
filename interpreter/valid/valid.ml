@@ -306,9 +306,10 @@ let diff_ref_type (nul1, ht1) (nul2, ht2) =
   | NoNull -> (nul1, ht1)
 
 let diff_tref_type (nul1, perm1, ht1) (nul2, perm2, ht2) =
-  match nul2 with
-  | Null -> (NoNull, perm1, ht1)
-  | NoNull -> (nul1, perm1, ht1)
+  match nul1, nul2, perm2 with
+  | _   , Null  , TPermNone  -> (NoNull, perm1, ht1)
+  | Null, NoNull, _          -> (Null  , perm1, ht1)
+  | _   , _     , _          -> (NoNull, perm1, ht1)
 
 
 (* Stack typing *)
@@ -614,8 +615,8 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | BrOnTNull x ->
     (* ok in func and tfunc *)
-    let (_nul, _perm, ht) = peek_tref 0 s e.at in
-    (label c x @ [TRefT (Null, _perm, ht)]) --> (label c x @ [TRefT (NoNull, _perm, ht)]), []
+    let (_nul, p, ht) = peek_tref 0 s e.at in
+    (label c x @ [TRefT (Null, p, ht)]) --> (label c x @ [TRefT (NoNull, p, ht)]), []
 
   | BrOnNonNull x ->
     (* ok in func and tfunc *)
@@ -632,8 +633,8 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | BrOnTNonNull x ->
     (* ok in func and tfunc *)
-    let (_nul, _perm, ht) = peek_tref 0 s e.at in
-    let t' = TRefT (NoNull, _perm, ht) in
+    let (_nul, p, ht) = peek_tref 0 s e.at in
+    let t' = TRefT (NoNull, p, ht) in
     require (label c x <> []) e.at
       ("type mismatch: instruction requires type " ^ string_of_val_type t' ^
        " but label has " ^ string_of_result_type (label c x));
@@ -641,7 +642,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require (match_val_type c.types t' t1) e.at
       ("type mismatch: instruction requires type " ^ string_of_val_type t' ^
        " but label has " ^ string_of_result_type (label c x));
-    (ts0 @ [TRefT (Null, _perm, ht)]) --> ts0, []
+    (ts0 @ [TRefT (Null, p, ht)]) --> ts0, []
 
   | BrOnCast (x, rt1, rt2) ->
     (* ok in func and tfunc *)
@@ -1144,12 +1145,15 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | TRefCastRead ->
     require_tfunc c e.at;
     let (nul, p, ht) = peek_tref 0 s e.at in
-    [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (nul, TPermRead, ht)], []
+    let newperm = (match p with
+      | TPermWrite -> TPermWrite
+      | _          -> TPermRead) in
+    [TRefT (nul, p, top_of_theap_type c.types ht)] --> [TRefT (nul, newperm, ht)], []
 
   | TRefCastWrite ->
     require_tfunc c e.at;
     let (nul, p, ht) = peek_tref 0 s e.at in
-    [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (nul, TPermWrite, ht)], []
+    [TRefT (nul, p, top_of_theap_type c.types ht)] --> [TRefT (nul, TPermWrite, ht)], []
 
   | RefEq ->
     (* ok in func and tfunc *)
