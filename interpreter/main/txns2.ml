@@ -2,6 +2,7 @@ open Aggr
 open Global
 open Table_types
 open Memory_types
+open Data_types
 
 let run_undo u =
   match u with
@@ -13,6 +14,7 @@ let run_undo u =
   | UndoTableSize (tab, osize, r) -> Table_types.trestore tab osize r
   | UndoMemory (mem, gidx, data) -> Memory_types.tmemory_set_granule_data mem gidx data
   | UndoMemorySize (mem, osize) -> Memory_types.trestore mem osize
+  | UndoData (d, s) -> Data_types.trestore d s
   | _ -> ()  (* TODO: throw an error *)
 
 let granules_equal g1 g2 =
@@ -24,5 +26,6 @@ let granules_equal g1 g2 =
   | (GranuleTableSize t1, GranuleTableSize t2) -> t1 == t2
   | (GranuleMemory (m1, i1), GranuleMemory (m2, i2)) -> m1 == m2 && i1 = i2
   | (GranuleMemorySize m1, GranuleMemorySize m2) -> m1 == m2
+  | (GranuleData d1, GranuleData d2) -> d1 == d2
   | _ -> false
 

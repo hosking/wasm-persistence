@@ -1,23 +1,19 @@
-type data
-type t = data
-type address = Memory_types.address
+open Memory_types
+open Data_types
 
-type tdata
-type tt = tdata
-
-exception Bounds
+exception DataConflict of Source.region * string
 
 val alloc  : string -> data
 val talloc : string -> tdata
 val size  : data  -> address
-val tsize : tdata -> address
+val tsize : tdata -> Source.region -> int -> address
 val drop  : data  -> unit
-val tdrop : tdata -> unit
+val tdrop : tdata -> Source.region -> int -> unit
 
 val load_byte  : data  -> address -> char (* raises Bounds *)
-val tload_byte : tdata -> address -> char (* raises Bounds *)
+val tload_byte : tdata -> address -> Source.region -> int -> char (* raises Bounds *)
 val load_bytes  : data  -> address -> int -> string (* raises Bounds *)
-val tload_bytes : tdata -> address -> int -> string (* raises Bounds *)
+val tload_bytes : tdata -> address -> int -> Source.region -> int -> string (* raises Bounds *)
 
 
 (* Typed accessors *)
@@ -39,4 +35,4 @@ val load_val_storage :
   data -> address -> storage_type -> value (* raises Type, Bounds *)
 
 val tload_val_storage :
-  tdata -> address -> storage_type -> value (* raises Type, Bounds *)
+  tdata -> address -> storage_type -> Source.region -> int -> value (* raises Type, Bounds *)

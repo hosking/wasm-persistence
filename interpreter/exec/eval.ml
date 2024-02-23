@@ -206,9 +206,9 @@ let data_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
     (Data.size (data frame.inst x))
 
-let tdata_oob frame x i n =
+let tdata_oob frame x i n at tid =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
-    (Data.tsize (tdata frame.inst x))
+    (Data.tsize (tdata frame.inst x) at tid)
 
 let table_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
@@ -222,9 +222,9 @@ let elem_oob frame x i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
     (I64_convert.extend_i32_u (Elem.size (elem frame.inst x)))
 
-let telem_oob frame x i n =
+let telem_oob frame x i n at tid =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
-    (I64_convert.extend_i32_u (Elem.tsize (telem frame.inst x)))
+    (I64_convert.extend_i32_u (Elem.tsize (telem frame.inst x) at tid))
 
 let array_oob a i n =
   I64.gt_u (I64.add (I64_convert.extend_i32_u i) (I64_convert.extend_i32_u n))
@@ -718,7 +718,7 @@ let rec step (c : config) : config =
           ]
 
       | TTableInit (x, y), Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
-        if ttable_oob c.frame x d n || telem_oob c.frame y s n then
+        if ttable_oob c.frame x d n || telem_oob c.frame y s n e.at c.tid then
           vs', [Trapping (ttable_error e.at Table.Bounds) @@ e.at]
         else if n = 0l then
           vs', []
@@ -726,7 +726,7 @@ let rec step (c : config) : config =
           let seg = telem c.frame.inst y in
           vs', List.map (Lib.Fun.flip (@@) e.at) [
             Plain (Const (I32 d @@ e.at));
-            TRefer (Elem.tload seg s);
+            TRefer (Elem.tload seg s e.at c.tid);
             Plain (TTableSet x);
             Plain (Const (I32 (I32.add d 1l) @@ e.at));
             Plain (Const (I32 (I32.add s 1l) @@ e.at));
@@ -741,7 +741,7 @@ let rec step (c : config) : config =
 
       | TElemDrop x, vs ->
         let seg = telem c.frame.inst x in
-        Elem.tdrop seg;
+        Elem.tdrop seg e.at c.tid;
         vs, []
 
       | Load {offset; ty; pack; _}, Num (I32 i) :: vs' ->
@@ -1083,14 +1083,14 @@ let rec step (c : config) : config =
           ]
 
       | TMemoryInit x, Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: vs' ->
-        if tmem_oob c.frame (0l @@ e.at) d n || tdata_oob c.frame x s n then
+        if tmem_oob c.frame (0l @@ e.at) d n || tdata_oob c.frame x s n e.at c.tid then
           vs', [Trapping (tmemory_error e.at Memory.Bounds) @@ e.at]
         else if n = 0l then
           vs', []
         else
-          let seg = tdata c.frame.inst x in
+          let td = tdata c.frame.inst x in
           let a = I64_convert.extend_i32_u s in
-          let b = Data.tload_byte seg a in
+          let b = Data.tload_byte td a e.at c.tid in
           vs', List.map (Lib.Fun.flip (@@) e.at) [
             Plain (Const (I32 d @@ e.at));
             Plain (Const (I32 (I32.of_int_u (Char.code b)) @@ e.at));
@@ -1108,8 +1108,8 @@ let rec step (c : config) : config =
         vs, []
 
       | TDataDrop x, vs ->
-        let seg = tdata c.frame.inst x in
-        Data.tdrop seg;
+        let td = tdata c.frame.inst x in
+        Data.tdrop td e.at c.tid;
         vs, []
 
       | RefNull t, vs' ->
@@ -1371,11 +1371,11 @@ let rec step (c : config) : config =
           in Ref (Aggr.ArrayRef array) :: vs', []
 
       | TArrayNewElem (x, y), Num (I32 n) :: Num (I32 s) :: vs' ->
-        if telem_oob c.frame y s n then
+        if telem_oob c.frame y s n e.at c.tid then
           vs', [Trapping (ttable_error e.at Table.Bounds) @@ e.at]
         else
           let seg = telem c.frame.inst y in
-          let rs = Lib.List32.init n (fun i -> Elem.tload seg (Int32.add s i)) in
+          let rs = Lib.List32.init n (fun i -> Elem.tload seg (Int32.add s i) e.at c.tid) in
           let args = List.map (fun r -> TRef r) rs in
           let array =
             try Aggr.alloc_tarray (type_ c.frame.inst x) args
@@ -1400,15 +1400,15 @@ let rec step (c : config) : config =
           in Ref (Aggr.ArrayRef array) :: vs', []
 
       | TArrayNewData (x, y), Num (I32 n) :: Num (I32 s) :: vs' ->
-        if tdata_oob c.frame y s n then
+        if tdata_oob c.frame y s n e.at c.tid then
           vs', [Trapping (tmemory_error e.at Memory.Bounds) @@ e.at]
         else
           let TArrayT (FieldT (_mut, st)) = tarray_type c.frame.inst x in
-          let seg = tdata c.frame.inst y in
+          let td = tdata c.frame.inst y in
           let args = Lib.List32.init n
             (fun i ->
               let a = I32.(add s (mul i (I32.of_int_u (storage_size st)))) in
-              Data.tload_val_storage seg (I64_convert.extend_i32_u a) st
+              Data.tload_val_storage td (I64_convert.extend_i32_u a) st e.at c.tid
             )
           in
           let array =
@@ -1656,14 +1656,14 @@ let rec step (c : config) : config =
         Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: TRef (Aggr.TArrayRef a) :: vs' ->
         if tarray_oob a d n then
           vs', [Trapping "out of bounds tarray access" @@ e.at]
-        else if tdata_oob c.frame y s n then
+        else if tdata_oob c.frame y s n e.at c.tid then
           vs', [Trapping (tmemory_error e.at Memory.Bounds) @@ e.at]
         else if n = 0l then
           vs', []
         else
           let TArrayT (FieldT (_mut, st)) = tarray_type c.frame.inst x in
-          let seg = tdata c.frame.inst y in
-          let v = Data.tload_val_storage seg (I64_convert.extend_i32_u s) st in
+          let td = tdata c.frame.inst y in
+          let v = Data.tload_val_storage td (I64_convert.extend_i32_u s) st e.at c.tid in
           vs', List.map (Lib.Fun.flip (@@) e.at) [
             TRefer (Aggr.TArrayRef a);
             Plain (Const (I32 d @@ e.at));
@@ -1711,13 +1711,13 @@ let rec step (c : config) : config =
         Num (I32 n) :: Num (I32 s) :: Num (I32 d) :: TRef (Aggr.TArrayRef a) :: vs' ->
         if tarray_oob a d n then
           vs', [Trapping "out of bounds tarray access" @@ e.at]
-        else if telem_oob c.frame y s n then
+        else if telem_oob c.frame y s n e.at c.tid then
           vs', [Trapping (ttable_error e.at Table.Bounds) @@ e.at]
         else if n = 0l then
           vs', []
         else
           let seg = telem c.frame.inst y in
-          let v = TRef (Elem.tload seg s) in
+          let v = TRef (Elem.tload seg s e.at c.tid) in
           vs', List.map (Lib.Fun.flip (@@) e.at) [
             TRefer (Aggr.TArrayRef a);
             Plain (Const (I32 d @@ e.at));

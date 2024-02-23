@@ -28,10 +28,10 @@ and memory_inst  = Memory_types.t
 and tmemory_inst = Memory_types.tt
 and global_inst  = Global.t
 and tglobal_inst = Global.tt
-and elem_inst  = Elem.t
-and telem_inst = Elem.tt
-and data_inst  = Data.t
-and tdata_inst = Data.tt
+and elem_inst  = Elem_types.t
+and telem_inst = Elem_types.tt
+and data_inst  = Data_types.t
+and tdata_inst = Data_types.tt
 and export_inst  = Ast.name * extern
 and texport_inst = Ast.name * textern
 

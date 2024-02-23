@@ -1144,14 +1144,12 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | TRefCastRead ->
     require_tfunc c e.at;
     let (nul, p, ht) = peek_tref 0 s e.at in
-    (* EBM: should the nul be NoNull? *)
-    [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (NoNull, TPermRead, ht)], []
+    [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (nul, TPermRead, ht)], []
 
   | TRefCastWrite ->
     require_tfunc c e.at;
     let (nul, p, ht) = peek_tref 0 s e.at in
-    (* EBM: should the nul be NoNull? *)
-    [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (NoNull, TPermWrite, ht)], []
+    [TRefT (nul, TPermNone, top_of_theap_type c.types ht)] --> [TRefT (nul, TPermWrite, ht)], []
 
   | RefEq ->
     (* ok in func and tfunc *)
