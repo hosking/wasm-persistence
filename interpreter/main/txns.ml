@@ -9,7 +9,7 @@ let undos : (undo * int) list ref = ref []
 (* Triple of granule, transaction id, version (-1 if written) *)
 (*   can appear for read and write by same transaction *)
 
-let granules : (granule * int * int * granule_info) list ref = ref []
+let granules : (granule * int * cc_token * granule_info) list ref = ref []
 
 let current_txn : int ref = ref (!Flags.timestamp   )
 let lo_txn :      int ref = ref (!Flags.lo_timestamp)
@@ -56,36 +56,50 @@ let drop_undos i =
   undos := rest;
   ()
 
-let conflicting tid ng nv otid og ov =
+let is_read (cct : cc_token) =
+  match cct with 
+  | Read _ -> true
+  | _      -> false
+
+let is_write (cct : cc_token) =
+  match cct with 
+  | Write _ -> true
+  | _       -> false
+
+let version_of (cct : cc_token) =
+  match cct with
+  | Read v | Write v -> v
+
+let conflicting tid ng nr otid og ot =
   (* This rule says: if see a granule already held for writing by somebody  *)
   (* else, then there is a conflict.  If it's held for reading, given that  *)
   (* in practice we do not record read locks but rather validate on commit, *)
   (* then we do not report a conflict at this point in time.                *)
-  (granules_equal ng og) && (tid != otid) && (ov < 0)
+  (granules_equal ng og) && (tid != otid) && is_write ot
 
-let conflicter tid ng nv =
-  List.find_map (fun (og, otid, ov, ogi) ->
-                   if (conflicting tid ng nv otid og ov) then (Option.some otid) else Option.none) !granules
+let conflicter tid ng nr =
+  List.find_map (fun (og, otid, ot, ogi) ->
+                   if (conflicting tid ng nr otid og ot) then (Option.some otid) else Option.none) !granules
 
-let existing_version ntid ng =
-   Option.map (fun (og, otid, ov, ogi) -> ov)
-     (List.find_opt (fun (og, otid, ov, ogi) -> (granules_equal og ng) && (otid = ntid)) !granules)
+let existing_token ntid ng =
+   Option.map (fun (og, otid, ot, ogi) -> ot)
+     (List.find_opt (fun (og, otid, ot, ogi) -> (granules_equal og ng) && (otid = ntid)) !granules)
 
-let check_granule g tid gi v =
-  (* This embodies: no committed writer since we sampled the version number, *)
-  (* and no current writer.                                                  *)
-  !gi = v &&
-  not (List.exists (fun (og, otid, ov, ogi) -> conflicting tid g v otid og ov) !granules)
+let check_granule g tid gi tok =
+  (* This embodies: no committed (or aborted) writer since we sampled *)
+  (* the version number, and no current writer.                       *)
+  !gi = version_of tok &&
+  not (List.exists (fun (og, otid, ot, ogi) -> conflicting tid g tok otid og ot) !granules)
 
 let check_granules i =
   if !Flags.ttrace then ttracei i "check_granules";
-  List.for_all (fun (g, tid, v, gi) -> check_granule g tid gi v)
-    (List.filter (fun (g, tid, v, gi) -> i = tid && v >= 0) !granules)
+  List.for_all (fun (g, tid, tok, gi) -> check_granule g tid gi tok)
+    (List.filter (fun (g, tid, tok, gi) -> i = tid && is_read tok) !granules)
 
 let apply_and_drop_granules i =
   if !Flags.ttrace then ttracei i "apply_and_drop_granules";
-  let (us, others) = List.partition (fun (g, tid, v, gi) -> tid = i) !granules in (
-    List.iter (fun (g, tid, v, gi) -> if v < 0 then gi := !gi + 1) us;
+  let (us, others) = List.partition (fun (g, tid, tok, gi) -> tid = i) !granules in (
+    List.iter (fun (g, tid, tok, gi) -> if is_write tok then gi := !gi + 1) us;
     granules := others
   )
 
@@ -140,13 +154,13 @@ type granule_status =
   | GSOld
   | GSNew
 
-let add_granule_direct ng tid nv gi =
-  granules := (ng, tid, nv, gi) :: !granules
+let add_granule_direct ng tid nt gi =
+  granules := (ng, tid, nt, gi) :: !granules
 
-let add_granule_checked at tid ng gi nv =
+let add_granule_checked at tid ng gi (nr : cc_request) =
   if tid <= 0 then
     Transaction.error at "adding granule when not in transaction";
-  let cf = conflicter tid ng nv in
+  let cf = conflicter tid ng nr in
     if Option.is_some cf && handle_conflict at tid (Option.get cf) then (
       if !Flags.ttrace then ttrace (
         "conflicter and handle_conflict victim; tid = " ^ string_of_int tid ^
@@ -154,42 +168,35 @@ let add_granule_checked at tid ng gi nv =
       GSAbortSelf)
     else (
       let cv = !gi in
-      let (add_new, remove_old, problem) =
-        match existing_version tid ng with
-        | Some ov ->
-          if ov < 0 then (
-            if !Flags.ttrace then ttracei tid "ov < 0";        (false, false, false))
-          else if cv != ov then (
-            if !Flags.ttrace then ttracei tid "cv != ov";      (false, false, true ))
-          else if nv = ov then (
-            if !Flags.ttrace then ttracei tid "n = ov";        (false, false, false))
-          else if nv < 0 then (
-            if !Flags.ttrace then ttracei tid "nv < 0";        (true , true , false))
-          else (
-            if !Flags.ttrace then ttracei tid "Some ov other"; (false, false, true ))
-        | None -> (
-            if !Flags.ttrace then ttracei tid ("no existing version; nv = " ^ string_of_int nv);
-                                                         (true , false, false)) in
-      if problem then (
-        if !Flags.ttrace then ttracei tid "problem - aborting self";
-        GSAbortSelf)
-      else (
+      let (add_new, remove_old) =
+        match existing_token tid ng, nr with
+        | Some (Write ov), _ -> (
+            if !Flags.ttrace then ttracei tid "already writer";  (false, false))
+        | Some (Read ov), Read -> (
+            if !Flags.ttrace then ttracei tid "already reader";  (false, false))
+        | Some (Read ov), Write -> (
+            if !Flags.ttrace then ttracei tid "need upgrade";    (true , true ))
+        | None, _ -> (
+            if !Flags.ttrace then
+              ttracei tid ("add as " ^ match nr with Read -> "reader" | Write -> "writer");
+                                                                 (true , false)) in (
         if remove_old then (
           if !Flags.ttrace then ttracei tid "removing old granule";
           granules := List.filter (fun (og, otid, ov, ogi) -> (og != ng) || (tid != otid)) !granules
         );
         if add_new then (
           if !Flags.ttrace then ttracei tid "adding new granule";
-          add_granule_direct ng tid nv gi;
+          let (nt : cc_token) = match nr with Read -> Read cv | Write -> Write cv in
+          add_granule_direct ng tid nt gi;
           GSNew)
         else
           GSOld
         )
       )
 
-let denied_granule at tid gr gi v uf =
+let denied_granule at tid gr gi req uf =
   if !Flags.ttrace then ttracei tid "denied_granule";
-  match add_granule_checked at tid gr gi v with
+  match add_granule_checked at tid gr gi req with
   | GSAbortSelf -> true
   | GSOld -> false
   | GSNew -> (

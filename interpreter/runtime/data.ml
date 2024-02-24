@@ -17,7 +17,7 @@ let tsize td at tid =
   let gr = GranuleData td in
   let gi = td.ginfo in
   let uf = (fun () -> Option.none) in
-  if tid >= 0 && Txns.denied_granule at tid gr gi !gi uf then DataConflict.error at "tsize";
+  if tid >= 0 && Txns.denied_granule at tid gr gi Read uf then DataConflict.error at "tsize";
   I64.of_int_u (String.length !seg)
 
 let drop  seg = seg := ""
@@ -26,7 +26,7 @@ let tdrop td at tid =
   let gr = GranuleData td in
   let gi = td.ginfo in
   let uf = (fun () -> Option.some (UndoData (td, !seg))) in
-  if tid >= 0 && Txns.denied_granule at tid gr gi (-1) uf then DataConflict.error at "tdrop";
+  if tid >= 0 && Txns.denied_granule at tid gr gi Write uf then DataConflict.error at "tdrop";
   seg := ""
 
 let load_byte seg a =
@@ -41,7 +41,7 @@ let tload_byte td a at tid =
   let gr = GranuleData td in
   let gi = td.ginfo in
   let uf = (fun () -> Option.none) in
-  if tid >= 0 && Txns.denied_granule at tid gr gi !gi uf then DataConflict.error at "tload_byte";
+  if tid >= 0 && Txns.denied_granule at tid gr gi Read uf then DataConflict.error at "tload_byte";
   !seg.[i]
 
 let load_bytes seg a n =
@@ -56,7 +56,7 @@ let tload_bytes td a n at tid =
   let gr = GranuleData td in
   let gi = td.ginfo in
   let uf = (fun () -> Option.none) in
-  if tid >= 0 && Txns.denied_granule at tid gr gi !gi uf then DataConflict.error at "tload_bytes";
+  if tid >= 0 && Txns.denied_granule at tid gr gi Write uf then DataConflict.error at "tload_bytes";
   String.sub !seg i n
 
 

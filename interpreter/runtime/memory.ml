@@ -65,7 +65,8 @@ let tgrow mem delta tid =
   let gdim = Array.length mem.ginfo in
   Array.blit mem.ginfo 0 gafter 0 gdim;
   for gidx = gdim to (ngs - 1) do
-    Txns.add_granule_direct (GranuleMemory (mem, gidx)) tid (-1) (Array.get gafter gidx)
+    let gr = Array.get gafter gidx in
+    Txns.add_granule_direct (GranuleMemory (mem, gidx)) tid (Write !gr) (Array.get gafter gidx)
   done;
   mem.tty <- TMemoryT lim';
   mem.tcontent <- after;
@@ -106,7 +107,7 @@ let tload_byte mem a at tid =
   let gr = granule_of_tmemory mem ai in
   let gi = tmemory_ginfo mem ai in
   let uf = (fun () -> Option.none) in
-  if tid >= 0 && Txns.denied_granule at tid gr gi !gi uf then MemConflict.error at "tload_byte";
+  if tid >= 0 && Txns.denied_granule at tid gr gi Read uf then MemConflict.error at "tload_byte";
   Array1_64.get mem.tcontent a
 
 let store_byte mem a b =
@@ -119,7 +120,7 @@ let tstore_byte mem a b at tid =
   let gr = granule_of_tmemory mem ai in
   let gi = tmemory_ginfo mem ai in
   let uf = (fun () -> Option.some (undo_of_memory mem ai)) in
-  if tid >= 0 &&  Txns.denied_granule at tid gr gi (-1) uf then MemConflict.error at "tstore_byte";
+  if tid >= 0 &&  Txns.denied_granule at tid gr gi Write uf then MemConflict.error at "tstore_byte";
   Array1_64.set mem.tcontent a b
 
 let load_bytes mem a n =

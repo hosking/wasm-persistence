@@ -65,7 +65,8 @@ let tgrow tab delta r tid =
   let gdim = Array.length tab.ginfo in
   Array.blit tab.ginfo 0 gafter 0 gdim;
   for gidx = gdim to (ngs - 1) do
-    Txns.add_granule_direct (GranuleTable (tab, (Int32.of_int gidx))) tid (-1) (Array.get gafter gidx)
+    let gr = Array.get gafter gidx in
+    Txns.add_granule_direct (GranuleTable (tab, (Int32.of_int gidx))) tid (Write !gr) (Array.get gafter gidx)
   done;
   tab.tty <- TTableT (lim', t);
   tab.tcontent <- after;

@@ -685,7 +685,7 @@
                  ;; global_get
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
                (i32.const 209) (i32.const 0) (i32.const 2)
-               (i32.const 207) (i32.const 0) (i32.const 1)
+               (i32.const 207) (i32.const 0) (i32.const 0)
                (i32.const 207) (i32.const 0))
 (assert_return (invoke "general_conflict_test" (i32.const 1)
                  ;; global_set_generic

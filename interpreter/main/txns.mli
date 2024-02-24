@@ -30,6 +30,7 @@ type granule_status =
   | GSOld
   | GSNew
 
-val add_granule_direct : granule -> int -> int -> granule_info -> unit
+val add_granule_direct : granule -> int -> cc_token -> granule_info -> unit
 
-val denied_granule : Source.region -> int -> granule -> granule_info -> int -> (unit -> undo option) -> bool
+val denied_granule : Source.region -> int ->
+                     granule -> granule_info -> cc_request -> (unit -> undo option) -> bool

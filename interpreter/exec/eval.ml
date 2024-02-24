@@ -488,7 +488,7 @@ let rec step (c : config) : config =
         if mut = Var &&
           denied_granule e.at c.tid
                          (Global.granule_of_tglobal tg)
-                         gi !gi
+                         gi Read
                          (fun () -> Option.none) then (
           if !Flags.ttrace then print_endline "TGlobalGet aborting";
           vs, [Aborting 0l @@ e.at])
@@ -509,7 +509,7 @@ let rec step (c : config) : config =
           if mut = Var &&
             denied_granule e.at c.tid
                            (Global.granule_of_tglobal tg)
-                           gi (-1)
+                           gi Write
                            (fun () -> Option.some (Global.undo_of_global tg)) then (
             if !Flags.ttrace then print_endline "TGlobalSet aborting";
             vs, [Aborting 0l @@ e.at])
@@ -532,7 +532,7 @@ let rec step (c : config) : config =
            (let gi = Table.ttable_ginfo tab idx in
             denied_granule e.at c.tid
                            (Table.granule_of_ttable tab idx)
-                           gi !gi
+                           gi Read
                            (fun () -> Option.none)) then (
           if !Flags.ttrace then print_endline "TTableGet aborting";
           vs, [Aborting 0l @@ e.at])
@@ -554,7 +554,7 @@ let rec step (c : config) : config =
            (let gi = Table.ttable_ginfo tab idx in
             denied_granule e.at c.tid
                            (Table.granule_of_ttable tab idx)
-                           gi (-1)
+                           gi Write
                            (fun () -> Option.some (Table.undo_of_table tab idx))) then (
             if !Flags.ttrace then print_endline "TTableSet aborting";
             vs, [Aborting 0l @@ e.at])
@@ -572,7 +572,7 @@ let rec step (c : config) : config =
         let gi = Table.ttable_sz_ginfo tab in
         if denied_granule e.at c.tid
                           (Table.granule_of_ttable_size tab)
-                          gi !gi
+                          gi Read
                           (fun () -> Option.none) then (
           if !Flags.ttrace then print_endline "TTableSize aborting";
           vs, [Aborting 0l @@ e.at])
@@ -595,7 +595,7 @@ let rec step (c : config) : config =
         let gi = Table.ttable_sz_ginfo tab in
         if denied_granule e.at c.tid
                           (Table.granule_of_ttable_size tab)
-                          gi (-1)
+                          gi Write
                           (fun () -> Option.some (Table.undo_of_table_size tab r))
         then (
           if !Flags.ttrace then print_endline "TTableGrow aborting";
@@ -925,7 +925,7 @@ let rec step (c : config) : config =
         let gi = Memory.tmemory_sz_ginfo mem in
         if denied_granule e.at c.tid
                           (Memory.granule_of_tmemory_size mem)
-                          gi !gi
+                          gi Read
                           (fun () -> Option.some (Memory.undo_of_memory_size mem))
         then (
           if !Flags.ttrace then print_endline "TMemorySize aborting";
@@ -949,7 +949,7 @@ let rec step (c : config) : config =
         let gi = Memory.tmemory_sz_ginfo mem in
         if denied_granule e.at c.tid
                           (Memory.granule_of_tmemory_size mem)
-                          gi (-1)
+                          gi Write
                           (fun () -> Option.some (Memory.undo_of_memory_size mem))
         then (
           if !Flags.ttrace then print_endline "TMemoryGrow aborting";
@@ -1182,7 +1182,7 @@ let rec step (c : config) : config =
            | Aggr.TArrayRef  (Aggr.TArray  (_, _, gi)) ->
              if denied_granule e.at c.tid
                                (Aggr.granule_of_aggr e.at r)
-                               gi !gi
+                               gi Read
                                (fun () -> Option.none) then (
                 if !Flags.ttrace then print_endline "TRefCastRead aborting";
                 false)
@@ -1201,7 +1201,7 @@ let rec step (c : config) : config =
            | Aggr.TArrayRef  (Aggr.TArray  (_, _, gi)) ->
              if denied_granule e.at c.tid
                                (Aggr.granule_of_aggr e.at r)
-                               gi (-1)
+                               gi Write
                                (fun () -> Option.some (Aggr.undo_of_aggr e.at r)) then (
                 if !Flags.ttrace then print_endline "TRefCastWrite aborting";
                 false)

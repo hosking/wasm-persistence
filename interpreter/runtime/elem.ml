@@ -17,7 +17,7 @@ let tsize e at tid =
   let gr = GranuleElem e in
   let gi = e.ginfo in
   let uf = (fun () -> Option.none) in
-  if tid >= 0 && Txns.denied_granule at tid gr gi !gi uf then ElemConflict.error at "tsize";
+  if tid >= 0 && Txns.denied_granule at tid gr gi Read uf then ElemConflict.error at "tsize";
   Lib.List32.length !seg
 
 let load seg i =
@@ -30,7 +30,7 @@ let tload e i at tid =
   let gr = GranuleElem e in
   let gi = e.ginfo in
   let uf = (fun () -> Option.none) in
-  if tid >= 0 && Txns.denied_granule at tid gr gi !gi uf then ElemConflict.error at "tload";
+  if tid >= 0 && Txns.denied_granule at tid gr gi Read uf then ElemConflict.error at "tload";
   Lib.List32.nth !seg i
 
 let drop seg = seg := []
@@ -40,5 +40,5 @@ let tdrop e at tid =
   let gr = GranuleElem e in
   let gi = e.ginfo in
   let uf = (fun () -> Option.some (UndoElem (e, !seg))) in
-  if tid >= 0 && Txns.denied_granule at tid gr gi (-1) uf then ElemConflict.error at "tdrop";
+  if tid >= 0 && Txns.denied_granule at tid gr gi Write uf then ElemConflict.error at "tdrop";
   seg := []

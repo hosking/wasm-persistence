@@ -34,6 +34,12 @@ let new_granule_info_array count gsize =
 
 type undo += UndoNone  (* useful placeholder *)
 
+type cc_request = Read | Write
+
+type cc_token =
+  | Read  of int
+  | Write of int
+
 type value =
   | Num of num
   | Vec of vec
