@@ -168,18 +168,32 @@ let add_granule_checked at tid ng gi (nr : cc_request) =
       GSAbortSelf)
     else (
       let cv = !gi in
-      let (add_new, remove_old) =
+      let (add_new, remove_old, problem) =
         match existing_token tid ng, nr with
         | Some (Write ov), _ -> (
-            if !Flags.ttrace then ttracei tid "already writer";  (false, false))
+            if !Flags.ttrace then ttracei tid "already writer";      (false, false, false)
+          )
         | Some (Read ov), Read -> (
-            if !Flags.ttrace then ttracei tid "already reader";  (false, false))
+            if !Flags.ttrace then ttracei tid "already reader";      (false, false, false)
+          )
         | Some (Read ov), Write -> (
-            if !Flags.ttrace then ttracei tid "need upgrade";    (true , true ))
+            if cv = ov
+              then (
+                if !Flags.ttrace then ttracei tid "need upgrade";     (true , true , false)
+              )
+              else (
+                if !Flags.ttrace then ttracei tid "version changed";  (false, false, true )
+              )
+          )
         | None, _ -> (
             if !Flags.ttrace then
               ttracei tid ("add as " ^ match nr with Read -> "reader" | Write -> "writer");
-                                                                 (true , false)) in (
+                                                                      (true , false, false)
+          ) in (
+      if problem then (
+        if !Flags.ttrace then ttracei tid "problem - aborting self";
+        GSAbortSelf)
+      else (
         if remove_old then (
           if !Flags.ttrace then ttracei tid "removing old granule";
           granules := List.filter (fun (og, otid, ov, ogi) -> (og != ng) || (tid != otid)) !granules
@@ -193,6 +207,7 @@ let add_granule_checked at tid ng gi (nr : cc_request) =
           GSOld
         )
       )
+    )
 
 let denied_granule at tid gr gi req uf =
   if !Flags.ttrace then ttracei tid "denied_granule";
