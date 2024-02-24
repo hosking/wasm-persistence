@@ -200,7 +200,7 @@ let add_granule_checked at tid ng gi (nr : cc_request) =
         );
         if add_new then (
           if !Flags.ttrace then ttracei tid "adding new granule";
-          let (nt : cc_token) = match nr with Read -> Read cv | Write -> Write cv in
+          let nt = mk_cc_token nr gi in
           add_granule_direct ng tid nt gi;
           GSNew)
         else

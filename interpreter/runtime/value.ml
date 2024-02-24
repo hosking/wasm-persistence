@@ -40,6 +40,10 @@ type cc_token =
   | Read  of int
   | Write of int
 
+let mk_cc_token (req : cc_request) gi : cc_token = match req with
+  | Read  -> Read  !gi
+  | Write -> Write !gi
+
 type value =
   | Num of num
   | Vec of vec

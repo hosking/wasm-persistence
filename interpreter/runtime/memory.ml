@@ -66,7 +66,8 @@ let tgrow mem delta tid =
   Array.blit mem.ginfo 0 gafter 0 gdim;
   for gidx = gdim to (ngs - 1) do
     let gr = Array.get gafter gidx in
-    Txns.add_granule_direct (GranuleMemory (mem, gidx)) tid (Write !gr) (Array.get gafter gidx)
+    let tok = mk_cc_token Write gr in
+    Txns.add_granule_direct (GranuleMemory (mem, gidx)) tid tok (Array.get gafter gidx)
   done;
   mem.tty <- TMemoryT lim';
   mem.tcontent <- after;
