@@ -18,7 +18,7 @@ Except for persistence, they are not necessarily considered essential for
 transaction support to be "complete", hence the name "simple transactions" for
 this proposal.
 
-Arguably, this proposal could be simple still if it left out `ttable`/`telem`
+Arguably, this proposal could be simpler still if it left out `ttable`/`telem`
 or `tmemory`/`tdata` or both.  We included them because they do not really
 complicate matters much, only add more "stuff".
 
@@ -43,7 +43,10 @@ Anticipates and interoperates with:
   introduces support for multiple memories in a module
 
 * [threads](https://github.com/WebAssembly/threads), which introduces support
-  for threads and memory atomics
+  for threads and memory atomics (interactions have not yet been considered in
+  detail; the intent would be that atomics would apply only to
+  non-transactional memory/heap since transactions imply a different, more
+  general, kind of atomicity on transactional memory/heap).
 
 ### Types
 
@@ -73,6 +76,10 @@ existing hierarchy:
   - `transtype ::= ... | tnone`
   - the common subtype (a.k.a. bottom) of all transactional heap types
 
+* `tnoextern` is a new heap type
+  - `transtype ::= ... | tnoextern`
+  - the common subtype (a.k.a. bottom) of all transactional external types
+
 * `tnofunc` is a new transactional type
   - `transtype ::= ... | tnofunc`
   - the common subtype (a.k.a. bottom) of all transactional function types
@@ -98,7 +105,9 @@ existing hierarchy:
   - `transtype ::= ... | ti31`
   - the type of transactional unboxed scalars
 
-* TODO consider whether `textern` types would make sense
+* `textern` is a new transctional type
+  - `transtype ::= ... | textern`
+  - the common supertype of all transactional external types
 
 We distinguish these *abstract* transactional types from *concrete*
 transactional types `$t` that reference actual definitions in the type
@@ -113,7 +122,7 @@ non-transactional `ref` types.  However, `tref` types include, in addition to
 the optional `null` and a (super)type, a *permission*, which can be `none`,
 `read`, or `write`.  The `none` may be omitted.
 
-* `<treftype> ::= tref <permission> null? <transtype>`
+* `<treftype> ::= tref null? <permission> <transtype>`
 
 * `<permission> ::= none? | read | write`
   - We may wish to allow abbreviations such as `n`, `r`, and `w`.
@@ -122,28 +131,34 @@ The `tref` types have abbreviations similar to those of reference types in
 binary and text format:
 
 * `tanyref` is a new transactional reference type
-  - `tanyref == (tref none null tany)`
+  - `tanyref == (tref null none tany)`
 
 * `tnullref` is a new transactional reference type
-  - `tnullref == (tref none null tnone)`
+  - `tnullref == (tref null none tnone)`
+
+* `tnullexternref` is a new transactional reference type
+  - `tnullexternref == (tref null null tnoextern)`
 
 * `tnullfuncref` is a new transactional reference type
-  - `tnullfuncref == (tfuncref none null tnofunc)`
+  - `tnullfuncref == (tfuncref null none tnofunc)`
 
 * `teqref` is a new transactional reference type
-  - `eqref == (tref none null teq)`
+  - `eqref == (tref null none teq)`
 
 * `tfuncref` is a new transactional reference type
-  - `tfuncref == (tref none null tfunc)`
+  - `tfuncref == (tref null none tfunc)`
 
 * `tstructref` is a new transactional reference type
-  - `tstructref == (tref none null tstruct)`
+  - `tstructref == (tref null none tstruct)`
 
 * `tarrayref` is a new transactional reference type
-  - `tarrayref == (tref none null tarray)`
+  - `tarrayref == (tref null none tarray)`
 
 * `ti31ref` is a new transactional reference type
-  - `ti31ref == (tref none null ti31)`
+  - `ti31ref == (tref null none ti31)`
+
+* `texternref` is a new transactional reference type
+  - `texternref == (tref null none textern)`
 
 #### Transactional Permission Subtyping
 
@@ -192,6 +207,15 @@ The following are added for transactional heap types:
 * every transactional type is a supertype of `tnone`
   - `tnone <: t`
     - if `t <: tany` (IS THIS RIGHT?)
+
+* every transactional external type is a subtype of `textern`
+  - `t <: textern`
+    - if `t = textern`
+  - note: there may be other subtypes of `textern` in the future
+
+* every transactional external type is a supertype of `tnoextern`
+  - `tnoextern <: t`
+    - if `t <: extern`
 
 * every transactional function type is a subtype of `tfunc`
   - `t <: tfunc`
@@ -275,20 +299,28 @@ The subtyping rules for composite types are only invoked during validation of a 
 #### Values
 
 * Reference values of aggregate transactional type have an associated runtime type,
-  nmely the RTT value implictly produced upon creation.
+  namely the RTT value implictly produced upon creation.
 
 ### Instructions
 
 Note: Instructions not mentioned here remain the same.  Also, the instructions
 defined here could overload the corresponding non-transactional instructions
 since transactional and non-transactional types are distinct.  We preferred
-not to require a further case analysis on types when executing these instructions.
+not to require a further case analysis on types when analyzing or executing
+these instructions.
 
 Certain instructions may be executed only within the body of a transactional
-transactional function (`tfunc`).  They are: instructions
-that may add to the read or write set of a transaction, i.e., that access
-mutable data during a transaction, and `tfail` (which causes a transaction to
-fail).
+transactional function (`tfunc`) or transactional body (`tbody`).  They are:
+instructions that may add to the read or write set of a transaction, i.e.,
+that access mutable data during a transaction, and `tfail` (which causes a
+transaction to fail).  Note that `tcall` and related call instructions *are*
+allowed in non-transactional code, and will start a new transaction.
+
+Likewise, certain instruction are *not* allowed in a `tfunc` or `tbody`,
+namely ones that may access mutable *non-transactional* state.  These rules
+serve to keep transactional state manipulation separate from non-transactional
+state manipulation.  However, *values* may be passed around and stored,
+including `ref` and `tref` values.
 
 #### Transactions and Conflict Detection
 
@@ -300,22 +332,20 @@ transactional tables, byte ranges of transactional memories, and transactional
 global variables) must be included in a transaction's read and write sets as a
 result of executing the instruction.  Execution *may* add more items to a read
 or write set to simplify conflict detection and reduce the amount of
-information needed for it.  For example, rather than tracking individual
-fields of a `tstruct`, an implementation may consider the whole `tstruct` to
-be accessed.  In the case of a `tarray`, it may consider the whole `tarray` to
-have been accessed, or make break it into granules that are tracked
-separately.  Likewise transaction tables and memories may be tracked on a
-granule basis.  Global variables are more likely tracked individually, but the
-spec does not require that.
+information needed for it.  The design assumes that `tstruct` and `tarray`
+objects are tracked as a whole, not at the field level to that `tref` with
+adequate permission may be used to access its target object without further
+checks.  Transactional tables and memories may be tracked on a granule basis.
+Global variables are most likely tracked individually, but the spec does not
+require that.
 
-While local variables do not require tracking for conflicts, since they are
-not visible outside of their thread, it is useful to have transactional local
-variables for purpose of atomic state change / state rollback.
+Local variables do not require tracking for conflicts, since they are
+not visible outside of their thread.
 
 A thread is *running a transaction* if the thread's execution is within a
 `tfunc`, and the transaction is also said to be *running*.  If two
 running transaction's read and write sets are such that the write set of one
-has a non-empty intersection with the read or write set of the other, that are
+has a non-empty intersection with the read or write set of the other, they are
 said to *conflict*.  When two transactions conflict, at least one of them must
 *fail*.  The spec does not indicate when this will happen.  The intent is to
 allow implementations that validate read sets before committing, rather than
@@ -411,7 +441,7 @@ successfully returning from a `tfunc`.
   - this is a *constant instruction*
   - adds the new `tarray` to the transaction's write set
 
-* `tarray.new_data <typeidx> <dataidx>` allocates an array with canonical [RTT](#values) and initialises it from a data segment
+* `tarray.new_data <typeidx> <tdataidx>` allocates an array with canonical [RTT](#values) and initialises it from a tdata segment
   - `tarray.new_data $t $d : [i32 i32] -> [(tref write $t)]`
     - iff `expand($t) = tarray (mut t')`
     - and `t'` is numeric, vector, or packed
@@ -421,10 +451,10 @@ successfully returning from a `tfunc`.
   - traps if `offset + |t'|*size > len($d)`
   - note: for now, this is _not_ a constant instruction, in order to side-step issues of recursion between binary sections; this restriction will be lifted later
   - adds the new `tarray` to the transaction's write set
-  - if `<dataidx>` indicates a `tdata` segment, adds at least the `tdata`
-    indices read to the transaction's read set
+  - adds at least the `tdata` indices read to the transaction's read set
+  - adds the `tdata` size to the transaction's read set
 
-* `tarray.new_elem <typeidx> <elemidx>` allocates an array with canonical [RTT](#values) and initialises it from an element segment
+* `tarray.new_elem <typeidx> <telemidx>` allocates an array with canonical [RTT](#values) and initialises it from a `telement` segment
   - `tarray.new_elem $t $e : [i32 i32] -> [(tref write $t)]`
     - iff `expand($t) = tarray (mut t')`
     - and `$e : rt`
@@ -434,8 +464,8 @@ successfully returning from a `tfunc`.
   - traps if `offset + size > len($e)`
   - note: for now, this is _not_ a constant instruction, in order to side-step issues of recursion between binary sections; this restriction will be lifted later
   - adds the new `tarray` to the transaction's write set
-  - if `<elemidx>` indicates a `telem` item, adds at least the `telem` index
-    read to the transaction's read set
+  - adds at least the `telem` index read to the transaction's read set
+  - adds the `telem`'s segement size to the transaction's read set
 
 * `tarray.get_<sx>? <typeidx>` reads an element from an array
   - `tarray.get_<sx>? $t : [(tref read null $t) i32] -> [t]`
@@ -485,7 +515,7 @@ successfully returning from a `tfunc`.
     - defined similarly to `array.copy` with a non-transactional target and
       transactional source
 
-* `tarray.init_elem <typeidx> <elemidx>` copies a sequence of elements from an element segment to a `tarray`
+* `tarray.init_elem <typeidx> <telemidx>` copies a sequence of elements from a `telement` segment to a `tarray`
   - `tarray.init_elem $t $e : [(tref write null $t) i32 i32 i32] -> []`
     - iff `expand($t) = tarray (mut t)`
     - and `$e : rt`
@@ -498,8 +528,11 @@ successfully returning from a `tfunc`.
   - traps if `dest_offset + size > len(array)` or `src_offset + size > len($e)`
   - if `<elemidx>` indicates a `telem` item, adds at least the `telem` index
     read to the transaction's read set
+  - adds at least the `tarray` elements written to the transaction's write set
+  - adds at least the `telement` items read to the transaction's read set
+  - adds the `telement` segement size to the transaction's read set
 
-* `tarray.init_data <typeidx> <dataidx>` copies a sequence of values from a data segment to an array
+* `tarray.init_data <typeidx> <tdataidx>` copies a sequence of values from a `tdata` segment to a `tarray`
   - `tarray.init_data $t $d : [(tref write null $t) i32 i32 i32] -> []`
     - iff `expand($t) = array (mut t)`
     - and `t` is numeric, vector, or packed
@@ -512,8 +545,9 @@ successfully returning from a `tfunc`.
     type, the source is interpreted as packed in the same way.
   - traps if `array` is null
   - traps if `dest_offset + size > len(array)` or `src_offset + size * |t| > len($d)`
-  - if `<dataidx>` indicates a `tdata` item, adds at least the `tdata` indices
-    read to the transaction's read set
+  - adds at least the `tarray` elements written to the transaction's write set
+  - adds at least the `tdata` indices read to the transaction's read set
+  - add the `tdata` segment size to the transaction's read set
 
 #### Unboxed Scalars
 
@@ -535,7 +569,7 @@ successfully returning from a `tfunc`.
 
 Casts work for both abstract and concrete types. In the latter case, they test if the operand's RTT is a sub-RTT of the target type.
 
-* `tref.test <reftype>` tests whether a reference has a given type
+* `tref.test <treftype>` tests whether a reference has a given type
   - `tref.test rt : [rt'] -> [i32]`
     - iff `rt <: rt'`, ignoring permissions
   - if `rt` contains `null`, returns 1 for null, otherwise 0
@@ -555,55 +589,64 @@ Casts work for both abstract and concrete types. In the latter case, they test i
 
 * `tref.cast_read <treftype>` tries to convert a tranactional reference's
   permissions to include `read` within the current transaction
-  - `tref.cast_read : [tref none null rt] -> [tref read rt]`
-  - adds the referenced transactional object to the transaction's read set
-  - traps if the transactional reference is null [OR: does not complain?]
+  - `tref.cast_read : [tref n none rt] -> [tref n read rt]`
+  - adds the referenced transactional object to the transaction's read set if
+    the reference is not null
 
 * `tref.cast_write <treftype>` tries to convert a tranactional reference's
   permissions to include `write` within the current transaction
-  - `tref.cast_write : [tref none null rt] -> [tref write rt]`
-  - adds the referenced transactional object to the transaction's write set
-  - traps if the transactional reference is null [OR: does not complain?]
+  - `tref.cast_write : [tref n none/read rt] -> [tref n write rt]`
+  - adds the referenced transactional object to the transaction's write set if
+    the reference is not null
 
-* `tbr_on_cast <labelidx> <treftype> <treftype>` branches if a transactional reference has a given type
+* `tbr_on_cast <labelidx> <treftype> <treftype>` branches if a transactional
+  reference has a given type
   - `tbr_on_cast $l rt1 rt2 : [t0* rt1] -> [t0* rt1\rt2]`
     - iff `$l : [t0* rt2]`
     - and `rt2 <: rt1`
-  - passes operand along with branch under target type, plus possible extra args
+  - passes operand along with branch under target type, plus possible extra
+    args
   - if `rt2` contains `null`, branches on null, otherwise does not
-  - permissions on `rt1` and `rt2` must be the same
-  - since this is a value, not a possibly mutable field, it is not involved in
-    read or write sets
+  - since permissions exist only in types, not in the references themselves,
+    the permissions of `rt2` should always be included in the permissions of
+    `rt1` or else the cast will always fail
+  - since a reference is a value, not a possibly mutable field, this
+    instruction is not involved in read or write sets
 
 * `tbr_on_cast_fail <labelidx> <treftype> <treftype>` branches if a
   transactional reference does not have a given type
   - `tbr_on_cast_fail $l rt1 rt2 : [t0* rt1] -> [t0* rt2]`
     - iff `$l : [t0* rt1\rt2]`
     - and `rt2 <: rt1`
+  - since permissions exist only in types, not in the references themselves,
+    the permissions of `rt2` should always be included in the permissions of
+    `rt1` or else the cast will always fail
   - passes operand along with branch, plus possible extra args
   - if `rt2` contains `null`, does not branch on null, otherwise does
-  - `rt1` and `rt2` must have the same permissions
-  - since this is a value, not a possibly mutable field, it is not involved in
-    read or write sets
+  - since a reference is a value, not a possibly mutable field, this
+    instruction is not involved in read or write sets
 
 where:
   - `(tref null1? ht1)\(tref null ht2) = (tref ht1)`
   - `(tref null1? ht1)\(tref ht2)      = (tref null1? ht1)`
 
-* `tref.is_null` is equivalent to `tref.test null ht`, where `ht` is the suitable bottom type (`none`, `nofunc`, or `noextern`)
+* `tref.is_null` is equivalent to `tref.test null ht`, where `ht` is the
+  suitable bottom type (`none`, `nofunc`, or `noextern`)
 
-* `tbr_on_null` is equivalent to `tbr_on_cast null ht`, where `ht` is the suitable bottom type, except that it does not forward the null value
+* `tbr_on_null` is equivalent to `tbr_on_cast null ht`, where `ht` is the
+  suitable bottom type, except that it does not forward the null value
 
-* `tbr_on_non_null` is equivalent to `(tbr_on_cast_fail null ht) (drop)`, where `ht` is the suitable bottom type
+* `tbr_on_non_null` is equivalent to `(tbr_on_cast_fail null ht) (drop)`,
+  where `ht` is the suitable bottom type
 
 * finally, `tref.as_non_null` is equivalent to `tref.cast ht`, where `ht` is the heap type of the operand
 
 #### Globals
 
 To modules are added `tglobal` variable definitions, analogous to `global`
-variables.  Note that a `const` `tglobal` is equivalent to a `const`
+variables.  Note that a `const` `tglobal` is nearly equivalent to a `const`
 `global` since it cannot be changed after initialisation, transactionally or
-otherwise.
+otherwise.  However, its initialisation may involve transactional operations.
 
 * `tglobal.get <gidx>` gets the value of a transactional global variable
   - `tglobal.get <gidx> : [] -> [$t]` where `$t` is the type of the variable
@@ -616,10 +659,11 @@ otherwise.
 
 #### Locals
 
-Since transactional function invocation succeed or fail as a whole, no notion
-of rolling back local variables is required.  Likewise, since locals are
-entirey private to a thread, they require no transactional concurrency
-control.  Thus there is no need of something like "transactional local variables".
+Since locals are entirely private to a thread, they require no transactional
+concurrency control.  Hence, there is no need for something like
+"transactional local variables".  If a transactional *block* encounters a
+failure, its locals' values are restored to what they were when the block was
+entered.  This allows implementation via hardware transactional memory.
 
 #### Tables
 
@@ -628,8 +672,8 @@ and `elem` definitions.  A `ttable` will contain `tref` values.  The
 instructions behave analogously to their non-transactional versions.  The read
 and write set effects are listed with each instruction.  They are described in
 terms of the `ttable` index values.  The terminology "at least" is intended to
-allow an implementation to use a granularity larger than a single for purposes
-of determining transaction conflicts.
+allow an implementation to use a granularity larger than a single element for
+purposes of determining transaction conflicts.
 
 * `ttable.get <tidx>`
   - At least the fetched `ttable` index is added to the transaction's read set.
@@ -647,45 +691,31 @@ of determining transaction conflicts.
 * `ttable.fill <tidx>`
   - At least the modified `ttable` indices are added to the transaction's write set.
 
-* `ttable.copyt <tidx1> <tidx2>`
+* `ttable.copy <tidx1> <tidx2>`
   - At least the fetched `ttable` indices are added to the transaction's read set.
   - At least the modified `ttable` indices are added to the transaction's write set.
-  - Copie from a `ttable` to another `ttable`.
+  - Copies from a `ttable` to another `ttable`.
 
-* `ttable.copy <tidx1> <idx2>`
+* `ttable.init <tidx> <telemidx>`
   - At least the modified `ttable` indices are added to the transaction's write set.
-  - Copies from a `table` to a `ttable`.
+  - At least the indicated `telem` index is added to the transaction's read
+    set.
+  - The indicated `telem`'s size is added to the transaction's read set.
 
-* `table.copyt <idx1> <tidx2>`
-  - At least the fetched `ttable` indices are added to the transaction's read set.
-  - Copies from a `ttable` to a `table`.
-
-* `ttable.init <tidx> <elemidx>`
-  - At least the modified `ttable` indices are added to the transaction's write set.
-  - If `<elemidx>` indicates a `telem`, adds at least the indicated `telem`
-    index to the transaction's read set.
-
-* `table.init <idx> <telemidx>`
-  - If `<elemidx>` indicates a `telem`, adds at least the indicated `telem`
-    index to the transaction's read set.
-
-* `elem.drop <elemidx>`
-  - If `<elemidx>` indicates a `telem`, adds at least the dropped `telem`
-    index to the transaction's write set.
+* `telem.drop`
+  - The dropped `telem`'s size is added to the transaction's write set.
 
 #### Memories
 
 To modules are added `tmemory` and `tdata` definitions, analogous to `memory`
 and `data` definitions.  The instructions behave analogously to their
 non-transactional versions.  The read and write set effects are described
-below, in terms of addresses (indicies) in each `tmemory`.  The load and
-store instructions use the same opcodes as the non-transactional versions
-since they can be discriminated statically.
+below, in terms of addresses (indices) in each `tmemory`.
 
-* Memory `load` instructions
+* Memory `tload` instructions
   - Adds at least the accessed `tmemory` address range to the transaction's read set.
 
-* Memory `store` instructions
+* Memory `tstore` instructions
   - Adds at least the updated `tmemory` address range to the transaction's write set.
 
 * `tmemory.size`
@@ -698,57 +728,85 @@ since they can be discriminated statically.
 * `tmemory.fill`
   - At least the modified `tmemory` addresses are added to the transaction's write set.
 
-* `tmemory.copyt <tidx1> <tidx2>`
-  - At least the transactionally fetched `tmemory` addresses are added to the transaction's read set.
-  - At least the transactionally written `tmemory` addresses are added to the transaction's write set.
+* `tmemory.copy <tidx1> <tidx2>`
+  - At least the `tmemory` addresses read are added to the transaction's read set.
+  - At least the `tmemory` written addresses are added to the transaction's write set.
 
-* `tmemory.copy <tidx1> <idx2>`
-  - At least the transactionally written `tmemory` addresses are added to the transaction's write set.
-
-* `memory.copyt <idx1> <tidx2>`
-  - At least the transactionally fetched `tmemory` addresses are added to the transaction's read set.
-
-* `tmemory.init <dataidx>`
+* `tmemory.init <tdataidx>`
   - At least the initialised `tmemory` addresses are added to the transaction's write set.
-  - If `<dataidx>` indicates a `tdata`, adds at least the accessed `tdata`
-    index to the transaction's read set.
+  - At least the accessed `tdata` indices are added to the transaction's read set.
+  - Adds the size of the `tdata` to the transaction's read set.
 
-* `memory.init <dataidx>`
-  - If `<dataidx>` indicates a `tdata`, adds at least the accessed `tdata`
-    index to the transaction's read set.
-
-* `data.drop <dataidx>`
-  - If `<dataidx>` indicates a `tdata`, adds at least the dropped `tdata`
-    index to the transaction's write set.
+* `tdata.drop <tdataidx>`
+  - Adds the size of the `tdata`to the transaction's write set.
 
 #### Control Instructions
 
 A new transactional block instruction is added, as well as an instruction to
 caue a transaction to fail explicitly.
 
-* *instr* ::= ... | `tcall <tfuncidx> else` *instr\** `end` |
+* *instr* ::= ... | `tcall <tfuncidx> |
   - Analogous to `call`, this calls a `tfunc`, in a new transaction if the
-    thread is not already running a transaction.  If this is a new transaction
-    and it fails, then the `else` instructions are executed, not within a
-    transaction and after the effects of the failing transaction have been undone.
-  - The failure instructions are started with no values given on the stack,
-    but must produce a result that matches the *resulttype* of the `tfunc`.
+    thread is not already running a transaction.
 
-* *instr* ::= ... | `tcall_indirect <typeidx> <tableidx> else` *instr\** `end` |
+* *instr* ::= ... | `tcall_indirect <typeidx> <tableidx> |
   - Transactional version of `call_indirect`, extending it as `tcall` extends `call`.
+
+* *instr* ::= | `return_tcall <funcidx>`, the tail-call version of `tcall`
+
+* *instr* ::= | `return_tcall_indirect <tableidx> <typeidx>`, the tail-call version of `tcall_indirect`
+
+* *instr* ::= ... | `tcall_ref <typeidx>` calls a `tfunction` through a reference
+  - `tcall_ref $t : [t1* (tref null $t)] -> [t2*]`
+     - iff `$t = [t1*] -> [t2*]`
+  - traps on `null`
+
+* *instr* ::= ... | `return_tcall_ref` tail-calls a `tfunction` through a reference
+  - `return_tcall_ref $t : [t1* (tref null $t)] -> [t2*]`
+     - iff `$t = [t1*] -> [t2*]`
+     - and `t2* <: C.result`
+  - traps on `null`
 
 * *instr* ::= ... | `tfail`
   - Causes the current transaction to fail.  The `i32` on the top of the stack
     is conveyed to the `else` handler, if there is one.  At least the six low
-    order bits of the value will be available.
+    order bits of the value will be available to the handler.
 
 * *instr* ::= ... | `throw_fail <idx>` | `throw_fail_ref`
   - These act analogously to `throw` and `throw_ref` but cause the current
-    transaction to fail instead of succeed.
+    transaction to fail instead of succeed.  [Currently unimplemented in the
+    interpreter since this was built from the gc proposal, which does not
+    include exceptions.]
+
+* *instr* ::= ... | `tbody <blocktype> instrs [else instrs] end`
+  - A `tbody` starts a new transaction if the running thread is not already in
+    one.  If it does start a new transaction, and there is a failure, control
+    transfers to the `else` clause with an `i32` failure code on the stack
+    (see `tfail`).  In that case, the values of local variables are restored
+    to what they were when entering the `tblock`.
+  - The `else` block must finish with values of the expected return types on
+    the stack.
+  - If the `tbody` is exited early via a branch or return, and the `tbody`
+    started a new transaction, an attempt is made to commit the transaction.
+    If that fails, control transfers to the `else` handler.
+  - If there is no explicit `else` handler, the textual form will supply a
+    handler consisting of `drop`, but that will validate only if the
+    `tblock` does not return anything.
+
+* *instr* ::= ... | `ttry <blocktype> instrs [else instrs] end`
+  - A `ttry` is similar to a `tblock` but it does *not* start a new
+    transaction.  Its `else` clause will catch aborts arising from
+    transactional calls within the `ttry`, however.
+  - The `else` block must finish with values of the expected return types on
+    the stack.
+  - If there is no explicit `else` handler, the textual form will supply a
+    handler consisting of `drop`, but that will validate only if the
+    `ttry` does not return anything.
 
 #### Constant Expressions
 
-In order to allow RTTs to be initialised as globals, the following extensions are made to the definition of *constant expressions*:
+In order to allow RTTs to be initialised as globals, the following extensions
+are made to the definition of *constant expressions*:
 
 * `tref.i31` is a constant instruction
 * `tstruct.new` and `tstruct.new_default` are constant instructions
