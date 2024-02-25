@@ -171,24 +171,22 @@ let add_granule_checked at tid ng gi (nr : cc_request) =
       let (add_new, remove_old, problem) =
         match existing_token tid ng, nr with
         | Some (Write ov), _ -> (
-            if !Flags.ttrace then ttracei tid "already writer";      (false, false, false)
+            if !Flags.ttrace then ttracei tid "already writer";   (false, false, false)
           )
         | Some (Read ov), Read -> (
-            if !Flags.ttrace then ttracei tid "already reader";      (false, false, false)
+            if !Flags.ttrace then ttracei tid "already reader";   (false, false, false)
+          )
+        | Some (Read ov), Write when cv = ov -> (
+            if !Flags.ttrace then ttracei tid "need upgrade";     (true , true , false)
           )
         | Some (Read ov), Write -> (
-            if cv = ov
-              then (
-                if !Flags.ttrace then ttracei tid "need upgrade";     (true , true , false)
-              )
-              else (
-                if !Flags.ttrace then ttracei tid "version changed";  (false, false, true )
-              )
+            if !Flags.ttrace then ttracei tid "version changed";  (false, false, true )
           )
-        | None, _ -> (
-            if !Flags.ttrace then
-              ttracei tid ("add as " ^ match nr with Read -> "reader" | Write -> "writer");
-                                                                      (true , false, false)
+        | None,           Read -> (
+            if !Flags.ttrace then ttracei tid "add as reader";    (true , false, false)
+          )
+        | None,           Write -> (
+            if !Flags.ttrace then ttracei tid "add as writer";    (true , false, false)
           ) in (
       if problem then (
         if !Flags.ttrace then ttracei tid "problem - aborting self";

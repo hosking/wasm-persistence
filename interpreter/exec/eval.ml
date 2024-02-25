@@ -67,6 +67,12 @@ type frame =
   locals : value option ref list;
 }
 
+let get_locals ls =
+  List.map (fun lcl -> !lcl) ls
+
+let set_locals ls vs =
+  List.iter2 (fun lcl v -> lcl := v) ls vs
+
 type code = value stack * admin_instr list
 
 and admin_instr = admin_instr' phrase
@@ -79,7 +85,7 @@ and admin_instr' =
   | Trapping of string
   | Txn of int * int * int * code
   | Aborting of int32
-  | TxnCatch of int * code * instr list
+  | TxnCatch of int * code * value option list option * instr list
   | Returning of value stack
   | ReturningInvoke  of value stack * func_inst
   | ReturningTInvoke of value stack * tfunc_inst
@@ -272,7 +278,7 @@ let rec step (c : config) : config =
         let n2 = List.length ts2 in
         let args, vs' = split n1 vs e.at in
         if c.tid = 0 then
-          vs', [TxnCatch (n2, (args, List.map plain es1), es2) @@ e.at]
+          vs', [TxnCatch (n2, (args, List.map plain es1), Option.none, es2) @@ e.at]
         else
           (* just run es1 as a block *)
           vs', [Label (n2, [e' @@ e.at], (args, List.map plain es1)) @@ e.at]
@@ -287,7 +293,8 @@ let rec step (c : config) : config =
             if !Flags.ttrace then
               print_endline ("TBlock new txn id = " ^ string_of_int tid);
             let txn = [Txn (tid, n1, n2, (args, List.map plain es1)) @@ e.at] in
-            vs', [TxnCatch (n2, (args, txn), es2) @@ e.at]
+            let lo = Option.some (get_locals c.frame.locals) in
+            vs', [TxnCatch (n2, (args, txn), lo, es2) @@ e.at]
           )
         )
         else
@@ -1904,27 +1911,30 @@ let rec step (c : config) : config =
          raise exn
        ))
 
-    | TxnCatch (n, (vs', []), es1), vs ->
+    | TxnCatch (n, (vs', []), _, es1), vs ->
       vs' @ vs, []
 
-    | TxnCatch (n, (vs', {it = Aborting i; at} :: es'), es1), vs ->
+    | TxnCatch (n, (vs', {it = Aborting i; at} :: es'), lo, es1), vs ->
+      (match lo with
+       | Some lcls -> set_locals c.frame.locals lcls
+       | None -> ());
       vs, [Label (n, [], (Num (I32 i) :: vs, List.map plain es1)) @@ e.at]
 
-    | TxnCatch (n, (vs', {it = Breaking (0l, vs0); at} :: es'), es1), vs ->
+    | TxnCatch (n, (vs', {it = Breaking (0l, vs0); at} :: es'), _, es1), vs ->
       take n vs0 e.at @ vs, []
 
-    | TxnCatch (n, (vs', {it = Breaking (k, vs0); at} :: es'), es1), vs ->
+    | TxnCatch (n, (vs', {it = Breaking (k, vs0); at} :: es'), _, es1), vs ->
       vs, [Breaking (Int32.sub k 1l, vs0) @@ at]
 
-    | TxnCatch (n, (vs', {it = Trapping msg; at} :: es'), es1), vs ->
+    | TxnCatch (n, (vs', {it = Trapping msg; at} :: es'), _, es1), vs ->
       vs, [Trapping msg @@ at]
 
-    | TxnCatch (n, (vs', {it = Returning vs0; at} :: es'), es1), vs ->
+    | TxnCatch (n, (vs', {it = Returning vs0; at} :: es'), _, es1), vs ->
       vs, [Returning vs0 @@ at]
 
-    | TxnCatch (n, code', es1), vs ->
+    | TxnCatch (n, code', lcls, es1), vs ->
       let c' = step {c with code = code'} in
-      vs, [TxnCatch (n, c'.code, es1) @@ e.at]
+      vs, [TxnCatch (n, c'.code, lcls, es1) @@ e.at]
 
     | Frame (n, frame', (vs', [])), vs ->
       vs' @ vs, []
