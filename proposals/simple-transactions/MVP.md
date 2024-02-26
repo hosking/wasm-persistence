@@ -745,11 +745,11 @@ below, in terms of addresses (indices) in each `tmemory`.
 A new transactional block instruction is added, as well as an instruction to
 caue a transaction to fail explicitly.
 
-* *instr* ::= ... | `tcall <tfuncidx> |
+* *instr* ::= ... | `tcall <tfuncidx>`
   - Analogous to `call`, this calls a `tfunc`, in a new transaction if the
     thread is not already running a transaction.
 
-* *instr* ::= ... | `tcall_indirect <typeidx> <tableidx> |
+* *instr* ::= ... | `tcall_indirect <typeidx> <tableidx>`
   - Transactional version of `call_indirect`, extending it as `tcall` extends `call`.
 
 * *instr* ::= | `return_tcall <funcidx>`, the tail-call version of `tcall`
@@ -899,6 +899,7 @@ to change in the future, if desired.
 #### Instructions with the additional `0xfb` prefix
 
 | Opcode     | Instruction | Parameters | Note |
+| ---------- | ----------- | ---------- | ---- |
 | 0xPP.fb.00 | `tstruct.new $t`         | `$t : typeidx` | |
 | 0xPP.fb.01 | `tstruct.new_default $t` | `$t : typeidx` | |
 | 0xPP.fb.02 | `tstruct.get $t i`       | `$t : typeidx`, `i : fieldidx` | |
@@ -936,6 +937,7 @@ to change in the future, if desired.
 #### Instructions with the additional `0xfc` prefix
 
 | Opcode     | Instruction | Parameters | Note |
+| ---------- | ----------- | ---------- | ---- |
 | 0xPP.fc.08 | `tmemory.init $m`         | `$m : tmemory idx` | |
 | 0xPP.fc.09 | `tdata.drop $i`           | `$i : tdata idx`   | |
 | 0xPP.fc.0a | `tmemory.copy $m1 $m2`    | `$m1, $m2 : tmemory idx` | |
@@ -950,6 +952,7 @@ to change in the future, if desired.
 #### Instructions with the additional `0xfd` prefix
 
 | Opcode     | Instruction | Parameters | Note |
+| ---------- | ----------- | ---------- | ---- |
 | 0xPP.fd.00 | `v128.tload $a $o`              | `$a : u32 alignment, $o : u32 offset` | |
 | 0xPP.fd.01 | `v128.tload8x8_s $a $o`         | `$a : u32 alignment, $o : u32 offset` | |
 | 0xPP.fd.02 | `v128.tload8x8_u $a $o`         | `$a : u32 alignment, $o : u32 offset` | |
@@ -1123,11 +1126,11 @@ C |- tref perm null? x <: tref perm' null'? x'
 #### Permissions (`|- <perm> <: <perm'>`)
 
 ```
-|- TPermWrite <: TPermRead
+|- write <: read
 
-|- TPermWrite <: TPermNone
+|- write <: none
 
-|- TPermRead <: TPermNone
+|- read <: none
 ```
 
 #### Composite Types (`C |- <comptype> <: <comptype'>`)
