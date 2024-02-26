@@ -780,28 +780,29 @@ caue a transaction to fail explicitly.
 
 * *instr* ::= ... | `tbody <blocktype> instrs [else instrs] end`
   - A `tbody` starts a new transaction if the running thread is not already in
-    one.  If it does start a new transaction, and there is a failure, control
-    transfers to the `else` clause with an `i32` failure code on the stack
-    (see `tfail`).  In that case, the values of local variables are restored
-    to what they were when entering the `tblock`.
+    one.  If it does start a new transaction, and there is then a transaction abort:
+    * Control transfers to the `else` clause with an `i32` failure code on the
+      stack (see `tfail`).
+    * The values of local variables are restored to what they were when
+      entering the `tblock`.
   - The `else` block must finish with values of the expected return types on
     the stack.
   - If the `tbody` is exited early via a branch or return, and the `tbody`
     started a new transaction, an attempt is made to commit the transaction.
     If that fails, control transfers to the `else` handler.
   - If there is no explicit `else` handler, the textual form will supply a
-    handler consisting of `drop`, but that will validate only if the
-    `tblock` does not return anything.
+    handler consisting of `drop`.  That will validate only if the `tblock`
+    does not return anything.
 
 * *instr* ::= ... | `ttry <blocktype> instrs [else instrs] end`
   - A `ttry` is similar to a `tblock` but it does *not* start a new
-    transaction.  Its `else` clause will catch aborts arising from
-    transactional calls within the `ttry`, however.
+    transaction.  However, Its `else` clause will catch aborts arising from
+    transactional calls within the `ttry`.
   - The `else` block must finish with values of the expected return types on
     the stack.
   - If there is no explicit `else` handler, the textual form will supply a
-    handler consisting of `drop`, but that will validate only if the
-    `ttry` does not return anything.
+    handler consisting of `drop`.  That will validate only if the `ttry` does
+    not return anything.
 
 #### Constant Expressions
 
@@ -821,6 +822,8 @@ are made to the definition of *constant expressions*:
 
 This extends the [encodings](https://github.com/WebAssembly/function-references/blob/master/proposals/function-references/Overview.md#types-1) from the typed function references proposal.
 
+We use a *prefix* on transactional types of `-0x17`, written below as `TPFX`.
+
 #### Storage Types
 
 | Opcode | Type            |
@@ -830,30 +833,46 @@ This extends the [encodings](https://github.com/WebAssembly/function-references/
 
 #### Transactional Reference Types
 
-These are prefixed by `-0x17`:
+These are prefixed by `TPFX`:
 
 | Opcode | Type                   | Parameters       | Note      |
 | ------ | ---------------------- | ---------------- | --------- |
-| -0x0d  | `tnullref`             |                  | shorthand |
-| -0x0e  | `tanyref`              |                  | shorthand |
-| -0x0f  | `teqref`               |                  | shorthand |
-| -0x10  | `ti31ref`              |                  | shorthand |
-| -0x11  | `tstructref`           |                  | shorthand |
-| -0x12  | `tarrayref`            |                  | shorthand |
-| -0x13  | `(tref none ht)`       | `ht : theaptype` |           |
-| -0x14  | `(tref read ht)`       | `ht : theaptype` |           |
-| -0x15  | `(tref write ht)`      | `ht : theaptype` |           |
-| -0x16  | `(tref none null ht)`  | `ht : theaptype` |           |
-| -0x1c  | `(tref read null ht)`  | `ht : theaptype` |           |
-| -0x1d  | `(tref write null ht)` | `ht : theaptype` |           |
+| -0x0d  | `tnullfuncref`         |                  | shorthand |
+| -0x0e  | `tnullexterntref`      |                  | shorthand |
+| -0x0f  | `tnullref`             |                  | shorthand |
+| -0x10  | `tfuncref`             |                  | shorthand |
+| -0x11  | `texterntref`          |                  | shorthand |
+| -0x12  | `tanyref`              |                  | shorthand |
+| -0x13  | `teqref`               |                  | shorthand |
+| -0x14  | `ti31ref`              |                  | shorthand |
+| -0x15  | `tstructref`           |                  | shorthand |
+| -0x16  | `tarrayref`            |                  | shorthand |
+| -0x1c  | `(tref nonull p ht)`   | `ht: heaptype, p: perm` | (1) |
+| -0x1d  | `(tref null   p ht)`   | `ht: heaptype, p: perm` | (1) |
+
+(1) The (transactional) heap type comes first, then the permission.
+
+#### Transactional Reference Type Permissions
+
+The permissions are encoded as follows:
+
+| Value | Permission   |
+| ----- | ------------ |
+| 0x00  | `TPermNone`  |
+| 0x01  | `TPermRead`  |
+| 0x02  | `TPermWrite` |
 
 #### Transactional Heap Types
 
-The opcode for heap types is encoded as an `s33`, preceded by a prefix of `-0x17`:
+The opcode for heap types is encoded as an `s33`, preceded by the `TPFX` prefix:
 
 | Opcode | Type            | Parameters | Note |
 | ------ | --------------- | ---------- | ---- |
+| -0x0d  | `tnofunc`       |            | |
+| -0x0e  | `tnoextern`     |            | |
 | -0x0f  | `tnone`         |            | |
+| -0x10  | `tfunc`         |            | |
+| -0x11  | `textern`       |            | |
 | -0x12  | `tany`          |            | |
 | -0x13  | `teq`           |            | |
 | -0x14  | `ti31`          |            | |
@@ -862,7 +881,7 @@ The opcode for heap types is encoded as an `s33`, preceded by a prefix of `-0x17
 
 #### Transactional Composite Types
 
-These are preceded by a `-0x17` prefix:
+These are preceded by a `TPFX` prefix:
 
 | Opcode | Type             | Parameters | Note |
 | ------ | ---------------- | ---------- | ---- |
@@ -870,93 +889,141 @@ These are preceded by a `-0x17` prefix:
 | -0x21  | `tstruct ft*`    | `ft* : vec(fieldtype)` | |
 | -0x22  | `tarray ft`      | `ft : fieldtype`       | |
 
-#### Transactional Subtypes
-
-| Opcode | Type            | Parameters | Note |
-| ------ | --------------- | ---------- | ---- |
-| -0x40  | `tfunc t1* t2*`  | `t1* : vec(valtype)`, `t2* : vec(valtype)` | shorthand |
-| -0x41  | `tstruct ft*`    | `ft* : vec(fieldtype)` | shorthand |
-| -0x42  | `tarray ft`      | `ft : fieldtype`       | shorthand |
-
-#### Defined Types
-
-| Opcode | Type            | Parameters | Note |
-| ------ | --------------- | ---------- | ---- |
-| -0x40  | `tfunc t1* t2*`  | `t1* : vec(valtype)`, `t2* : vec(valtype)` | shorthand |
-| -0x41  | `tstruct ft*`    | `ft* : vec(fieldtype)` | shorthand |
-| -0x42  | `tarray ft`      | `ft : fieldtype`       | shorthand |
-
-#### Field Types
-
-| Type            | Parameters |
-| --------------- | ---------- |
-| `tfield t mut`   | `t : storagetype`, `mut : mutability` |
-
-
 ### Instructions
 
-| Opcode | Type            | Parameters | Note |
-| ------ | --------------- | ---------- | ---- |
-| 0xfad0 | `tref.null ht`   | `ht : heap_type` | from Wasm 2.0 |
-| 0xfad1 | `tref.is_null`   |            | from Wasm 2.0 |
-| 0xfad2 | `tref.func $f`   | `$f : funcidx` | from Wasm 2.0 |
-| 0xfad3 | `tref.eq`        |            |
-| 0xfad4 | `tref.as_non_null` |          | from funcref proposal |
-| 0xfad5 | `tbr_on_null $l` | `$l : u32` | from funcref proposal |
-| 0xfad6 | `tbr_on_non_null $l` | `$l : u32` | from funcref proposal |
-| 0xfa00 | `tstruct.new $t` | `$t : typeidx` |
-| 0xfa01 | `tstruct.new_default $t` | `$t : typeidx` |
-| 0xfa02 | `tstruct.get $t i` | `$t : typeidx`, `i : fieldidx` |
-| 0xfa03 | `tstruct.get_s $t i` | `$t : typeidx`, `i : fieldidx` |
-| 0xfa04 | `tstruct.get_u $t i` | `$t : typeidx`, `i : fieldidx` |
-| 0xfa05 | `tstruct.set $t i` | `$t : typeidx`, `i : fieldidx` |
-| 0xfa06 | `tarray.new $t` | `$t : typeidx` |
-| 0xfa07 | `tarray.new_default $t` | `$t : typeidx` |
-| 0xfa08 | `tarray.new_fixed $t N` | `$t : typeidx`, `N : u32` |
-| 0xfa09 | `tarray.new_data $t $d` | `$t : typeidx`, `$d : dataidx` |
-| 0xfa0a | `tarray.new_elem $t $e` | `$t : typeidx`, `$e : elemidx` |
-| 0xfa0b | `tarray.get $t` | `$t : typeidx` |
-| 0xfa0c | `tarray.get_s $t` | `$t : typeidx` |
-| 0xfa0d | `tarray.get_u $t` | `$t : typeidx` |
-| 0xfa0e | `tarray.set $t` | `$t : typeidx` |
-| 0xfa0f | `tarray.len` |
-| 0xfa10 | `tarray.fill $t` | `$t : typeidx` |
-| 0xfa11 | `tarray.copy $t1 $t2` | `$t1 : typeidx`, `$t2 : typeidx` |
-| 0xfa12 | `tarray.init_data $t $d` | `$t : typeidx`, `$d : dataidx` |
-| 0xfa13 | `tarray.init_elem $t $e` | `$t : typeidx`, `$e : elemidx` |
-| 0xfa14 | `tref.test (tref ht)` | `ht : theaptype` |
-| 0xfa15 | `tref.test (tref null ht)` | `ht : theaptype` |
-| 0xfa16 | `tref.cast (tref ht)` | `ht : theaptype` |
-| 0xfa17 | `tref.cast (tref null ht)` | `ht : theaptype` |
-| 0xfa18 | `tbr_on_cast $l (tref null1? ht1) (tref null2? ht2)` | `flags : u8`, `$l : labelidx`, `ht1 : theaptype`, `ht2 : theaptype` |
-| 0xfa19 | `tbr_on_cast_fail $l (tref null1? ht1) (tref null2? ht2)` | `flags : u8`, `$l : labelidx`, `ht1 : theaptype`, `ht2 : theaptype` |
-| 0xfa1a | `tref.cast_read (tref none null ht)` | `ht : theaptype` |
-| 0xfa1a | `tref.cast_write (tref none null ht)` | `ht : theaptype` |
-| 0xfa1c | `tref.i31` |  |
-| 0xfa1d | `ti31.get_s` |  |
-| 0xfa1e | `ti31.get_u` |  |
-| 0xfa20 | `tarray.copyt $t1 $t2` |  |
-| 0xfa21 | `array.copyt $t1 $t2` |  |
-| 0xfa30 | `ttable.get (tref none null ht)` | `ht : theaptype` |
-| 0xfa31 | `ttable.set (tref none null ht)` | `ht : theaptype` |
-| 0xfa32 | `ttable.size (tref none null ht)` | `ht : theaptype` |
-| 0xfa33 | `ttable.grow (tref none null ht)` | `ht : theaptype` |
-| 0xfa34 | `ttable.fill (tref none null ht)` | `ht : theaptype` |
-| 0xfa35 | `ttable.copyt (tref none null ht)` | `ht : theaptype` |
-| 0xfa36 | `ttable.copy (tref none null ht)` | `ht : theaptype` |
-| 0xfa37 | `ttable.init (tref none null ht)` | `ht : theaptype` |
-| 0xfa40 | `tmemory.size` |  |
-| 0xfa41 | `tmemory.grow` |  |
-| 0xfa42 | `tmemory.fill` |  |
-| 0xfa43 | `tmemory.copy` |  |
-| 0xfa44 | `tmemory.copyt` |  |
-| 0xfa45 | `memory.copyt` |  |
-| 0xfa46 | `tmemory.init` |  |
-| 0xfa50 | `tfail`  |  |
-| 0xfa51 | `throw_fail      | .. |
-| 0xfa52 | `throw_fail_ref` | .. |
+We add a one byte prefix to the transactional instructions, trying to keep the
+encoding otherwise like the non-transactional counterpart.  The prefix we have
+used provisionally is `0xfa`, but we write it below as `PP` to make it easier
+to change in the future, if desired.
 
-Flag byte encoding for `tbr_on_cast(_fail)?`:
+#### Instructions with the additional `0xfb` prefix
+
+| Opcode     | Instruction | Parameters | Note |
+| 0xPP.fb.00 | `tstruct.new $t`         | `$t : typeidx` | |
+| 0xPP.fb.01 | `tstruct.new_default $t` | `$t : typeidx` | |
+| 0xPP.fb.02 | `tstruct.get $t i`       | `$t : typeidx`, `i : fieldidx` | |
+| 0xPP.fb.03 | `tstruct.get_s $t i`     | `$t : typeidx`, `i : fieldidx` | |
+| 0xPP.fb.04 | `tstruct.get_u $t i`     | `$t : typeidx`, `i : fieldidx` | |
+| 0xPP.fb.05 | `tstruct.set $t i`       | `$t : typeidx`, `i : fieldidx` | |
+| 0xPP.fb.06 | `tarray.new $t`          | `$t : typeidx` | |
+| 0xPP.fb.07 | `tarray.new_default $t`  | `$t : typeidx` | |
+| 0xPP.fb.08 | `tarray.new_fixed $t N`  | `$t : typeidx`, `N : u32` | |
+| 0xPP.fb.09 | `tarray.new_data $t $d`  | `$t : typeidx`, `$d : dataidx` | |
+| 0xPP.fb.0a | `tarray.new_elem $t $e`  | `$t : typeidx`, `$e : elemidx` | |
+| 0xPP.fb.0b | `tarray.get $t`          | `$t : typeidx` | |
+| 0xPP.fb.0c | `tarray.get_s $t`        | `$t : typeidx` | |
+| 0xPP.fb.0d | `tarray.get_u $t`        | `$t : typeidx` | |
+| 0xPP.fb.0e | `tarray.set $t`          | `$t : typeidx` | |
+| 0xPP.fb.0f | `tarray.len`             |                | |
+| 0xPP.fb.10 | `tarray.fill $t`         | `$t : typeidx` | |
+| 0xPP.fb.11 | `tarray.copy $t1 $t2`    | `$t1 : typeidx`, `$t2 : typeidx` | |
+| 0xPP.fb.12 | `tarray.init_data $t $d` | `$t : typeidx`, `$d : dataidx` | |
+| 0xPP.fb.13 | `tarray.init_elem $t $e` | `$t : typeidx`, `$e : elemidx` | |
+| 0xPP.fb.14 | `tref.test (tref ht)`      | `ht : theaptype` | |
+| 0xPP.fb.15 | `tref.test (tref null ht)` | `ht : theaptype` | |
+| 0xPP.fb.16 | `tref.cast (tref ht)`      | `ht : theaptype` | |
+| 0xPP.fb.17 | `tref.cast (tref null ht)` | `ht : theaptype` | |
+| 0xPP.fb.18 | `tbr_on_cast $l (tref null1? ht1) (tref null2? ht2)`      | `flags : u8`, `$l : labelidx`, `ht1 : theaptype`, `ht2 : theaptype` |
+| 0xPP.fb.19 | `tbr_on_cast_fail $l (tref null1? ht1) (tref null2? ht2)` | `flags : u8`, `$l : labelidx`, `ht1 : theaptype`, `ht2 : theaptype` |
+| 0xPP.fb.1a | `tany_convert_textern` | | |
+| 0xPP.fb.1b | `textern_convert_tany` | | |
+| 0xPP.fb.1c | `tref.i31`   | | |
+| 0xPP.fb.1d | `ti31.get_s` | | |
+| 0xPP.fb.1e | `ti31.get_u` | | |
+| 0xPP.fb.1f | `tref.cast_read (tref none null ht)` | `ht : theaptype` |
+| 0xPP.fb.20 | `tref.cast_write (tref none null ht)` | `ht : theaptype` |
+
+#### Instructions with the additional `0xfc` prefix
+
+| Opcode     | Instruction | Parameters | Note |
+| 0xPP.fc.08 | `tmemory.init $m`         | `$m : tmemory idx` | |
+| 0xPP.fc.09 | `tdata.drop $i`           | `$i : tdata idx`   | |
+| 0xPP.fc.0a | `tmemory.copy $m1 $m2`    | `$m1, $m2 : tmemory idx` | |
+| 0xPP.fc.0b | `tmemory.fill $m`         | `$m : tmemory idx` | |
+| 0xPP.fc.0c | `ttable.init $t $e`       | `$t : ttable idx, $e: telem idx` | |
+| 0xPP.fc.0d | `telem.drop $e`           | `$e: telem idx` | |
+| 0xPP.fc.0e | `ttable.copy $t1 $t2`     | `$t1, $t2: ttable idx` | |
+| 0xPP.fc.0f | `ttable.grow $t`          | `$t: ttable idx` | |
+| 0xPP.fc.10 | `ttable.size $t`          | `$t: ttable idx` | |
+| 0xPP.fc.11 | `ttable.fill $t`          | `$t: ttable idx` | |
+
+#### Instructions with the additional `0xfd` prefix
+
+| Opcode     | Instruction | Parameters | Note |
+| 0xPP.fd.00 | `v128.tload $a $o`              | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.01 | `v128.tload8x8_s $a $o`         | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.02 | `v128.tload8x8_u $a $o`         | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.03 | `v128.tload16x4_s $a $o`        | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.04 | `v128.tload16x4_u $a $o`        | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.05 | `v128.tload32x2_s $a $o`        | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.06 | `v128.tload32x2_u $a $o`        | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.07 | `v128.tload8_splat $a $o`       | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.08 | `v128.tload16_splat $a $o`      | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.09 | `v128.tload32_splat $a $o`      | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.0a | `v128.tload64_splat $a $o`      | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.0b | `v128.tstore $a $o`             | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.54 | `v128.tload8_lane $a $o $l`     | `$a : u32 alignment, $o : u32 offset, $l : u8 lane` | |
+| 0xPP.fd.55 | `v128.tload16_lane $a $o $l`    | `$a : u32 alignment, $o : u32 offset, $l : u8 lane` | |
+| 0xPP.fd.56 | `v128.tload32_lane $a $o $l`    | `$a : u32 alignment, $o : u32 offset, $l : u8 lane` | |
+| 0xPP.fd.57 | `v128.tload64_lane $a $o $l`    | `$a : u32 alignment, $o : u32 offset, $l : u8 lane` | |
+| 0xPP.fd.58 | `v128.tstore8_lane $a $o $l`    | `$a : u32 alignment, $o : u32 offset, $l : u8 lane` | |
+| 0xPP.fd.59 | `v128.tstore16_lane $a $o $l`   | `$a : u32 alignment, $o : u32 offset, $l : u8 lane` | |
+| 0xPP.fd.5a | `v128.tstore32_lane $a $o $l`   | `$a : u32 alignment, $o : u32 offset, $l : u8 lane` | |
+| 0xPP.fd.5b | `v128.tstore64_lane $a $o $l`   | `$a : u32 alignment, $o : u32 offset, $l : u8 lane` | |
+| 0xPP.fd.5c | `v128.tload32_zero $a $o`       | `$a : u32 alignment, $o : u32 offset` | |
+| 0xPP.fd.5d | `v128.tload64_zero $a $o`       | `$a : u32 alignment, $o : u32 offset` | |
+
+#### Instructions with only the `PP` prefix
+
+| Opcode  | Instruction     | Parameters | Note |
+| ------- | --------------- | ---------- | ---- |
+| 0xPP.02 | `tbody $bt`     | `$bt : blocktype` | |
+| 0xPP.04 | `ttry $bt`      | `$bt : blocktype` | |
+| 0xPP.0f | `tfail`         | | |
+| 0xPP.10 | `tcall $f`                      | `$f : tfunc idx`  | |
+| 0xPP.11 | `tcall_indirect $i $t`          | `$i : ttable idx, $t: type idx`  | |
+| 0xPP.12 | `return_tcall $f`               | `$f : tfunc idx`  | |
+| 0xPP.13 | `return_tcall_indirect $i $f`   | `$f : ttable idx, $t: type idx`  | |
+| 0xPP.14 | `tcall_ref $t`                  | `$t : type idx`  | |
+| 0xPP.15 | `return_tcall_ref $t`           | `$t : type idx`  | |
+| 0xPP.23 | `tglobal.get $g`                | `$g : tglobal idx` | |
+| 0xPP.24 | `tglobal.set $g`                | `$g : tglobal idx` | |
+| 0xPP.25 | `ttable.get $i`                 | `$i : ttable idx` | |
+| 0xPP.26 | `ttable.set $i`                 | `$i : ttable idx` | |
+| 0xPP.28 | `i32.tload $a $o`               | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.29 | `i64.tload $a $o`               | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.2a | `f32.tload $a $o`               | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.2b | `f64.tload $a $o`               | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.2c | `i32.tload8_s $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.2d | `i32.tload8_u $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.2e | `i32.tload16_s $a $o`           | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.2f | `i32.tload16_u $a $o`           | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.30 | `i64.tload8_s $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.31 | `i64.tload8_u $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.32 | `i64.tload16_s $a $o`           | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.33 | `i64.tload16_u $a $o`           | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.34 | `i64.tload32_s $a $o`           | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.35 | `i64.tload32_u $a $o`           | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.36 | `i32.tstore $a $o`              | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.37 | `i64.tstore $a $o`              | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.38 | `f32.tstore $a $o`              | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.39 | `f64.tstore $a $o`              | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.3a | `i32.tstore8 $a $o`             | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.3b | `i32.tstore16 $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.3c | `i64.tstore8 $a $o`             | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.3d | `i64.tstore16 $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.3e | `i64.tstore32 $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
+| 0xPP.3f | `tmemory.size $m`               | `$m : tmemory idx` | |
+| 0xPP.40 | `tmemory.grow $m`               | `$m : tmemory idx` | |
+| 0xPP.do | `tref.null ht`   | `ht : heap_type` | from Wasm 2.0 |
+| 0xPP.d1 | `tref.is_null`   |            | from Wasm 2.0 |
+| 0xPP.d2 | `tref.func $f`   | `$f : funcidx` | from Wasm 2.0 |
+| 0xPP.d3 | `tref.eq`        |            |
+| 0xPP.d4 | `tref.as_non_null` |          | from funcref proposal |
+| 0xPP.d5 | `br_on_tnull $l` | `$l : u32` | from funcref proposal |
+| 0xPP.d6 | `br_on_tnon_null $l` | `$l : u32` | from funcref proposal |
+
+Flag byte encoding for `br_on_tcast(_fail)?`:
 
 | Bit | Function      |
 | --- | ------------- |
@@ -1051,7 +1118,17 @@ perm <: perm'
 C |- tref perm null? x <: tref perm' null'? x'
 ```
 
-...and so on.
+... and so on.
+
+#### Permissions (`|- <perm> <: <perm'>`)
+
+```
+|- TPermWrite <: TPermRead
+
+|- TPermWrite <: TPermNone
+
+|- TPermRead <: TPermNone
+```
 
 #### Composite Types (`C |- <comptype> <: <comptype'>`)
 
