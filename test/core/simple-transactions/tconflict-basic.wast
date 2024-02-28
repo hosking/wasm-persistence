@@ -460,7 +460,7 @@
 
     ;; run the second function
     (local.set $sretval (i32.const -1))
-    (local.set $scode1     (i32.const  0))
+    (local.set $scode1  (i32.const  0))
     (tblock
       ((tcall $tdo_run_as_tid (local.get $stid) (ttable.get (local.get $snd_fidx)) (local.get $sarg))
        (block $l (param tanyref) (result (tref ti31))
@@ -476,11 +476,11 @@
             (local.set $scode1 (i32.const 9))
       ))
 
-    ;; try to commit the first function
+    ;; try to commit the first txn
     (tcall $tcommit_txn (local.get $ftid))
     (local.set $fcode2)
 
-    ;; try to commit/abort the second function
+    ;; try to commit/abort the second txn
     (if (result i32)
       (local.get $commit_snd)
       (then (tcall $tcommit_txn (local.get $stid)))
@@ -599,7 +599,6 @@
                  (i32.const 1) (i32.const 0) (i32.const 0) (i32.const 0) )
                (i32.const 103) (i32.const 0) (i32.const 0)
                (i32.const  -1) (i32.const 1) (i32.const 2)
-                 ;; commit ok since conflicting granule not added
                (i32.const 103) (i32.const 0))
 
 
