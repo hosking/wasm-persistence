@@ -35,7 +35,7 @@ val memory_type : Types.memory_type -> t
 val extern_type : Types.extern_type -> t
 
 val tfunc_type : Types.tfunc_type -> t
-val tglobal_type : Types.tglobal_type -> t
+val tglobal_type : Types.global_type -> t
 val ttable_type : Types.ttable_type -> t
 val tmemory_type : Types.tmemory_type -> t
 val textern_type : Types.textern_type -> t
@@ -52,7 +52,7 @@ val const : Ast.const -> t
 
 val type_ : Ast.type_ -> t
 val global  : Ast.global  -> t
-val tglobal : Ast.tglobal -> t
+val tglobal : Ast.global -> t
 val func  : Ast.func  -> t
 val tfunc : Ast.tfunc -> t
 val table  : Ast.table  -> t

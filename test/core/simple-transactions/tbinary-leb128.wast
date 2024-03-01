@@ -141,58 +141,58 @@
 ;; Signed LEB128 can have non-minimal length
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\07\01"                          ;; TGlobal section with 1 entry
-  "\7f\00"                             ;; i32, immutable
+  "\06\08\01"                          ;; Global section with 1 entry
+  "\7f\00\01"                          ;; i32, immutable, TxnGlobal
   "\41\80\00"                          ;; i32.const 0
   "\0b"                                ;; end
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\07\01"                          ;; TGlobal section with 1 entry
-  "\7f\00"                             ;; i32, immutable
+  "\06\08\01"                          ;; Global section with 1 entry
+  "\7f\00\01"                          ;; i32, immutable, TxnGlobal
   "\41\ff\7f"                          ;; i32.const -1
   "\0b"                                ;; end
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\0a\01"                          ;; TGlobal section with 1 entry
-  "\7f\00"                             ;; i32, immutable
+  "\06\0b\01"                          ;; Global section with 1 entry
+  "\7f\00\01"                          ;; i32, immutable, TxnGlobal
   "\41\80\80\80\80\00"                 ;; i32.const 0
   "\0b"                                ;; end
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\0a\01"                          ;; TGlobal section with 1 entry
-  "\7f\00"                             ;; i32, immutable
+  "\06\0b\01"                          ;; Global section with 1 entry
+  "\7f\00\01"                          ;; i32, immutable, TxnGlobal
   "\41\ff\ff\ff\ff\7f"                 ;; i32.const -1
   "\0b"                                ;; end
 )
 
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\07\01"                          ;; TGlobal section with 1 entry
-  "\7e\00"                             ;; i64, immutable
+  "\06\08\01"                          ;; Global section with 1 entry
+  "\7e\00\01"                          ;; i64, immutable, TxnGlobal
   "\42\80\00"                          ;; i64.const 0 with unused bits set
   "\0b"                                ;; end
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\07\01"                          ;; TGlobal section with 1 entry
-  "\7e\00"                             ;; i64, immutable
+  "\06\08\01"                          ;; Global section with 1 entry
+  "\7e\00\01"                          ;; i64, immutable, TxnGlocal
   "\42\ff\7f"                          ;; i64.const -1 with unused bits unset
   "\0b"                                ;; end
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\0f\01"                          ;; TGlobal section with 1 entry
-  "\7e\00"                             ;; i64, immutable
+  "\06\10\01"                          ;; Global section with 1 entry
+  "\7e\00\01"                          ;; i64, immutable, TxnGlocal
   "\42\80\80\80\80\80\80\80\80\80\00"  ;; i64.const 0 with unused bits set
   "\0b"                                ;; end
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\0f\01"                          ;; TGlobal section with 1 entry
-  "\7e\00"                             ;; i64, immutable
+  "\06\10\01"                          ;; Global section with 1 entry
+  "\7e\00\01"                          ;; i64, immutable, TxnGlocal
   "\42\ff\ff\ff\ff\ff\ff\ff\ff\ff\7f"  ;; i64.const -1 with unused bits unset
   "\0b"                                ;; end
 )
@@ -444,8 +444,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0b\01"                          ;; TGlobal section with 1 entry
-    "\7f\00"                             ;; i32, immutable
+    "\06\0c\01"                          ;; Global section with 1 entry
+    "\7f\00\01"                          ;; i32, immutable, TxnGlocal
     "\41\80\80\80\80\80\00"              ;; i32.const 0 with one byte too many
     "\0b"                                ;; end
   )
@@ -454,8 +454,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0b\01"                          ;; TGlobal section with 1 entry
-    "\7f\00"                             ;; i32, immutable
+    "\06\0c\01"                          ;; Global section with 1 entry
+    "\7f\00\01"                          ;; i32, immutable, TxnGlocal
     "\41\ff\ff\ff\ff\ff\7f"              ;; i32.const -1 with one byte too many
     "\0b"                                ;; end
   )
@@ -465,8 +465,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\10\01"                          ;; TGlobal section with 1 entry
-    "\7e\00"                             ;; i64, immutable
+    "\06\11\01"                          ;; Global section with 1 entry
+    "\7e\00\01"                          ;; i64, immutable, TxnGlocal
     "\42\80\80\80\80\80\80\80\80\80\80\00"  ;; i64.const 0 with one byte too many
     "\0b"                                ;; end
   )
@@ -475,8 +475,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\10\01"                          ;; TGlobal section with 1 entry
-    "\7e\00"                             ;; i64, immutable
+    "\06\11\01"                          ;; Global section with 1 entry
+    "\7e\00\01"                          ;; i64, immutable, TxnGlocal
     "\42\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\7f"  ;; i64.const -1 with one byte too many
     "\0b"                                ;; end
   )
@@ -827,8 +827,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0a\01"                          ;; TGlobal section with 1 entry
-    "\7f\00"                             ;; i32, immutable
+    "\06\0b\01"                          ;; Global section with 1 entry
+    "\7f\00\01"                          ;; i32, immutable, TxnGlocal
     "\41\80\80\80\80\70"                 ;; i32.const 0 with unused bits set
     "\0b"                                ;; end
   )
@@ -837,8 +837,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0a\01"                          ;; TGlobal section with 1 entry
-    "\7f\00"                             ;; i32, immutable
+    "\06\0b\01"                          ;; Global section with 1 entry
+    "\7f\00\01"                          ;; i32, immutable, TxnGlocal
     "\41\ff\ff\ff\ff\0f"                 ;; i32.const -1 with unused bits unset
     "\0b"                                ;; end
   )
@@ -847,8 +847,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0a\01"                          ;; TGlobal section with 1 entry
-    "\7f\00"                             ;; i32, immutable
+    "\06\0b\01"                          ;; Global section with 1 entry
+    "\7f\00\01"                          ;; i32, immutable, TxnGlocal
     "\41\80\80\80\80\1f"                 ;; i32.const 0 with some unused bits set
     "\0b"                                ;; end
   )
@@ -857,8 +857,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0a\01"                          ;; TGlobal section with 1 entry
-    "\7f\00"                             ;; i32, immutable
+    "\06\0b\01"                          ;; Global section with 1 entry
+    "\7f\00\01"                          ;; i32, immutable, TxnGlocal
     "\41\ff\ff\ff\ff\4f"                 ;; i32.const -1 with some unused bits unset
     "\0b"                                ;; end
   )
@@ -868,8 +868,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0f\01"                          ;; TGlobal section with 1 entry
-    "\7e\00"                             ;; i64, immutable
+    "\06\10\01"                          ;; Global section with 1 entry
+    "\7e\00\01"                          ;; i64, immutable, TxnGlocal
     "\42\80\80\80\80\80\80\80\80\80\7e"  ;; i64.const 0 with unused bits set
     "\0b"                                ;; end
   )
@@ -878,8 +878,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0f\01"                          ;; TGlobal section with 1 entry
-    "\7e\00"                             ;; i64, immutable
+    "\06\10\01"                          ;; Global section with 1 entry
+    "\7e\00\01"                          ;; i64, immutable, TxnGlocal
     "\42\ff\ff\ff\ff\ff\ff\ff\ff\ff\01"  ;; i64.const -1 with unused bits unset
     "\0b"                                ;; end
   )
@@ -888,8 +888,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0f\01"                          ;; TGlobal section with 1 entry
-    "\7e\00"                             ;; i64, immutable
+    "\06\10\01"                          ;; Global section with 1 entry
+    "\7e\00\01"                          ;; i64, immutable, TxnGlocal
     "\42\80\80\80\80\80\80\80\80\80\02"  ;; i64.const 0 with some unused bits set
     "\0b"                                ;; end
   )
@@ -898,8 +898,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0f\01"                          ;; TGlobal section with 1 entry
-    "\7e\00"                             ;; i64, immutable
+    "\06\10\01"                          ;; Global section with 1 entry
+    "\7e\00\01"                          ;; i64, immutable, TxnGlocal
     "\42\ff\ff\ff\ff\ff\ff\ff\ff\ff\41"  ;; i64.const -1 with some unused bits unset
     "\0b"                                ;; end
   )

@@ -277,8 +277,8 @@ and match_def_type c dt1 dt2 =
                           match_all_heap_type c ht1 (THT (TIHT (DefHT dt2)))) hts1
 
 
-let match_global_type c (GlobalT (mut1, t1)) (GlobalT (mut2, t2)) =
-  mut1 = mut2 && match_val_type c t1 t2 &&
+let match_global_type c (GlobalT (mut1, t1, kind1)) (GlobalT (mut2, t2, kind2)) =
+  mut1 = mut2 && match_val_type c t1 t2 && kind1 = kind2 &&
   match mut1 with
   | Cons -> true
   | Var -> match_val_type c t2 t1
@@ -288,12 +288,6 @@ let match_table_type c (TableT (lim1, t1)) (TableT (lim2, t2)) =
 
 let match_memory_type c (MemoryT lim1) (MemoryT lim2) =
   match_limits c lim1 lim2
-
-let match_tglobal_type c (TGlobalT (mut1, t1)) (TGlobalT (mut2, t2)) =
-  mut1 = mut2 && match_val_type c t1 t2 &&
-  match mut1 with
-  | Cons -> true
-  | Var -> match_val_type c t2 t1
 
 let match_ttable_type c (TTableT (lim1, t1)) (TTableT (lim2, t2)) =
   match_limits c lim1 lim2 && match_tref_type c t1 t2 && match_tref_type c t2 t1
@@ -315,5 +309,5 @@ let match_textern_type c et1 et2 =
   | ExternTFuncT dt1, ExternTFuncT dt2 -> match_def_type c dt1 dt2
   | ExternTTableT tt1, ExternTTableT tt2 -> match_ttable_type c tt1 tt2
   | ExternTMemoryT mt1, ExternTMemoryT mt2 -> match_tmemory_type c mt1 mt2
-  | ExternTGlobalT gt1, ExternTGlobalT gt2 -> match_tglobal_type c gt1 gt2
+  | ExternTGlobalT gt1, ExternTGlobalT gt2 -> match_global_type c gt1 gt2
   | _, _ -> false

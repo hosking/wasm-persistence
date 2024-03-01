@@ -469,12 +469,12 @@ val_type_list :
   | val_type val_type_list { I32.add (fst $2) 1l, fun c -> $1 c :: snd $2 c }
 
 global_type :
-  | val_type { fun c -> GlobalT (Cons, $1 c) }
-  | LPAR MUT val_type RPAR { fun c -> GlobalT (Var, $3 c) }
+  | val_type { fun c -> GlobalT (Cons, $1 c, BaseGlobal) }
+  | LPAR MUT val_type RPAR { fun c -> GlobalT (Var, $3 c, BaseGlobal) }
 
 tglobal_type :
-  | val_type { fun c -> TGlobalT (Cons, $1 c) }
-  | LPAR MUT val_type RPAR { fun c -> TGlobalT (Var, $3 c) }
+  | val_type { fun c -> GlobalT (Cons, $1 c, TxnGlobal) }
+  | LPAR MUT val_type RPAR { fun c -> GlobalT (Var, $3 c, TxnGlobal) }
 
 storage_type :
   | val_type { fun c -> ValStorageT ($1 c) }
@@ -1657,7 +1657,7 @@ tglobal :
 
 tglobal_fields :
   | tglobal_type const_expr
-    { fun c x at -> [{tgtype = $1 c; tginit = $2 c} @@ at], [], [], [], [] }
+    { fun c x at -> [{gtype = $1 c; ginit = $2 c} @@ at], [], [], [], [] }
   | inline_timport tglobal_type  /* Sugar */
     { fun c x at ->
       [],

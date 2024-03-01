@@ -402,10 +402,11 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\86\80\80\80\00"  ;; tglobal section
+    "\06\87\80\80\80\00"  ;; global section
       "\01"               ;; length 1
       "\7f"               ;; i32
       "\02"               ;; malformed mutability
+      "\01"               ;; TxnGlobal
       "\41\00"            ;; i32.const 0
       "\0b"               ;; end
   )
@@ -414,14 +415,43 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\86\80\80\80\00"  ;; tglobal section
+    "\06\87\80\80\80\00"  ;; global section
       "\01"               ;; length 1
       "\7f"               ;; i32
       "\ff"               ;; malformed mutability
+      "\01"               ;; TxnGlobal
       "\41\00"            ;; i32.const 0
       "\0b"               ;; end
   )
   "malformed mutability"
+)
+
+(assert_malformed
+  (module binary
+    "\00asm" "\01\00\00\00"
+    "\06\87\80\80\80\00"  ;; global section
+      "\01"               ;; length 1
+      "\7f"               ;; i32
+      "\01"               ;; mutable
+      "\02"               ;; malformed global kind
+      "\41\00"            ;; i32.const 0
+      "\0b"               ;; end
+  )
+  "malformed global kind"
+)
+
+(assert_malformed
+  (module binary
+    "\00asm" "\01\00\00\00"
+    "\06\87\80\80\80\00"  ;; global section
+      "\01"               ;; length 1
+      "\7f"               ;; i32
+      "\01"               ;; mutable
+      "\ff"               ;; malformed global kind
+      "\41\00"            ;; i32.const 0
+      "\0b"               ;; end
+  )
+  "malformed global kind"
 )
 
 ;; tglobal.get with invalid index

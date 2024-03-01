@@ -389,10 +389,17 @@ let memory_type s =
   let lim = limits u32 s in
   MemoryT lim
 
+let global_kind s =
+  match byte s with
+  | 0x00 -> BaseGlobal
+  | 0x01 -> TxnGlobal
+  | _ -> error s (pos s - 1) "malformed global kind"
+
 let global_type s =
   let t = val_type s in
   let mut = mutability s in
-  GlobalT (mut, t)
+  let kind = global_kind s in
+  GlobalT (mut, t, kind)
 
 let ttable_type s =
   let t = tref_type s in
@@ -402,12 +409,6 @@ let ttable_type s =
 let tmemory_type s =
   let lim = limits u32 s in
   TMemoryT lim
-
-let tglobal_type s =
-  let t = val_type s in
-  let mut = mutability s in
-  TGlobalT (mut, t)
-
 
 (* Instructions *)
 
@@ -1304,7 +1305,7 @@ let id s =
     | 14 -> `TFuncSection
     | 15 -> `TTableSection
     | 16 -> `TMemorySection
-    | 17 -> `TGlobalSection
+(*  | 17 -> `TGlobalSection *)
     | 18 -> `TExportSection
     | 19 -> `TElemSection
     | 20 -> `TCodeSection
@@ -1358,7 +1359,7 @@ let timport_desc s =
   | 0x00 -> TFuncImport (at var s)
   | 0x01 -> TTableImport (ttable_type s)
   | 0x02 -> TMemoryImport (tmemory_type s)
-  | 0x03 -> TGlobalImport (tglobal_type s)
+  | 0x03 -> TGlobalImport (global_type s)
   | _ -> error s (pos s - 1) "malformed timport kind"
 
 let timport s =
@@ -1456,17 +1457,6 @@ let global s =
 
 let global_section s =
   section `GlobalSection (vec (at global)) [] s
-
-
-(* TGlobal section *)
-
-let tglobal s =
-  let tgtype = tglobal_type s in
-  let tginit = const s in
-  {tgtype; tginit}
-
-let tglobal_section s =
-  section `TGlobalSection (vec (at tglobal)) [] s
 
 
 (* Export section *)
@@ -1790,9 +1780,10 @@ let module_ s =
   iterate custom_section s;
   let tmemories = tmemory_section s in
   iterate custom_section s;
-  let globals = global_section s in
-  iterate custom_section s;
-  let tglobals = tglobal_section s in
+  let globals' = global_section s in
+  let (globals, tglobals) =
+    List.partition (fun (glob : Ast.global' Source.phrase) ->
+                      let GlobalT(mut, t, kind) = glob.it.gtype in kind = BaseGlobal) globals' in
   iterate custom_section s;
   let exports = export_section s in
   iterate custom_section s;

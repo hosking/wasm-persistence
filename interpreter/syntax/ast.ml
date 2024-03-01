@@ -313,13 +313,6 @@ and global' =
   ginit : const;
 }
 
-type tglobal = tglobal' Source.phrase
-and tglobal' =
-{
-  tgtype : tglobal_type;
-  tginit : const;
-}
-
 type func = func' Source.phrase
 and func' =
 {
@@ -454,7 +447,7 @@ and timport_desc' =
   | TFuncImport of idx
   | TTableImport of ttable_type
   | TMemoryImport of tmemory_type
-  | TGlobalImport of tglobal_type
+  | TGlobalImport of global_type
 
 type timport = timport' Source.phrase
 and timport' =
@@ -481,7 +474,7 @@ and module_' =
 {
   types : type_ list;
   globals : global list;
-  tglobals : tglobal list;
+  tglobals : global list;
   tables : table list;
   ttables : ttable list;
   memories : memory list;
@@ -597,7 +590,7 @@ let texport_type_of (m : module_) (ex : texport) : texport_type =
       let mts = tmemories ets @ List.map (fun m -> m.it.tmtype) m.it.tmemories in
       ExternTMemoryT (Lib.List32.nth mts x.it)
     | TGlobalExport x ->
-      let gts = tglobals ets @ List.map (fun g -> g.it.tgtype) m.it.tglobals in
+      let gts = tglobals ets @ List.map (fun g -> g.it.gtype) m.it.tglobals in
       ExternTGlobalT (Lib.List32.nth gts x.it)
   in TExportT (subst_textern_type (subst_of dts) et, name)
 

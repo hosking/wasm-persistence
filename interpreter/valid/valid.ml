@@ -24,7 +24,7 @@ type context =
   memories  : memory_type  list;
   tmemories : tmemory_type list;
   globals  : global_type  list;
-  tglobals : tglobal_type list;
+  tglobals : global_type list;
   elems  : ref_type  list;
   telems : tref_type list;
   datas  : unit list;
@@ -240,13 +240,8 @@ let check_tmemory_type (c : context) (mt : tmemory_type) at =
     "tmemory size must be at most 65536 pages (4GiB)"
 
 let check_global_type (c : context) (gt : global_type) at =
-  let GlobalT (_mut, t) = gt in
+  let GlobalT (_mut, t, _kind) = gt in
   check_val_type c t at
-
-let check_tglobal_type (c : context) (gt : tglobal_type) at =
-  let TGlobalT (_mut, t) = gt in
-  check_val_type c t at
-
 
 let check_str_type (c : context) (st : str_type) at =
   match st with
@@ -830,23 +825,27 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | GlobalGet x ->
     require_no_tfunc c e.at;
-    let GlobalT (_mut, t) = global c x in
+    let GlobalT (_mut, t, kind) = global c x in
+    require (kind = BaseGlobal) x.at "wrong kind of global";
     [] --> [t], []
 
   | TGlobalGet x ->
     require_tfunc c e.at;
-    let TGlobalT (_mut, t) = tglobal c x in
+    let GlobalT (_mut, t, kind) = tglobal c x in
+    require (kind = TxnGlobal) x.at "wrong kind of global";
     [] --> [t], []
 
   | GlobalSet x ->
     require_no_tfunc c e.at;
-    let GlobalT (mut, t) = global c x in
+    let GlobalT (mut, t, kind) = global c x in
+    require (kind = BaseGlobal) x.at "wrong kind of global";
     require (mut = Var) x.at "immutable global";
     [t] --> [], []
 
   | TGlobalSet x ->
     require_tfunc c e.at;
-    let TGlobalT (mut, t) = tglobal c x in
+    let GlobalT (mut, t, kind) = tglobal c x in
+    require (kind = TxnGlobal) x.at "wrong kind of global";
     require (mut = Var) x.at "immutable tglobal";
     [t] --> [], []
 
@@ -1618,8 +1617,8 @@ let is_const (c : context) (e : instr) =
   | TRefTI31
   | TStructNew _
   | TArrayNew _ | TArrayNewFixed _ -> true
-  | GlobalGet  x -> let GlobalT  (mut, _t) = global  c x in mut = Cons
-  | TGlobalGet x -> let TGlobalT (mut, _t) = tglobal c x in mut = Cons
+  | GlobalGet  x -> let GlobalT (mut, _t, _kind) = global  c x in mut = Cons
+  | TGlobalGet x -> let GlobalT (mut, _t, _kind) = tglobal c x in mut = Cons
   | _ -> false
 
 let check_const (c : context) (const : const) (t : val_type) =
@@ -1632,17 +1631,19 @@ let check_const (c : context) (const : const) (t : val_type) =
 
 let check_global (c : context) (glob : global) : context =
   let {gtype; ginit} = glob.it in
-  let GlobalT (_mut, t) = gtype in
+  let GlobalT (_mut, t, kind) = gtype in
+  require (kind = BaseGlobal) glob.at "wrong kind of global";
   check_global_type c gtype glob.at;
   check_const c ginit t;
   {c with globals = c.globals @ [gtype]}
 
-let check_tglobal (c : context) (glob : tglobal) : context =
-  let {tgtype; tginit} = glob.it in
-  let TGlobalT (_mut, t) = tgtype in
-  check_tglobal_type c tgtype glob.at;
-  check_const {c with in_tfunc = true} tginit t;
-  {c with tglobals = c.tglobals @ [tgtype]}
+let check_tglobal (c : context) (glob : global) : context =
+  let {gtype; ginit} = glob.it in
+  let GlobalT (_mut, t, kind) = gtype in
+  require (kind = TxnGlobal) glob.at "wrong kind of global";
+  check_global_type c gtype glob.at;
+  check_const {c with in_tfunc = true} ginit t;
+  {c with tglobals = c.tglobals @ [gtype]}
 
 let check_table (c : context) (tab : table) : context =
   let {ttype; tinit} = tab.it in
@@ -1753,6 +1754,8 @@ let check_import (c : context) (im : import) : context =
     {c with funcs = c.funcs @ [type_ c x]}
   | GlobalImport gt ->
     check_global_type c gt idesc.at;
+    let GlobalT(_mut, _t, kind) = gt in
+    require (kind = BaseGlobal) idesc.at "wrong kind of global";
     {c with globals = c.globals @ [gt]}
   | TableImport tt ->
     check_table_type c tt idesc.at;
@@ -1768,7 +1771,9 @@ let check_timport (c : context) (tim : timport) : context =
     let _ = tfunc_type c x in
     {c with tfuncs = c.tfuncs @ [type_ c x]}
   | TGlobalImport gt ->
-    check_tglobal_type c gt tidesc.at;
+    check_global_type c gt tidesc.at;
+    let GlobalT(_mut, _t, kind) = gt in
+    require (kind = TxnGlobal) tidesc.at "wrong kind of global";
     {c with tglobals = c.tglobals @ [gt]}
   | TTableImport tt ->
     check_ttable_type c tt tidesc.at;

@@ -266,11 +266,12 @@ struct
   let tmemory_type = function
     | TMemoryT lim -> limits u32 lim
 
-  let global_type = function
-    | GlobalT (mut, t) -> val_type t; mutability mut
+  let global_kind = function
+    | BaseGlobal -> byte 0x00
+    | TxnGlobal  -> byte 0x01
 
-  let tglobal_type = function
-    | TGlobalT (mut, t) -> val_type t; mutability mut
+  let global_type = function
+    | GlobalT (mut, t, kind) -> val_type t; mutability mut; global_kind kind
 
 
   (* Instructions *)
@@ -1124,7 +1125,7 @@ struct
     | TFuncImport x -> byte 0x00; var x
     | TTableImport t -> byte 0x01; ttable_type t
     | TMemoryImport t -> byte 0x02; tmemory_type t
-    | TGlobalImport t -> byte 0x03; tglobal_type t
+    | TGlobalImport t -> byte 0x03; global_type t
 
   let timport im =
     let {module_name; titem_name; tidesc} = im.it in
@@ -1204,16 +1205,6 @@ struct
 
   let global_section gs =
     section 6 (vec global) gs (gs <> [])
-
-
-  (* TGlobal section *)
-
-  let tglobal g =
-    let {tgtype; tginit} = g.it in
-    tglobal_type tgtype; const tginit
-
-  let tglobal_section gs =
-    section 17 (vec tglobal) gs (gs <> [])
 
 
   (* Export section *)
@@ -1467,8 +1458,7 @@ struct
     ttable_section m.it.ttables;
     memory_section m.it.memories;
     tmemory_section m.it.tmemories;
-    global_section m.it.globals;
-    tglobal_section m.it.tglobals;
+    global_section (m.it.globals @ m.it.tglobals);
     export_section m.it.exports;
     texport_section m.it.texports;
     start_section m.it.start;

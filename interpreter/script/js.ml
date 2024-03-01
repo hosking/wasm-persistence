@@ -595,10 +595,10 @@ let is_js_val_type = function
   | BotT -> assert false
 
 let is_js_global_type = function
-  | GlobalT (mut, t) -> is_js_val_type t && mut = Cons
+  | GlobalT (mut, t, kind) -> is_js_val_type t && mut = Cons && kind = BaseGlobal
 
 let is_js_tglobal_type = function
-  | TGlobalT (mut, t) -> is_js_val_type t && mut = Cons
+  | GlobalT (mut, t, kind) -> is_js_val_type t && mut = Cons && kind = TxnGlobal
 
 let is_js_func_type = function
   | FuncT (ts1, ts2) -> List.for_all is_js_val_type (ts1 @ ts2)
@@ -758,7 +758,7 @@ let of_action mods act =
     "get(" ^ of_var_opt mods x_opt ^ ", " ^ of_name name ^ ")",
     (match lookup mods x_opt name act.at with
     | ExternGlobalT gt when not (is_js_global_type gt) ->
-      let GlobalT (_, t) = gt in
+      let GlobalT (_, t, _) = gt in
       Some (of_wrapper mods x_opt name (get gt), [t])
     | _ -> None
     )
@@ -766,7 +766,7 @@ let of_action mods act =
     "tget(" ^ of_var_opt mods x_opt ^ ", " ^ of_name name ^ ")",
     (match tlookup mods x_opt name act.at with
     | ExternTGlobalT gt when not (is_js_tglobal_type gt) ->
-      let TGlobalT (_, t) = gt in
+      let GlobalT (_, t, _) = gt in
       Some (of_twrapper mods x_opt name (tget gt), [t])
     | _ -> None
     )

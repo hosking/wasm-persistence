@@ -53,6 +53,5 @@ val match_extern_type : context -> extern_type -> extern_type -> bool
 
 val match_ttable_type  : context -> ttable_type  -> ttable_type  -> bool
 val match_tmemory_type : context -> tmemory_type -> tmemory_type -> bool
-val match_tglobal_type : context -> tglobal_type -> tglobal_type -> bool
 
 val match_textern_type : context -> textern_type -> textern_type -> bool

@@ -148,10 +148,7 @@ let rec_type i j st =
 let limits nat {min; max} =
   String.concat " " (nat min :: opt nat max)
 
-let global_type (GlobalT (mut, t)) =
-  mutability (atom string_of_val_type t) mut
-
-let tglobal_type (TGlobalT (mut, t)) =
+let global_type (GlobalT (mut, t, _)) =
   mutability (atom string_of_val_type t) mut
 
 let pack_size = function
@@ -891,7 +888,7 @@ let timport_desc fx tx mx gx d =
   | TMemoryImport t ->
     incr mx; tmemory 0 (!mx - 1) ({tmtype = t} @@ d.at)
   | TGlobalImport t ->
-    incr gx; Node ("tglobal $" ^ nat (!gx - 1), [tglobal_type t])
+    incr gx; Node ("tglobal $" ^ nat (!gx - 1), [global_type t])
 
 let timport fx tx mx gx im =
   let {module_name; titem_name; tidesc} = im.it in
@@ -923,11 +920,9 @@ let texport ex =
 
 let global off i g =
   let {gtype; ginit} = g.it in
-  Node ("global $" ^ nat (off + i), global_type gtype :: list instr ginit.it)
-
-let tglobal off i g =
-  let {tgtype; tginit} = g.it in
-  Node ("tglobal $" ^ nat (off + i), tglobal_type tgtype :: list instr tginit.it)
+  let GlobalT (mut, t, kind) = gtype in
+  let pfx = match kind with BaseGlobal -> "global" | TxnGlobal -> "tglobal" in
+  Node (pfx ^ " $" ^ nat (off + i), global_type gtype :: list instr ginit.it)
 
 let start s =
   Node ("start " ^ var s.it.sfunc, [])
@@ -957,8 +952,8 @@ let module_with_var_opt x_opt m =
     listi (ttable !tx) m.it.ttables @
     listi (memory  !mx) m.it.memories  @
     listi (tmemory !mx) m.it.tmemories @
-    listi (global  !gx) m.it.globals  @
-    listi (tglobal !gx) m.it.tglobals @
+    listi (global !gx) m.it.globals @
+    listi (global !gx) m.it.tglobals @
     listi (func_with_index  !fx) m.it.funcs  @
     listi (tfunc_with_index !fx) m.it.tfuncs @
     list export  m.it.exports  @

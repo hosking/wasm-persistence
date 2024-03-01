@@ -173,7 +173,7 @@ let rec_type = function
 let def_type = function
   | DefT (rt, _i) -> rec_type rt
 
-let global_type (GlobalT (_mut, t)) = val_type t
+let global_type (GlobalT (_mut, t, _kind)) = val_type t
 let table_type (TableT (_lim, t)) = ref_type t
 let memory_type (MemoryT (_lim)) = empty
 
@@ -183,7 +183,7 @@ let extern_type = function
   | ExternMemoryT mt -> memory_type mt
   | ExternGlobalT gt -> global_type gt
 
-let tglobal_type (TGlobalT (_mut, t)) = val_type t
+let tglobal_type (GlobalT (_mut, t, _kind)) = val_type t
 let ttable_type (TTableT (_lim, t)) = tref_type t
 let tmemory_type (TMemoryT (_lim)) = empty
 
@@ -300,7 +300,7 @@ let func (f : func) =
 let table (t : table) = table_type t.it.ttype ++ const t.it.tinit
 let memory (m : memory) = memory_type m.it.mtype
 
-let tglobal (g : tglobal) = tglobal_type g.it.tgtype ++ const g.it.tginit
+let tglobal (g : global) = global_type g.it.gtype ++ const g.it.ginit
 let tfunc (f : tfunc) =
   {(types (idx f.it.tftype) ++ block f.it.tbody) with locals = Set.empty}
 let ttable (t : ttable) = ttable_type t.it.tttype ++ const t.it.ttinit

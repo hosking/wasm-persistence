@@ -11,9 +11,9 @@ exception Type
 exception NotMutable
 
 val alloc  : global_type  -> value -> global   (* raises Type *)
-val talloc : tglobal_type -> value -> tglobal  (* raises Type *)
+val talloc : global_type -> value -> tglobal  (* raises Type *)
 val type_of  : global  -> global_type
-val ttype_of : tglobal -> tglobal_type
+val ttype_of : tglobal -> global_type
 
 val tglobal_ginfo : tglobal -> granule_info
 

@@ -61,7 +61,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section: 1 type
     "\0e\02\01\00"             ;; TFunction section: 1 function
-    "\11\05\01\7f\00\41\00"    ;; TGlobal section: 1 entry with missing end marker
+    "\06\06\01\7f\00\00\41\00" ;; Global section: 1 entry with missing end marker
     ;; Missing end marker here
     "\0a\04\01\02\00\0b"       ;; Code section: 1 function
   )
@@ -681,30 +681,30 @@
   "integer representation too long"
 )
 
-;; TGlobal count can be zero
+;; Global count can be zero
 (module binary
   "\00asm" "\01\00\00\00"
-  "\11\01\00"                               ;; tglobal count can be zero
+  "\06\01\00"                               ;; global count can be zero
 )
 
-;; 2 tglobal declared, 1 given
+;; 2 global declared, 1 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\06\02"                             ;; tglobal section with inconsistent count (2 declared, 1 given)
-    "\7f\00\41\00\0b"                       ;; tglobal 0
-    ;; "\7f\00\41\00\0b"                    ;; tglobal 1 (missed)
+    "\06\07\02"                             ;; global section with inconsistent count (2 declared, 1 given)
+    "\7f\00\01\41\00\0b"                    ;; tglobal 0
+    ;; "\7f\00\01\41\00\0b"                    ;; tglobal 1 (missed)
   )
   "unexpected end of section or function"
 )
 
-;; 1 tglobal declared, 2 given
+;; 1 global declared, 2 given
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\11\0b\01"                             ;; tglobal section with inconsistent count (1 declared, 2 given)
-    "\7f\00\41\00\0b"                       ;; tglobal 0
-    "\7f\00\41\00\0b"                       ;; tglobal 1 (redundant)
+    "\06\0d\01"                             ;; global section with inconsistent count (1 declared, 2 given)
+    "\7f\00\01\41\00\0b"                    ;; tglobal 0
+    "\7f\00\01\41\00\0b"                    ;; tglobal 1 (redundant)
   )
   "section size mismatch"
 )

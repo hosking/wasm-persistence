@@ -490,7 +490,7 @@ let rec step (c : config) : config =
 
       | TGlobalGet x, vs ->
         let tg = (tglobal c.frame.inst x) in
-        let TGlobalT (mut, _) = Global.ttype_of tg in
+        let GlobalT (mut, _, _) = Global.ttype_of tg in
         let gi = Global.tglobal_ginfo tg in
         if mut = Var &&
           denied_granule e.at c.tid
@@ -511,7 +511,7 @@ let rec step (c : config) : config =
       | TGlobalSet x, v :: vs' ->
         (try
           let tg = (tglobal c.frame.inst x) in
-          let TGlobalT (mut, _) = Global.ttype_of tg in
+          let GlobalT (mut, _, _) = Global.ttype_of tg in
           let gi = Global.tglobal_ginfo tg in
           if mut = Var &&
             denied_granule e.at c.tid
@@ -2148,10 +2148,10 @@ let init_global (inst : module_inst) (glob : global) : module_inst =
   let glob = Global.alloc gt v in
   {inst with globals = inst.globals @ [glob]}
 
-let init_tglobal (inst : module_inst) (glob : tglobal) : module_inst =
-  let {tgtype; tginit} = glob.it in
-  let gt = subst_tglobal_type (subst_of inst) tgtype in
-  let v = eval_const inst tginit in
+let init_tglobal (inst : module_inst) (glob : global) : module_inst =
+  let {gtype; ginit} = glob.it in
+  let gt = subst_global_type (subst_of inst) gtype in
+  let v = eval_const inst ginit in
   let glob = Global.talloc gt v in
   {inst with tglobals = inst.tglobals @ [glob]}
 

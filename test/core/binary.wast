@@ -114,7 +114,7 @@
     "\00asm" "\01\00\00\00"
     "\01\04\01\60\00\00"       ;; Type section: 1 type
     "\03\02\01\00"             ;; Function section: 1 function
-    "\06\05\01\7f\00\41\00"    ;; Global section: 1 entry with missing end marker
+    "\06\06\01\7f\00\00\41\00" ;; Global section: 1 entry with missing end marker
     ;; Missing end marker here
     "\0a\04\01\02\00\0b"       ;; Code section: 1 function
   )
@@ -867,8 +867,8 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\06\06\02"                             ;; global section with inconsistent count (2 declared, 1 given)
-    "\7f\00\41\00\0b"                       ;; global 0
-    ;; "\7f\00\41\00\0b"                    ;; global 1 (missed)
+    "\7f\00\00\41\00\0b"                    ;; global 0
+    ;; "\7f\00\00\41\00\0b"                 ;; global 1 (missed)
   )
   "unexpected end of section or function"
 )
@@ -878,8 +878,8 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\06\0b\01"                             ;; global section with inconsistent count (1 declared, 2 given)
-    "\7f\00\41\00\0b"                       ;; global 0
-    "\7f\00\41\00\0b"                       ;; global 1 (redundant)
+    "\7f\00\00\41\00\0b"                    ;; global 0
+    "\7f\00\00\41\00\0b"                    ;; global 1 (redundant)
   )
   "section size mismatch"
 )

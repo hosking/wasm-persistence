@@ -8,7 +8,7 @@ open Instance
 open Txns
 open Free
 
-let global (GlobalT (_, t) as gt) =
+let global (GlobalT (_, t, _) as gt) =
   let v =
     match t with
     | NumT I32T -> Num (I32 666l)
@@ -21,7 +21,7 @@ let global (GlobalT (_, t) as gt) =
     | BotT -> assert false
   in ExternGlobal (Global.alloc gt v)
 
-let tglobal (TGlobalT (_, t) as gt) =
+let tglobal (GlobalT (_, t, _) as gt) =
   let v =
     match t with
     | NumT I32T -> Num (I32 666l)
@@ -179,10 +179,10 @@ let lookup name t =
   | "print_f64", _ -> func print (FuncT ([NumT F64T], []))
   | "print_i32_f32", _ -> func print (FuncT ([NumT I32T; NumT F32T], []))
   | "print_f64_f64", _ -> func print (FuncT ([NumT F64T; NumT F64T], []))
-  | "global_i32", _ -> global (GlobalT (Cons, NumT I32T))
-  | "global_i64", _ -> global (GlobalT (Cons, NumT I64T))
-  | "global_f32", _ -> global (GlobalT (Cons, NumT F32T))
-  | "global_f64", _ -> global (GlobalT (Cons, NumT F64T))
+  | "global_i32", _ -> global (GlobalT (Cons, NumT I32T, BaseGlobal))
+  | "global_i64", _ -> global (GlobalT (Cons, NumT I64T, BaseGlobal))
+  | "global_f32", _ -> global (GlobalT (Cons, NumT F32T, BaseGlobal))
+  | "global_f64", _ -> global (GlobalT (Cons, NumT F64T, BaseGlobal))
   | "table", _ -> table
   | "memory", _ -> memory
   | "next_lo_tid", _ -> func next_lo_tid (FuncT ([], [NumT I32T]))
@@ -206,10 +206,10 @@ let tlookup name t =
   | "tprint_f64", _ -> tfunc print (TFuncT ([NumT F64T], []))
   | "tprint_i32_f32", _ -> tfunc print (TFuncT ([NumT I32T; NumT F32T], []))
   | "tprint_f64_f64", _ -> tfunc print (TFuncT ([NumT F64T; NumT F64T], []))
-  | "tglobal_i32", _ -> tglobal (TGlobalT (Cons, NumT I32T))
-  | "tglobal_i64", _ -> tglobal (TGlobalT (Cons, NumT I64T))
-  | "tglobal_f32", _ -> tglobal (TGlobalT (Cons, NumT F32T))
-  | "tglobal_f64", _ -> tglobal (TGlobalT (Cons, NumT F64T))
+  | "tglobal_i32", _ -> tglobal (GlobalT (Cons, NumT I32T, TxnGlobal))
+  | "tglobal_i64", _ -> tglobal (GlobalT (Cons, NumT I64T, TxnGlobal))
+  | "tglobal_f32", _ -> tglobal (GlobalT (Cons, NumT F32T, TxnGlobal))
+  | "tglobal_f64", _ -> tglobal (GlobalT (Cons, NumT F64T, TxnGlobal))
   | "ttable", _ -> ttable
   | "tmemory", _ -> tmemory
   | "tnext_lo_tid", _ -> tfunc next_lo_tid (TFuncT ([], [NumT I32T]))
