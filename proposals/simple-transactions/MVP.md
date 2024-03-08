@@ -268,7 +268,7 @@ The subtyping rules for composite types are only invoked during validation of a 
 
 * Transactional function types are covariant on their results and
   contravariant on their parameters:
-  - `tfunc <valtype11>* -> <valtype12>* <: tfunc <valtype21>* -> <valtyoe22>*`
+  - `tfunc <valtype11>* -> <valtype12>* <: tfunc <valtype21>* -> <valtype22>*`
     - iff `(<valtype21> <: <valtype11>)*`
     - and `(<valtype12> <: (<valtype22>)*`
 
