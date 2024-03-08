@@ -334,7 +334,7 @@ global variables) must be included in a transaction's read and write sets as a
 result of executing the instruction.  Execution *may* add more items to a read
 or write set to simplify conflict detection and reduce the amount of
 information needed for it.  The design assumes that `tstruct` and `tarray`
-objects are tracked as a whole, not at the field level to that `tref` with
+objects are tracked as a whole, not at the field level, so that `tref` with
 adequate permission may be used to access its target object without further
 checks.  Transactional tables and memories may be tracked on a granule basis.
 Global variables are most likely tracked individually, but the spec does not
