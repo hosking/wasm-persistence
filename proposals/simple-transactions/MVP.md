@@ -744,7 +744,7 @@ below, in terms of addresses (indices) in each `tmemory`.
 #### Control Instructions
 
 A new transactional block instruction is added, as well as an instruction to
-caue a transaction to fail explicitly.
+cause a transaction to fail explicitly.
 
 * *instr* ::= ... | `tcall <tfuncidx>`
   - Analogous to `call`, this calls a `tfunc`, in a new transaction if the
