@@ -32,7 +32,7 @@ Based on the following proposals:
 
 * [typed function references](https://github.com/WebAssembly/function-references), which introduces typed references `(ref null? $t)` etc.
 
-* [exceptions](https://github/com/WebAssembly/exceptions), which introduces an
+* [exceptions](https://github.com/WebAssembly/exception-handling), which introduces an
   exception handling mechanism
 
 All four proposals are prerequisites.
