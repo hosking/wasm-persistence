@@ -345,7 +345,7 @@ not visible outside of their thread.
 
 A thread is *running a transaction* if the thread's execution is within a
 `tfunc`, and the transaction is also said to be *running*.  If two
-running transaction's read and write sets are such that the write set of one
+running transactions' read and write sets are such that the write set of one
 has a non-empty intersection with the read or write set of the other, they are
 said to *conflict*.  When two transactions conflict, at least one of them must
 *fail*.  The spec does not indicate when this will happen.  The intent is to
