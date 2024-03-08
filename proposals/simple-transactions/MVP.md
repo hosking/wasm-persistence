@@ -309,12 +309,13 @@ since transactional and non-transactional types are distinct.  We preferred
 not to require a further case analysis on types when analyzing or executing
 these instructions.
 
-Certain instructions may be executed only within the body of a transactional
-transactional function (`tfunc`) or transactional body (`tbody`).  They are:
-instructions that may add to the read or write set of a transaction, i.e.,
-that access mutable data during a transaction, and `tfail` (which causes a
-transaction to fail).  Note that `tcall` and related call instructions *are*
-allowed in non-transactional code, and will start a new transaction.
+Certain instructions may be executed only within the body of a
+transactional function (`tfunc`) or transactional body (`tbody`).
+They are: instructions that may add to the read or write set of a
+transaction, i.e., that access mutable data during a transaction, and
+`tfail` (which causes a transaction to fail).  Note that `tcall` and
+related call instructions *are* allowed in non-transactional code, and
+will start a new transaction.
 
 Likewise, certain instruction are *not* allowed in a `tfunc` or `tbody`,
 namely ones that may access mutable *non-transactional* state.  These rules
