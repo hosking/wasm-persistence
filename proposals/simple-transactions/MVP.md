@@ -32,7 +32,7 @@ Based on the following proposals:
 
 * [typed function references](https://github.com/WebAssembly/function-references), which introduces typed references `(ref null? $t)` etc.
 
-* [exceptions](https://github/com/WebAssembly/exceptions), which introduces an
+* [exceptions](https://github.com/WebAssembly/exception-handling), which introduces an
   exception handling mechanism
 
 All four proposals are prerequisites.
@@ -744,7 +744,7 @@ below, in terms of addresses (indices) in each `tmemory`.
 #### Control Instructions
 
 A new transactional block instruction is added, as well as an instruction to
-caue a transaction to fail explicitly.
+cause a transaction to fail explicitly.
 
 * *instr* ::= ... | `tcall <tfuncidx>`
   - Analogous to `call`, this calls a `tfunc`, in a new transaction if the
