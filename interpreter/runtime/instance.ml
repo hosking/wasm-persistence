@@ -4,7 +4,6 @@ type module_inst =
 {
   types : type_inst list;
   funcs  : func_inst  list;
-  tfuncs : tfunc_inst list;
   tables  : table_inst  list;
   ttables : ttable_inst list;
   memories  : memory_inst  list;
@@ -13,15 +12,13 @@ type module_inst =
   tglobals : tglobal_inst list;
   elems  : elem_inst  list;
   telems : telem_inst list;
-  datas  : data_inst  list;
-  tdatas : tdata_inst list;
+  datas   : data_inst  list;
+  tdatas  : tdata_inst list;
   exports  : export_inst  list;
-  texports : texport_inst list;
 }
 
 and type_inst = def_type
 and func_inst  = module_inst Lib.Promise.t Func.t
-and tfunc_inst = module_inst Lib.Promise.t Func.tt
 and table_inst  = Table_types.t
 and ttable_inst = Table_types.tt
 and memory_inst  = Memory_types.t
@@ -33,18 +30,14 @@ and telem_inst = Elem_types.tt
 and data_inst  = Data_types.t
 and tdata_inst = Data_types.tt
 and export_inst  = Ast.name * extern
-and texport_inst = Ast.name * textern
 
 and extern =
   | ExternFunc of func_inst
   | ExternTable of table_inst
-  | ExternMemory of memory_inst
-  | ExternGlobal of global_inst
-
-and textern =
-  | TExternFunc of tfunc_inst
   | TExternTable of ttable_inst
+  | ExternMemory of memory_inst
   | TExternMemory of tmemory_inst
+  | ExternGlobal of global_inst
   | TExternGlobal of tglobal_inst
 
 
@@ -79,7 +72,7 @@ let () =
     | _, _ -> eq_ref' r1 r2
 
 
-type Value.tref_ += TFuncRef of tfunc_inst
+type Value.tref_ += TFuncRef of func_inst
 
 let () =
   let eq_tref' = !Value.eq_tref' in
@@ -91,7 +84,7 @@ let () =
 let () =
   let type_of_tref' = !Value.type_of_tref' in
   Value.type_of_tref' := function
-    | TFuncRef f -> TIHT (DefHT (Func.ttype_of f))
+    | TFuncRef f -> TIHT (DefHT (Func.type_of f))
     | r -> type_of_tref' r
 
 let () =
@@ -121,24 +114,18 @@ let global_inst_of_extern = function ExternGlobal f -> f | _ -> failwith "global
 let empty_module_inst =
   { types = []; funcs = []; tables = []; memories = []; globals = [];
     elems = []; datas = []; exports = [];
-    tfuncs = []; ttables = []; tmemories = []; tglobals = [];
-    telems = []; tdatas = []; texports = []
+    ttables = []; tmemories = []; tglobals = [];
+    telems = []; tdatas = []
   }
 
 let extern_type_of c = function
   | ExternFunc func -> ExternFuncT (Func.type_of func)
   | ExternTable tab -> ExternTableT (Table.type_of tab)
-  | ExternMemory mem -> ExternMemoryT (Memory.type_of mem)
-  | ExternGlobal glob -> ExternGlobalT (Global.type_of glob)
-
-let textern_type_of c = function
-  | TExternFunc func -> ExternTFuncT (Func.ttype_of func)
   | TExternTable tab -> ExternTTableT (Table.ttype_of tab)
+  | ExternMemory mem -> ExternMemoryT (Memory.type_of mem)
   | TExternMemory mem -> ExternTMemoryT (Memory.ttype_of mem)
+  | ExternGlobal glob -> ExternGlobalT (Global.type_of glob)
   | TExternGlobal glob -> ExternTGlobalT (Global.ttype_of glob)
 
 let export inst name =
   try Some (List.assoc name inst.exports) with Not_found -> None
-
-let texport inst name =
-  try Some (List.assoc name inst.texports) with Not_found -> None

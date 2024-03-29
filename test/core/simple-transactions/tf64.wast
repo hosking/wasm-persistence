@@ -3,17 +3,17 @@
 ;; f64_bitwise.wast and f64_cmp.wast).
 
 (module
-  (tfunc (texport "add") (param $x f64) (param $y f64) (result f64) (f64.add (local.get $x) (local.get $y)))
-  (tfunc (texport "sub") (param $x f64) (param $y f64) (result f64) (f64.sub (local.get $x) (local.get $y)))
-  (tfunc (texport "mul") (param $x f64) (param $y f64) (result f64) (f64.mul (local.get $x) (local.get $y)))
-  (tfunc (texport "div") (param $x f64) (param $y f64) (result f64) (f64.div (local.get $x) (local.get $y)))
-  (tfunc (texport "sqrt") (param $x f64) (result f64) (f64.sqrt (local.get $x)))
-  (tfunc (texport "min") (param $x f64) (param $y f64) (result f64) (f64.min (local.get $x) (local.get $y)))
-  (tfunc (texport "max") (param $x f64) (param $y f64) (result f64) (f64.max (local.get $x) (local.get $y)))
-  (tfunc (texport "ceil") (param $x f64) (result f64) (f64.ceil (local.get $x)))
-  (tfunc (texport "floor") (param $x f64) (result f64) (f64.floor (local.get $x)))
-  (tfunc (texport "trunc") (param $x f64) (result f64) (f64.trunc (local.get $x)))
-  (tfunc (texport "nearest") (param $x f64) (result f64) (f64.nearest (local.get $x)))
+  (tfunc (export "add") (param $x f64) (param $y f64) (result f64) (f64.add (local.get $x) (local.get $y)))
+  (tfunc (export "sub") (param $x f64) (param $y f64) (result f64) (f64.sub (local.get $x) (local.get $y)))
+  (tfunc (export "mul") (param $x f64) (param $y f64) (result f64) (f64.mul (local.get $x) (local.get $y)))
+  (tfunc (export "div") (param $x f64) (param $y f64) (result f64) (f64.div (local.get $x) (local.get $y)))
+  (tfunc (export "sqrt") (param $x f64) (result f64) (f64.sqrt (local.get $x)))
+  (tfunc (export "min") (param $x f64) (param $y f64) (result f64) (f64.min (local.get $x) (local.get $y)))
+  (tfunc (export "max") (param $x f64) (param $y f64) (result f64) (f64.max (local.get $x) (local.get $y)))
+  (tfunc (export "ceil") (param $x f64) (result f64) (f64.ceil (local.get $x)))
+  (tfunc (export "floor") (param $x f64) (result f64) (f64.floor (local.get $x)))
+  (tfunc (export "trunc") (param $x f64) (result f64) (f64.trunc (local.get $x)))
+  (tfunc (export "nearest") (param $x f64) (result f64) (f64.nearest (local.get $x)))
 )
 
 (assert_return (tinvoke "add" (f64.const -0x0p+0) (f64.const -0x0p+0)) (f64.const -0x0p+0))

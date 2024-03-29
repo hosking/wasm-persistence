@@ -6,20 +6,20 @@
 
   (tfunc $dummy)
 
-  (tfunc (texport "empty") (param i32)
+  (tfunc (export "empty") (param i32)
     (if (local.get 0) (then))
     (if (local.get 0) (then) (else))
     (if $l (local.get 0) (then))
     (if $l (local.get 0) (then) (else))
   )
 
-  (tfunc (texport "singular") (param i32) (result i32)
+  (tfunc (export "singular") (param i32) (result i32)
     (if (local.get 0) (then (nop)))
     (if (local.get 0) (then (nop)) (else (nop)))
     (if (result i32) (local.get 0) (then (i32.const 7)) (else (i32.const 8)))
   )
 
-  (tfunc (texport "multi") (param i32) (result i32 i32)
+  (tfunc (export "multi") (param i32) (result i32 i32)
     (if (local.get 0) (then (tcall $dummy) (tcall $dummy) (tcall $dummy)))
     (if (local.get 0) (then) (else (tcall $dummy) (tcall $dummy) (tcall $dummy)))
     (if (result i32) (local.get 0)
@@ -41,7 +41,7 @@
     (drop) (drop)
   )
 
-  (tfunc (texport "nested") (param i32 i32) (result i32)
+  (tfunc (export "nested") (param i32 i32) (result i32)
     (if (result i32) (local.get 0)
       (then
         (if (local.get 1) (then (tcall $dummy) (block) (nop)))
@@ -62,7 +62,7 @@
     )
   )
 
-  (tfunc (texport "as-select-first") (param i32) (result i32)
+  (tfunc (export "as-select-first") (param i32) (result i32)
     (select
       (if (result i32) (local.get 0)
         (then (tcall $dummy) (i32.const 1))
@@ -71,7 +71,7 @@
       (i32.const 2) (i32.const 3)
     )
   )
-  (tfunc (texport "as-select-mid") (param i32) (result i32)
+  (tfunc (export "as-select-mid") (param i32) (result i32)
     (select
       (i32.const 2)
       (if (result i32) (local.get 0)
@@ -81,7 +81,7 @@
       (i32.const 3)
     )
   )
-  (tfunc (texport "as-select-last") (param i32) (result i32)
+  (tfunc (export "as-select-last") (param i32) (result i32)
     (select
       (i32.const 2) (i32.const 3)
       (if (result i32) (local.get 0)
@@ -91,7 +91,7 @@
     )
   )
 
-  (tfunc (texport "as-loop-first") (param i32) (result i32)
+  (tfunc (export "as-loop-first") (param i32) (result i32)
     (loop (result i32)
       (if (result i32) (local.get 0)
         (then (tcall $dummy) (i32.const 1))
@@ -100,7 +100,7 @@
       (tcall $dummy) (tcall $dummy)
     )
   )
-  (tfunc (texport "as-loop-mid") (param i32) (result i32)
+  (tfunc (export "as-loop-mid") (param i32) (result i32)
     (loop (result i32)
       (tcall $dummy)
       (if (result i32) (local.get 0)
@@ -110,7 +110,7 @@
       (tcall $dummy)
     )
   )
-  (tfunc (texport "as-loop-last") (param i32) (result i32)
+  (tfunc (export "as-loop-last") (param i32) (result i32)
     (loop (result i32)
       (tcall $dummy) (tcall $dummy)
       (if (result i32) (local.get 0)
@@ -120,7 +120,7 @@
     )
   )
 
-  (tfunc (texport "as-if-condition") (param i32) (result i32)
+  (tfunc (export "as-if-condition") (param i32) (result i32)
     (if (result i32)
       (if (result i32) (local.get 0)
         (then (i32.const 1)) (else (i32.const 0))
@@ -130,7 +130,7 @@
     )
   )
 
-  (tfunc (texport "as-br_if-first") (param i32) (result i32)
+  (tfunc (export "as-br_if-first") (param i32) (result i32)
     (block (result i32)
       (br_if 0
         (if (result i32) (local.get 0)
@@ -142,7 +142,7 @@
       (return (i32.const 3))
     )
   )
-  (tfunc (texport "as-br_if-last") (param i32) (result i32)
+  (tfunc (export "as-br_if-last") (param i32) (result i32)
     (block (result i32)
       (br_if 0
         (i32.const 2)
@@ -155,7 +155,7 @@
     )
   )
 
-  (tfunc (texport "as-br_table-first") (param i32) (result i32)
+  (tfunc (export "as-br_table-first") (param i32) (result i32)
     (block (result i32)
       (if (result i32) (local.get 0)
         (then (tcall $dummy) (i32.const 1))
@@ -165,7 +165,7 @@
       (br_table 0 0)
     )
   )
-  (tfunc (texport "as-br_table-last") (param i32) (result i32)
+  (tfunc (export "as-br_table-last") (param i32) (result i32)
     (block (result i32)
       (i32.const 2)
       (if (result i32) (local.get 0)
@@ -179,7 +179,7 @@
   (tfunc $tfunc (param i32 i32) (result i32) (local.get 0))
   (type $check (tfunc (param i32 i32) (result i32)))
   (ttable tfuncref (telem $tfunc))
-  (tfunc (texport "as-tcall_indirect-first") (param i32) (result i32)
+  (tfunc (export "as-tcall_indirect-first") (param i32) (result i32)
     (block (result i32)
       (tcall_indirect (type $check)
         (if (result i32) (local.get 0)
@@ -190,7 +190,7 @@
       )
     )
   )
-  (tfunc (texport "as-tcall_indirect-mid") (param i32) (result i32)
+  (tfunc (export "as-tcall_indirect-mid") (param i32) (result i32)
     (block (result i32)
       (tcall_indirect (type $check)
         (i32.const 2)
@@ -202,7 +202,7 @@
       )
     )
   )
-  (tfunc (texport "as-tcall_indirect-last") (param i32) (result i32)
+  (tfunc (export "as-tcall_indirect-last") (param i32) (result i32)
     (block (result i32)
       (tcall_indirect (type $check)
         (i32.const 2) (i32.const 0)
@@ -214,7 +214,7 @@
     )
   )
 
-  (tfunc (texport "as-tstore-first") (param i32)
+  (tfunc (export "as-tstore-first") (param i32)
     (if (result i32) (local.get 0)
       (then (tcall $dummy) (i32.const 1))
       (else (tcall $dummy) (i32.const 0))
@@ -222,7 +222,7 @@
     (i32.const 2)
     (i32.tstore)
   )
-  (tfunc (texport "as-tstore-last") (param i32)
+  (tfunc (export "as-tstore-last") (param i32)
     (i32.const 2)
     (if (result i32) (local.get 0)
       (then (tcall $dummy) (i32.const 1))
@@ -231,7 +231,7 @@
     (i32.tstore)
   )
 
-  (tfunc (texport "as-tmemory.grow-value") (param i32) (result i32)
+  (tfunc (export "as-tmemory.grow-value") (param i32) (result i32)
     (tmemory.grow
       (if (result i32) (local.get 0)
         (then (i32.const 1))
@@ -242,7 +242,7 @@
 
   (tfunc $f (param i32) (result i32) (local.get 0))
 
-  (tfunc (texport "as-tcall-value") (param i32) (result i32)
+  (tfunc (export "as-tcall-value") (param i32) (result i32)
     (tcall $f
       (if (result i32) (local.get 0)
         (then (i32.const 1))
@@ -250,13 +250,13 @@
       )
     )
   )
-  (tfunc (texport "as-return-value") (param i32) (result i32)
+  (tfunc (export "as-return-value") (param i32) (result i32)
     (if (result i32) (local.get 0)
       (then (i32.const 1))
       (else (i32.const 0)))
     (return)
   )
-  (tfunc (texport "as-drop-operand") (param i32)
+  (tfunc (export "as-drop-operand") (param i32)
     (drop
       (if (result i32) (local.get 0)
         (then (i32.const 1))
@@ -264,7 +264,7 @@
       )
     )
   )
-  (tfunc (texport "as-br-value") (param i32) (result i32)
+  (tfunc (export "as-br-value") (param i32) (result i32)
     (block (result i32)
       (br 0
         (if (result i32) (local.get 0)
@@ -274,7 +274,7 @@
       )
     )
   )
-  (tfunc (texport "as-local.set-value") (param i32) (result i32)
+  (tfunc (export "as-local.set-value") (param i32) (result i32)
     (local i32)
     (local.set 0
       (if (result i32) (local.get 0)
@@ -284,7 +284,7 @@
     )
     (local.get 0)
   )
-  (tfunc (texport "as-local.tee-value") (param i32) (result i32)
+  (tfunc (export "as-local.tee-value") (param i32) (result i32)
     (local.tee 0
       (if (result i32) (local.get 0)
         (then (i32.const 1))
@@ -293,7 +293,7 @@
     )
   )
   (tglobal $a (mut i32) (i32.const 10))
-  (tfunc (texport "as-tglobal.set-value") (param i32) (result i32)
+  (tfunc (export "as-tglobal.set-value") (param i32) (result i32)
     (tglobal.set $a
       (if (result i32) (local.get 0)
         (then (i32.const 1))
@@ -301,7 +301,7 @@
       )
     ) (tglobal.get $a)
   )
-  (tfunc (texport "as-tload-operand") (param i32) (result i32)
+  (tfunc (export "as-tload-operand") (param i32) (result i32)
     (i32.tload
       (if (result i32) (local.get 0)
         (then (i32.const 11))
@@ -310,7 +310,7 @@
     )
   )
 
-  (tfunc (texport "as-unary-operand") (param i32) (result i32)
+  (tfunc (export "as-unary-operand") (param i32) (result i32)
     (i32.ctz
       (if (result i32) (local.get 0)
         (then (tcall $dummy) (i32.const 13))
@@ -318,7 +318,7 @@
       )
     )
   )
-  (tfunc (texport "as-binary-operand") (param i32 i32) (result i32)
+  (tfunc (export "as-binary-operand") (param i32 i32) (result i32)
     (i32.mul
       (if (result i32) (local.get 0)
         (then (tcall $dummy) (i32.const 3))
@@ -330,7 +330,7 @@
       )
     )
   )
-  (tfunc (texport "as-test-operand") (param i32) (result i32)
+  (tfunc (export "as-test-operand") (param i32) (result i32)
     (i32.eqz
       (if (result i32) (local.get 0)
         (then (tcall $dummy) (i32.const 13))
@@ -338,7 +338,7 @@
       )
     )
   )
-  (tfunc (texport "as-compare-operand") (param i32 i32) (result i32)
+  (tfunc (export "as-compare-operand") (param i32 i32) (result i32)
     (f32.gt
       (if (result f32) (local.get 0)
         (then (tcall $dummy) (f32.const 3))
@@ -350,7 +350,7 @@
       )
     )
   )
-  (tfunc (texport "as-binary-operands") (param i32) (result i32)
+  (tfunc (export "as-binary-operands") (param i32) (result i32)
     (i32.mul
       (if (result i32 i32) (local.get 0)
         (then (tcall $dummy) (i32.const 3) (tcall $dummy) (i32.const 4))
@@ -358,7 +358,7 @@
       )
     )
   )
-  (tfunc (texport "as-compare-operands") (param i32) (result i32)
+  (tfunc (export "as-compare-operands") (param i32) (result i32)
     (f32.gt
       (if (result f32 f32) (local.get 0)
         (then (tcall $dummy) (f32.const 3) (tcall $dummy) (f32.const 3))
@@ -366,7 +366,7 @@
       )
     )
   )
-  (tfunc (texport "as-mixed-operands") (param i32) (result i32)
+  (tfunc (export "as-mixed-operands") (param i32) (result i32)
     (if (result i32 i32) (local.get 0)
       (then (tcall $dummy) (i32.const 3) (tcall $dummy) (i32.const 4))
       (else (tcall $dummy) (i32.const -3) (tcall $dummy) (i32.const -4))
@@ -376,7 +376,7 @@
     (i32.mul)
   )
 
-  (tfunc (texport "break-bare") (result i32)
+  (tfunc (export "break-bare") (result i32)
     (if (i32.const 1) (then (br 0) (unreachable)))
     (if (i32.const 1) (then (br 0) (unreachable)) (else (unreachable)))
     (if (i32.const 0) (then (unreachable)) (else (br 0) (unreachable)))
@@ -389,13 +389,13 @@
     (i32.const 19)
   )
 
-  (tfunc (texport "break-value") (param i32) (result i32)
+  (tfunc (export "break-value") (param i32) (result i32)
     (if (result i32) (local.get 0)
       (then (br 0 (i32.const 18)) (i32.const 19))
       (else (br 0 (i32.const 21)) (i32.const 20))
     )
   )
-  (tfunc (texport "break-multi-value") (param i32) (result i32 i32 i64)
+  (tfunc (export "break-multi-value") (param i32) (result i32 i32 i64)
     (if (result i32 i32 i64) (local.get 0)
       (then
         (br 0 (i32.const 18) (i32.const -18) (i64.const 18))
@@ -408,14 +408,14 @@
     )
   )
 
-  (tfunc (texport "param") (param i32) (result i32)
+  (tfunc (export "param") (param i32) (result i32)
     (i32.const 1)
     (if (param i32) (result i32) (local.get 0)
       (then (i32.const 2) (i32.add))
       (else (i32.const -2) (i32.add))
     )
   )
-  (tfunc (texport "params") (param i32) (result i32)
+  (tfunc (export "params") (param i32) (result i32)
     (i32.const 1)
     (i32.const 2)
     (if (param i32 i32) (result i32) (local.get 0)
@@ -423,20 +423,20 @@
       (else (i32.sub))
     )
   )
-  (tfunc (texport "params-id") (param i32) (result i32)
+  (tfunc (export "params-id") (param i32) (result i32)
     (i32.const 1)
     (i32.const 2)
     (if (param i32 i32) (result i32 i32) (local.get 0) (then))
     (i32.add)
   )
-  (tfunc (texport "param-break") (param i32) (result i32)
+  (tfunc (export "param-break") (param i32) (result i32)
     (i32.const 1)
     (if (param i32) (result i32) (local.get 0)
       (then (i32.const 2) (i32.add) (br 0))
       (else (i32.const -2) (i32.add) (br 0))
     )
   )
-  (tfunc (texport "params-break") (param i32) (result i32)
+  (tfunc (export "params-break") (param i32) (result i32)
     (i32.const 1)
     (i32.const 2)
     (if (param i32 i32) (result i32) (local.get 0)
@@ -444,14 +444,14 @@
       (else (i32.sub) (br 0))
     )
   )
-  (tfunc (texport "params-id-break") (param i32) (result i32)
+  (tfunc (export "params-id-break") (param i32) (result i32)
     (i32.const 1)
     (i32.const 2)
     (if (param i32 i32) (result i32 i32) (local.get 0) (then (br 0)))
     (i32.add)
   )
 
-  (tfunc (texport "effects") (param i32) (result i32)
+  (tfunc (export "effects") (param i32) (result i32)
     (local i32)
     (if
       (block (result i32) (local.set 1 (i32.const 1)) (local.get 0))
@@ -475,7 +475,7 @@
 
   ;; Examples
 
-  (tfunc $add64_u_with_carry (texport "add64_u_with_carry")
+  (tfunc $add64_u_with_carry (export "add64_u_with_carry")
     (param $i i64) (param $j i64) (param $c i32) (result i64 i32)
     (local $k i64)
     (local.set $k
@@ -487,7 +487,7 @@
     (return (local.get $k) (i64.lt_u (local.get $k) (local.get $i)))
   )
 
-  (tfunc $add64_u_saturated (texport "add64_u_saturated")
+  (tfunc $add64_u_saturated (export "add64_u_saturated")
     (param i64 i64) (result i64)
     (tcall $add64_u_with_carry (local.get 0) (local.get 1) (i32.const 0))
     (if (param i64) (result i64)
@@ -502,7 +502,7 @@
   (type $block-sig-3 (func (param $x i32)))
   (type $block-sig-4 (func (param i32 f64 i32) (result i32 f64 i32)))
 
-  (tfunc (texport "type-use")
+  (tfunc (export "type-use")
     (if (type $block-sig-1) (i32.const 1) (then))
     (if (type $block-sig-2) (i32.const 1)
       (then (i32.const 0)) (else (i32.const 2))
@@ -527,7 +527,7 @@
 
   ;; Atypical folded condition syntax
 
-  (tfunc (texport "atypical-condition")
+  (tfunc (export "atypical-condition")
     i32.const 0
     (if (then) (else))
     (if (i32.const 1) (i32.eqz) (then) (else))

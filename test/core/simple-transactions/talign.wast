@@ -460,7 +460,7 @@
 
   ;; $default: natural alignment, $1: align=1, $2: align=2, $4: align=4, $8: align=8
 
-  (tfunc (texport "f32_align_switch") (param i32) (result f32)
+  (tfunc (export "f32_align_switch") (param i32) (result f32)
     (local f32 f32)
     (local.set 1 (f32.const 10.0))
     (block $4
@@ -488,7 +488,7 @@
     (local.get 2)
   )
 
-  (tfunc (texport "f64_align_switch") (param i32) (result f64)
+  (tfunc (export "f64_align_switch") (param i32) (result f64)
     (local f64 f64)
     (local.set 1 (f64.const 10.0))
     (block $8
@@ -524,7 +524,7 @@
   ;; $8s: i32/i64.tload8_s, $8u: i32/i64.tload8_u, $16s: i32/i64.tload16_s, $16u: i32/i64.tload16_u, $32: i32.tload
   ;; $32s: i64.tload32_s, $32u: i64.tload32_u, $64: i64.tload
 
-  (tfunc (texport "i32_align_switch") (param i32 i32) (result i32)
+  (tfunc (export "i32_align_switch") (param i32 i32) (result i32)
     (local i32 i32)
     (local.set 2 (i32.const 10))
     (block $32
@@ -631,7 +631,7 @@
     (local.get 3)
   )
 
-  (tfunc (texport "i64_align_switch") (param i32 i32) (result i64)
+  (tfunc (export "i64_align_switch") (param i32 i32) (result i64)
     (local i64 i64)
     (local.set 2 (i64.const 10))
     (block $64
@@ -853,10 +853,10 @@
 
 (module
   (tmemory 1)
-  (tfunc (texport "store") (param i32 i64)
+  (tfunc (export "store") (param i32 i64)
     (i64.tstore align=4 (local.get 0) (local.get 1))
   )
-  (tfunc (texport "load") (param i32) (result i32)
+  (tfunc (export "load") (param i32) (result i32)
     (i32.tload (local.get 0))
   )
 )

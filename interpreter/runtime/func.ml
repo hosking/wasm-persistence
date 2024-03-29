@@ -3,14 +3,11 @@ open Value
 
 type 'inst t = 'inst func
 and 'inst func =
-  | AstFunc of def_type * 'inst * Ast.func
-  | HostFunc of def_type * (value list -> value list)
-  | SpecialFunc of def_type * (int -> value list -> value list)
-
-type 'inst tt = 'inst tfunc
-and 'inst tfunc =
-  | AstTFunc of def_type * 'inst * Ast.tfunc
+  | AstFunc  of def_type * 'inst * Ast.func
+  | AstTFunc of def_type * 'inst * Ast.func
+  | HostFunc  of def_type * (value list -> value list)
   | HostTFunc of def_type * (value list -> value list)
+  | SpecialFunc  of def_type * (int -> value list -> value list)
   | SpecialTFunc of def_type * (int -> value list -> value list)
 
 let alloc dt inst f =
@@ -40,11 +37,9 @@ let talloc_special dt f =
   SpecialTFunc (dt, f)
 
 let type_of = function
-  | AstFunc (dt, _, _) -> dt
-  | HostFunc (dt, _) -> dt
-  | SpecialFunc (dt, _) -> dt
-
-let ttype_of = function
+  | AstFunc  (dt, _, _) -> dt
   | AstTFunc (dt, _, _) -> dt
+  | HostFunc  (dt, _) -> dt
   | HostTFunc (dt, _) -> dt
+  | SpecialFunc  (dt, _) -> dt
   | SpecialTFunc (dt, _) -> dt

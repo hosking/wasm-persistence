@@ -1,16 +1,16 @@
 ;; Tfunctions
 
 (module $Mf
-  (tfunc (texport "tcall") (result i32) (tcall $g))
+  (tfunc (export "tcall") (result i32) (tcall $g))
   (tfunc $g (result i32) (i32.const 2))
 )
-(tregister "Mf" $Mf)
+(register "Mf" $Mf)
 
 (module $Nf
-  (tfunc $f (timport "Mf" "tcall") (result i32))
-  (texport "Mf.tcall" (tfunc $f))
-  (tfunc (texport "tcall Mf.tcall") (result i32) (tcall $f))
-  (tfunc (texport "tcall") (result i32) (tcall $g))
+  (tfunc $f (import "Mf" "tcall") (result i32))
+  (export "Mf.tcall" (tfunc $f))
+  (tfunc (export "tcall Mf.tcall") (result i32) (tcall $f))
+  (tfunc (export "tcall") (result i32) (tcall $g))
   (tfunc $g (result i32) (i32.const 3))
 )
 
@@ -20,48 +20,48 @@
 (assert_return (tinvoke $Nf "tcall Mf.tcall") (i32.const 2))
 
 (module
-  (timport "spectest" "tprint_i32" (tfunc $f (param i32)))
-  (texport "tprint" (tfunc $f))
+  (import "spectest" "tprint_i32" (tfunc $f (param i32)))
+  (export "tprint" (tfunc $f))
 )
-(tregister "reexport_f")
+(register "reexport_f")
 (assert_unlinkable
-  (module (timport "reexport_f" "tprint" (tfunc (param i64))))
-  "incompatible timport type"
+  (module (import "reexport_f" "tprint" (tfunc (param i64))))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (timport "reexport_f" "tprint" (tfunc (param i32) (result i32))))
-  "incompatible timport type"
+  (module (import "reexport_f" "tprint" (tfunc (param i32) (result i32))))
+  "incompatible import type"
 )
 
 
 ;; Globals
 
 (module $Mg
-  (tglobal $glob (texport "glob") i32 (i32.const 42))
-  (tfunc (texport "get") (result i32) (tglobal.get $glob))
+  (tglobal $glob (export "glob") i32 (i32.const 42))
+  (tfunc (export "get") (result i32) (tglobal.get $glob))
 
   ;; texport mutable tglobals
-  (tglobal $mut_glob (texport "mut_glob") (mut i32) (i32.const 142))
-  (tfunc (texport "get_mut") (result i32) (tglobal.get $mut_glob))
-  (tfunc (texport "set_mut") (param i32) (tglobal.set $mut_glob (local.get 0)))
+  (tglobal $mut_glob (export "mut_glob") (mut i32) (i32.const 142))
+  (tfunc (export "get_mut") (result i32) (tglobal.get $mut_glob))
+  (tfunc (export "set_mut") (param i32) (tglobal.set $mut_glob (local.get 0)))
 )
-(tregister "Mg" $Mg)
+(register "Mg" $Mg)
 
 (module $Ng
-  (tglobal $x (timport "Mg" "glob") i32)
-  (tglobal $mut_glob (timport "Mg" "mut_glob") (mut i32))
-  (tfunc $f (timport "Mg" "get") (result i32))
-  (tfunc $get_mut (timport "Mg" "get_mut") (result i32))
-  (tfunc $set_mut (timport "Mg" "set_mut") (param i32))
+  (tglobal $x (import "Mg" "glob") i32)
+  (tglobal $mut_glob (import "Mg" "mut_glob") (mut i32))
+  (tfunc $f (import "Mg" "get") (result i32))
+  (tfunc $get_mut (import "Mg" "get_mut") (result i32))
+  (tfunc $set_mut (import "Mg" "set_mut") (param i32))
 
-  (texport "Mg.glob" (tglobal $x))
-  (texport "Mg.get" (tfunc $f))
-  (tglobal $glob (texport "glob") i32 (i32.const 43))
-  (tfunc (texport "get") (result i32) (tglobal.get $glob))
+  (export "Mg.glob" (tglobal $x))
+  (export "Mg.get" (tfunc $f))
+  (tglobal $glob (export "glob") i32 (i32.const 43))
+  (tfunc (export "get") (result i32) (tglobal.get $glob))
 
-  (texport "Mg.mut_glob" (tglobal $mut_glob))
-  (texport "Mg.get_mut" (tfunc $get_mut))
-  (texport "Mg.set_mut" (tfunc $set_mut))
+  (export "Mg.mut_glob" (tglobal $mut_glob))
+  (export "Mg.get_mut" (tfunc $get_mut))
+  (export "Mg.set_mut" (tfunc $set_mut))
 )
 
 (assert_return (tget $Mg "glob") (i32.const 42))
@@ -84,183 +84,183 @@
 
 
 (assert_unlinkable
-  (module (timport "Mg" "mut_glob" (tglobal i32)))
-  "incompatible timport type"
+  (module (import "Mg" "mut_glob" (tglobal i32)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (timport "Mg" "glob" (tglobal (mut i32))))
-  "incompatible timport type"
+  (module (import "Mg" "glob" (tglobal (mut i32))))
+  "incompatible import type"
 )
 
 
 (module $Mref_ex
   (type $t (tfunc))
   (tfunc $f) (telem declare tfunc $f)
-  (tglobal (texport "g-const-tfuncnull") (tref null tfunc) (tref.null tfunc))
-  (tglobal (texport "g-const-tfunc") (tref tfunc) (tref.tfunc $f))
-  (tglobal (texport "g-const-refnull") (tref null $t) (tref.null $t))
-  (tglobal (texport "g-const-ref") (tref $t) (tref.tfunc $f))
-  (tglobal (texport "g-const-extern") texterntref (tref.null textern))
-  (tglobal (texport "g-var-tfuncnull") (mut (tref null tfunc)) (tref.null tfunc))
-  (tglobal (texport "g-var-tfunc") (mut (tref tfunc)) (tref.tfunc $f))
-  (tglobal (texport "g-var-refnull") (mut (tref null $t)) (tref.null $t))
-  (tglobal (texport "g-var-ref") (mut (tref $t)) (tref.tfunc $f))
-  (tglobal (texport "g-var-extern") (mut texterntref) (tref.null textern))
+  (tglobal (export "g-const-tfuncnull") (tref null tfunc) (tref.null tfunc))
+  (tglobal (export "g-const-tfunc") (tref tfunc) (tref.tfunc $f))
+  (tglobal (export "g-const-refnull") (tref null $t) (tref.null $t))
+  (tglobal (export "g-const-ref") (tref $t) (tref.tfunc $f))
+  (tglobal (export "g-const-extern") texterntref (tref.null textern))
+  (tglobal (export "g-var-tfuncnull") (mut (tref null tfunc)) (tref.null tfunc))
+  (tglobal (export "g-var-tfunc") (mut (tref tfunc)) (tref.tfunc $f))
+  (tglobal (export "g-var-refnull") (mut (tref null $t)) (tref.null $t))
+  (tglobal (export "g-var-ref") (mut (tref $t)) (tref.tfunc $f))
+  (tglobal (export "g-var-extern") (mut texterntref) (tref.null textern))
 )
-(tregister "Mref_ex" $Mref_ex)
+(register "Mref_ex" $Mref_ex)
 
 (module $Mref_im
   (type $t (tfunc))
-  (tglobal (timport "Mref_ex" "g-const-tfuncnull") (tref null tfunc))
-  (tglobal (timport "Mref_ex" "g-const-tfunc") (tref null tfunc))
-  (tglobal (timport "Mref_ex" "g-const-refnull") (tref null tfunc))
-  (tglobal (timport "Mref_ex" "g-const-ref") (tref null tfunc))
-  (tglobal (timport "Mref_ex" "g-const-tfunc") (tref tfunc))
-  (tglobal (timport "Mref_ex" "g-const-ref") (tref tfunc))
-  (tglobal (timport "Mref_ex" "g-const-refnull") (tref null $t))
-  (tglobal (timport "Mref_ex" "g-const-ref") (tref null $t))
-  (tglobal (timport "Mref_ex" "g-const-ref") (tref $t))
-  (tglobal (timport "Mref_ex" "g-const-extern") texterntref)
+  (tglobal (import "Mref_ex" "g-const-tfuncnull") (tref null tfunc))
+  (tglobal (import "Mref_ex" "g-const-tfunc") (tref null tfunc))
+  (tglobal (import "Mref_ex" "g-const-refnull") (tref null tfunc))
+  (tglobal (import "Mref_ex" "g-const-ref") (tref null tfunc))
+  (tglobal (import "Mref_ex" "g-const-tfunc") (tref tfunc))
+  (tglobal (import "Mref_ex" "g-const-ref") (tref tfunc))
+  (tglobal (import "Mref_ex" "g-const-refnull") (tref null $t))
+  (tglobal (import "Mref_ex" "g-const-ref") (tref null $t))
+  (tglobal (import "Mref_ex" "g-const-ref") (tref $t))
+  (tglobal (import "Mref_ex" "g-const-extern") texterntref)
 
-  (tglobal (timport "Mref_ex" "g-var-tfuncnull") (mut (tref null tfunc)))
-  (tglobal (timport "Mref_ex" "g-var-tfunc") (mut (tref tfunc)))
-  (tglobal (timport "Mref_ex" "g-var-refnull") (mut (tref null $t)))
-  (tglobal (timport "Mref_ex" "g-var-ref") (mut (tref $t)))
-  (tglobal (timport "Mref_ex" "g-var-extern") (mut texterntref))
-)
-
-(assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-const-extern") (tref null tfunc)))
-  "incompatible timport type"
+  (tglobal (import "Mref_ex" "g-var-tfuncnull") (mut (tref null tfunc)))
+  (tglobal (import "Mref_ex" "g-var-tfunc") (mut (tref tfunc)))
+  (tglobal (import "Mref_ex" "g-var-refnull") (mut (tref null $t)))
+  (tglobal (import "Mref_ex" "g-var-ref") (mut (tref $t)))
+  (tglobal (import "Mref_ex" "g-var-extern") (mut texterntref))
 )
 
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-tfuncnull") (tref tfunc)))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-refnull") (tref tfunc)))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-extern") (tref tfunc)))
-  "incompatible timport type"
+  (module (tglobal (import "Mref_ex" "g-const-extern") (tref null tfunc)))
+  "incompatible import type"
 )
 
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-tfuncnull") (tref null $t)))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-tfuncnull") (tref tfunc)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-tfunc") (tref null $t)))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-refnull") (tref tfunc)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-extern") (tref null $t)))
-  "incompatible timport type"
-)
-
-(assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-tfuncnull") (tref $t)))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-tfunc") (tref $t)))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-refnull") (tref $t)))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-const-extern") (tref $t)))
-  "incompatible timport type"
-)
-
-
-(assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-tfunc") (mut (tref null tfunc))))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-refnull") (mut (tref null tfunc))))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-ref") (mut (tref null tfunc))))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-extern") (mut (tref null tfunc))))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-extern") (tref tfunc)))
+  "incompatible import type"
 )
 
 (assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-tfuncnull") (mut (tref tfunc))))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-tfuncnull") (tref null $t)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-refnull") (mut (tref tfunc))))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-tfunc") (tref null $t)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-ref") (mut (tref tfunc))))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-extern") (mut (tref tfunc))))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-extern") (tref null $t)))
+  "incompatible import type"
 )
 
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-var-tfuncnull") (mut (tref null $t))))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-tfuncnull") (tref $t)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-var-tfunc") (mut (tref null $t))))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-tfunc") (tref $t)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-var-ref") (mut (tref null $t))))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-refnull") (tref $t)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-var-extern") (mut (tref null $t))))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-const-extern") (tref $t)))
+  "incompatible import type"
+)
+
+
+(assert_unlinkable
+  (module (tglobal (import "Mref_ex" "g-var-tfunc") (mut (tref null tfunc))))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (tglobal (import "Mref_ex" "g-var-refnull") (mut (tref null tfunc))))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (tglobal (import "Mref_ex" "g-var-ref") (mut (tref null tfunc))))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (tglobal (import "Mref_ex" "g-var-extern") (mut (tref null tfunc))))
+  "incompatible import type"
 )
 
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-var-tfuncnull") (mut (tref $t))))
-  "incompatible timport type"
+  (module (tglobal (import "Mref_ex" "g-var-tfuncnull") (mut (tref tfunc))))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-var-tfunc") (mut (tref $t))))
-  "incompatible timport type"
+  (module (tglobal (import "Mref_ex" "g-var-refnull") (mut (tref tfunc))))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-var-refnull") (mut (tref $t))))
-  "incompatible timport type"
+  (module (tglobal (import "Mref_ex" "g-var-ref") (mut (tref tfunc))))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (type $t (tfunc)) (tglobal (timport "Mref_ex" "g-var-extern") (mut (tref $t))))
-  "incompatible timport type"
+  (module (tglobal (import "Mref_ex" "g-var-extern") (mut (tref tfunc))))
+  "incompatible import type"
 )
 
 (assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-tfuncnull") (mut texterntref)))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-var-tfuncnull") (mut (tref null $t))))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-tfunc") (mut texterntref)))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-var-tfunc") (mut (tref null $t))))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-refnull") (mut texterntref)))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-var-ref") (mut (tref null $t))))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (tglobal (timport "Mref_ex" "g-var-ref") (mut texterntref)))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-var-extern") (mut (tref null $t))))
+  "incompatible import type"
+)
+
+(assert_unlinkable
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-var-tfuncnull") (mut (tref $t))))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-var-tfunc") (mut (tref $t))))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-var-refnull") (mut (tref $t))))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (type $t (tfunc)) (tglobal (import "Mref_ex" "g-var-extern") (mut (tref $t))))
+  "incompatible import type"
+)
+
+(assert_unlinkable
+  (module (tglobal (import "Mref_ex" "g-var-tfuncnull") (mut texterntref)))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (tglobal (import "Mref_ex" "g-var-tfunc") (mut texterntref)))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (tglobal (import "Mref_ex" "g-var-refnull") (mut texterntref)))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (tglobal (import "Mref_ex" "g-var-ref") (mut texterntref)))
+  "incompatible import type"
 )
 
 
@@ -270,32 +270,32 @@
   (type (tfunc (result i32)))
   (type (tfunc))
 
-  (ttable (texport "tab") 10 tfuncref)
+  (ttable (export "tab") 10 tfuncref)
   (telem (i32.const 2) $g $g $g $g)
   (tfunc $g (result i32) (i32.const 4))
-  (tfunc (texport "h") (result i32) (i32.const -4))
+  (tfunc (export "h") (result i32) (i32.const -4))
 
-  (tfunc (texport "tcall") (param i32) (result i32)
+  (tfunc (export "tcall") (param i32) (result i32)
     (tcall_indirect (type 0) (local.get 0))
   )
 )
-(tregister "Mt" $Mt)
+(register "Mt" $Mt)
 
 (module $Nt
   (type (tfunc))
   (type (tfunc (result i32)))
 
-  (tfunc $f (timport "Mt" "tcall") (param i32) (result i32))
-  (tfunc $h (timport "Mt" "h") (result i32))
+  (tfunc $f (import "Mt" "tcall") (param i32) (result i32))
+  (tfunc $h (import "Mt" "h") (result i32))
 
   (ttable tfuncref (telem $g $g $g $h $f))
   (tfunc $g (result i32) (i32.const 5))
 
-  (texport "Mt.tcall" (tfunc $f))
-  (tfunc (texport "tcall Mt.tcall") (param i32) (result i32)
+  (export "Mt.tcall" (tfunc $f))
+  (tfunc (export "tcall Mt.tcall") (param i32) (result i32)
     (tcall $f (local.get 0))
   )
-  (tfunc (texport "tcall") (param i32) (result i32)
+  (tfunc (export "tcall") (param i32) (result i32)
     (tcall_indirect (type 1) (local.get 0))
   )
 )
@@ -326,12 +326,12 @@
 (module $Ot
   (type (tfunc (result i32)))
 
-  (tfunc $h (timport "Mt" "h") (result i32))
-  (ttable (timport "Mt" "tab") 5 tfuncref)
+  (tfunc $h (import "Mt" "h") (result i32))
+  (ttable (import "Mt" "tab") 5 tfuncref)
   (telem (i32.const 1) $i $h)
   (tfunc $i (result i32) (i32.const 6))
 
-  (tfunc (texport "tcall") (param i32) (result i32)
+  (tfunc (export "tcall") (param i32) (result i32)
     (tcall_indirect (type 0) (local.get 0))
   )
 )
@@ -362,22 +362,22 @@
 (assert_trap (tinvoke $Ot "tcall" (i32.const 20)) "undefined telement")
 
 (module
-  (ttable (timport "Mt" "tab") 0 tfuncref)
+  (ttable (import "Mt" "tab") 0 tfuncref)
   (telem (i32.const 9) $f)
   (tfunc $f)
 )
 
-(module $G1 (tglobal (texport "g") i32 (i32.const 5)))
-(tregister "G1" $G1)
+(module $G1 (tglobal (export "g") i32 (i32.const 5)))
+(register "G1" $G1)
 (module $G2
-  (tglobal (timport "G1" "g") i32)
-  (tglobal (texport "g") i32 (tglobal.get 0))
+  (tglobal (import "G1" "g") i32)
+  (tglobal (export "g") i32 (tglobal.get 0))
 )
 (assert_return (tget $G2 "g") (i32.const 5))
 
 (assert_trap
   (module
-    (ttable (timport "Mt" "tab") 0 tfuncref)
+    (ttable (import "Mt" "tab") 0 tfuncref)
     (telem (i32.const 10) $f)
     (tfunc $f)
   )
@@ -386,13 +386,13 @@
 
 (assert_unlinkable
   (module
-    (ttable (timport "Mt" "tab") 10 tfuncref)
-    (tmemory (timport "Mt" "mem") 1)  ;; does not exist
+    (ttable (import "Mt" "tab") 10 tfuncref)
+    (tmemory (import "Mt" "mem") 1)  ;; does not exist
     (tfunc $f (result i32) (i32.const 0))
     (telem (i32.const 7) $f)
     (telem (i32.const 9) $f)
   )
-  "unknown timport"
+  "unknown import"
 )
 (assert_trap (tinvoke $Mt "tcall" (i32.const 7)) "uninitialized telement")
 
@@ -400,7 +400,7 @@
 ;; out-of-bounds access persist after the instantiation failure.
 (assert_trap
   (module
-    (ttable (timport "Mt" "tab") 10 tfuncref)
+    (ttable (import "Mt" "tab") 10 tfuncref)
     (tfunc $f (result i32) (i32.const 0))
     (telem (i32.const 7) $f)
     (telem (i32.const 8) $f $f $f $f $f)  ;; (partially) out of bounds
@@ -412,7 +412,7 @@
 
 (assert_trap
   (module
-    (ttable (timport "Mt" "tab") 10 tfuncref)
+    (ttable (import "Mt" "tab") 10 tfuncref)
     (tfunc $f (result i32) (i32.const 0))
     (telem (i32.const 7) $f)
     (tmemory 1)
@@ -425,67 +425,67 @@
 
 (module $Mttable_ex
   (type $t (tfunc))
-  (ttable (texport "t-tfuncnull") 1 (tref null tfunc))
-  (ttable (texport "t-refnull") 1 (tref null $t))
-  (ttable (texport "t-extern") 1 texterntref)
+  (ttable (export "t-tfuncnull") 1 (tref null tfunc))
+  (ttable (export "t-refnull") 1 (tref null $t))
+  (ttable (export "t-extern") 1 texterntref)
 )
-(tregister "Mttable_ex" $Mttable_ex)
+(register "Mttable_ex" $Mttable_ex)
 
 (module
   (type $t (tfunc))
-  (ttable (timport "Mttable_ex" "t-tfuncnull") 1 (tref null tfunc))
-  (ttable (timport "Mttable_ex" "t-refnull") 1 (tref null $t))
-  (ttable (timport "Mttable_ex" "t-extern") 1 texterntref)
+  (ttable (import "Mttable_ex" "t-tfuncnull") 1 (tref null tfunc))
+  (ttable (import "Mttable_ex" "t-refnull") 1 (tref null $t))
+  (ttable (import "Mttable_ex" "t-extern") 1 texterntref)
 )
 
 (assert_unlinkable
-  (module (ttable (timport "Mttable_ex" "t-refnull") 1 (tref null tfunc)))
-  "incompatible timport type"
+  (module (ttable (import "Mttable_ex" "t-refnull") 1 (tref null tfunc)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (ttable (timport "Mttable_ex" "t-extern") 1 (tref null tfunc)))
-  "incompatible timport type"
-)
-
-(assert_unlinkable
-  (module (type $t (tfunc)) (ttable (timport "Mttable_ex" "t-tfuncnull") 1 (tref null $t)))
-  "incompatible timport type"
-)
-(assert_unlinkable
-  (module (type $t (tfunc)) (ttable (timport "Mttable_ex" "t-extern") 1 (tref null $t)))
-  "incompatible timport type"
+  (module (ttable (import "Mttable_ex" "t-extern") 1 (tref null tfunc)))
+  "incompatible import type"
 )
 
 (assert_unlinkable
-  (module (ttable (timport "Mttable_ex" "t-tfuncnull") 1 texterntref))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (ttable (import "Mttable_ex" "t-tfuncnull") 1 (tref null $t)))
+  "incompatible import type"
 )
 (assert_unlinkable
-  (module (ttable (timport "Mttable_ex" "t-refnull") 1 texterntref))
-  "incompatible timport type"
+  (module (type $t (tfunc)) (ttable (import "Mttable_ex" "t-extern") 1 (tref null $t)))
+  "incompatible import type"
+)
+
+(assert_unlinkable
+  (module (ttable (import "Mttable_ex" "t-tfuncnull") 1 texterntref))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (ttable (import "Mttable_ex" "t-refnull") 1 texterntref))
+  "incompatible import type"
 )
 
 
 ;; Tmemories
 
 (module $Mm
-  (tmemory (texport "mem") 1 5)
+  (tmemory (export "mem") 1 5)
   (tdata (i32.const 10) "\00\01\02\03\04\05\06\07\08\09")
 
-  (tfunc (texport "tload") (param $a i32) (result i32)
+  (tfunc (export "tload") (param $a i32) (result i32)
     (i32.tload8_u (local.get 0))
   )
 )
-(tregister "Mm" $Mm)
+(register "Mm" $Mm)
 
 (module $Nm
-  (tfunc $tloadM (timport "Mm" "tload") (param i32) (result i32))
+  (tfunc $tloadM (import "Mm" "tload") (param i32) (result i32))
 
   (tmemory 1)
   (tdata (i32.const 10) "\f0\f1\f2\f3\f4\f5")
 
-  (texport "Mm.tload" (tfunc $tloadM))
-  (tfunc (texport "tload") (param $a i32) (result i32)
+  (export "Mm.tload" (tfunc $tloadM))
+  (tfunc (export "tload") (param $a i32) (result i32)
     (i32.tload8_u (local.get 0))
   )
 )
@@ -495,10 +495,10 @@
 (assert_return (tinvoke $Nm "tload" (i32.const 12)) (i32.const 0xf2))
 
 (module $Om
-  (tmemory (timport "Mm" "mem") 1)
+  (tmemory (import "Mm" "mem") 1)
   (tdata (i32.const 5) "\a0\a1\a2\a3\a4\a5\a6\a7")
 
-  (tfunc (texport "tload") (param $a i32) (result i32)
+  (tfunc (export "tload") (param $a i32) (result i32)
     (i32.tload8_u (local.get 0))
   )
 )
@@ -509,22 +509,22 @@
 (assert_return (tinvoke $Om "tload" (i32.const 12)) (i32.const 0xa7))
 
 (module
-  (tmemory (timport "Mm" "mem") 0)
+  (tmemory (import "Mm" "mem") 0)
   (tdata (i32.const 0xffff) "a")
 )
 
 (assert_trap
   (module
-    (tmemory (timport "Mm" "mem") 0)
+    (tmemory (import "Mm" "mem") 0)
     (tdata (i32.const 0x10000) "a")
   )
   "out of bounds tmemory access"
 )
 
 (module $Pm
-  (tmemory (timport "Mm" "mem") 1 8)
+  (tmemory (import "Mm" "mem") 1 8)
 
-  (tfunc (texport "grow") (param $a i32) (result i32)
+  (tfunc (export "grow") (param $a i32) (result i32)
     (tmemory.grow (local.get 0))
   )
 )
@@ -540,12 +540,12 @@
 
 (assert_unlinkable
   (module
-    (tfunc $host (timport "spectest" "tprint"))
-    (tmemory (timport "Mm" "mem") 1)
-    (ttable (timport "Mm" "tab") 0 tfuncref)  ;; does not exist
+    (tfunc $host (import "spectest" "tprint"))
+    (tmemory (import "Mm" "mem") 1)
+    (ttable (import "Mm" "tab") 0 tfuncref)  ;; does not exist
     (tdata (i32.const 0) "abc")
   )
-  "unknown timport"
+  "unknown import"
 )
 (assert_return (tinvoke $Mm "tload" (i32.const 0)) (i32.const 0))
 
@@ -554,7 +554,7 @@
 (assert_trap
   (module
     ;; Note: the tmemory is 5 pages large by the time we get here.
-    (tmemory (timport "Mm" "mem") 1)
+    (tmemory (import "Mm" "mem") 1)
     (tdata (i32.const 0) "abc")
     (tdata (i32.const 327670) "zzzzzzzzzzzzzzzzzz") ;; (partially) out of bounds
   )
@@ -565,7 +565,7 @@
 
 (assert_trap
   (module
-    (tmemory (timport "Mm" "mem") 1)
+    (tmemory (import "Mm" "mem") 1)
     (tdata (i32.const 0) "abc")
     (ttable 0 tfuncref)
     (tfunc)
@@ -578,21 +578,21 @@
 ;; Store is modified if the start tfunction traps.
 (module $Ms
   (type $t (tfunc (result i32)))
-  (tmemory (texport "tmemory") 1)
-  (ttable (texport "ttable") 1 tfuncref)
-  (tfunc (texport "get tmemory[0]") (type $t)
+  (tmemory (export "tmemory") 1)
+  (ttable (export "ttable") 1 tfuncref)
+  (tfunc (export "get tmemory[0]") (type $t)
     (i32.tload8_u (i32.const 0))
   )
-  (tfunc (texport "get ttable[0]") (type $t)
+  (tfunc (export "get ttable[0]") (type $t)
     (tcall_indirect (type $t) (i32.const 0))
   )
 )
-(tregister "Ms" $Ms)
+(register "Ms" $Ms)
 
 (assert_trap
   (module
-    (timport "Ms" "tmemory" (tmemory 1))
-    (timport "Ms" "ttable" (ttable 1 tfuncref))
+    (import "Ms" "tmemory" (tmemory 1))
+    (import "Ms" "ttable" (ttable 1 tfuncref))
     (tdata (i32.const 0) "hello")
     (telem (i32.const 0) $f)
     (tfunc $f (result i32)
@@ -601,7 +601,7 @@
     (tfunc $main
       (unreachable)
     )
-    (tstart $main)
+    (start $main)
   )
   "unreachable"
 )

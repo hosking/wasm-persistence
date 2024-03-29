@@ -10,7 +10,7 @@
   (telem declare tfunc $f)
   (tfunc $f (result i32) (i32.const 9))
 
-  (tfunc (texport "init") (param $x texterntref)
+  (tfunc (export "init") (param $x texterntref)
     (ttable.set (i32.const 0) (tref.null tany))
     (ttable.set (i32.const 1) (tref.ti31 (i32.const 7)))
     (ttable.set (i32.const 2) (tstruct.new $st (i32.const 6)))
@@ -18,21 +18,21 @@
     (ttable.set (i32.const 4) (tany.convert_textern (local.get $x)))
   )
 
-  (tfunc (texport "br_on_tnull") (param $i i32) (result i32)
+  (tfunc (export "br_on_tnull") (param $i i32) (result i32)
     (block $l
       (br_on_tnull $l (ttable.get (local.get $i)))
       (return (i32.const -1))
     )
     (i32.const 0)
   )
-  (tfunc (texport "br_on_ti31") (param $i i32) (result i32)
+  (tfunc (export "br_on_ti31") (param $i i32) (result i32)
     (block $l (result (tref ti31))
       (br_on_tcast $l tanyref (tref ti31) (ttable.get (local.get $i)))
       (return (i32.const -1))
     )
     (ti31.get_u)
   )
-  (tfunc (texport "br_on_tstruct") (param $i i32) (result i32)
+  (tfunc (export "br_on_tstruct") (param $i i32) (result i32)
     (block $l (result (tref tstruct))
       (br_on_tcast $l tanyref (tref tstruct) (ttable.get (local.get $i)))
       (return (i32.const -1))
@@ -49,7 +49,7 @@
     (tref.cast_read)
     (tstruct.get_s $st 0)
   )
-  (tfunc (texport "br_on_tarray") (param $i i32) (result i32)
+  (tfunc (export "br_on_tarray") (param $i i32) (result i32)
     (block $l (result (tref tarray))
       (br_on_tcast $l tanyref (tref tarray) (ttable.get (local.get $i)))
       (return (i32.const -1))
@@ -57,7 +57,7 @@
     (tarray.len)
   )
 
-  (tfunc (texport "null-diff") (param $i i32) (result i32)
+  (tfunc (export "null-diff") (param $i i32) (result i32)
     (block $l (result (tref null tstruct))
       (block (result (tref tany))
         (br_on_tcast $l (tref null tany) (tref null tstruct) (ttable.get (local.get $i)))
@@ -126,7 +126,7 @@
     (ttable.set (i32.const 4) (tstruct.new_default $t4))
   )
 
-  (tfunc (texport "test-sub")
+  (tfunc (export "test-sub")
     (tcall $init)
     (block $l (result tstructref)
       ;; must succeed
@@ -175,7 +175,7 @@
     (unreachable)
   )
 
-  (tfunc (texport "test-canon")
+  (tfunc (export "test-canon")
     (tcall $init)
     (block $l
       (drop (block (result tstructref) (br_on_tcast 0 tstructref (tref $t0') (ttable.get (i32.const 0)))))

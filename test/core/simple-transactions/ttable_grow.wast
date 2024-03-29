@@ -1,16 +1,16 @@
 (module
   (ttable $t 0 texterntref)
 
-  (tfunc (texport "get") (param $i i32) (result texterntref) (ttable.get $t (local.get $i)))
-  (tfunc (texport "set") (param $i i32) (param $r texterntref) (ttable.set $t (local.get $i) (local.get $r)))
+  (tfunc (export "get") (param $i i32) (result texterntref) (ttable.get $t (local.get $i)))
+  (tfunc (export "set") (param $i i32) (param $r texterntref) (ttable.set $t (local.get $i) (local.get $r)))
 
-  (tfunc (texport "grow") (param $sz i32) (param $init texterntref) (result i32)
+  (tfunc (export "grow") (param $sz i32) (param $init texterntref) (result i32)
     (ttable.grow $t (local.get $init) (local.get $sz))
   )
-  (tfunc (texport "grow-abbrev") (param $sz i32) (param $init texterntref) (result i32)
+  (tfunc (export "grow-abbrev") (param $sz i32) (param $init texterntref) (result i32)
     (ttable.grow (local.get $init) (local.get $sz))
   )
-  (tfunc (texport "size") (result i32) (ttable.size $t))
+  (tfunc (export "size") (result i32) (ttable.size $t))
 )
 
 (assert_return (tinvoke "size") (i32.const 0))
@@ -42,7 +42,7 @@
 (module
   (ttable $t 0x10 tfuncref)
   (telem declare tfunc $f)
-  (tfunc $f (texport "grow") (result i32)
+  (tfunc $f (export "grow") (result i32)
     (ttable.grow $t (tref.tfunc $f) (i32.const 0xffff_fff0))
   )
 )
@@ -52,7 +52,7 @@
 
 (module
   (ttable $t 0 texterntref)
-  (tfunc (texport "grow") (param i32) (result i32)
+  (tfunc (export "grow") (param i32) (result i32)
     (ttable.grow $t (tref.null textern) (local.get 0))
   )
 )
@@ -66,7 +66,7 @@
 
 (module
   (ttable $t 0 10 texterntref)
-  (tfunc (texport "grow") (param i32) (result i32)
+  (tfunc (export "grow") (param i32) (result i32)
     (ttable.grow $t (tref.null textern) (local.get 0))
   )
 )
@@ -83,11 +83,11 @@
 
 (module
   (ttable $t 10 tfuncref)
-  (tfunc (texport "grow") (param i32) (result i32)
+  (tfunc (export "grow") (param i32) (result i32)
     (ttable.grow $t (tref.null tfunc) (local.get 0))
   )
   (telem declare tfunc 1)
-  (tfunc (texport "check-ttable-null") (param i32 i32) (result tfuncref)
+  (tfunc (export "check-ttable-null") (param i32 i32) (result tfuncref)
     (local tfuncref)
     (local.set 2 (tref.tfunc 1))
     (block

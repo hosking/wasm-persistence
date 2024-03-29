@@ -9,7 +9,7 @@
 
   (ttable 20 (tref null teq))
 
-  (tfunc (texport "init")
+  (tfunc (export "init")
     (ttable.set (i32.const 0) (tref.null teq))
     (ttable.set (i32.const 1) (tref.null ti31))
     (ttable.set (i32.const 2) (tref.ti31 (i32.const 7)))
@@ -21,7 +21,7 @@
     (ttable.set (i32.const 8) (tarray.new_default $at (i32.const 0)))
   )
 
-  (tfunc (texport "teq") (param $i i32) (param $j i32) (result i32)
+  (tfunc (export "teq") (param $i i32) (param $j i32) (result i32)
     (tref.eq (ttable.get (local.get $i)) (ttable.get (local.get $j)))
   )
 )
@@ -120,7 +120,7 @@
 
 (assert_invalid
   (module
-    (tfunc (texport "teq") (param $r (tref tany)) (result i32)
+    (tfunc (export "teq") (param $r (tref tany)) (result i32)
       (tref.eq (local.get $r) (local.get $r))
     )
   )
@@ -128,7 +128,7 @@
 )
 (assert_invalid
   (module
-    (tfunc (texport "teq") (param $r (tref null tany)) (result i32)
+    (tfunc (export "teq") (param $r (tref null tany)) (result i32)
       (tref.eq (local.get $r) (local.get $r))
     )
   )
@@ -136,7 +136,7 @@
 )
 (assert_invalid
   (module
-    (tfunc (texport "teq") (param $r (tref tfunc)) (result i32)
+    (tfunc (export "teq") (param $r (tref tfunc)) (result i32)
       (tref.eq (local.get $r) (local.get $r))
     )
   )
@@ -144,7 +144,7 @@
 )
 (assert_invalid
   (module
-    (tfunc (texport "teq") (param $r (tref null tfunc)) (result i32)
+    (tfunc (export "teq") (param $r (tref null tfunc)) (result i32)
       (tref.eq (local.get $r) (local.get $r))
     )
   )
@@ -152,7 +152,7 @@
 )
 (assert_invalid
   (module
-    (tfunc (texport "teq") (param $r (tref textern)) (result i32)
+    (tfunc (export "teq") (param $r (tref textern)) (result i32)
       (tref.eq (local.get $r) (local.get $r))
     )
   )
@@ -160,7 +160,7 @@
 )
 (assert_invalid
   (module
-    (tfunc (texport "teq") (param $r (tref null textern)) (result i32)
+    (tfunc (export "teq") (param $r (tref null textern)) (result i32)
       (tref.eq (local.get $r) (local.get $r))
     )
   )

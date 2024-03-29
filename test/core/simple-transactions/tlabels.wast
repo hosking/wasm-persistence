@@ -1,12 +1,12 @@
 (module
-  (tfunc (texport "block") (result i32)
+  (tfunc (export "block") (result i32)
     (block $exit (result i32)
       (br $exit (i32.const 1))
       (i32.const 0)
     )
   )
 
-  (tfunc (texport "loop1") (result i32)
+  (tfunc (export "loop1") (result i32)
     (local $i i32)
     (local.set $i (i32.const 0))
     (block $exit (result i32)
@@ -20,7 +20,7 @@
     )
   )
 
-  (tfunc (texport "loop2") (result i32)
+  (tfunc (export "loop2") (result i32)
     (local $i i32)
     (local.set $i (i32.const 0))
     (block $exit (result i32)
@@ -38,7 +38,7 @@
     )
   )
 
-  (tfunc (texport "loop3") (result i32)
+  (tfunc (export "loop3") (result i32)
     (local $i i32)
     (local.set $i (i32.const 0))
     (block $exit (result i32)
@@ -52,7 +52,7 @@
     )
   )
 
-  (tfunc (texport "loop4") (param $max i32) (result i32)
+  (tfunc (export "loop4") (param $max i32) (result i32)
     (local $i i32)
     (local.set $i (i32.const 1))
     (block $exit (result i32)
@@ -66,21 +66,21 @@
     )
   )
 
-  (tfunc (texport "loop5") (result i32)
+  (tfunc (export "loop5") (result i32)
     (i32.add
       (loop $l (result i32) (i32.const 1))
       (i32.const 1)
     )
   )
 
-  (tfunc (texport "loop6") (result i32)
+  (tfunc (export "loop6") (result i32)
     (loop (result i32)
       (br_if 0 (i32.const 0))
       (i32.const 3)
     )
   )
 
-  (tfunc (texport "if") (result i32)
+  (tfunc (export "if") (result i32)
     (local $i i32)
     (local.set $i (i32.const 0))
     (block
@@ -117,7 +117,7 @@
     (local.get $i)
   )
 
-  (tfunc (texport "if2") (result i32)
+  (tfunc (export "if2") (result i32)
     (local $i i32)
     (local.set $i (i32.const 0))
     (block
@@ -154,7 +154,7 @@
     (local.get $i)
   )
 
-  (tfunc (texport "switch") (param i32) (result i32)
+  (tfunc (export "switch") (param i32) (result i32)
     (block $ret (result i32)
       (i32.mul (i32.const 10)
         (block $exit (result i32)
@@ -177,7 +177,7 @@
     )
   )
 
-  (tfunc (texport "return") (param i32) (result i32)
+  (tfunc (export "return") (param i32) (result i32)
     (block $default
       (block $1
         (block $0
@@ -190,7 +190,7 @@
     (i32.const 2)
   )
 
-  (tfunc (texport "br_if0") (result i32)
+  (tfunc (export "br_if0") (result i32)
     (local $i i32)
     (local.set $i (i32.const 0))
     (block $outer (result i32)
@@ -219,7 +219,7 @@
     )
   )
 
-  (tfunc (texport "br_if1") (result i32)
+  (tfunc (export "br_if1") (result i32)
     (block $l0 (result i32)
       (drop
         (br_if $l0
@@ -231,7 +231,7 @@
     )
   )
 
-  (tfunc (texport "br_if2") (result i32)
+  (tfunc (export "br_if2") (result i32)
     (block $l0 (result i32)
       (if (i32.const 1)
         (then
@@ -247,7 +247,7 @@
     )
   )
 
-  (tfunc (texport "br_if3") (result i32)
+  (tfunc (export "br_if3") (result i32)
     (local $i1 i32)
     (drop
       (i32.add
@@ -264,7 +264,7 @@
     (local.get $i1)
   )
 
-  (tfunc (texport "br") (result i32)
+  (tfunc (export "br") (result i32)
     (block $l0 (result i32)
       (if (i32.const 1)
         (then (br $l0 (block $l1 (result i32) (br $l1 (i32.const 1)))))
@@ -274,11 +274,11 @@
     )
   )
 
-  (tfunc (texport "shadowing") (result i32)
+  (tfunc (export "shadowing") (result i32)
     (block $l1 (result i32) (i32.xor (br $l1 (i32.const 1)) (i32.const 2)))
   )
 
-  (tfunc (texport "redefinition") (result i32)
+  (tfunc (export "redefinition") (result i32)
     (block $l1 (result i32)
       (i32.add
         (block $l1 (result i32) (i32.const 2))

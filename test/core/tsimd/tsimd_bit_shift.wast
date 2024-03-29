@@ -1,42 +1,42 @@
 ;; Test all the bit shift operators on major boundary values and all special values.
 
 (module
-  (tfunc (texport "i8x16.shl") (param $0 v128) (param $1 i32) (result v128) (i8x16.shl (local.get $0) (local.get $1)))
-  (tfunc (texport "i8x16.shr_s") (param $0 v128) (param $1 i32) (result v128) (i8x16.shr_s (local.get $0) (local.get $1)))
-  (tfunc (texport "i8x16.shr_u") (param $0 v128) (param $1 i32) (result v128) (i8x16.shr_u (local.get $0) (local.get $1)))
+  (tfunc (export "i8x16.shl") (param $0 v128) (param $1 i32) (result v128) (i8x16.shl (local.get $0) (local.get $1)))
+  (tfunc (export "i8x16.shr_s") (param $0 v128) (param $1 i32) (result v128) (i8x16.shr_s (local.get $0) (local.get $1)))
+  (tfunc (export "i8x16.shr_u") (param $0 v128) (param $1 i32) (result v128) (i8x16.shr_u (local.get $0) (local.get $1)))
 
-  (tfunc (texport "i16x8.shl") (param $0 v128) (param $1 i32) (result v128) (i16x8.shl (local.get $0) (local.get $1)))
-  (tfunc (texport "i16x8.shr_s") (param $0 v128) (param $1 i32) (result v128) (i16x8.shr_s (local.get $0) (local.get $1)))
-  (tfunc (texport "i16x8.shr_u") (param $0 v128) (param $1 i32) (result v128) (i16x8.shr_u (local.get $0) (local.get $1)))
+  (tfunc (export "i16x8.shl") (param $0 v128) (param $1 i32) (result v128) (i16x8.shl (local.get $0) (local.get $1)))
+  (tfunc (export "i16x8.shr_s") (param $0 v128) (param $1 i32) (result v128) (i16x8.shr_s (local.get $0) (local.get $1)))
+  (tfunc (export "i16x8.shr_u") (param $0 v128) (param $1 i32) (result v128) (i16x8.shr_u (local.get $0) (local.get $1)))
 
-  (tfunc (texport "i32x4.shl") (param $0 v128) (param $1 i32) (result v128) (i32x4.shl (local.get $0) (local.get $1)))
-  (tfunc (texport "i32x4.shr_s") (param $0 v128) (param $1 i32) (result v128) (i32x4.shr_s (local.get $0) (local.get $1)))
-  (tfunc (texport "i32x4.shr_u") (param $0 v128) (param $1 i32) (result v128) (i32x4.shr_u (local.get $0) (local.get $1)))
+  (tfunc (export "i32x4.shl") (param $0 v128) (param $1 i32) (result v128) (i32x4.shl (local.get $0) (local.get $1)))
+  (tfunc (export "i32x4.shr_s") (param $0 v128) (param $1 i32) (result v128) (i32x4.shr_s (local.get $0) (local.get $1)))
+  (tfunc (export "i32x4.shr_u") (param $0 v128) (param $1 i32) (result v128) (i32x4.shr_u (local.get $0) (local.get $1)))
 
-  (tfunc (texport "i64x2.shl") (param $0 v128) (param $1 i32) (result v128) (i64x2.shl (local.get $0) (local.get $1)))
-  (tfunc (texport "i64x2.shr_s") (param $0 v128) (param $1 i32) (result v128) (i64x2.shr_s (local.get $0) (local.get $1)))
-  (tfunc (texport "i64x2.shr_u") (param $0 v128) (param $1 i32) (result v128) (i64x2.shr_u (local.get $0) (local.get $1)))
+  (tfunc (export "i64x2.shl") (param $0 v128) (param $1 i32) (result v128) (i64x2.shl (local.get $0) (local.get $1)))
+  (tfunc (export "i64x2.shr_s") (param $0 v128) (param $1 i32) (result v128) (i64x2.shr_s (local.get $0) (local.get $1)))
+  (tfunc (export "i64x2.shr_u") (param $0 v128) (param $1 i32) (result v128) (i64x2.shr_u (local.get $0) (local.get $1)))
 
   ;; shifting by a constant amount
   ;; i8x16
-  (tfunc (texport "i8x16.shl_1") (param $0 v128) (result v128) (i8x16.shl (local.get $0) (i32.const 1)))
-  (tfunc (texport "i8x16.shr_u_8") (param $0 v128) (result v128) (i8x16.shr_u (local.get $0) (i32.const 8)))
-  (tfunc (texport "i8x16.shr_s_9") (param $0 v128) (result v128) (i8x16.shr_s (local.get $0) (i32.const 9)))
+  (tfunc (export "i8x16.shl_1") (param $0 v128) (result v128) (i8x16.shl (local.get $0) (i32.const 1)))
+  (tfunc (export "i8x16.shr_u_8") (param $0 v128) (result v128) (i8x16.shr_u (local.get $0) (i32.const 8)))
+  (tfunc (export "i8x16.shr_s_9") (param $0 v128) (result v128) (i8x16.shr_s (local.get $0) (i32.const 9)))
 
   ;; i16x8
-  (tfunc (texport "i16x8.shl_1") (param $0 v128) (result v128) (i16x8.shl (local.get $0) (i32.const 1)))
-  (tfunc (texport "i16x8.shr_u_16") (param $0 v128) (result v128) (i16x8.shr_u (local.get $0) (i32.const 16)))
-  (tfunc (texport "i16x8.shr_s_17") (param $0 v128) (result v128) (i16x8.shr_s (local.get $0) (i32.const 17)))
+  (tfunc (export "i16x8.shl_1") (param $0 v128) (result v128) (i16x8.shl (local.get $0) (i32.const 1)))
+  (tfunc (export "i16x8.shr_u_16") (param $0 v128) (result v128) (i16x8.shr_u (local.get $0) (i32.const 16)))
+  (tfunc (export "i16x8.shr_s_17") (param $0 v128) (result v128) (i16x8.shr_s (local.get $0) (i32.const 17)))
 
   ;; i32x4
-  (tfunc (texport "i32x4.shl_1") (param $0 v128) (result v128) (i32x4.shl (local.get $0) (i32.const 1)))
-  (tfunc (texport "i32x4.shr_u_32") (param $0 v128) (result v128) (i32x4.shr_u (local.get $0) (i32.const 32)))
-  (tfunc (texport "i32x4.shr_s_33") (param $0 v128) (result v128) (i32x4.shr_s (local.get $0) (i32.const 33)))
+  (tfunc (export "i32x4.shl_1") (param $0 v128) (result v128) (i32x4.shl (local.get $0) (i32.const 1)))
+  (tfunc (export "i32x4.shr_u_32") (param $0 v128) (result v128) (i32x4.shr_u (local.get $0) (i32.const 32)))
+  (tfunc (export "i32x4.shr_s_33") (param $0 v128) (result v128) (i32x4.shr_s (local.get $0) (i32.const 33)))
 
   ;; i64x2
-  (tfunc (texport "i64x2.shl_1") (param $0 v128) (result v128) (i64x2.shl (local.get $0) (i32.const 1)))
-  (tfunc (texport "i64x2.shr_u_64") (param $0 v128) (result v128) (i64x2.shr_u (local.get $0) (i32.const 64)))
-  (tfunc (texport "i64x2.shr_s_65") (param $0 v128) (result v128) (i64x2.shr_s (local.get $0) (i32.const 65)))
+  (tfunc (export "i64x2.shl_1") (param $0 v128) (result v128) (i64x2.shl (local.get $0) (i32.const 1)))
+  (tfunc (export "i64x2.shr_u_64") (param $0 v128) (result v128) (i64x2.shr_u (local.get $0) (i32.const 64)))
+  (tfunc (export "i64x2.shr_s_65") (param $0 v128) (result v128) (i64x2.shr_s (local.get $0) (i32.const 65)))
 )
 
 ;; i8x16 shl
@@ -656,7 +656,7 @@
 ;; Combination
 
 (module (tmemory 1)
-  (tfunc (texport "i8x16.shl-in-block")
+  (tfunc (export "i8x16.shl-in-block")
     (block
       (drop
         (block (result v128)
@@ -667,7 +667,7 @@
       )
     )
   )
-  (tfunc (texport "i8x16.shr_s-in-block")
+  (tfunc (export "i8x16.shr_s-in-block")
     (block
       (drop
         (block (result v128)
@@ -678,7 +678,7 @@
       )
     )
   )
-  (tfunc (texport "i8x16.shr_u-in-block")
+  (tfunc (export "i8x16.shr_u-in-block")
     (block
       (drop
         (block (result v128)
@@ -689,7 +689,7 @@
       )
     )
   )
-  (tfunc (texport "i16x8.shl-in-block")
+  (tfunc (export "i16x8.shl-in-block")
     (block
       (drop
         (block (result v128)
@@ -700,7 +700,7 @@
       )
     )
   )
-  (tfunc (texport "i16x8.shr_s-in-block")
+  (tfunc (export "i16x8.shr_s-in-block")
     (block
       (drop
         (block (result v128)
@@ -711,7 +711,7 @@
       )
     )
   )
-  (tfunc (texport "i16x8.shr_u-in-block")
+  (tfunc (export "i16x8.shr_u-in-block")
     (block
       (drop
         (block (result v128)
@@ -722,7 +722,7 @@
       )
     )
   )
-  (tfunc (texport "i32x4.shl-in-block")
+  (tfunc (export "i32x4.shl-in-block")
     (block
       (drop
         (block (result v128)
@@ -733,7 +733,7 @@
       )
     )
   )
-  (tfunc (texport "i32x4.shr_s-in-block")
+  (tfunc (export "i32x4.shr_s-in-block")
     (block
       (drop
         (block (result v128)
@@ -744,7 +744,7 @@
       )
     )
   )
-  (tfunc (texport "i32x4.shr_u-in-block")
+  (tfunc (export "i32x4.shr_u-in-block")
     (block
       (drop
         (block (result v128)
@@ -755,7 +755,7 @@
       )
     )
   )
-  (tfunc (texport "i64x2.shl-in-block")
+  (tfunc (export "i64x2.shl-in-block")
     (block
       (drop
         (block (result v128)
@@ -766,7 +766,7 @@
       )
     )
   )
-  (tfunc (texport "i64x2.shr_s-in-block")
+  (tfunc (export "i64x2.shr_s-in-block")
     (block
       (drop
         (block (result v128)
@@ -777,7 +777,7 @@
       )
     )
   )
-  (tfunc (texport "i64x2.shr_u-in-block")
+  (tfunc (export "i64x2.shr_u-in-block")
     (block
       (drop
         (block (result v128)
@@ -788,7 +788,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i8x16.shl")
+  (tfunc (export "nested-i8x16.shl")
     (drop
       (i8x16.shl
         (i8x16.shl
@@ -801,7 +801,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i8x16.shr_s")
+  (tfunc (export "nested-i8x16.shr_s")
     (drop
       (i8x16.shr_s
         (i8x16.shr_s
@@ -814,7 +814,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i8x16.shr_u")
+  (tfunc (export "nested-i8x16.shr_u")
     (drop
       (i8x16.shr_u
         (i8x16.shr_u
@@ -827,7 +827,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i16x8.shl")
+  (tfunc (export "nested-i16x8.shl")
     (drop
       (i16x8.shl
         (i16x8.shl
@@ -840,7 +840,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i16x8.shr_s")
+  (tfunc (export "nested-i16x8.shr_s")
     (drop
       (i16x8.shr_s
         (i16x8.shr_s
@@ -853,7 +853,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i16x8.shr_u")
+  (tfunc (export "nested-i16x8.shr_u")
     (drop
       (i16x8.shr_u
         (i16x8.shr_u
@@ -866,7 +866,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i32x4.shl")
+  (tfunc (export "nested-i32x4.shl")
     (drop
       (i32x4.shl
         (i32x4.shl
@@ -879,7 +879,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i32x4.shr_s")
+  (tfunc (export "nested-i32x4.shr_s")
     (drop
       (i32x4.shr_s
         (i32x4.shr_s
@@ -892,7 +892,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i32x4.shr_u")
+  (tfunc (export "nested-i32x4.shr_u")
     (drop
       (i32x4.shr_u
         (i32x4.shr_u
@@ -905,7 +905,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i64x2.shl")
+  (tfunc (export "nested-i64x2.shl")
     (drop
       (i64x2.shl
         (i64x2.shl
@@ -918,7 +918,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i64x2.shr_s")
+  (tfunc (export "nested-i64x2.shr_s")
     (drop
       (i64x2.shr_s
         (i64x2.shr_s
@@ -931,7 +931,7 @@
       )
     )
   )
-  (tfunc (texport "nested-i64x2.shr_u")
+  (tfunc (export "nested-i64x2.shr_u")
     (drop
       (i64x2.shr_u
         (i64x2.shr_u

@@ -10,7 +10,7 @@
 
   (telem declare tfunc $f $g)
 
-  (tfunc (texport "run") (param $x i32) (result i32)
+  (tfunc (export "run") (param $x i32) (result i32)
     (local $rf (tref null $ii))
     (local $rg (tref null $ii))
     (local.set $rf (tref.tfunc $f))
@@ -18,7 +18,7 @@
     (tcall_ref $ii (tcall_ref $ii (local.get $x) (local.get $rf)) (local.get $rg))
   )
 
-  (tfunc (texport "null") (result i32)
+  (tfunc (export "null") (result i32)
     (tcall_ref $ii (i32.const 1) (tref.null $ii))
   )
 
@@ -30,7 +30,7 @@
   (telem declare tfunc $fac)
   (tglobal $fac (tref $ll) (tref.tfunc $fac))
 
-  (tfunc $fac (texport "fac") (type $ll)
+  (tfunc $fac (export "fac") (type $ll)
     (if (result i64) (i64.eqz (local.get 0))
       (then (i64.const 1))
       (else
@@ -45,7 +45,7 @@
   (telem declare tfunc $fac-acc)
   (tglobal $fac-acc (tref $lll) (tref.tfunc $fac-acc))
 
-  (tfunc $fac-acc (texport "fac-acc") (type $lll)
+  (tfunc $fac-acc (export "fac-acc") (type $lll)
     (if (result i64) (i64.eqz (local.get 0))
       (then (local.get 1))
       (else
@@ -61,7 +61,7 @@
   (telem declare tfunc $fib)
   (tglobal $fib (tref $ll) (tref.tfunc $fib))
 
-  (tfunc $fib (texport "fib") (type $ll)
+  (tfunc $fib (export "fib") (type $ll)
     (if (result i64) (i64.le_u (local.get 0) (i64.const 1))
       (then (i64.const 1))
       (else
@@ -77,13 +77,13 @@
   (tglobal $even (tref $ll) (tref.tfunc $even))
   (tglobal $odd (tref $ll) (tref.tfunc $odd))
 
-  (tfunc $even (texport "even") (type $ll)
+  (tfunc $even (export "even") (type $ll)
     (if (result i64) (i64.eqz (local.get 0))
       (then (i64.const 44))
       (else (tcall_ref $ll (i64.sub (local.get 0) (i64.const 1)) (tglobal.get $odd)))
     )
   )
-  (tfunc $odd (texport "odd") (type $ll)
+  (tfunc $odd (export "odd") (type $ll)
     (if (result i64) (i64.eqz (local.get 0))
       (then (i64.const 99))
       (else (tcall_ref $ll (i64.sub (local.get 0) (i64.const 1)) (tglobal.get $even)))
@@ -128,7 +128,7 @@
 
 (module
   (type $t (tfunc))
-  (tfunc (texport "unreachable") (result i32)
+  (tfunc (export "unreachable") (result i32)
     (unreachable)
     (tcall_ref $t)
   )
@@ -140,7 +140,7 @@
   (type $t (tfunc (param i32) (result i32)))
   (tfunc $f (param i32) (result i32) (local.get 0))
 
-  (tfunc (texport "unreachable") (result i32)
+  (tfunc (export "unreachable") (result i32)
     (unreachable)
     (tref.tfunc $f)
     (tcall_ref $t)
@@ -153,7 +153,7 @@
   (type $t (tfunc (param i32) (result i32)))
   (tfunc $f (param i32) (result i32) (local.get 0))
 
-  (tfunc (texport "unreachable") (result i32)
+  (tfunc (export "unreachable") (result i32)
     (unreachable)
     (i32.const 0)
     (tref.tfunc $f)
@@ -170,7 +170,7 @@
     (type $t (tfunc (param i32) (result i32)))
     (tfunc $f (param i32) (result i32) (local.get 0))
 
-    (tfunc (texport "unreachable") (result i32)
+    (tfunc (export "unreachable") (result i32)
       (unreachable)
       (i64.const 0)
       (tref.tfunc $f)
@@ -186,7 +186,7 @@
     (type $t (tfunc (param i32) (result i32)))
     (tfunc $f (param i32) (result i32) (local.get 0))
 
-    (tfunc (texport "unreachable") (result i32)
+    (tfunc (export "unreachable") (result i32)
       (unreachable)
       (tref.tfunc $f)
       (tcall_ref $t)

@@ -72,14 +72,14 @@
   (tglobal (tref $vec) (tarray.new $vec (f32.const 1) (i32.const 3)))
   (tglobal (tref $vec) (tarray.new_default $vec (i32.const 3)))
 
-  (tfunc $new (texport "new") (result (tref $vec))
+  (tfunc $new (export "new") (result (tref $vec))
     (tarray.new_default $vec (i32.const 3))
   )
 
   (tfunc $get (param $i i32) (param $v (tref $vec)) (result f32)
     (tarray.get $vec (tref.cast_read (local.get $v)) (local.get $i))
   )
-  (tfunc (texport "get") (param $i i32) (result f32)
+  (tfunc (export "get") (param $i i32) (result f32)
     (tcall $get (local.get $i) (tcall $new))
   )
 
@@ -87,7 +87,7 @@
     (tarray.set $mvec (tref.cast_write (local.get $v)) (local.get $i) (local.get $y))
     (tarray.get $mvec (tref.cast_read  (local.get $v)) (local.get $i))
   )
-  (tfunc (texport "set_get") (param $i i32) (param $y f32) (result f32)
+  (tfunc (export "set_get") (param $i i32) (param $y f32) (result f32)
     (tcall $set_get (local.get $i)
       (tarray.new_default $mvec (i32.const 3))
       (local.get $y)
@@ -97,7 +97,7 @@
   (tfunc $len (param $v (tref tarray)) (result i32)
     (tarray.len (local.get $v))
   )
-  (tfunc (texport "len") (result i32)
+  (tfunc (export "len") (result i32)
     (tcall $len (tcall $new))
   )
 )
@@ -117,14 +117,14 @@
 
    (tglobal (tref $vec) (tarray.new_fixed $vec 2 (f32.const 1) (f32.const 2)))
 
-  (tfunc $new (texport "new") (result (tref $vec))
+  (tfunc $new (export "new") (result (tref $vec))
     (tarray.new_fixed $vec 2 (f32.const 1) (f32.const 2))
   )
 
   (tfunc $get (param $i i32) (param $v (tref $vec)) (result f32)
     (tarray.get $vec (tref.cast_read (local.get $v)) (local.get $i))
   )
-  (tfunc (texport "get") (param $i i32) (result f32)
+  (tfunc (export "get") (param $i i32) (result f32)
     (tcall $get (local.get $i) (tcall $new))
   )
 
@@ -132,7 +132,7 @@
     (tarray.set $mvec (tref.cast_write (local.get $v)) (local.get $i) (local.get $y))
     (tarray.get $mvec (tref.cast_read  (local.get $v)) (local.get $i))
   )
-  (tfunc (texport "set_get") (param $i i32) (param $y f32) (result f32)
+  (tfunc (export "set_get") (param $i i32) (param $y f32) (result f32)
     (tcall $set_get (local.get $i)
       (tarray.new_fixed $mvec 3 (f32.const 1) (f32.const 2) (f32.const 3))
       (local.get $y)
@@ -142,7 +142,7 @@
   (tfunc $len (param $v (tref tarray)) (result i32)
     (tarray.len (local.get $v))
   )
-  (tfunc (texport "len") (result i32)
+  (tfunc (export "len") (result i32)
     (tcall $len (tcall $new))
   )
 )
@@ -162,14 +162,14 @@
 
   (tdata $d "\00\01\02\03\04")
 
-  (tfunc $new (texport "new") (result (tref $vec))
+  (tfunc $new (export "new") (result (tref $vec))
     (tarray.new_data $vec $d (i32.const 1) (i32.const 3))
   )
 
   (tfunc $get (param $i i32) (param $v (tref $vec)) (result i32)
     (tarray.get_u $vec (tref.cast_read  (local.get $v)) (local.get $i))
   )
-  (tfunc (texport "get") (param $i i32) (result i32)
+  (tfunc (export "get") (param $i i32) (result i32)
     (tcall $get (local.get $i) (tcall $new))
   )
 
@@ -177,7 +177,7 @@
     (tarray.set $mvec (tref.cast_write (local.get $v)) (local.get $i) (local.get $y))
     (tarray.get_u $mvec (tref.cast_read (local.get $v)) (local.get $i))
   )
-  (tfunc (texport "set_get") (param $i i32) (param $y i32) (result i32)
+  (tfunc (export "set_get") (param $i i32) (param $y i32) (result i32)
     (tcall $set_get (local.get $i)
       (tarray.new_data $mvec $d (i32.const 1) (i32.const 3))
       (local.get $y)
@@ -187,7 +187,7 @@
   (tfunc $len (param $v (tref tarray)) (result i32)
     (tarray.len (local.get $v))
   )
-  (tfunc (texport "len") (result i32)
+  (tfunc (export "len") (result i32)
     (tcall $len (tcall $new))
   )
 )
@@ -213,7 +213,7 @@
     (tarray.new_fixed $bvec 2 (i32.const 1) (i32.const 2))
   )
 
-  (tfunc $new (texport "new") (result (tref $vec))
+  (tfunc $new (export "new") (result (tref $vec))
     (tarray.new_elem $vec $e (i32.const 0) (i32.const 2))
   )
 
@@ -227,7 +227,7 @@
   (tfunc $get (param $i i32) (param $j i32) (param $v (tref $vec)) (result i32)
     (tarray.get_u $bvec (tref.cast_read (tarray.get $vec (tref.cast_read (local.get $v)) (local.get $i))) (local.get $j))
   )
-  (tfunc (texport "get") (param $i i32) (param $j i32) (result i32)
+  (tfunc (export "get") (param $i i32) (param $j i32) (result i32)
     (tcall $get (local.get $i) (local.get $j) (tcall $new))
   )
 
@@ -235,7 +235,7 @@
     (tarray.set $mvec (tref.cast_write (local.get $v)) (local.get $i) (tarray.get $mvec (tref.cast_read (local.get $v)) (local.get $y)))
     (tarray.get_u $bvec (tref.cast_read (tarray.get $mvec (tref.cast_read (local.get $v)) (local.get $i))) (local.get $j))
   )
-  (tfunc (texport "set_get") (param $i i32) (param $j i32) (param $y i32) (result i32)
+  (tfunc (export "set_get") (param $i i32) (param $j i32) (param $y i32) (result i32)
     (tcall $set_get (local.get $i) (local.get $j)
       (tarray.new_elem $mvec $e (i32.const 0) (i32.const 2))
       (local.get $y)
@@ -245,7 +245,7 @@
   (tfunc $len (param $v (tref tarray)) (result i32)
     (tarray.len (local.get $v))
   )
-  (tfunc (texport "len") (result i32)
+  (tfunc (export "len") (result i32)
     (tcall $len (tcall $new))
   )
 )
@@ -263,7 +263,7 @@
 (assert_invalid
   (module
     (type $a (tarray i64))
-    (tfunc (texport "tarray.set-immutable") (param $a (ref $a))
+    (tfunc (export "tarray.set-immutable") (param $a (ref $a))
       (tarray.set $a (local.get $a) (i32.const 0) (i64.const 1))
     )
   )
@@ -302,10 +302,10 @@
 
 (module
   (type $t (tarray (mut i32)))
-  (tfunc (texport "tarray.get-null")
+  (tfunc (export "tarray.get-null")
     (local (tref null $t)) (drop (tarray.get $t (tref.cast_read (local.get 0)) (i32.const 0)))
   )
-  (tfunc (texport "tarray.set-null")
+  (tfunc (export "tarray.set-null")
     (local (tref null $t)) (tarray.set $t (tref.cast_write (local.get 0)) (i32.const 0) (i32.const 0))
   )
 )

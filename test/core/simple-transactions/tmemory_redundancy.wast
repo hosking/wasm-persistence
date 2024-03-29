@@ -5,20 +5,20 @@
 (module
   (tmemory 1 1)
 
-  (tfunc (texport "zero_everything")
+  (tfunc (export "zero_everything")
     (i32.tstore (i32.const 0) (i32.const 0))
     (i32.tstore (i32.const 4) (i32.const 0))
     (i32.tstore (i32.const 8) (i32.const 0))
     (i32.tstore (i32.const 12) (i32.const 0))
   )
 
-  (tfunc (texport "test_tstore_to_tload") (result i32)
+  (tfunc (export "test_tstore_to_tload") (result i32)
     (i32.tstore (i32.const 8) (i32.const 0))
     (f32.tstore (i32.const 5) (f32.const -0.0))
     (i32.tload (i32.const 8))
   )
 
-  (tfunc (texport "test_redundant_tload") (result i32)
+  (tfunc (export "test_redundant_tload") (result i32)
     (local $t i32)
     (local $s i32)
     (local.set $t (i32.tload (i32.const 8)))
@@ -27,7 +27,7 @@
     (i32.add (local.get $t) (local.get $s))
   )
 
-  (tfunc (texport "test_dead_tstore") (result f32)
+  (tfunc (export "test_dead_tstore") (result f32)
     (local $t f32)
     (i32.tstore (i32.const 8) (i32.const 0x23232323))
     (local.set $t (f32.tload (i32.const 11)))
@@ -37,14 +37,14 @@
 
   ;; A function named "malloc" which implementations nonetheless shouldn't
   ;; assume behaves like C malloc.
-  (tfunc $malloc (texport "malloc")
+  (tfunc $malloc (export "malloc")
      (param $size i32)
      (result i32)
      (i32.const 16)
   )
 
   ;; Tcall malloc twice, but unlike C malloc, we don't get non-aliasing pointers.
-  (tfunc (texport "malloc_aliasing")
+  (tfunc (export "malloc_aliasing")
      (result i32)
      (local $x i32)
      (local $y i32)

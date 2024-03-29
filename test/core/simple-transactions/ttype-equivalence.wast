@@ -94,7 +94,7 @@
   (tfunc $f2 (type $t2))
   (ttable tfuncref (telem $f1 $f2))
 
-  (tfunc (texport "run")
+  (tfunc (export "run")
     (tcall_indirect (type $t1) (f32.const 1) (f32.const 2) (i32.const 1))
     (tcall_indirect (type $t2) (f32.const 1) (f32.const 2) (i32.const 0))
   )
@@ -117,7 +117,7 @@
   (tfunc $f2 (type $t2))
   (ttable tfuncref (telem $f1 $f2 $s1 $s2))
 
-  (tfunc (texport "run")
+  (tfunc (export "run")
     (tcall_indirect (type $t1) (tref.tfunc $s1) (i32.const 0))
     (tcall_indirect (type $t1) (tref.tfunc $s1) (i32.const 1))
     (tcall_indirect (type $t1) (tref.tfunc $s2) (i32.const 0))
@@ -141,7 +141,7 @@
   (tfunc $f2 (type $t2) (tref.null $t2))
   (ttable tfuncref (telem $f1 $f2))
 
-  (tfunc (texport "run")
+  (tfunc (export "run")
     (block (result (tref null $t1)) (tcall_indirect (type $t1) (i32.const 0)))
     (block (result (tref null $t1)) (tcall_indirect (type $t2) (i32.const 0)))
     (block (result (tref null $t2)) (tcall_indirect (type $t1) (i32.const 0)))
@@ -176,7 +176,7 @@
   (tfunc $f3 (type $t3))
   (ttable tfuncref (telem $f1 $f2 $f3))
 
-  (tfunc (texport "run")
+  (tfunc (export "run")
     (tcall_indirect (type $t1) (i32.const 1) (tref.tfunc $f1) (i32.const 0))
     (tcall_indirect (type $t2) (i32.const 1) (tref.tfunc $f3) (i32.const 1))
     (tcall_indirect (type $t3) (i32.const 1) (tref.tfunc $f2) (i32.const 2))
@@ -194,12 +194,12 @@
 
 (module
   (type $t1 (tfunc (param f32 f32) (result f32)))
-  (tfunc (texport "f") (param (tref $t1)))
+  (tfunc (export "f") (param (tref $t1)))
 )
-(tregister "M")
+(register "M")
 (module
   (type $t2 (tfunc (param $x f32) (param $y f32) (result f32)))
-  (tfunc (timport "M" "f") (param (tref $t2)))
+  (tfunc (import "M" "f") (param (tref $t2)))
 )
 
 
@@ -211,20 +211,20 @@
   (type $s2 (tfunc (param i32 (tref $s0)) (result (tref $s0))))
   (type $t1 (tfunc (param (tref $s1)) (result (tref $s2))))
   (type $t2 (tfunc (param (tref $s2)) (result (tref $s1))))
-  (tfunc (texport "f1") (param (tref $t1)))
-  (tfunc (texport "f2") (param (tref $t1)))
+  (tfunc (export "f1") (param (tref $t1)))
+  (tfunc (export "f2") (param (tref $t1)))
 )
-(tregister "N")
+(register "N")
 (module
   (type $s0 (tfunc (param i32) (result f32)))
   (type $s1 (tfunc (param i32 (tref $s0)) (result (tref $s0))))
   (type $s2 (tfunc (param i32 (tref $s0)) (result (tref $s0))))
   (type $t1 (tfunc (param (tref $s1)) (result (tref $s2))))
   (type $t2 (tfunc (param (tref $s2)) (result (tref $s1))))
-  (tfunc (timport "N" "f1") (param (tref $t1)))
-  (tfunc (timport "N" "f1") (param (tref $t2)))
-  (tfunc (timport "N" "f2") (param (tref $t1)))
-  (tfunc (timport "N" "f2") (param (tref $t1)))
+  (tfunc (import "N" "f1") (param (tref $t1)))
+  (tfunc (import "N" "f1") (param (tref $t2)))
+  (tfunc (import "N" "f2") (param (tref $t1)))
+  (tfunc (import "N" "f2") (param (tref $t1)))
 )
 
 
@@ -232,12 +232,12 @@
 
 (module
   (rec (type $t1 (tfunc (param i32 (tref $t1)))))
-  (tfunc (texport "f") (param (tref $t1)))
+  (tfunc (export "f") (param (tref $t1)))
 )
-(tregister "Mr1")
+(register "Mr1")
 (module
   (rec (type $t2 (tfunc (param i32 (tref $t2)))))
-  (tfunc (timport "Mr1" "f") (param (tref $t2)))
+  (tfunc (import "Mr1" "f") (param (tref $t2)))
 )
 
 
@@ -249,20 +249,20 @@
     (type $t2 (tfunc (param i32 (tref $t3))))
     (type $t3 (tfunc (param i32 (tref $t2))))
   )
-  (tfunc (texport "f1") (param (tref $t1)))
-  (tfunc (texport "f2") (param (tref $t2)))
-  (tfunc (texport "f3") (param (tref $t3)))
+  (tfunc (export "f1") (param (tref $t1)))
+  (tfunc (export "f2") (param (tref $t2)))
+  (tfunc (export "f3") (param (tref $t3)))
 )
-(tregister "Mr2")
+(register "Mr2")
 (module
   (rec
     (type $t1 (tfunc (param i32 (tref $t1))))
     (type $t2 (tfunc (param i32 (tref $t3))))
     (type $t3 (tfunc (param i32 (tref $t2))))
   )
-  (tfunc (timport "Mr2" "f1") (param (tref $t1)))
-  (tfunc (timport "Mr2" "f2") (param (tref $t2)))
-  (tfunc (timport "Mr2" "f3") (param (tref $t3)))
+  (tfunc (import "Mr2" "f1") (param (tref $t1)))
+  (tfunc (import "Mr2" "f2") (param (tref $t2)))
+  (tfunc (import "Mr2" "f3") (param (tref $t3)))
 )
 
 (module
@@ -271,20 +271,20 @@
     (type $t2 (tfunc (param i32 (tref $t1))))
     (type $t3 (tfunc (param i32 (tref $t2))))
   )
-  (tfunc (texport "f1") (param (tref $t1)))
-  (tfunc (texport "f2") (param (tref $t2)))
-  (tfunc (texport "f3") (param (tref $t3)))
+  (tfunc (export "f1") (param (tref $t1)))
+  (tfunc (export "f2") (param (tref $t2)))
+  (tfunc (export "f3") (param (tref $t3)))
 )
-(tregister "Mr3")
+(register "Mr3")
 (module
   (rec
     (type $t1 (tfunc (param i32 (tref $t3))))
     (type $t2 (tfunc (param i32 (tref $t1))))
     (type $t3 (tfunc (param i32 (tref $t2))))
   )
-  (tfunc (timport "Mr3" "f1") (param (tref $t1)))
-  (tfunc (timport "Mr3" "f2") (param (tref $t2)))
-  (tfunc (timport "Mr3" "f3") (param (tref $t3)))
+  (tfunc (import "Mr3" "f1") (param (tref $t1)))
+  (tfunc (import "Mr3" "f2") (param (tref $t2)))
+  (tfunc (import "Mr3" "f3") (param (tref $t3)))
 )
 
 (module
@@ -300,11 +300,11 @@
     (type $u3 (tfunc (param f32 (tref $t2))))
   )
 
-  (tfunc (texport "f1") (param (tref $t1)))
-  (tfunc (texport "f2") (param (tref $t2)))
-  (tfunc (texport "f3") (param (tref $t3)))
+  (tfunc (export "f1") (param (tref $t1)))
+  (tfunc (export "f2") (param (tref $t2)))
+  (tfunc (export "f3") (param (tref $t3)))
 )
-(tregister "Mr4")
+(register "Mr4")
 (module
   (rec
     (type $t1 (tfunc (param i32 (tref $u1))))
@@ -318,7 +318,7 @@
     (type $u3 (tfunc (param f32 (tref $t2))))
   )
 
-  (tfunc (timport "Mr4" "f1") (param (tref $t1)))
-  (tfunc (timport "Mr4" "f2") (param (tref $t2)))
-  (tfunc (timport "Mr4" "f3") (param (tref $t3)))
+  (tfunc (import "Mr4" "f1") (param (tref $t1)))
+  (tfunc (import "Mr4" "f2") (param (tref $t2)))
+  (tfunc (import "Mr4" "f3") (param (tref $t3)))
 )

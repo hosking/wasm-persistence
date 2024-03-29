@@ -45,7 +45,7 @@ class Simdf32x4Case(Simdf32x4ArithmeticCase):
         template = Simdf32x4ArithmeticCase.gen_test_func_template(self)
 
         # Function template
-        tpl_func = '  (tfunc (texport "{func}"){params} (result v128) ({op} {operand_1}{operand_2}))'
+        tpl_func = '  (tfunc (export "{func}"){params} (result v128) ({op} {operand_1}{operand_2}))'
 
         # Const data for min and max
         lst_instr_with_const = [

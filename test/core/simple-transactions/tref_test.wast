@@ -12,7 +12,7 @@
   (telem declare tfunc $f)
   (tfunc $f)
 
-  (tfunc (texport "init") (param $x texterntref)
+  (tfunc (export "init") (param $x texterntref)
     (ttable.set $ta (i32.const 0) (tref.null tany))
     (ttable.set $ta (i32.const 1) (tref.null tstruct))
     (ttable.set $ta (i32.const 2) (tref.null tnone))
@@ -34,63 +34,63 @@
     (ttable.set $te (i32.const 5) (textern.convert_tany (tref.null tany)))
   )
 
-  (tfunc (texport "tref_test_null_data") (param $i i32) (result i32)
+  (tfunc (export "tref_test_null_data") (param $i i32) (result i32)
     (i32.add
       (tref.is_null (ttable.get $ta (local.get $i)))
       (tref.test tnullref (ttable.get $ta (local.get $i)))
     )
   )
-  (tfunc (texport "tref_test_any") (param $i i32) (result i32)
+  (tfunc (export "tref_test_any") (param $i i32) (result i32)
     (i32.add
       (tref.test (tref tany) (ttable.get $ta (local.get $i)))
       (tref.test tanyref (ttable.get $ta (local.get $i)))
     )
   )
-  (tfunc (texport "tref_test_eq") (param $i i32) (result i32)
+  (tfunc (export "tref_test_eq") (param $i i32) (result i32)
     (i32.add
       (tref.test (tref teq) (ttable.get $ta (local.get $i)))
       (tref.test teqref (ttable.get $ta (local.get $i)))
     )
   )
-  (tfunc (texport "tref_test_ti31") (param $i i32) (result i32)
+  (tfunc (export "tref_test_ti31") (param $i i32) (result i32)
     (i32.add
       (tref.test (tref ti31) (ttable.get $ta (local.get $i)))
       (tref.test ti31ref (ttable.get $ta (local.get $i)))
     )
   )
-  (tfunc (texport "tref_test_tstruct") (param $i i32) (result i32)
+  (tfunc (export "tref_test_tstruct") (param $i i32) (result i32)
     (i32.add
       (tref.test (tref tstruct) (ttable.get $ta (local.get $i)))
       (tref.test tstructref (ttable.get $ta (local.get $i)))
     )
   )
-  (tfunc (texport "tref_test_tarray") (param $i i32) (result i32)
+  (tfunc (export "tref_test_tarray") (param $i i32) (result i32)
     (i32.add
       (tref.test (tref tarray) (ttable.get $ta (local.get $i)))
       (tref.test tarrayref (ttable.get $ta (local.get $i)))
     )
   )
 
-  (tfunc (texport "tref_test_null_tfunc") (param $i i32) (result i32)
+  (tfunc (export "tref_test_null_tfunc") (param $i i32) (result i32)
     (i32.add
       (tref.is_null (ttable.get $tf (local.get $i)))
       (tref.test (tref null tnofunc) (ttable.get $tf (local.get $i)))
     )
   )
-  (tfunc (texport "tref_test_tfunc") (param $i i32) (result i32)
+  (tfunc (export "tref_test_tfunc") (param $i i32) (result i32)
     (i32.add
       (tref.test (tref tfunc) (ttable.get $tf (local.get $i)))
       (tref.test tfuncref (ttable.get $tf (local.get $i)))
     )
   )
 
-  (tfunc (texport "tref_test_null_extern") (param $i i32) (result i32)
+  (tfunc (export "tref_test_null_extern") (param $i i32) (result i32)
     (i32.add
       (tref.is_null (ttable.get $te (local.get $i)))
       (tref.test (tref null tnoextern) (ttable.get $te (local.get $i)))
     )
   )
-  (tfunc (texport "tref_test_extern") (param $i i32) (result i32)
+  (tfunc (export "tref_test_extern") (param $i i32) (result i32)
     (i32.add
       (tref.test (tref textern) (ttable.get $te (local.get $i)))
       (tref.test texterntref (ttable.get $te (local.get $i)))
@@ -202,7 +202,7 @@
     (ttable.set (i32.const 4) (tstruct.new_default $t4))
   )
 
-  (tfunc (texport "test-sub")
+  (tfunc (export "test-sub")
     (tcall $init)
     (block $l
       ;; must hold
@@ -297,7 +297,7 @@
     (unreachable)
   )
 
-  (tfunc (texport "test-canon")
+  (tfunc (export "test-canon")
     (tcall $init)
     (block $l
       (br_if $l (i32.eqz (tref.test (tref $t0) (ttable.get (i32.const 0)))))

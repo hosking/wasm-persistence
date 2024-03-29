@@ -138,12 +138,12 @@ class Simdf64x2ArithmeticCase(Simdf32x4ArithmeticCase):
             op = test_type.split('_')[0]
             if op in self.UNARY_OPS:
                 mixed_cases.extend([
-                    '  (tfunc (texport "{lane}_{t}") (result v128)'.format(lane=self.LANE_TYPE, t=test_type),
+                    '  (tfunc (export "{lane}_{t}") (result v128)'.format(lane=self.LANE_TYPE, t=test_type),
                     '    ({lane}.{op} (v128.const {lane} {param})))'.format(
                         lane=self.LANE_TYPE, op=op, param=' '.join(test_data[0]))])
             if op in self.BINARY_OPS:
                 mixed_cases.extend([
-                    '  (tfunc (texport "{lane}_{t}") (result v128)'.format(lane=self.LANE_TYPE, t=test_type),
+                    '  (tfunc (export "{lane}_{t}") (result v128)'.format(lane=self.LANE_TYPE, t=test_type),
                     '    ({lane}.{op} (v128.const {lane} {param1}) (v128.const {lane} {param2})))'.format(
                         lane=self.LANE_TYPE, op=op,
                         param1=' '.join(test_data[0]),

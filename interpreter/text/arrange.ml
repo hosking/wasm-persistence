@@ -736,25 +736,6 @@ let func f =
   func_with_name "" f
 
 
-(* TFunctions *)
-
-let tfunc_with_name name f =
-  let {tftype; locals; tbody} = f.it in
-  Node ("tfunc" ^ name,
-    [Node ("type " ^ var tftype, [])] @
-    decls "local" (List.map (fun loc -> loc.it.ltype) locals) @
-    list instr tbody
-  )
-
-let tfunc_with_index off i f =
-  tfunc_with_name (" $" ^ nat (off + i)) f
-
-(*
-let tfunc f =
-  tfunc_with_name "" f
-*)
-
-
 (* Tables & memories *)
 
 let table off i tab =
@@ -785,41 +766,6 @@ let elem_index e =
   | [{it = RefFunc x; _}] -> atom var x
   | _ -> assert false
 
-let segment_mode category mode =
-  match mode.it with
-  | Passive -> []
-  | Active {index; offset} ->
-    (if index.it = 0l then [] else [Node (category, [atom var index])]) @
-    [const "offset" offset]
-  | Declarative -> [Atom "declare"]
-
-let elem i seg =
-  let {etype; einit; emode} = seg.it in
-  Node ("elem $" ^ nat i,
-    segment_mode "table" emode @
-    if is_elem_kind etype && List.for_all is_elem_index einit then
-      atom elem_kind etype :: list elem_index einit
-    else
-      atom ref_type etype :: list (const "item") einit
-  )
-
-let data i seg =
-  let {dinit; dmode} = seg.it in
-  Node ("data $" ^ nat i, segment_mode "memory" dmode @ break_bytes dinit)
-
-
-(* TTables & TMemories *)
-
-let ttable off i tab =
-  let {tttype = TTableT (lim, t); ttinit} = tab.it in
-  Node ("ttable $" ^ nat (off + i) ^ " " ^ limits nat32 lim,
-    atom tref_type t :: list instr ttinit.it
-  )
-
-let tmemory off i mem =
-  let {tmtype = TMemoryT lim} = mem.it in
-  Node ("tmemory $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
-
 let is_telem_kind = function
   | (NoNull, TPermNone, TFuncHT) -> true
   | _ -> false
@@ -838,20 +784,55 @@ let telem_index e =
   | [{it = TRefTFunc x; _}] -> atom var x
   | _ -> assert false
 
-let telem i seg =
-  let {tetype; teinit; temode} = seg.it in
-  Node ("telem $" ^ nat i,
-    segment_mode "ttable" temode @
-    if is_telem_kind tetype && List.for_all is_telem_index teinit then
-      atom telem_kind tetype :: list telem_index teinit
-    else
-      atom tref_type tetype :: list (const "titem") teinit
+let segment_mode category mode =
+  match mode.it with
+  | Passive -> []
+  | Active {index; offset} ->
+    (if index.it = 0l then [] else [Node (category, [atom var index])]) @
+    [const "offset" offset]
+  | Declarative -> [Atom "declare"]
+
+let elem i seg =
+  let {etype; einit; emode} = seg.it in
+  match etype with
+  | RefT et ->
+    Node ("elem $" ^ nat i,
+      segment_mode "table" emode @
+      if is_elem_kind et && List.for_all is_elem_index einit then
+        atom elem_kind et :: list elem_index einit
+      else
+        atom ref_type et :: list (const "item") einit
+    )
+  | TRefT et ->
+    Node ("telem $" ^ nat i,
+      segment_mode "ttable" emode @
+      if is_telem_kind et && List.for_all is_telem_index einit then
+        atom telem_kind et :: list telem_index einit
+      else
+        atom tref_type et :: list (const "titem") einit
+    )
+  | _ -> assert false
+
+let data i seg =
+  let {dinit; dmode; dkind} = seg.it in
+  match dkind with
+  | Normal ->
+    Node ("data $"  ^ nat i, segment_mode "memory"  dmode @ break_bytes dinit)
+  | Transactional ->
+    Node ("tdata $" ^ nat i, segment_mode "tmemory" dmode @ break_bytes dinit)
+
+
+(* TTables & TMemories *)
+
+let ttable off i tab =
+  let {tttype = TTableT (lim, t); ttinit} = tab.it in
+  Node ("ttable $" ^ nat (off + i) ^ " " ^ limits nat32 lim,
+    atom tref_type t :: list instr ttinit.it
   )
 
-let tdata i seg =
-  let {tdinit; tdmode} = seg.it in
-  Node ("tdata $" ^ nat i, segment_mode "tmemory" tdmode @ break_bytes tdinit)
-
+let tmemory off i mem =
+  let {tmtype = TMemoryT lim} = mem.it in
+  Node ("tmemory $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
 
 (* Modules *)
 
@@ -868,10 +849,16 @@ let import_desc fx tx mx gx d =
     incr fx; Node ("func $" ^ nat (!fx - 1), [Node ("type", [atom var x])])
   | TableImport t ->
     incr tx; table 0 (!tx - 1) ({ttype = t; tinit = [] @@ d.at} @@ d.at)
+  | TTableImport t ->
+    incr tx; ttable 0 (!tx - 1) ({tttype = t; ttinit = [] @@ d.at} @@ d.at)
   | MemoryImport t ->
     incr mx; memory 0 (!mx - 1) ({mtype = t} @@ d.at)
+  | TMemoryImport t ->
+    incr mx; tmemory 0 (!mx - 1) ({tmtype = t} @@ d.at)
   | GlobalImport t ->
     incr gx; Node ("global $" ^ nat (!gx - 1), [global_type t])
+  | TGlobalImport t ->
+    incr gx; Node ("tglobal $" ^ nat (!gx - 1), [global_type t])
 
 let import fx tx mx gx im =
   let {module_name; item_name; idesc} = im.it in
@@ -879,44 +866,19 @@ let import fx tx mx gx im =
     [atom name module_name; atom name item_name; import_desc fx tx mx gx idesc]
   )
 
-let timport_desc fx tx mx gx d =
-  match d.it with
-  | TFuncImport x ->
-    incr fx; Node ("tfunc $" ^ nat (!fx - 1), [Node ("type", [atom var x])])
-  | TTableImport t ->
-    incr tx; ttable 0 (!tx - 1) ({tttype = t; ttinit = [] @@ d.at} @@ d.at)
-  | TMemoryImport t ->
-    incr mx; tmemory 0 (!mx - 1) ({tmtype = t} @@ d.at)
-  | TGlobalImport t ->
-    incr gx; Node ("tglobal $" ^ nat (!gx - 1), [global_type t])
-
-let timport fx tx mx gx im =
-  let {module_name; titem_name; tidesc} = im.it in
-  Node ("timport",
-    [atom name module_name; atom name titem_name; timport_desc fx tx mx gx tidesc]
-  )
-
 let export_desc d =
   match d.it with
   | FuncExport x -> Node ("func", [atom var x])
-  | TableExport x -> Node ("table", [atom var x])
-  | MemoryExport x -> Node ("memory", [atom var x])
-  | GlobalExport x -> Node ("global", [atom var x])
+  | TableExport  x -> Node ("table" , [atom var x])
+  | TTableExport x -> Node ("ttable", [atom var x])
+  | MemoryExport  x -> Node ("memory" , [atom var x])
+  | TMemoryExport x -> Node ("tmemory", [atom var x])
+  | GlobalExport  x -> Node ("global" , [atom var x])
+  | TGlobalExport x -> Node ("tglobal", [atom var x])
 
 let export ex =
   let {name = n; edesc} = ex.it in
   Node ("export", [atom name n; export_desc edesc])
-
-let texport_desc d =
-  match d.it with
-  | TFuncExport x -> Node ("tfunc", [atom var x])
-  | TTableExport x -> Node ("ttable", [atom var x])
-  | TMemoryExport x -> Node ("tmemory", [atom var x])
-  | TGlobalExport x -> Node ("tglobal", [atom var x])
-
-let texport ex =
-  let {name = n; tedesc} = ex.it in
-  Node ("texport", [atom name n; texport_desc tedesc])
 
 let global off i g =
   let {gtype; ginit} = g.it in
@@ -926,10 +888,6 @@ let global off i g =
 
 let start s =
   Node ("start " ^ var s.it.sfunc, [])
-
-let tstart s =
-  Node ("tstart " ^ var s.it.tsfunc, [])
-
 
 (* Modules *)
 
@@ -942,28 +900,21 @@ let module_with_var_opt x_opt m =
   let tx = ref 0 in
   let mx = ref 0 in
   let gx = ref 0 in
-  let imports  = list (import  fx tx mx gx) m.it.imports  in
-  let timports = list (timport fx tx mx gx) m.it.timports in
+  let imports  = list (import fx tx mx gx) m.it.imports in
   Node ("module" ^ var_opt x_opt,
     List.rev (fst (List.fold_left type_ ([], 0) m.it.types)) @
     imports @
-    timports @
     listi (table  !tx) m.it.tables  @
     listi (ttable !tx) m.it.ttables @
     listi (memory  !mx) m.it.memories  @
     listi (tmemory !mx) m.it.tmemories @
     listi (global !gx) m.it.globals @
     listi (global !gx) m.it.tglobals @
-    listi (func_with_index  !fx) m.it.funcs  @
-    listi (tfunc_with_index !fx) m.it.tfuncs @
-    list export  m.it.exports  @
-    list texport m.it.texports @
-    opt start  m.it.start  @
-    opt tstart m.it.tstart @
-    listi elem  m.it.elems  @
-    listi telem m.it.telems @
-    listi data  m.it.datas  @
-    listi tdata m.it.tdatas
+    listi (func_with_index !fx) m.it.funcs @
+    list export  m.it.exports @
+    opt start  m.it.start @
+    listi elem  m.it.elems @
+    listi data  m.it.datas
   )
 
 let binary_module_with_var_opt x_opt bs =
@@ -1107,8 +1058,7 @@ let assertion mode ass =
 let command mode cmd =
   match cmd.it with
   | Module (x_opt, def) -> [definition mode x_opt def]
-  | Register  (n, x_opt) -> [Node ("register "  ^ name n ^ var_opt x_opt, [])]
-  | TRegister (n, x_opt) -> [Node ("tregister " ^ name n ^ var_opt x_opt, [])]
+  | Register  (n, x_opt) -> [Node ("register " ^ name n ^ var_opt x_opt, [])]
   | Action act -> [action mode act]
   | Assertion ass -> assertion mode ass
   | Meta _ -> assert false

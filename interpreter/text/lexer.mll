@@ -887,7 +887,6 @@ rule token = parse
       | "param" -> PARAM
       | "result" -> RESULT
       | "start" -> START
-      | "tstart" -> TSTART
       | "local" -> LOCAL
       | "global" -> GLOBAL
       | "table" -> TABLE
@@ -905,8 +904,6 @@ rule token = parse
       | "titem" -> TITEM
       | "import" -> IMPORT
       | "export" -> EXPORT
-      | "timport" -> TIMPORT
-      | "texport" -> TEXPORT
 
       | "module" -> MODULE
       | "binary" -> BIN
@@ -914,7 +911,6 @@ rule token = parse
 
       | "script" -> SCRIPT
       | "register"  -> REGISTER
-      | "tregister" -> TREGISTER
       | "invoke"  -> INVOKE
       | "tinvoke" -> TINVOKE
       | "get"  -> GET

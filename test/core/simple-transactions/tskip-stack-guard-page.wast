@@ -1,7 +1,7 @@
 ;; This tests that the stack overflow guard page can't be skipped by a tfunction with more than a page of locals.
 (module
   (tmemory 1)
-  (texport "test-guard-page-skip" (tfunc $test-guard-page-skip))
+  (export "test-guard-page-skip" (tfunc $test-guard-page-skip))
 
   (tfunc $test-guard-page-skip
     (param $depth i32)

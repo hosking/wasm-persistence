@@ -6,7 +6,7 @@
 (module
   (tmemory 1 1)
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -17,7 +17,7 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (tmemory.fill (i32.const 0xFF00) (i32.const 0x55) (i32.const 256))))
 (tinvoke "test")
 
@@ -28,7 +28,7 @@
 (module
   (tmemory 1 1)
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -39,14 +39,14 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (tmemory.fill (i32.const 0xFF00) (i32.const 0x55) (i32.const 257))))
 (assert_trap (tinvoke "test") "out of bounds tmemory access")
 
 (module
   (tmemory 1 1)
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -57,14 +57,14 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (tmemory.fill (i32.const 0xFFFFFF00) (i32.const 0x55) (i32.const 257))))
 (assert_trap (tinvoke "test") "out of bounds tmemory access")
 
 (module
   (tmemory 1 1)
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -75,7 +75,7 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (tmemory.fill (i32.const 0x12) (i32.const 0x55) (i32.const 0))))
 (tinvoke "test")
 
@@ -84,7 +84,7 @@
 (module
   (tmemory 1 1)
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -95,14 +95,14 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (tmemory.fill (i32.const 0x10000) (i32.const 0x55) (i32.const 0))))
 (tinvoke "test")
 
 (module
   (tmemory 1 1)
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -113,14 +113,14 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (tmemory.fill (i32.const 0x20000) (i32.const 0x55) (i32.const 0))))
 (assert_trap (tinvoke "test") "out of bounds tmemory access")
 
 (module
   (tmemory 1 1)
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -131,7 +131,7 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (tmemory.fill (i32.const 0x1) (i32.const 0xAA) (i32.const 0xFFFE))))
 (tinvoke "test")
 
@@ -145,7 +145,7 @@
 (module
   (tmemory 1 1)
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -156,7 +156,7 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "test")
+  (tfunc (export "test")
      (tmemory.fill (i32.const 0x12) (i32.const 0x55) (i32.const 10))
      (tmemory.fill (i32.const 0x15) (i32.const 0xAA) (i32.const 4))))
 (tinvoke "test")
@@ -173,455 +173,455 @@
                (i32.const -1))
 (assert_invalid
   (module
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (i32.const 20) (i32.const 30))))
   "unknown tmemory 0")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (i32.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (i32.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (i32.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (f32.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (f32.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (f32.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (f32.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (i64.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (i64.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (i64.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (i64.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (f64.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (f64.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (f64.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i32.const 10) (f64.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (i32.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (i32.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (i32.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (i32.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (f32.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (f32.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (f32.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (f32.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (i64.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (i64.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (i64.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (i64.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (f64.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (f64.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (f64.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f32.const 10) (f64.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (i32.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (i32.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (i32.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (i32.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (f32.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (f32.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (f32.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (f32.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (i64.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (i64.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (i64.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (i64.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (f64.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (f64.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (f64.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (i64.const 10) (f64.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (i32.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (i32.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (i32.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (i32.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (f32.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (f32.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (f32.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (f32.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (i64.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (i64.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (i64.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (i64.const 20) (f64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (f64.const 20) (i32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (f64.const 20) (f32.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (f64.const 20) (i64.const 30))))
   "type mismatch")
 
 (assert_invalid
   (module
     (tmemory 1 1)
-    (tfunc (texport "testfn")
+    (tfunc (export "testfn")
       (tmemory.fill (f64.const 10) (f64.const 20) (f64.const 30))))
   "type mismatch")
 
 (module
   (tmemory 1 1 )
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -632,7 +632,7 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "run") (param $offs i32) (param $val i32) (param $len i32)
+  (tfunc (export "run") (param $offs i32) (param $val i32) (param $len i32)
     (tmemory.fill (local.get $offs) (local.get $val) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 65280) (i32.const 37) (i32.const 512))
@@ -643,7 +643,7 @@
 (module
   (tmemory 1 1 )
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -654,7 +654,7 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "run") (param $offs i32) (param $val i32) (param $len i32)
+  (tfunc (export "run") (param $offs i32) (param $val i32) (param $len i32)
     (tmemory.fill (local.get $offs) (local.get $val) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 65279) (i32.const 37) (i32.const 514))
@@ -665,7 +665,7 @@
 (module
   (tmemory 1 1 )
   
-  (tfunc (texport "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
+  (tfunc (export "checkRange") (param $from i32) (param $to i32) (param $expected i32) (result i32)
     (loop $cont
       (if (i32.eq (local.get $from) (local.get $to))
         (then
@@ -676,7 +676,7 @@
           (br $cont))))
     (return (local.get $from)))
 
-  (tfunc (texport "run") (param $offs i32) (param $val i32) (param $len i32)
+  (tfunc (export "run") (param $offs i32) (param $val i32) (param $len i32)
     (tmemory.fill (local.get $offs) (local.get $val) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 65279) (i32.const 37) (i32.const 4294967295))

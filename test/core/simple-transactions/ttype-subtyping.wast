@@ -236,7 +236,7 @@
   (tfunc $f2 (type $t2) (tref.null $t2))
   (ttable tfuncref (telem $f0 $f1 $f2))
 
-  (tfunc (texport "run")
+  (tfunc (export "run")
     (block (result (tref null tfunc)) (tcall_indirect (type $t0) (i32.const 0)))
     (block (result (tref null tfunc)) (tcall_indirect (type $t0) (i32.const 1)))
     (block (result (tref null tfunc)) (tcall_indirect (type $t0) (i32.const 2)))
@@ -253,28 +253,28 @@
     (br 0)
   )
 
-  (tfunc (texport "fail1")
+  (tfunc (export "fail1")
     (block (result (tref null $t1)) (tcall_indirect (type $t1) (i32.const 0)))
     (br 0)
   )
-  (tfunc (texport "fail2")
+  (tfunc (export "fail2")
     (block (result (tref null $t1)) (tcall_indirect (type $t2) (i32.const 0)))
     (br 0)
   )
-  (tfunc (texport "fail3")
+  (tfunc (export "fail3")
     (block (result (tref null $t1)) (tcall_indirect (type $t2) (i32.const 1)))
     (br 0)
   )
 
-  (tfunc (texport "fail4")
+  (tfunc (export "fail4")
     (tref.cast (tref $t1) (ttable.get (i32.const 0)))
     (br 0)
   )
-  (tfunc (texport "fail5")
+  (tfunc (export "fail5")
     (tref.cast (tref $t2) (ttable.get (i32.const 0)))
     (br 0)
   )
-  (tfunc (texport "fail6")
+  (tfunc (export "fail6")
     (tref.cast (tref $t2) (ttable.get (i32.const 1)))
     (br 0)
   )
@@ -295,18 +295,18 @@
   (tfunc $f2 (type $t2))
   (ttable tfuncref (telem $f1 $f2))
 
-  (tfunc (texport "fail1")
+  (tfunc (export "fail1")
     (block (tcall_indirect (type $t1) (i32.const 1)))
   )
-  (tfunc (texport "fail2")
+  (tfunc (export "fail2")
     (block (tcall_indirect (type $t2) (i32.const 0)))
   )
 
-  (tfunc (texport "fail3")
+  (tfunc (export "fail3")
     (tref.cast (tref $t1) (ttable.get (i32.const 1)))
     (drop)
   )
-  (tfunc (texport "fail4")
+  (tfunc (export "fail4")
     (tref.cast (tref $t2) (ttable.get (i32.const 0)))
     (drop)
   )
@@ -323,7 +323,7 @@
   (rec (type $g1 (sub $f1 (tfunc))) (type (tstruct)))
   (rec (type $g2 (sub $f2 (tfunc))) (type (tstruct)))
   (tfunc $g (type $g2)) (telem declare tfunc $g)
-  (tfunc (texport "run") (result i32)
+  (tfunc (export "run") (result i32)
     (tref.test (tref $g1) (tref.tfunc $g))
   )
 )
@@ -341,7 +341,7 @@
     (type (sub $s2 (tstruct (field (tref $f1) (tref $f2) (tref $f1) (tref $f2) (tref $g2)))))
   )
   (tfunc $g (type $g2)) (telem declare tfunc $g)
-  (tfunc (texport "run") (result i32)
+  (tfunc (export "run") (result i32)
     (tref.test (tref $g1) (tref.tfunc $g))
   )
 )
@@ -353,7 +353,7 @@
   (rec (type $g1 (sub $f1 (tfunc))) (type (tstruct)))
   (rec (type $g2 (sub $f2 (tfunc))) (type (tstruct)))
   (tfunc $g (type $g2)) (telem declare tfunc $g)
-  (tfunc (texport "run") (result i32)
+  (tfunc (export "run") (result i32)
     (tref.test (tref $g1) (tref.tfunc $g))
   )
 )
@@ -364,7 +364,7 @@
   (rec (type $f2 (sub (tfunc))) (type (tstruct (field (tref $f2)))))
   (rec (type $g (sub $f1 (tfunc))) (type (tstruct)))
   (tfunc $g (type $g)) (telem declare tfunc $g)
-  (tfunc (texport "run") (result i32)
+  (tfunc (export "run") (result i32)
     (tref.test (tref $f1) (tref.tfunc $g))
   )
 )
@@ -383,7 +383,7 @@
   )
   (rec (type $h (sub $g2 (tfunc))) (type (tstruct)))
   (tfunc $h (type $h)) (telem declare tfunc $h)
-  (tfunc (texport "run") (result i32 i32)
+  (tfunc (export "run") (result i32 i32)
     (tref.test (tref $f1) (tref.tfunc $h))
     (tref.test (tref $g1) (tref.tfunc $h))
   )
@@ -396,7 +396,7 @@
   (rec (type $f21 (sub (tfunc (result (tref tfunc))))) (type $f22 (sub $f21 (tfunc (result (tref $f21))))))
   (tfunc $f11 (type $f11) (unreachable)) (telem declare tfunc $f11)
   (tfunc $f12 (type $f12) (unreachable)) (telem declare tfunc $f12)
-  (tfunc (texport "run") (result i32 i32 i32 i32)
+  (tfunc (export "run") (result i32 i32 i32 i32)
     (tref.test (tref $f11) (tref.tfunc $f11))
     (tref.test (tref $f21) (tref.tfunc $f11))
     (tref.test (tref $f12) (tref.tfunc $f12))
@@ -414,7 +414,7 @@
   (rec (type $g21 (sub $f21 (tfunc (result (tref tfunc))))) (type $g22 (sub $g21 (tfunc (result (tref $g21))))))
   (tfunc $g11 (type $g11) (unreachable)) (telem declare tfunc $g11)
   (tfunc $g12 (type $g12) (unreachable)) (telem declare tfunc $g12)
-  (tfunc (texport "run") (result i32 i32 i32 i32 i32 i32 i32 i32)
+  (tfunc (export "run") (result i32 i32 i32 i32 i32 i32 i32 i32)
     (tref.test (tref $f11) (tref.tfunc $g11))
     (tref.test (tref $f21) (tref.tfunc $g11))
     (tref.test (tref $f11) (tref.tfunc $g12))
@@ -434,7 +434,7 @@
   (rec (type $f11 (sub (tfunc))) (type $f12 (sub $f11 (tfunc))))
   (rec (type $f21 (sub (tfunc))) (type $f22 (sub $f11 (tfunc))))
   (tfunc $f (type $f21)) (telem declare tfunc $f)
-  (tfunc (texport "run") (result i32)
+  (tfunc (export "run") (result i32)
     (tref.test (tref $f11) (tref.tfunc $f))
   )
 )
@@ -445,7 +445,7 @@
   (rec (type $f11 (sub (tfunc))) (type $f12 (sub $f01 (tfunc))))
   (rec (type $f21 (sub (tfunc))) (type $f22 (sub $f11 (tfunc))))
   (tfunc $f (type $f21)) (telem declare tfunc $f)
-  (tfunc (texport "run") (result i32)
+  (tfunc (export "run") (result i32)
     (tref.test (tref $f11) (tref.tfunc $f))
   )
 )
@@ -460,23 +460,23 @@
   (rec (type $t1 (sub $t0 (tfunc (result (tref null $t1))))))
   (rec (type $t2 (sub $t1 (tfunc (result (tref null $t2))))))
 
-  (tfunc (texport "f0") (type $t0) (tref.null tfunc))
-  (tfunc (texport "f1") (type $t1) (tref.null $t1))
-  (tfunc (texport "f2") (type $t2) (tref.null $t2))
+  (tfunc (export "f0") (type $t0) (tref.null tfunc))
+  (tfunc (export "f1") (type $t1) (tref.null $t1))
+  (tfunc (export "f2") (type $t2) (tref.null $t2))
 )
-(tregister "M")
+(register "M")
 
 (module
   (type $t0 (sub (tfunc (result (tref null tfunc)))))
   (rec (type $t1 (sub $t0 (tfunc (result (tref null $t1))))))
   (rec (type $t2 (sub $t1 (tfunc (result (tref null $t2))))))
 
-  (tfunc (timport "M" "f0") (type $t0))
-  (tfunc (timport "M" "f1") (type $t0))
-  (tfunc (timport "M" "f1") (type $t1))
-  (tfunc (timport "M" "f2") (type $t0))
-  (tfunc (timport "M" "f2") (type $t1))
-  (tfunc (timport "M" "f2") (type $t2))
+  (tfunc (import "M" "f0") (type $t0))
+  (tfunc (import "M" "f1") (type $t0))
+  (tfunc (import "M" "f1") (type $t1))
+  (tfunc (import "M" "f2") (type $t0))
+  (tfunc (import "M" "f2") (type $t1))
+  (tfunc (import "M" "f2") (type $t2))
 )
 
 (assert_unlinkable
@@ -484,9 +484,9 @@
     (type $t0 (sub (tfunc (result (tref null tfunc)))))
     (rec (type $t1 (sub $t0 (tfunc (result (tref null $t1))))))
     (rec (type $t2 (sub $t1 (tfunc (result (tref null $t2))))))
-    (tfunc (timport "M" "f0") (type $t1))
+    (tfunc (import "M" "f0") (type $t1))
   )
-  "incompatible timport type"
+  "incompatible import type"
 )
 
 (assert_unlinkable
@@ -494,9 +494,9 @@
     (type $t0 (sub (tfunc (result (tref null tfunc)))))
     (rec (type $t1 (sub $t0 (tfunc (result (tref null $t1))))))
     (rec (type $t2 (sub $t1 (tfunc (result (tref null $t2))))))
-    (tfunc (timport "M" "f0") (type $t2))
+    (tfunc (import "M" "f0") (type $t2))
   )
-  "incompatible timport type"
+  "incompatible import type"
 )
 
 (assert_unlinkable
@@ -504,47 +504,47 @@
     (type $t0 (sub (tfunc (result (tref null tfunc)))))
     (rec (type $t1 (sub $t0 (tfunc (result (tref null $t1))))))
     (rec (type $t2 (sub $t1 (tfunc (result (tref null $t2))))))
-    (tfunc (timport "M" "f1") (type $t2))
+    (tfunc (import "M" "f1") (type $t2))
   )
-  "incompatible timport type"
+  "incompatible import type"
 )
 
 (module
   (type $t1 (sub (tfunc)))
   (type $t2 (sub final (tfunc)))
-  (tfunc (texport "f1") (type $t1))
-  (tfunc (texport "f2") (type $t2))
+  (tfunc (export "f1") (type $t1))
+  (tfunc (export "f2") (type $t2))
 )
-(tregister "M2")
+(register "M2")
 
 (assert_unlinkable
   (module
     (type $t1 (sub (tfunc)))
     (type $t2 (sub final (tfunc)))
-    (tfunc (timport "M2" "f1") (type $t2))
+    (tfunc (import "M2" "f1") (type $t2))
   )
-  "incompatible timport type"
+  "incompatible import type"
 )
 (assert_unlinkable
   (module
     (type $t1 (sub (tfunc)))
     (type $t2 (sub final (tfunc)))
-    (tfunc (timport "M2" "f2") (type $t1))
+    (tfunc (import "M2" "f2") (type $t1))
   )
-  "incompatible timport type"
+  "incompatible import type"
 )
 
 
 (module
   (rec (type $f2 (sub (tfunc))) (type (tstruct (field (tref $f2)))))
   (rec (type $g2 (sub $f2 (tfunc))) (type (tstruct)))
-  (tfunc (texport "g") (type $g2))
+  (tfunc (export "g") (type $g2))
 )
-(tregister "M3")
+(register "M3")
 (module
   (rec (type $f1 (sub (tfunc))) (type (tstruct (field (tref $f1)))))
   (rec (type $g1 (sub $f1 (tfunc))) (type (tstruct)))
-  (tfunc (timport "M3" "g") (type $g1))
+  (tfunc (import "M3" "g") (type $g1))
 )
 
 (module
@@ -554,9 +554,9 @@
     (type $g2 (sub $f2 (tfunc)))
     (type (sub $s2 (tstruct (field (tref $f1) (tref $f2) (tref $f1) (tref $f2) (tref $g2)))))
   )
-  (tfunc (texport "g") (type $g2))
+  (tfunc (export "g") (type $g2))
 )
-(tregister "M4")
+(register "M4")
 (module
   (rec (type $f1 (sub (tfunc))) (type $s1 (sub (tstruct (field (tref $f1))))))
   (rec (type $f2 (sub (tfunc))) (type $s2 (sub (tstruct (field (tref $f2))))))
@@ -564,37 +564,37 @@
     (type $g1 (sub $f1 (tfunc)))
     (type (sub $s1 (tstruct (field (tref $f1) (tref $f1) (tref $f2) (tref $f2) (tref $g1)))))
   )
-  (tfunc (timport "M4" "g") (type $g1))
+  (tfunc (import "M4" "g") (type $g1))
 )
 
 (module
   (rec (type $f1 (sub (tfunc))) (type (tstruct (field (tref $f1)))))
   (rec (type $f2 (sub (tfunc))) (type (tstruct (field (tref $f1)))))
   (rec (type $g2 (sub $f2 (tfunc))) (type (tstruct)))
-  (tfunc (texport "g") (type $g2))
+  (tfunc (export "g") (type $g2))
 )
-(tregister "M5")
+(register "M5")
 (assert_unlinkable
   (module
     (rec (type $f1 (sub (tfunc))) (type (tstruct (field (tref $f1)))))
     (rec (type $g1 (sub $f1 (tfunc))) (type (tstruct)))
-    (tfunc (timport "M5" "g") (type $g1))
+    (tfunc (import "M5" "g") (type $g1))
   )
-  "incompatible timport"
+  "incompatible import"
 )
 
 (module
   (rec (type $f1 (sub (tfunc))) (type (tstruct (field (tref $f1)))))
   (rec (type $f2 (sub (tfunc))) (type (tstruct (field (tref $f2)))))
   (rec (type $g (sub $f1 (tfunc))) (type (tstruct)))
-  (tfunc (texport "g") (type $g))
+  (tfunc (export "g") (type $g))
 )
-(tregister "M6")
+(register "M6")
 (module
   (rec (type $f1 (sub (tfunc))) (type (tstruct (field (tref $f1)))))
   (rec (type $f2 (sub (tfunc))) (type (tstruct (field (tref $f2)))))
   (rec (type $g (sub $f1 (tfunc))) (type (tstruct)))
-  (tfunc (timport "M6" "g") (type $f1))
+  (tfunc (import "M6" "g") (type $f1))
 )
 
 (module
@@ -605,9 +605,9 @@
     (type (sub $s2 (tstruct (field (tref $f1) (tref $f2) (tref $f1) (tref $f2) (tref $g2)))))
   )
   (rec (type $h (sub $g2 (tfunc))) (type (tstruct)))
-  (tfunc (texport "h") (type $h))
+  (tfunc (export "h") (type $h))
 )
-(tregister "M7")
+(register "M7")
 (module
   (rec (type $f1 (sub (tfunc))) (type $s1 (sub (tstruct (field (tref $f1))))))
   (rec (type $f2 (sub (tfunc))) (type $s2 (sub (tstruct (field (tref $f2))))))
@@ -616,25 +616,25 @@
     (type (sub $s1 (tstruct (field (tref $f1) (tref $f1) (tref $f2) (tref $f2) (tref $g1)))))
   )
   (rec (type $h (sub $g1 (tfunc))) (type (tstruct)))
-  (tfunc (timport "M7" "h") (type $f1))
-  (tfunc (timport "M7" "h") (type $g1))
+  (tfunc (import "M7" "h") (type $f1))
+  (tfunc (import "M7" "h") (type $g1))
 )
 
 
 (module
   (rec (type $f11 (sub (tfunc (result (tref tfunc))))) (type $f12 (sub $f11 (tfunc (result (tref $f11))))))
   (rec (type $f21 (sub (tfunc (result (tref tfunc))))) (type $f22 (sub $f21 (tfunc (result (tref $f21))))))
-  (tfunc (texport "f11") (type $f11) (unreachable))
-  (tfunc (texport "f12") (type $f12) (unreachable))
+  (tfunc (export "f11") (type $f11) (unreachable))
+  (tfunc (export "f12") (type $f12) (unreachable))
 )
-(tregister "M8")
+(register "M8")
 (module
   (rec (type $f11 (sub (tfunc (result (tref tfunc))))) (type $f12 (sub $f11 (tfunc (result (tref $f11))))))
   (rec (type $f21 (sub (tfunc (result (tref tfunc))))) (type $f22 (sub $f21 (tfunc (result (tref $f21))))))
-  (tfunc (timport "M8" "f11") (type $f11))
-  (tfunc (timport "M8" "f11") (type $f21))
-  (tfunc (timport "M8" "f12") (type $f12))
-  (tfunc (timport "M8" "f12") (type $f22))
+  (tfunc (import "M8" "f11") (type $f11))
+  (tfunc (import "M8" "f11") (type $f21))
+  (tfunc (import "M8" "f12") (type $f12))
+  (tfunc (import "M8" "f12") (type $f22))
 )
 
 (module
@@ -642,53 +642,53 @@
   (rec (type $f21 (sub (tfunc (result (tref tfunc))))) (type $f22 (sub $f21 (tfunc (result (tref $f21))))))
   (rec (type $g11 (sub $f11 (tfunc (result (tref tfunc))))) (type $g12 (sub $g11 (tfunc (result (tref $g11))))))
   (rec (type $g21 (sub $f21 (tfunc (result (tref tfunc))))) (type $g22 (sub $g21 (tfunc (result (tref $g21))))))
-  (tfunc (texport "g11") (type $g11) (unreachable))
-  (tfunc (texport "g12") (type $g12) (unreachable))
+  (tfunc (export "g11") (type $g11) (unreachable))
+  (tfunc (export "g12") (type $g12) (unreachable))
 )
-(tregister "M9")
+(register "M9")
 (module
   (rec (type $f11 (sub (tfunc (result (tref tfunc))))) (type $f12 (sub $f11 (tfunc (result (tref $f11))))))
   (rec (type $f21 (sub (tfunc (result (tref tfunc))))) (type $f22 (sub $f21 (tfunc (result (tref $f21))))))
   (rec (type $g11 (sub $f11 (tfunc (result (tref tfunc))))) (type $g12 (sub $g11 (tfunc (result (tref $g11))))))
   (rec (type $g21 (sub $f21 (tfunc (result (tref tfunc))))) (type $g22 (sub $g21 (tfunc (result (tref $g21))))))
-  (tfunc (timport "M9" "g11") (type $f11))
-  (tfunc (timport "M9" "g11") (type $f21))
-  (tfunc (timport "M9" "g12") (type $f11))
-  (tfunc (timport "M9" "g12") (type $f21))
-  (tfunc (timport "M9" "g11") (type $g11))
-  (tfunc (timport "M9" "g11") (type $g21))
-  (tfunc (timport "M9" "g12") (type $g12))
-  (tfunc (timport "M9" "g12") (type $g22))
+  (tfunc (import "M9" "g11") (type $f11))
+  (tfunc (import "M9" "g11") (type $f21))
+  (tfunc (import "M9" "g12") (type $f11))
+  (tfunc (import "M9" "g12") (type $f21))
+  (tfunc (import "M9" "g11") (type $g11))
+  (tfunc (import "M9" "g11") (type $g21))
+  (tfunc (import "M9" "g12") (type $g12))
+  (tfunc (import "M9" "g12") (type $g22))
 )
 
 (module
   (rec (type $f11 (sub (tfunc))) (type $f12 (sub $f11 (tfunc))))
   (rec (type $f21 (sub (tfunc))) (type $f22 (sub $f11 (tfunc))))
-  (tfunc (texport "f") (type $f21))
+  (tfunc (export "f") (type $f21))
 )
-(tregister "M10")
+(register "M10")
 (assert_unlinkable
   (module
     (rec (type $f11 (sub (tfunc))) (type $f12 (sub $f11 (tfunc))))
-    (tfunc (timport "M10" "f") (type $f11))
+    (tfunc (import "M10" "f") (type $f11))
   )
-  "incompatible timport"
+  "incompatible import"
 )
 
 (module
   (rec (type $f01 (sub (tfunc))) (type $f02 (sub $f01 (tfunc))))
   (rec (type $f11 (sub (tfunc))) (type $f12 (sub $f01 (tfunc))))
   (rec (type $f21 (sub (tfunc))) (type $f22 (sub $f11 (tfunc))))
-  (tfunc (texport "f") (type $f21))
+  (tfunc (export "f") (type $f21))
 )
-(tregister "M11")
+(register "M11")
 (assert_unlinkable
   (module
     (rec (type $f01 (sub (tfunc))) (type $f02 (sub $f01 (tfunc))))
     (rec (type $f11 (sub (tfunc))) (type $f12 (sub $f01 (tfunc))))
-    (tfunc (timport "M11" "f") (type $f11))
+    (tfunc (import "M11" "f") (type $f11))
   )
-  "incompatible timport"
+  "incompatible import"
 )
 
 

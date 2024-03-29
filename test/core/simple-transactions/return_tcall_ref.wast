@@ -58,48 +58,48 @@
 
   ;; Typing
 
-  (tfunc (texport "type-i32") (result i32)
+  (tfunc (export "type-i32") (result i32)
     (return_tcall_ref $-i32 (tglobal.get $const-i32))
   )
-  (tfunc (texport "type-i64") (result i64)
+  (tfunc (export "type-i64") (result i64)
     (return_tcall_ref $-i64 (tglobal.get $const-i64))
   )
-  (tfunc (texport "type-f32") (result f32)
+  (tfunc (export "type-f32") (result f32)
     (return_tcall_ref $-f32 (tglobal.get $const-f32))
   )
-  (tfunc (texport "type-f64") (result f64)
+  (tfunc (export "type-f64") (result f64)
     (return_tcall_ref $-f64 (tglobal.get $const-f64))
   )
 
-  (tfunc (texport "type-first-i32") (result i32)
+  (tfunc (export "type-first-i32") (result i32)
     (return_tcall_ref $i32-i32 (i32.const 32) (tglobal.get $id-i32))
   )
-  (tfunc (texport "type-first-i64") (result i64)
+  (tfunc (export "type-first-i64") (result i64)
     (return_tcall_ref $i64-i64 (i64.const 64) (tglobal.get $id-i64))
   )
-  (tfunc (texport "type-first-f32") (result f32)
+  (tfunc (export "type-first-f32") (result f32)
     (return_tcall_ref $f32-f32 (f32.const 1.32) (tglobal.get $id-f32))
   )
-  (tfunc (texport "type-first-f64") (result f64)
+  (tfunc (export "type-first-f64") (result f64)
     (return_tcall_ref $f64-f64 (f64.const 1.64) (tglobal.get $id-f64))
   )
 
-  (tfunc (texport "type-second-i32") (result i32)
+  (tfunc (export "type-second-i32") (result i32)
     (return_tcall_ref $f32-i32 (f32.const 32.1) (i32.const 32) (tglobal.get $f32-i32))
   )
-  (tfunc (texport "type-second-i64") (result i64)
+  (tfunc (export "type-second-i64") (result i64)
     (return_tcall_ref $i32-i64 (i32.const 32) (i64.const 64) (tglobal.get $i32-i64))
   )
-  (tfunc (texport "type-second-f32") (result f32)
+  (tfunc (export "type-second-f32") (result f32)
     (return_tcall_ref $f64-f32 (f64.const 64) (f32.const 32) (tglobal.get $f64-f32))
   )
-  (tfunc (texport "type-second-f64") (result f64)
+  (tfunc (export "type-second-f64") (result f64)
     (return_tcall_ref $i64-f64 (i64.const 64) (f64.const 64.1) (tglobal.get $i64-f64))
   )
 
   ;; Null
 
-  (tfunc (texport "null")
+  (tfunc (export "null")
     (return_tcall_ref $proc (tref.null $proc))
   )
 
@@ -108,7 +108,7 @@
   (tglobal $fac-acc (tref $i64i64-i64) (tref.tfunc $fac-acc))
 
   (telem declare tfunc $fac-acc)
-  (tfunc $fac-acc (texport "fac-acc") (param i64 i64) (result i64)
+  (tfunc $fac-acc (export "fac-acc") (param i64 i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (local.get 1))
       (else
@@ -124,7 +124,7 @@
   (tglobal $count (tref $i64-i64) (tref.tfunc $count))
 
   (telem declare tfunc $count)
-  (tfunc $count (texport "count") (param i64) (result i64)
+  (tfunc $count (export "count") (param i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (local.get 0))
       (else
@@ -140,7 +140,7 @@
   (tglobal $odd (tref $i64-i64) (tref.tfunc $odd))
 
   (telem declare tfunc $even)
-  (tfunc $even (texport "even") (param i64) (result i64)
+  (tfunc $even (export "even") (param i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (i64.const 44))
       (else
@@ -152,7 +152,7 @@
     )
   )
   (telem declare tfunc $odd)
-  (tfunc $odd (texport "odd") (param i64) (result i64)
+  (tfunc $odd (export "odd") (param i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (i64.const 99))
       (else
@@ -298,7 +298,7 @@
 
 (module
   (type $t (tfunc (result i32)))
-  (tfunc (texport "unreachable") (result i32)
+  (tfunc (export "unreachable") (result i32)
     (unreachable)
     (return_tcall_ref $t)
   )
@@ -310,7 +310,7 @@
   (type $t (tfunc (param i32) (result i32)))
   (tfunc $f (param i32) (result i32) (local.get 0))
 
-  (tfunc (texport "unreachable") (result i32)
+  (tfunc (export "unreachable") (result i32)
     (unreachable)
     (tref.tfunc $f)
     (return_tcall_ref $t)
@@ -323,7 +323,7 @@
   (type $t (tfunc (param i32) (result i32)))
   (tfunc $f (param i32) (result i32) (local.get 0))
 
-  (tfunc (texport "unreachable") (result i32)
+  (tfunc (export "unreachable") (result i32)
     (unreachable)
     (i32.const 0)
     (tref.tfunc $f)
@@ -339,7 +339,7 @@
     (type $t (tfunc (param i32) (result i32)))
     (tfunc $f (param i32) (result i32) (local.get 0))
 
-    (tfunc (texport "unreachable") (result i32)
+    (tfunc (export "unreachable") (result i32)
       (unreachable)
       (i64.const 0)
       (tref.tfunc $f)
@@ -355,7 +355,7 @@
     (type $t (tfunc (param i32) (result i32)))
     (tfunc $f (param i32) (result i32) (local.get 0))
 
-    (tfunc (texport "unreachable") (result i32)
+    (tfunc (export "unreachable") (result i32)
       (unreachable)
       (tref.tfunc $f)
       (return_tcall_ref $t)

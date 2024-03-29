@@ -71,7 +71,7 @@ class SimdLoadLane:
         # load using i32.const arg
         for idx in lane_indices:
             template.append(
-                '  (tfunc (texport "v128.tload{lane_len}_lane_{idx}")\n'
+                '  (tfunc (export "v128.tload{lane_len}_lane_{idx}")\n'
                 '    (param $address i32) (param $x v128) (result v128)\n'
                 '    (v128.tload{lane_len}_lane {idx} (local.get $address) (local.get $x)))'
                 .format(idx=idx, lane_len=self.LANE_LEN))
@@ -79,7 +79,7 @@ class SimdLoadLane:
         # load using memarg offset
         for idx in lane_indices:
             template.append(
-                '  (tfunc (texport "v128.tload{lane_len}_lane_{idx}_offset_{idx}")\n'
+                '  (tfunc (export "v128.tload{lane_len}_lane_{idx}_offset_{idx}")\n'
                 '    (param $x v128) (result v128)\n'
                 '    (v128.tload{lane_len}_lane offset={idx} {idx} (i32.const 0) (local.get $x)))'
                 .format(idx=idx, lane_len=self.LANE_LEN))
@@ -88,7 +88,7 @@ class SimdLoadLane:
         for idx in lane_indices:
             for align in self.valid_alignments():
                 template.append(
-                    '  (tfunc (texport "v128.tload{lane_len}_lane_{idx}_align_{align}")\n'
+                    '  (tfunc (export "v128.tload{lane_len}_lane_{idx}_align_{align}")\n'
                     '    (param $address i32) (param $x v128) (result v128)\n'
                     '    (v128.tload{lane_len}_lane align={align} {idx} (local.get $address) (local.get $x)))'
                     .format(idx=idx, lane_len=self.LANE_LEN, align=align))

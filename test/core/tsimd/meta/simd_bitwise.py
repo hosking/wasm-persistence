@@ -21,14 +21,14 @@ class SimdBitWise(SIMD):
     CASE_TXT = """;; Test all the bitwise operators on major boundary values and all special values.
 
 (module
-  (tfunc (texport "not") (param $0 v128) (result v128) (v128.not (local.get $0)))
-  (tfunc (texport "and") (param $0 v128) (param $1 v128) (result v128) (v128.and (local.get $0) (local.get $1)))
-  (tfunc (texport "or") (param $0 v128) (param $1 v128) (result v128) (v128.or (local.get $0) (local.get $1)))
-  (tfunc (texport "xor") (param $0 v128) (param $1 v128) (result v128) (v128.xor (local.get $0) (local.get $1)))
-  (tfunc (texport "bitselect") (param $0 v128) (param $1 v128) (param $2 v128) (result v128)
+  (tfunc (export "not") (param $0 v128) (result v128) (v128.not (local.get $0)))
+  (tfunc (export "and") (param $0 v128) (param $1 v128) (result v128) (v128.and (local.get $0) (local.get $1)))
+  (tfunc (export "or") (param $0 v128) (param $1 v128) (result v128) (v128.or (local.get $0) (local.get $1)))
+  (tfunc (export "xor") (param $0 v128) (param $1 v128) (result v128) (v128.xor (local.get $0) (local.get $1)))
+  (tfunc (export "bitselect") (param $0 v128) (param $1 v128) (param $2 v128) (result v128)
     (v128.bitselect (local.get $0) (local.get $1) (local.get $2))
   )
-  (tfunc (texport "andnot") (param $0 v128) (param $1 v128) (result v128) (v128.andnot (local.get $0) (local.get $1)))
+  (tfunc (export "andnot") (param $0 v128) (param $1 v128) (result v128) (v128.andnot (local.get $0) (local.get $1)))
 )
 {normal_case}"""
 
@@ -153,7 +153,7 @@ class SimdBitWise(SIMD):
         Generate combination case with test data
         """
 
-        str_in_block_case_func_tpl = '\n  (tfunc (texport "{op}-in-block")' \
+        str_in_block_case_func_tpl = '\n  (tfunc (export "{op}-in-block")' \
                                      '\n    (block' \
                                      '\n      (drop' \
                                      '\n        (block (result v128)' \
@@ -164,7 +164,7 @@ class SimdBitWise(SIMD):
                                      '\n      )' \
                                      '\n    )' \
                                      '\n  )'
-        str_nested_case_func_tpl = '\n  (tfunc (texport "nested-{op}")' \
+        str_nested_case_func_tpl = '\n  (tfunc (export "nested-{op}")' \
                                    '\n    (drop' \
                                    '\n      ({op}' \
                                    '{block_with_result}' \
@@ -218,7 +218,7 @@ class SimdBitWise(SIMD):
                '\n(module (tmemory 1)' \
                '{in_block_cases}' \
                '{nested_cases}' \
-               '\n  (tfunc (texport "as-param")' \
+               '\n  (tfunc (export "as-param")' \
                '\n    (drop' \
                '\n      (v128.or' \
                '\n        (v128.and' \

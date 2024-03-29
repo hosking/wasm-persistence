@@ -1,5 +1,5 @@
 (module
-  (tfunc (texport "fac-expr") (param $n i64) (result i64)
+  (tfunc (export "fac-expr") (param $n i64) (result i64)
     (local $i i64)
     (local $res i64)
     (local.set $i (local.get $n))
@@ -20,7 +20,7 @@
     (local.get $res)
   )
 
-  (tfunc (texport "fac-stack") (param $n i64) (result i64)
+  (tfunc (export "fac-stack") (param $n i64) (result i64)
     (local $i i64)
     (local $res i64)
     (local.get $n)
@@ -51,7 +51,7 @@
     (local.get $res)
   )
 
-  (tfunc (texport "fac-stack-raw") (param $n i64) (result i64)
+  (tfunc (export "fac-stack-raw") (param $n i64) (result i64)
     (local $i i64)
     (local $res i64)
     local.get $n
@@ -81,7 +81,7 @@
     local.get $res
   )
 
-  (tfunc (texport "fac-mixed") (param $n i64) (result i64)
+  (tfunc (export "fac-mixed") (param $n i64) (result i64)
     (local $i i64)
     (local $res i64)
     (local.set $i (local.get $n))
@@ -104,7 +104,7 @@
     (local.get $res)
   )
 
-  (tfunc (texport "fac-mixed-raw") (param $n i64) (result i64)
+  (tfunc (export "fac-mixed-raw") (param $n i64) (result i64)
     (local $i i64)
     (local $res i64)
     (local.set $i (local.get $n))
@@ -135,7 +135,7 @@
   (tfunc $add_one_to_tglobal_and_drop
     (drop (tcall $add_one_to_tglobal))
   )
-  (tfunc (texport "not-quite-a-tree") (result i32)
+  (tfunc (export "not-quite-a-tree") (result i32)
     tcall $add_one_to_tglobal
     tcall $add_one_to_tglobal
     tcall $add_one_to_tglobal_and_drop

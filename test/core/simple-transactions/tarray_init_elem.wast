@@ -8,7 +8,7 @@
 
     (telem $e1 tfuncref)
 
-    (tfunc (texport "tarray.init_elem-immutable") (param $1 (tref $a))
+    (tfunc (export "tarray.init_elem-immutable") (param $1 (tref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
     )
   )
@@ -21,7 +21,7 @@
 
     (telem $e1 tfuncref)
 
-    (tfunc (texport "tarray.init_elem-invalid-1") (param $1 (tref $a))
+    (tfunc (export "tarray.init_elem-invalid-1") (param $1 (tref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
     )
   )
@@ -34,7 +34,7 @@
 
     (telem $e1 texterntref)
 
-    (tfunc (texport "tarray.init_elem-invalid-2") (param $1 (ref $a))
+    (tfunc (export "tarray.init_elem-invalid-2") (param $1 (ref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
     )
   )
@@ -56,20 +56,20 @@
   (tfunc $dummy
   )
 
-  (tfunc (texport "tarray_call_nth") (param $1 i32)
+  (tfunc (export "tarray_call_nth") (param $1 i32)
     (ttable.set $t (i32.const 0) (tarray.get $arrref_mut (tref.cast_read (tglobal.get $g_arrref_mut)) (local.get $1)))
     (tcall_indirect $t (i32.const 0))
   )
 
-  (tfunc (texport "tarray_init_elem-null")
+  (tfunc (export "tarray_init_elem-null")
     (tarray.init_elem $arrref_mut $e1 (tref.cast_write (tref.null $arrref_mut)) (i32.const 0) (i32.const 0) (i32.const 0))
   )
 
-  (tfunc (texport "tarray_init_elem") (param $1 i32) (param $2 i32) (param $3 i32)
+  (tfunc (export "tarray_init_elem") (param $1 i32) (param $2 i32) (param $3 i32)
     (tarray.init_elem $arrref_mut $e1 (tref.cast_write (tglobal.get $g_arrref_mut)) (local.get $1) (local.get $2) (local.get $3))
   )
 
-  (tfunc (texport "drop_segs")
+  (tfunc (export "drop_segs")
     (telem.drop $e1)
   )
 )

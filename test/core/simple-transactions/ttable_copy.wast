@@ -4,21 +4,21 @@
 ;;
 
 (module
-  (tfunc (texport "ef0") (result i32) (i32.const 0))
-  (tfunc (texport "ef1") (result i32) (i32.const 1))
-  (tfunc (texport "ef2") (result i32) (i32.const 2))
-  (tfunc (texport "ef3") (result i32) (i32.const 3))
-  (tfunc (texport "ef4") (result i32) (i32.const 4))
+  (tfunc (export "ef0") (result i32) (i32.const 0))
+  (tfunc (export "ef1") (result i32) (i32.const 1))
+  (tfunc (export "ef2") (result i32) (i32.const 2))
+  (tfunc (export "ef3") (result i32) (i32.const 3))
+  (tfunc (export "ef4") (result i32) (i32.const 4))
 )
-(tregister "a")
+(register "a")
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -34,11 +34,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (nop))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -106,11 +106,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -126,11 +126,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 13) (i32.const 2) (i32.const 3)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -198,11 +198,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -218,11 +218,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 25) (i32.const 15) (i32.const 2)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -290,11 +290,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -310,11 +310,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 13) (i32.const 25) (i32.const 3)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -382,11 +382,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -402,11 +402,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 20) (i32.const 22) (i32.const 4)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -474,11 +474,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -494,11 +494,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 25) (i32.const 1) (i32.const 3)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -566,11 +566,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -586,11 +586,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 10) (i32.const 12) (i32.const 7)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -658,11 +658,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -678,11 +678,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 12) (i32.const 10) (i32.const 7)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -750,11 +750,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
@@ -770,11 +770,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 10) (i32.const 0) (i32.const 20)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
 )
 
@@ -842,11 +842,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -862,11 +862,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (nop))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -934,11 +934,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -954,11 +954,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t1 (i32.const 13) (i32.const 2) (i32.const 3)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -1026,11 +1026,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -1046,11 +1046,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t1 (i32.const 25) (i32.const 15) (i32.const 2)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -1118,11 +1118,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -1138,11 +1138,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t1 (i32.const 13) (i32.const 25) (i32.const 3)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -1210,11 +1210,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -1230,11 +1230,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t1 (i32.const 20) (i32.const 22) (i32.const 4)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -1302,11 +1302,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -1322,11 +1322,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t1 (i32.const 25) (i32.const 1) (i32.const 3)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -1394,11 +1394,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -1414,11 +1414,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t1 (i32.const 10) (i32.const 12) (i32.const 7)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -1486,11 +1486,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -1506,11 +1506,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t1 (i32.const 12) (i32.const 10) (i32.const 7)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -1578,11 +1578,11 @@
 
 (module
   (type (tfunc (result i32)))  ;; type #0
-  (timport "a" "ef0" (tfunc (result i32)))    ;; index 0
-  (timport "a" "ef1" (tfunc (result i32)))
-  (timport "a" "ef2" (tfunc (result i32)))
-  (timport "a" "ef3" (tfunc (result i32)))
-  (timport "a" "ef4" (tfunc (result i32)))    ;; index 4
+  (import "a" "ef0" (tfunc (result i32)))    ;; index 0
+  (import "a" "ef1" (tfunc (result i32)))
+  (import "a" "ef2" (tfunc (result i32)))
+  (import "a" "ef3" (tfunc (result i32)))
+  (import "a" "ef4" (tfunc (result i32)))    ;; index 4
   (ttable $t0 30 30 tfuncref)
   (ttable $t1 30 30 tfuncref)
   (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
@@ -1598,11 +1598,11 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))  ;; index 9
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t1 (i32.const 10) (i32.const 0) (i32.const 20)))
-  (tfunc (texport "check_t0") (param i32) (result i32)
+  (tfunc (export "check_t0") (param i32) (result i32)
     (tcall_indirect $t1 (type 0) (local.get 0)))
-  (tfunc (texport "check_t1") (param i32) (result i32)
+  (tfunc (export "check_t1") (param i32) (result i32)
     (tcall_indirect $t0 (type 0) (local.get 0)))
 )
 
@@ -1687,7 +1687,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 28) (i32.const 1) (i32.const 3))
     ))
 
@@ -1712,7 +1712,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 0xFFFFFFFE) (i32.const 1) (i32.const 2))
     ))
 
@@ -1737,7 +1737,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 15) (i32.const 25) (i32.const 6))
     ))
 
@@ -1762,7 +1762,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 15) (i32.const 0xFFFFFFFE) (i32.const 2))
     ))
 
@@ -1787,7 +1787,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 15) (i32.const 25) (i32.const 0))
     ))
 
@@ -1812,7 +1812,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 30) (i32.const 15) (i32.const 0))
     ))
 
@@ -1837,7 +1837,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 31) (i32.const 15) (i32.const 0))
     ))
 
@@ -1862,7 +1862,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 15) (i32.const 30) (i32.const 0))
     ))
 
@@ -1887,7 +1887,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 15) (i32.const 31) (i32.const 0))
     ))
 
@@ -1912,7 +1912,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 30) (i32.const 30) (i32.const 0))
     ))
 
@@ -1937,7 +1937,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t0 $t0 (i32.const 31) (i32.const 31) (i32.const 0))
     ))
 
@@ -1962,7 +1962,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 28) (i32.const 1) (i32.const 3))
     ))
 
@@ -1987,7 +1987,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 0xFFFFFFFE) (i32.const 1) (i32.const 2))
     ))
 
@@ -2012,7 +2012,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 15) (i32.const 25) (i32.const 6))
     ))
 
@@ -2037,7 +2037,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 15) (i32.const 0xFFFFFFFE) (i32.const 2))
     ))
 
@@ -2062,7 +2062,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 15) (i32.const 25) (i32.const 0))
     ))
 
@@ -2087,7 +2087,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 30) (i32.const 15) (i32.const 0))
     ))
 
@@ -2112,7 +2112,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 31) (i32.const 15) (i32.const 0))
     ))
 
@@ -2137,7 +2137,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 15) (i32.const 30) (i32.const 0))
     ))
 
@@ -2162,7 +2162,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 15) (i32.const 31) (i32.const 0))
     ))
 
@@ -2187,7 +2187,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 30) (i32.const 30) (i32.const 0))
     ))
 
@@ -2212,7 +2212,7 @@
   (tfunc (result i32) (i32.const 7))
   (tfunc (result i32) (i32.const 8))
   (tfunc (result i32) (i32.const 9))
-  (tfunc (texport "test")
+  (tfunc (export "test")
     (ttable.copy $t1 $t0 (i32.const 31) (i32.const 31) (i32.const 0))
     ))
 
@@ -2223,25 +2223,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 0)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 24) (i32.const 0) (i32.const 16))
@@ -2284,25 +2284,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 0)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7 $f8)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 23) (i32.const 0) (i32.const 15))
@@ -2345,25 +2345,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 24)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 0) (i32.const 24) (i32.const 16))
@@ -2406,25 +2406,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 23)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7 $f8)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 0) (i32.const 23) (i32.const 15))
@@ -2467,25 +2467,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 11)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 24) (i32.const 11) (i32.const 16))
@@ -2528,25 +2528,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 24)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 11) (i32.const 24) (i32.const 16))
@@ -2589,25 +2589,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 21)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 24) (i32.const 21) (i32.const 16))
@@ -2650,25 +2650,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 24)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 21) (i32.const 24) (i32.const 16))
@@ -2711,25 +2711,25 @@
   (ttable 32 64 tfuncref)
   (telem (i32.const 21)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7 $f8 $f9 $f10)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 21) (i32.const 21) (i32.const 16))
@@ -2772,25 +2772,25 @@
   (ttable 128 128 tfuncref)
   (telem (i32.const 112)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7 $f8 $f9 $f10 $f11 $f12 $f13 $f14 $f15)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 0) (i32.const 112) (i32.const 4294967264))
@@ -2929,25 +2929,25 @@
   (ttable 128 128 tfuncref)
   (telem (i32.const 0)
          $f0 $f1 $f2 $f3 $f4 $f5 $f6 $f7 $f8 $f9 $f10 $f11 $f12 $f13 $f14 $f15)
-  (tfunc $f0 (texport "f0") (result i32) (i32.const 0))
-  (tfunc $f1 (texport "f1") (result i32) (i32.const 1))
-  (tfunc $f2 (texport "f2") (result i32) (i32.const 2))
-  (tfunc $f3 (texport "f3") (result i32) (i32.const 3))
-  (tfunc $f4 (texport "f4") (result i32) (i32.const 4))
-  (tfunc $f5 (texport "f5") (result i32) (i32.const 5))
-  (tfunc $f6 (texport "f6") (result i32) (i32.const 6))
-  (tfunc $f7 (texport "f7") (result i32) (i32.const 7))
-  (tfunc $f8 (texport "f8") (result i32) (i32.const 8))
-  (tfunc $f9 (texport "f9") (result i32) (i32.const 9))
-  (tfunc $f10 (texport "f10") (result i32) (i32.const 10))
-  (tfunc $f11 (texport "f11") (result i32) (i32.const 11))
-  (tfunc $f12 (texport "f12") (result i32) (i32.const 12))
-  (tfunc $f13 (texport "f13") (result i32) (i32.const 13))
-  (tfunc $f14 (texport "f14") (result i32) (i32.const 14))
-  (tfunc $f15 (texport "f15") (result i32) (i32.const 15))
-  (tfunc (texport "test") (param $n i32) (result i32)
+  (tfunc $f0 (export "f0") (result i32) (i32.const 0))
+  (tfunc $f1 (export "f1") (result i32) (i32.const 1))
+  (tfunc $f2 (export "f2") (result i32) (i32.const 2))
+  (tfunc $f3 (export "f3") (result i32) (i32.const 3))
+  (tfunc $f4 (export "f4") (result i32) (i32.const 4))
+  (tfunc $f5 (export "f5") (result i32) (i32.const 5))
+  (tfunc $f6 (export "f6") (result i32) (i32.const 6))
+  (tfunc $f7 (export "f7") (result i32) (i32.const 7))
+  (tfunc $f8 (export "f8") (result i32) (i32.const 8))
+  (tfunc $f9 (export "f9") (result i32) (i32.const 9))
+  (tfunc $f10 (export "f10") (result i32) (i32.const 10))
+  (tfunc $f11 (export "f11") (result i32) (i32.const 11))
+  (tfunc $f12 (export "f12") (result i32) (i32.const 12))
+  (tfunc $f13 (export "f13") (result i32) (i32.const 13))
+  (tfunc $f14 (export "f14") (result i32) (i32.const 14))
+  (tfunc $f15 (export "f15") (result i32) (i32.const 15))
+  (tfunc (export "test") (param $n i32) (result i32)
     (tcall_indirect (type 0) (local.get $n)))
-  (tfunc (texport "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
+  (tfunc (export "run") (param $targetOffs i32) (param $srcOffs i32) (param $len i32)
     (ttable.copy (local.get $targetOffs) (local.get $srcOffs) (local.get $len))))
 
 (assert_trap (tinvoke "run" (i32.const 112) (i32.const 0) (i32.const 4294967264))

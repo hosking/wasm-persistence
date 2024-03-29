@@ -30,7 +30,7 @@ class Simdf64x2Case(Simdf32x4Case):
         template = Simdf32x4ArithmeticCase.gen_test_func_template(self)
 
         # Function template
-        tpl_func = '  (tfunc (texport "{func}"){params} (result v128) ({op} {operand_1}{operand_2}))'
+        tpl_func = '  (tfunc (export "{func}"){params} (result v128) ({op} {operand_1}{operand_2}))'
 
         # Raw data list specific for "const vs const" and "param vs const" tests"
         const_test_raw_data = [

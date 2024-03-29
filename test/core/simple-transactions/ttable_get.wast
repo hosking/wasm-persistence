@@ -4,19 +4,19 @@
   (telem (ttable $t3) (i32.const 1) tfunc $dummy)
   (tfunc $dummy)
 
-  (tfunc (texport "init") (param $r texterntref)
+  (tfunc (export "init") (param $r texterntref)
     (ttable.set $t2 (i32.const 1) (local.get $r))
     (ttable.set $t3 (i32.const 2) (ttable.get $t3 (i32.const 1)))
   )
 
-  (tfunc (texport "get-texterntref") (param $i i32) (result texterntref)
+  (tfunc (export "get-texterntref") (param $i i32) (result texterntref)
     (ttable.get (local.get $i))
   )
-  (tfunc $f3 (texport "get-tfuncref") (param $i i32) (result tfuncref)
+  (tfunc $f3 (export "get-tfuncref") (param $i i32) (result tfuncref)
     (ttable.get $t3 (local.get $i))
   )
 
-  (tfunc (texport "is_null-tfuncref") (param $i i32) (result i32)
+  (tfunc (export "is_null-tfuncref") (param $i i32) (result i32)
     (tref.is_null (tcall $f3 (local.get $i)))
   )
 )

@@ -1,14 +1,14 @@
 ;; Test all the bitwise operators on major boundary values and all special values.
 
 (module
-  (tfunc (texport "not") (param $0 v128) (result v128) (v128.not (local.get $0)))
-  (tfunc (texport "and") (param $0 v128) (param $1 v128) (result v128) (v128.and (local.get $0) (local.get $1)))
-  (tfunc (texport "or") (param $0 v128) (param $1 v128) (result v128) (v128.or (local.get $0) (local.get $1)))
-  (tfunc (texport "xor") (param $0 v128) (param $1 v128) (result v128) (v128.xor (local.get $0) (local.get $1)))
-  (tfunc (texport "bitselect") (param $0 v128) (param $1 v128) (param $2 v128) (result v128)
+  (tfunc (export "not") (param $0 v128) (result v128) (v128.not (local.get $0)))
+  (tfunc (export "and") (param $0 v128) (param $1 v128) (result v128) (v128.and (local.get $0) (local.get $1)))
+  (tfunc (export "or") (param $0 v128) (param $1 v128) (result v128) (v128.or (local.get $0) (local.get $1)))
+  (tfunc (export "xor") (param $0 v128) (param $1 v128) (result v128) (v128.xor (local.get $0) (local.get $1)))
+  (tfunc (export "bitselect") (param $0 v128) (param $1 v128) (param $2 v128) (result v128)
     (v128.bitselect (local.get $0) (local.get $1) (local.get $2))
   )
-  (tfunc (texport "andnot") (param $0 v128) (param $1 v128) (result v128) (v128.andnot (local.get $0) (local.get $1)))
+  (tfunc (export "andnot") (param $0 v128) (param $1 v128) (result v128) (v128.andnot (local.get $0) (local.get $1)))
 )
 
 ;; i32x4
@@ -427,7 +427,7 @@
 ;; Combination
 
 (module (tmemory 1)
-  (tfunc (texport "v128.not-in-block")
+  (tfunc (export "v128.not-in-block")
     (block
       (drop
         (block (result v128)
@@ -438,7 +438,7 @@
       )
     )
   )
-  (tfunc (texport "v128.and-in-block")
+  (tfunc (export "v128.and-in-block")
     (block
       (drop
         (block (result v128)
@@ -450,7 +450,7 @@
       )
     )
   )
-  (tfunc (texport "v128.or-in-block")
+  (tfunc (export "v128.or-in-block")
     (block
       (drop
         (block (result v128)
@@ -462,7 +462,7 @@
       )
     )
   )
-  (tfunc (texport "v128.xor-in-block")
+  (tfunc (export "v128.xor-in-block")
     (block
       (drop
         (block (result v128)
@@ -474,7 +474,7 @@
       )
     )
   )
-  (tfunc (texport "v128.bitselect-in-block")
+  (tfunc (export "v128.bitselect-in-block")
     (block
       (drop
         (block (result v128)
@@ -487,7 +487,7 @@
       )
     )
   )
-  (tfunc (texport "v128.andnot-in-block")
+  (tfunc (export "v128.andnot-in-block")
     (block
       (drop
         (block (result v128)
@@ -499,7 +499,7 @@
       )
     )
   )
-  (tfunc (texport "nested-v128.not")
+  (tfunc (export "nested-v128.not")
     (drop
       (v128.not
         (v128.not
@@ -510,7 +510,7 @@
       )
     )
   )
-  (tfunc (texport "nested-v128.and")
+  (tfunc (export "nested-v128.and")
     (drop
       (v128.and
         (v128.and
@@ -536,7 +536,7 @@
       )
     )
   )
-  (tfunc (texport "nested-v128.or")
+  (tfunc (export "nested-v128.or")
     (drop
       (v128.or
         (v128.or
@@ -562,7 +562,7 @@
       )
     )
   )
-  (tfunc (texport "nested-v128.xor")
+  (tfunc (export "nested-v128.xor")
     (drop
       (v128.xor
         (v128.xor
@@ -588,7 +588,7 @@
       )
     )
   )
-  (tfunc (texport "nested-v128.bitselect")
+  (tfunc (export "nested-v128.bitselect")
     (drop
       (v128.bitselect
         (v128.bitselect
@@ -645,7 +645,7 @@
       )
     )
   )
-  (tfunc (texport "nested-v128.andnot")
+  (tfunc (export "nested-v128.andnot")
     (drop
       (v128.andnot
         (v128.andnot
@@ -671,7 +671,7 @@
       )
     )
   )
-  (tfunc (texport "as-param")
+  (tfunc (export "as-param")
     (drop
       (v128.or
         (v128.and

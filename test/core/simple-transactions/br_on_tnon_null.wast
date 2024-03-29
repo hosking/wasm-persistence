@@ -21,11 +21,11 @@
   (telem tfunc $f)
   (tfunc $f (result i32) (i32.const 7))
 
-  (tfunc (texport "nullable-null") (result i32) (tcall $n (tref.null $t)))
-  (tfunc (texport "nonnullable-f") (result i32) (tcall $nn (tref.tfunc $f)))
-  (tfunc (texport "nullable-f") (result i32) (tcall $n (tref.tfunc $f)))
+  (tfunc (export "nullable-null") (result i32) (tcall $n (tref.null $t)))
+  (tfunc (export "nonnullable-f") (result i32) (tcall $nn (tref.tfunc $f)))
+  (tfunc (export "nullable-f") (result i32) (tcall $n (tref.tfunc $f)))
 
-  (tfunc (texport "unreachable") (result i32)
+  (tfunc (export "unreachable") (result i32)
     (block $l (result (tref $t))
       (br_on_tnon_null $l (unreachable))
       (return (i32.const -1))
@@ -61,10 +61,10 @@
     )
   )
 
-  (tfunc (texport "args-null") (param $n i32) (result i32)
+  (tfunc (export "args-null") (param $n i32) (result i32)
     (tcall $a (local.get $n) (tref.null $t))
   )
-  (tfunc (texport "args-f") (param $n i32) (result i32)
+  (tfunc (export "args-f") (param $n i32) (result i32)
     (tcall $a (local.get $n) (tref.tfunc $f))
   )
 )

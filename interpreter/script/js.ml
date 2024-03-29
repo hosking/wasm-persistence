@@ -63,14 +63,9 @@ let thandler = {
   }
 };
 let registry  = new Proxy({spectest}, handler);
-let tregistry = new Proxy({spectest}, thandler);
 
 function register(name, instance) {
   registry[name] = instance.exports;
-}
-
-function tregister(name, instance) {
-  tregistry[name] = instance.texports;
 }
 
 function module(bytes, valid = true) {
@@ -263,20 +258,14 @@ module NameMap = Map.Make(struct type t = Ast.name let compare = compare end)
 module Map = Map.Make(String)
 
 type exports   = extern_type  NameMap.t
-type texports  = textern_type NameMap.t
-type modules = {mutable env : exports Map.t; mutable tenv : texports Map.t; mutable current : int}
+type modules = {mutable env : exports Map.t; mutable current : int}
 
 let exports m : exports =
-  let ModuleT (_, ets, _, _) = module_type_of m in
+  let ModuleT (_, ets) = module_type_of m in
   List.fold_left (fun map (ExportT (et, name)) -> NameMap.add name et map)
     NameMap.empty ets
 
-let texports m : texports =
-  let ModuleT (_, _, _, tets) = module_type_of m in
-  List.fold_left (fun map (TExportT (et, name)) -> NameMap.add name et map)
-    NameMap.empty tets
-
-let modules () : modules = {env = Map.empty; tenv = Map.empty; current = 0}
+let modules () : modules = {env = Map.empty; current = 0}
 
 let current_var (mods : modules) = "$" ^ string_of_int mods.current
 let of_var_opt (mods : modules) = function
@@ -285,12 +274,9 @@ let of_var_opt (mods : modules) = function
 
 let bind (mods : modules) x_opt m =
   let exports  = exports  m in
-  let texports = texports m in
   mods.current <- mods.current + 1;
-  mods.env  <- Map.add (of_var_opt mods x_opt) exports  mods.env ;
-  mods.tenv <- Map.add (of_var_opt mods x_opt) texports mods.tenv;
-  if x_opt <> None then mods.env  <- Map.add (current_var mods) exports  mods.env;
-  if x_opt <> None then mods.tenv <- Map.add (current_var mods) texports mods.tenv
+  mods.env  <- Map.add (of_var_opt mods x_opt) exports  mods.env;
+  if x_opt <> None then mods.env  <- Map.add (current_var mods) exports mods.env
 
 let lookup (mods : modules) x_opt name at =
   let exports =
@@ -300,16 +286,6 @@ let lookup (mods : modules) x_opt name at =
         else "unknown module " ^ of_var_opt mods x_opt ^ " within script"))
   in try NameMap.find name exports with Not_found ->
     raise (Eval.Crash (at, "unknown export \"" ^
-      string_of_name name ^ "\" within module"))
-
-let tlookup (mods : modules) x_opt name at =
-  let texports =
-    try Map.find (of_var_opt mods x_opt) mods.tenv with Not_found ->
-      raise (Eval.Crash (at, 
-        if x_opt = None then "no module defined within script"
-        else "unknown module " ^ of_var_opt mods x_opt ^ " within script"))
-  in try NameMap.find name texports with Not_found ->
-    raise (Eval.Crash (at, "unknown texport \"" ^
       string_of_name name ^ "\" within module"))
 
 
@@ -366,7 +342,7 @@ let invoke ft vs at =
 
 let tinvoke ft vs at =
   let dt = RecT [SubT (Final, [], TST (DefTFuncT ft))] in
-  [dt @@ at], TFuncImport (subject_type_idx @@ at) @@ at,
+  [dt @@ at], FuncImport (subject_type_idx @@ at) @@ at,
   List.concat (List.map value vs) @ [Call (subject_idx @@ at) @@ at]
 
 let get t at =
@@ -513,16 +489,23 @@ let wrap item_name wrap_action wrap_assertion at =
   let locals, assertion = wrap_assertion at in
   let types =
     func_rec_type [] [] at ::
+    tfunc_rec_type [] [] at ::
     func_rec_type [i32] [anyref] at ::
+    tfunc_rec_type [i32] [tanyref] at ::
     func_rec_type [eqref; eqref] [i32] at ::
+    tfunc_rec_type [teqref; teqref] [i32] at ::
     itypes
   in
   let imports =
     [ {module_name = Utf8.decode "module"; item_name; idesc} @@ at;
       {module_name = Utf8.decode "spectest"; item_name = Utf8.decode "hostref";
-       idesc = FuncImport (1l @@ at) @@ at} @@ at;
-      {module_name = Utf8.decode "spectest"; item_name = Utf8.decode "eq_ref";
        idesc = FuncImport (2l @@ at) @@ at} @@ at;
+      {module_name = Utf8.decode "spectest"; item_name = Utf8.decode "hosttref";
+       idesc = FuncImport (3l @@ at) @@ at} @@ at;
+      {module_name = Utf8.decode "spectest"; item_name = Utf8.decode "eq_ref";
+       idesc = FuncImport (4l @@ at) @@ at} @@ at;
+      {module_name = Utf8.decode "spectest"; item_name = Utf8.decode "eq_tref";
+       idesc = FuncImport (5l @@ at) @@ at} @@ at;
     ]
   in
   let item =
@@ -533,53 +516,12 @@ let wrap item_name wrap_action wrap_assertion at =
   in
   let edesc = FuncExport item @@ at in
   let exports = [{name = Utf8.decode "run"; edesc} @@ at] in
-  let timports =
-    [ (* {module_name = Utf8.decode "module"; titem_name; tidesc} @@ at; *)
-      {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "hosttref";
-       tidesc = TFuncImport (1l @@ at) @@ at} @@ at;
-      {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "eq_tref";
-       tidesc = TFuncImport (2l @@ at) @@ at} @@ at;
-    ]
-  in
   let body =
     [ Block (ValBlockType None, action @ assertion @ [Return @@ at]) @@ at;
       Unreachable @@ at ]
   in
   let funcs = [{ftype = 0l @@ at; locals; body} @@ at] in
-  let m = {empty_module with types; funcs; imports; timports; exports} @@ at in
-  Encode.encode m
-
-let twrap titem_name wrap_action wrap_assertion at =
-  let itypes, tidesc, action = wrap_action at in
-  let locals, assertion = wrap_assertion at in
-  let types =
-    tfunc_rec_type [] [] at ::
-    tfunc_rec_type [i32] [tanyref] at ::
-    tfunc_rec_type [teqref; teqref] [i32] at ::
-    itypes
-  in
-  let timports =
-    [ {module_name = Utf8.decode "module"; titem_name; tidesc} @@ at;
-      {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "hosttref";
-       tidesc = TFuncImport (1l @@ at) @@ at} @@ at;
-      {module_name = Utf8.decode "spectest"; titem_name = Utf8.decode "eq_tref";
-       tidesc = TFuncImport (2l @@ at) @@ at} @@ at;
-    ]
-  in
-  let item =
-    List.fold_left
-      (fun i im ->
-        match im.it.tidesc.it with TFuncImport _ -> Int32.add i 1l | _ -> i
-      ) 0l timports @@ at
-  in
-  let tedesc = TFuncExport item @@ at in
-  let texports = [{name = Utf8.decode "run"; tedesc} @@ at] in
-  let tbody =
-    [ Block (ValBlockType None, action @ assertion @ [Return @@ at]) @@ at;
-      Unreachable @@ at ]
-  in
-  let tfuncs = [{tftype = 0l @@ at; locals; tbody} @@ at] in
-  let m = {empty_module with types; tfuncs; timports; texports} @@ at in
+  let m = {empty_module with types; funcs; imports; exports} @@ at in
   Encode.encode m
 
 
@@ -724,9 +666,9 @@ let of_wrapper mods x_opt name wrap_action wrap_assertion at =
 
 let of_twrapper mods x_opt name wrap_action wrap_assertion at =
   let x = of_var_opt mods x_opt in
-  let bs = twrap name wrap_action wrap_assertion at in
+  let bs = wrap name wrap_action wrap_assertion at in
   "tcall(tinstance(" ^ of_bytes bs ^ ", " ^
-    "texports(" ^ x ^ ")), " ^ " \"run\", [])"
+    "exports(" ^ x ^ ")), " ^ " \"run\", [])"
 
 let of_action mods act =
   match act.it with
@@ -745,8 +687,8 @@ let of_action mods act =
   | TInvoke (x_opt, name, vs) ->
     "tcall(" ^ of_var_opt mods x_opt ^ ", " ^ of_name name ^ ", " ^
       "[" ^ String.concat ", " (List.map of_value vs) ^ "])",
-    (match tlookup mods x_opt name act.at with
-    | ExternTFuncT dt ->
+    (match lookup mods x_opt name act.at with
+    | ExternFuncT dt ->
       let TFuncT (_, out) as ft = as_tfunc_str_type (as_tstr_type (expand_def_type dt)) in
       if is_js_tfunc_type ft then
         None
@@ -764,7 +706,7 @@ let of_action mods act =
     )
   | TGet (x_opt, name) ->
     "tget(" ^ of_var_opt mods x_opt ^ ", " ^ of_name name ^ ")",
-    (match tlookup mods x_opt name act.at with
+    (match lookup mods x_opt name act.at with
     | ExternTGlobalT gt when not (is_js_tglobal_type gt) ->
       let GlobalT (_, t, _) = gt in
       Some (of_twrapper mods x_opt name (tget gt), [t])
@@ -817,8 +759,6 @@ let of_command mods cmd =
     "let " ^ of_var_opt mods x_opt ^ " = " ^ current_var mods ^ ";\n")
   | Register (name, x_opt) ->
     "register(" ^ of_name name ^ ", " ^ of_var_opt mods x_opt ^ ")\n"
-  | TRegister (name, x_opt) ->
-    "tregister(" ^ of_name name ^ ", " ^ of_var_opt mods x_opt ^ ")\n"
   | Action act ->
     of_assertion' mods act "run" [] None ^ "\n"
   | Assertion ass ->

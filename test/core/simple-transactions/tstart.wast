@@ -1,21 +1,21 @@
 (assert_invalid
-  (module (tfunc) (tstart 1))
-  "unknown tfunction"
+  (module (tfunc) (start 1))
+  "unknown function"
 )
 
 (assert_invalid
   (module
     (tfunc $main (result i32) (return (i32.const 0)))
-    (tstart $main)
+    (start $main)
   )
-  "tstart tfunction"
+  "start function"
 )
 (assert_invalid
   (module
     (tfunc $main (param $a i32))
-    (tstart $main)
+    (start $main)
   )
-  "tstart tfunction"
+  "start function"
 )
 
 (module
@@ -38,9 +38,9 @@
     (tcall $inc)
   )
 
-  (tstart $main)
-  (texport "inc" (tfunc $inc))
-  (texport "get" (tfunc $get))
+  (start $main)
+  (export "inc" (tfunc $inc))
+  (export "get" (tfunc $get))
 )
 (assert_return (tinvoke "get") (i32.const 68))
 (tinvoke "inc")
@@ -67,9 +67,9 @@
     (tcall $inc)
     (tcall $inc)
   )
-  (tstart 2)
-  (texport "inc" (tfunc $inc))
-  (texport "get" (tfunc $get))
+  (start 2)
+  (export "inc" (tfunc $inc))
+  (export "get" (tfunc $get))
 )
 (assert_return (tinvoke "get") (i32.const 68))
 (tinvoke "inc")
@@ -78,28 +78,28 @@
 (assert_return (tinvoke "get") (i32.const 70))
 
 (module
-  (tfunc $print_i32 (timport "spectest" "tprint_i32") (param i32))
+  (tfunc $print_i32 (import "spectest" "tprint_i32") (param i32))
   (tfunc $main (tcall $print_i32 (i32.const 1)))
-  (tstart 1)
+  (start 1)
 )
 
 (module
-  (tfunc $print_i32 (timport "spectest" "tprint_i32") (param i32))
+  (tfunc $print_i32 (import "spectest" "tprint_i32") (param i32))
   (tfunc $main (tcall $print_i32 (i32.const 2)))
-  (tstart $main)
+  (start $main)
 )
 
 (module
-  (tfunc $print (timport "spectest" "tprint"))
-  (tstart $print)
+  (tfunc $print (import "spectest" "tprint"))
+  (start $print)
 )
 
 (assert_trap
-  (module (tfunc $main (unreachable)) (tstart $main))
+  (module (tfunc $main (unreachable)) (start $main))
   "unreachable"
 )
 
 (assert_malformed
-  (module quote "(module (tfunc $a (unreachable)) (tfunc $b (unreachable)) (tstart $a) (tstart $b))")
-  "multiple start/tstart sections"
+  (module quote "(module (tfunc $a (unreachable)) (tfunc $b (unreachable)) (start $a) (start $b))")
+  "multiple start sections"
 )

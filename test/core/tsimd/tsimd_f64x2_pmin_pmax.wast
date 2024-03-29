@@ -2,8 +2,8 @@
 
 
 (module
-  (tfunc (texport "f64x2.pmin") (param v128 v128) (result v128) (f64x2.pmin (local.get 0) (local.get 1)))
-  (tfunc (texport "f64x2.pmax") (param v128 v128) (result v128) (f64x2.pmax (local.get 0) (local.get 1)))
+  (tfunc (export "f64x2.pmin") (param v128 v128) (result v128) (f64x2.pmin (local.get 0) (local.get 1)))
+  (tfunc (export "f64x2.pmax") (param v128 v128) (result v128) (f64x2.pmax (local.get 0) (local.get 1)))
 )
 
 (assert_return (tinvoke "f64x2.pmin" (v128.const f64x2 0x0p+0 0x0p+0)

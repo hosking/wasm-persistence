@@ -1,12 +1,12 @@
 (module
-  (tfunc $even (texport "even") (param $n i32) (result i32)
+  (tfunc $even (export "even") (param $n i32) (result i32)
     (if (result i32) (i32.eq (local.get $n) (i32.const 0))
       (then (i32.const 1))
       (else (tcall $odd (i32.sub (local.get $n) (i32.const 1))))
     )
   )
 
-  (tfunc $odd (texport "odd") (param $n i32) (result i32)
+  (tfunc $odd (export "odd") (param $n i32) (result i32)
     (if (result i32) (i32.eq (local.get $n) (i32.const 0))
       (then (i32.const 0))
       (else (tcall $even (i32.sub (local.get $n) (i32.const 1))))

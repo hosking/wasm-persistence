@@ -1,1 +1,1 @@
-(tfunc) (tmemory 0) (tfunc (texport "f"))
+(tfunc) (tmemory 0) (tfunc (export "f"))

@@ -81,52 +81,52 @@
 
   ;; Typing
 
-  (tfunc (texport "type-i32") (result i32)
+  (tfunc (export "type-i32") (result i32)
     (return_tcall_indirect (type $out-i32) (i32.const 0))
   )
-  (tfunc (texport "type-i64") (result i64)
+  (tfunc (export "type-i64") (result i64)
     (return_tcall_indirect (type $out-i64) (i32.const 1))
   )
-  (tfunc (texport "type-f32") (result f32)
+  (tfunc (export "type-f32") (result f32)
     (return_tcall_indirect (type $out-f32) (i32.const 2))
   )
-  (tfunc (texport "type-f64") (result f64)
+  (tfunc (export "type-f64") (result f64)
     (return_tcall_indirect (type $out-f64) (i32.const 3))
   )
 
-  (tfunc (texport "type-index") (result i64)
+  (tfunc (export "type-index") (result i64)
     (return_tcall_indirect (type $over-i64) (i64.const 100) (i32.const 5))
   )
 
-  (tfunc (texport "type-first-i32") (result i32)
+  (tfunc (export "type-first-i32") (result i32)
     (return_tcall_indirect (type $over-i32) (i32.const 32) (i32.const 4))
   )
-  (tfunc (texport "type-first-i64") (result i64)
+  (tfunc (export "type-first-i64") (result i64)
     (return_tcall_indirect (type $over-i64) (i64.const 64) (i32.const 5))
   )
-  (tfunc (texport "type-first-f32") (result f32)
+  (tfunc (export "type-first-f32") (result f32)
     (return_tcall_indirect (type $over-f32) (f32.const 1.32) (i32.const 6))
   )
-  (tfunc (texport "type-first-f64") (result f64)
+  (tfunc (export "type-first-f64") (result f64)
     (return_tcall_indirect (type $over-f64) (f64.const 1.64) (i32.const 7))
   )
 
-  (tfunc (texport "type-second-i32") (result i32)
+  (tfunc (export "type-second-i32") (result i32)
     (return_tcall_indirect (type $f32-i32)
       (f32.const 32.1) (i32.const 32) (i32.const 8)
     )
   )
-  (tfunc (texport "type-second-i64") (result i64)
+  (tfunc (export "type-second-i64") (result i64)
     (return_tcall_indirect (type $i32-i64)
       (i32.const 32) (i64.const 64) (i32.const 9)
     )
   )
-  (tfunc (texport "type-second-f32") (result f32)
+  (tfunc (export "type-second-f32") (result f32)
     (return_tcall_indirect (type $f64-f32)
       (f64.const 64) (f32.const 32) (i32.const 10)
     )
   )
-  (tfunc (texport "type-second-f64") (result f64)
+  (tfunc (export "type-second-f64") (result f64)
     (return_tcall_indirect (type $i64-f64)
       (i64.const 64) (f64.const 64.1) (i32.const 11)
     )
@@ -134,11 +134,11 @@
 
   ;; Dispatch
 
-  (tfunc (texport "dispatch") (param i32 i64) (result i64)
+  (tfunc (export "dispatch") (param i32 i64) (result i64)
     (return_tcall_indirect (type $over-i64) (local.get 1) (local.get 0))
   )
 
-  (tfunc (texport "dispatch-structural") (param i32) (result i64)
+  (tfunc (export "dispatch-structural") (param i32) (result i64)
     (return_tcall_indirect (type $over-i64-duplicate)
       (i64.const 9) (local.get 0)
     )
@@ -152,7 +152,7 @@
   (tfunc $tab-f1 (result i32) (i32.const 0x133))
   (tfunc $tab-f2 (result i32) (i32.const 0x134))
 
-  (tfunc (texport "tcall-tab") (param $i i32) (result i32)
+  (tfunc (export "tcall-tab") (param $i i32) (result i32)
     (if (i32.eq (local.get $i) (i32.const 0))
       (then (return_tcall_indirect (type $out-i32) (i32.const 0)))
     )
@@ -167,7 +167,7 @@
 
   ;; Recursion
 
-  (tfunc $fac (texport "fac") (type $over-i64)
+  (tfunc $fac (export "fac") (type $over-i64)
     (return_tcall_indirect (param i64 i64) (result i64)
       (local.get 0) (i64.const 1) (i32.const 13)
     )
@@ -186,7 +186,7 @@
     )
   )
 
-  (tfunc $even (texport "even") (param i32) (result i32)
+  (tfunc $even (export "even") (param i32) (result i32)
     (if (result i32) (i32.eqz (local.get 0))
       (then (i32.const 44))
       (else
@@ -197,7 +197,7 @@
       )
     )
   )
-  (tfunc $odd (texport "odd") (param i32) (result i32)
+  (tfunc $odd (export "odd") (param i32) (result i32)
     (if (result i32) (i32.eqz (local.get 0))
       (then (i32.const 99))
       (else
@@ -532,5 +532,5 @@
 
 (assert_invalid
   (module (ttable tfuncref (telem 0 0)))
-  "unknown tfunction 0"
+  "unknown function 0"
 )

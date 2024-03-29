@@ -1,17 +1,17 @@
 ;; Uninitialized undefaulted locals
 
 (module
-  (tfunc (texport "get-after-set") (param $p (tref textern)) (result (tref textern))
+  (tfunc (export "get-after-set") (param $p (tref textern)) (result (tref textern))
     (local $x (tref textern))
     (local.set $x (local.get $p))
     (local.get $x)
   )
-  (tfunc (texport "get-after-tee") (param $p (tref textern)) (result (tref textern))
+  (tfunc (export "get-after-tee") (param $p (tref textern)) (result (tref textern))
     (local $x (tref textern))
     (drop (local.tee $x (local.get $p)))
     (local.get $x)
   )
-  (tfunc (texport "get-in-block-after-set") (param $p (tref textern)) (result (tref textern))
+  (tfunc (export "get-in-block-after-set") (param $p (tref textern)) (result (tref textern))
     (local $x (tref textern))
     (local.set $x (local.get $p))
     (block (result (tref textern)) (local.get $x))
@@ -64,7 +64,7 @@
 )
 
 (module
-  (tfunc (texport "tee-init") (param $p (tref textern)) (result (tref textern))
+  (tfunc (export "tee-init") (param $p (tref textern)) (result (tref textern))
     (local $x (tref textern))
     (drop (local.tee $x (local.get $p)))
     (local.get $x)

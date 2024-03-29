@@ -8,7 +8,7 @@
 
     (tdata $d1 "a")
 
-    (tfunc (texport "tarray.init_data-immutable") (param $1 (tref $a))
+    (tfunc (export "tarray.init_data-immutable") (param $1 (tref $a))
       (tarray.init_data $a $d1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
     )
   )
@@ -21,7 +21,7 @@
 
     (tdata $d1 "a")
 
-    (tfunc (texport "tarray.init_data-invalid-1") (param $1 (tref $a))
+    (tfunc (export "tarray.init_data-invalid-1") (param $1 (tref $a))
       (tarray.init_data $a $d1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
     )
   )
@@ -39,27 +39,27 @@
 
   (tdata $d1 "abcdefghijkl")
 
-  (tfunc (texport "tarray_get_nth") (param $1 i32) (result i32)
+  (tfunc (export "tarray_get_nth") (param $1 i32) (result i32)
     (tarray.get_u $arr8_mut (tref.cast_read (tglobal.get $g_arr8_mut)) (local.get $1))
   )
 
-  (tfunc (texport "tarray_get_nth_i16") (param $1 i32) (result i32)
+  (tfunc (export "tarray_get_nth_i16") (param $1 i32) (result i32)
     (tarray.get_u $arr16_mut (tref.cast_read (tglobal.get $g_arr16_mut)) (local.get $1))
   )
 
-  (tfunc (texport "tarray_init_data-null")
+  (tfunc (export "tarray_init_data-null")
     (tarray.init_data $arr8_mut $d1 (tref.cast_write (tref.null $arr8_mut)) (i32.const 0) (i32.const 0) (i32.const 0))
   )
 
-  (tfunc (texport "tarray_init_data") (param $1 i32) (param $2 i32) (param $3 i32)
+  (tfunc (export "tarray_init_data") (param $1 i32) (param $2 i32) (param $3 i32)
     (tarray.init_data $arr8_mut $d1 (tref.cast_write (tglobal.get $g_arr8_mut)) (local.get $1) (local.get $2) (local.get $3))
   )
 
-  (tfunc (texport "tarray_init_data_i16") (param $1 i32) (param $2 i32) (param $3 i32)
+  (tfunc (export "tarray_init_data_i16") (param $1 i32) (param $2 i32) (param $3 i32)
     (tarray.init_data $arr16_mut $d1 (tref.cast_write (tglobal.get $g_arr16_mut)) (local.get $1) (local.get $2) (local.get $3))
   )
 
-  (tfunc (texport "drop_segs")
+  (tfunc (export "drop_segs")
     (tdata.drop $d1)
   )
 )

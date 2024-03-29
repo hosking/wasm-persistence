@@ -2,9 +2,9 @@
 ;; values.
 
 (module
-  (tfunc (texport "abs") (param $x f64) (result f64) (f64.abs (local.get $x)))
-  (tfunc (texport "neg") (param $x f64) (result f64) (f64.neg (local.get $x)))
-  (tfunc (texport "copysign") (param $x f64) (param $y f64) (result f64) (f64.copysign (local.get $x) (local.get $y)))
+  (tfunc (export "abs") (param $x f64) (result f64) (f64.abs (local.get $x)))
+  (tfunc (export "neg") (param $x f64) (result f64) (f64.neg (local.get $x)))
+  (tfunc (export "copysign") (param $x f64) (param $y f64) (result f64) (f64.copysign (local.get $x) (local.get $y)))
 )
 
 (assert_return (tinvoke "copysign" (f64.const -0x0p+0) (f64.const -0x0p+0)) (f64.const -0x0p+0))

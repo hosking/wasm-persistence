@@ -37,7 +37,7 @@
   (tdata (i32.const 0) "a")
 )
 (module
-  (timport "spectest" "tmemory" (tmemory 1))
+  (import "spectest" "tmemory" (tmemory 1))
   (tdata (i32.const 0) "a")
 )
 
@@ -50,7 +50,7 @@
   (tdata (i32.const 3) "c")
 )
 (module
-  (timport "spectest" "tmemory" (tmemory 1))
+  (import "spectest" "tmemory" (tmemory 1))
   (tdata (i32.const 0) "a")
   (tdata (i32.const 1) "b")
   (tdata (i32.const 2) "cde")
@@ -60,24 +60,24 @@
 )
 
 (module
-  (tglobal (timport "spectest" "tglobal_i32") i32)
+  (tglobal (import "spectest" "tglobal_i32") i32)
   (tmemory 1)
   (tdata (tglobal.get 0) "a")
 )
 (module
-  (tglobal (timport "spectest" "tglobal_i32") i32)
-  (timport "spectest" "tmemory" (tmemory 1))
+  (tglobal (import "spectest" "tglobal_i32") i32)
+  (import "spectest" "tmemory" (tmemory 1))
   (tdata (tglobal.get 0) "a")
 )
 
 (module
-  (tglobal $g (timport "spectest" "tglobal_i32") i32)
+  (tglobal $g (import "spectest" "tglobal_i32") i32)
   (tmemory 1)
   (tdata (tglobal.get $g) "a")
 )
 (module
-  (tglobal $g (timport "spectest" "tglobal_i32") i32)
-  (timport "spectest" "tmemory" (tmemory 1))
+  (tglobal $g (import "spectest" "tglobal_i32") i32)
+  (import "spectest" "tmemory" (tmemory 1))
   (tdata (tglobal.get $g) "a")
 )
 
@@ -93,7 +93,7 @@
   (tdata (i32.const 0xffff) "b")
 )
 (module
-  (timport "spectest" "tmemory" (tmemory 1))
+  (import "spectest" "tmemory" (tmemory 1))
   (tdata (i32.const 0) "a")
   (tdata (i32.const 0xffff) "b")
 )
@@ -108,7 +108,7 @@
   (tdata (i32.const 0))
 )
 (module
-  (timport "spectest" "tmemory" (tmemory 0))
+  (import "spectest" "tmemory" (tmemory 0))
   (tdata (i32.const 0))
 )
 
@@ -127,7 +127,7 @@
   (tdata (i32.const 0) "" "")
 )
 (module
-  (timport "spectest" "tmemory" (tmemory 0))
+  (import "spectest" "tmemory" (tmemory 0))
   (tdata (i32.const 0) "" "")
 )
 
@@ -137,34 +137,34 @@
 )
 
 (module
-  (timport "spectest" "tmemory" (tmemory 0))
+  (import "spectest" "tmemory" (tmemory 0))
   (tdata (i32.const 0) "a")
 )
 
 (module
-  (timport "spectest" "tmemory" (tmemory 0 3))
+  (import "spectest" "tmemory" (tmemory 0 3))
   (tdata (i32.const 0) "a")
 )
 
 (module
-  (tglobal (timport "spectest" "tglobal_i32") i32)
-  (timport "spectest" "tmemory" (tmemory 0))
+  (tglobal (import "spectest" "tglobal_i32") i32)
+  (import "spectest" "tmemory" (tmemory 0))
   (tdata (tglobal.get 0) "a")
 )
 
 (module
-  (tglobal (timport "spectest" "tglobal_i32") i32)
-  (timport "spectest" "tmemory" (tmemory 0 3))
+  (tglobal (import "spectest" "tglobal_i32") i32)
+  (import "spectest" "tmemory" (tmemory 0 3))
   (tdata (tglobal.get 0) "a")
 )
 
 (module
-  (timport "spectest" "tmemory" (tmemory 0))
+  (import "spectest" "tmemory" (tmemory 0))
   (tdata (i32.const 1) "a")
 )
 
 (module
-  (timport "spectest" "tmemory" (tmemory 0 3))
+  (import "spectest" "tmemory" (tmemory 0 3))
   (tdata (i32.const 1) "a")
 )
 
@@ -219,7 +219,7 @@
 
 (assert_trap
   (module
-    (tglobal (timport "spectest" "tglobal_i32") i32)
+    (tglobal (import "spectest" "tglobal_i32") i32)
     (tmemory 0)
     (tdata (tglobal.get 0) "a")
   )
@@ -235,7 +235,7 @@
 )
 (assert_trap
   (module
-    (timport "spectest" "tmemory" (tmemory 1))
+    (import "spectest" "tmemory" (tmemory 1))
     (tdata (i32.const 0x1_0000) "a")
   )
   "out of bounds tmemory access"
@@ -266,7 +266,7 @@
 )
 (assert_trap
   (module
-    (timport "spectest" "tmemory" (tmemory 1))
+    (import "spectest" "tmemory" (tmemory 1))
     (tdata (i32.const -1) "a")
   )
   "out of bounds tmemory access"
@@ -281,7 +281,7 @@
 )
 (assert_trap
   (module
-    (timport "spectest" "tmemory" (tmemory 1))
+    (import "spectest" "tmemory" (tmemory 1))
     (tdata (i32.const -100) "a")
   )
   "out of bounds tmemory access"
@@ -302,8 +302,8 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                             ;; tmemory section
     "\00\00"                                ;; tmemory 0
-    "\15\07\01"                             ;; tdata section
-    "\02\01\41\00\0b"                       ;; active tdata segment 0 for tmemory 1
+    "\0b\09\01"                             ;; tdata section
+    "\fa\01\02\01\41\00\0b"                 ;; active tdata segment 0 for tmemory 1
     "\00"                                   ;; empty vec(byte)
   )
   "unknown tmemory 1"
@@ -313,8 +313,8 @@
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
-    "\15\06\01"                             ;; tdata section
-    "\00\41\00\0b"                          ;; active tdata segment 0 for tmemory 0
+    "\0b\08\01"                             ;; tdata section
+    "\fa\01\00\41\00\0b"                    ;; active tdata segment 0 for tmemory 0
     "\00"                                   ;; empty vec(byte)
   )
   "unknown tmemory 0"
@@ -324,8 +324,8 @@
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
-    "\15\07\01"                             ;; tdata section
-    "\02\01\41\00\0b"                       ;; active tdata segment 0 for tmemory 1
+    "\0b\09\01"                             ;; tdata section
+    "\fa\01\02\01\41\00\0b"                 ;; active tdata segment 0 for tmemory 1
     "\00"                                   ;; empty vec(byte)
   )
   "unknown tmemory 1"
@@ -338,8 +338,8 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                             ;; tmemory section
     "\00\00"                                ;; tmemory 0
-    "\15\45\01"                             ;; tdata section
-    "\02"                                   ;; active segment
+    "\0b\47\01"                             ;; tdata section
+    "\fa\01\02"                             ;; active segment
     "\01"                                   ;; tmemory index
     "\41\00\0b"                             ;; offset constant expression
     "\3e"                                   ;; vec(byte) length
@@ -358,8 +358,8 @@
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
-    "\15\45\01"                             ;; tdata section
-    "\02"                                   ;; active segment
+    "\0b\47\01"                             ;; tdata section
+    "\fa\01\02"                             ;; active segment
     "\01"                                   ;; tmemory index
     "\41\00\0b"                             ;; offset constant expression
     "\3e"                                   ;; vec(byte) length
@@ -408,7 +408,7 @@
 
 (assert_invalid
   (module
-    (tglobal (timport "test" "tglobal-i32") i32)
+    (tglobal (import "test" "tglobal-i32") i32)
     (tmemory 1)
     (tdata (offset (tglobal.get 0) (tglobal.get 0)))
   )
@@ -417,7 +417,7 @@
 
 (assert_invalid
   (module
-    (tglobal (timport "test" "tglobal-i32") i32)
+    (tglobal (import "test" "tglobal-i32") i32)
     (tmemory 1)
     (tdata (offset (tglobal.get 0) (i32.const 0)))
   )
@@ -458,7 +458,7 @@
 
 (assert_invalid
   (module
-    (tglobal $g (timport "test" "g") (mut i32))
+    (tglobal $g (import "test" "g") (mut i32))
     (tmemory 1)
     (tdata (tglobal.get $g))
   )
@@ -475,7 +475,7 @@
 
 (assert_invalid
    (module
-     (tglobal (timport "test" "tglobal-i32") i32)
+     (tglobal (import "test" "tglobal-i32") i32)
      (tmemory 1)
      (tdata (tglobal.get 1))
    )
@@ -484,7 +484,7 @@
 
 (assert_invalid
    (module 
-     (tglobal (timport "test" "tglobal-mut-i32") (mut i32))
+     (tglobal (import "test" "tglobal-mut-i32") (mut i32))
      (tmemory 1)
      (tdata (tglobal.get 0))
    )

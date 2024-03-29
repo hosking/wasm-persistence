@@ -68,29 +68,29 @@
 
 (module $M
   (rec (type $f1 (tfunc)) (type (tstruct)))
-  (tfunc (texport "f") (type $f1))
+  (tfunc (export "f") (type $f1))
 )
-(tregister "M" $M)
+(register "M" $M)
 
 (module
   (rec (type $f2 (tfunc)) (type (tstruct)))
-  (tfunc (timport "M" "f") (type $f2))
+  (tfunc (import "M" "f") (type $f2))
 )
 
 (assert_unlinkable
   (module
     (rec (type (tstruct)) (type $f2 (tfunc)))
-    (tfunc (timport "M" "f") (type $f2))
+    (tfunc (import "M" "f") (type $f2))
   )
-  "incompatible timport type"
+  "incompatible import type"
 )
 
 (assert_unlinkable
   (module
     (rec (type $f2 (tfunc)))
-    (tfunc (timport "M" "f") (type $f2))
+    (tfunc (import "M" "f") (type $f2))
   )
-  "incompatible timport type"
+  "incompatible import type"
 )
 
 
@@ -101,7 +101,7 @@
   (rec (type $f2 (tfunc)) (type (tstruct)))
   (ttable tfuncref (telem $f1))
   (tfunc $f1 (type $f1))
-  (tfunc (texport "run") (tcall_indirect (type $f2) (i32.const 0)))
+  (tfunc (export "run") (tcall_indirect (type $f2) (i32.const 0)))
 )
 (assert_return (tinvoke "run"))
 
@@ -110,7 +110,7 @@
   (rec (type (tstruct)) (type $f2 (tfunc)))
   (ttable tfuncref (telem $f1))
   (tfunc $f1 (type $f1))
-  (tfunc (texport "run") (tcall_indirect (type $f2) (i32.const 0)))
+  (tfunc (export "run") (tcall_indirect (type $f2) (i32.const 0)))
 )
 (assert_trap (tinvoke "run") "indirect tcall type mismatch")
 
@@ -119,7 +119,7 @@
   (rec (type $f2 (tfunc)))
   (ttable tfuncref (telem $f1))
   (tfunc $f1 (type $f1))
-  (tfunc (texport "run") (tcall_indirect (type $f2) (i32.const 0)))
+  (tfunc (export "run") (tcall_indirect (type $f2) (i32.const 0)))
 )
 (assert_trap (tinvoke "run") "indirect tcall type mismatch")
 

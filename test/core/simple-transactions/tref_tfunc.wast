@@ -1,10 +1,10 @@
 (module
-  (tfunc (texport "f") (param $x i32) (result i32) (local.get $x))
+  (tfunc (export "f") (param $x i32) (result i32) (local.get $x))
 )
-(tregister "M")
+(register "M")
 
 (module
-  (tfunc $f (timport "M" "f") (param i32) (result i32))
+  (tfunc $f (import "M" "f") (param i32) (result i32))
   (tfunc $g (param $x i32) (result i32)
     (i32.add (local.get $x) (i32.const 1))
   )
@@ -23,31 +23,31 @@
   (tfunc $ff1)
   (tfunc $ff2)
 
-  (tfunc (texport "is_null-f") (result i32)
+  (tfunc (export "is_null-f") (result i32)
     (tref.is_null (tref.tfunc $f))
   )
-  (tfunc (texport "is_null-g") (result i32)
+  (tfunc (export "is_null-g") (result i32)
     (tref.is_null (tref.tfunc $g))
   )
-  (tfunc (texport "is_null-v") (result i32)
+  (tfunc (export "is_null-v") (result i32)
     (tref.is_null (tglobal.get $v))
   )
 
-  (tfunc (texport "set-f") (tglobal.set $v (tref.tfunc $f)))
-  (tfunc (texport "set-g") (tglobal.set $v (tref.tfunc $g)))
+  (tfunc (export "set-f") (tglobal.set $v (tref.tfunc $f)))
+  (tfunc (export "set-g") (tglobal.set $v (tref.tfunc $g)))
 
   (ttable $t 1 tfuncref)
   (telem declare tfunc $f $g)
 
-  (tfunc (texport "call-f") (param $x i32) (result i32)
+  (tfunc (export "call-f") (param $x i32) (result i32)
     (ttable.set $t (i32.const 0) (tref.tfunc $f))
     (tcall_indirect $t (param i32) (result i32) (local.get $x) (i32.const 0))
   )
-  (tfunc (texport "call-g") (param $x i32) (result i32)
+  (tfunc (export "call-g") (param $x i32) (result i32)
     (ttable.set $t (i32.const 0) (tref.tfunc $g))
     (tcall_indirect $t (param i32) (result i32) (local.get $x) (i32.const 0))
   )
-  (tfunc (texport "call-v") (param $x i32) (result i32)
+  (tfunc (export "call-v") (param $x i32) (result i32)
     (ttable.set $t (i32.const 0) (tglobal.get $v))
     (tcall_indirect $t (param i32) (result i32) (local.get $x) (i32.const 0))
   )
@@ -67,11 +67,11 @@
 
 (assert_invalid
   (module
-    (tfunc $f (timport "M" "f") (param i32) (result i32))
-    (tfunc $g (timport "M" "g") (param i32) (result i32))
+    (tfunc $f (import "M" "f") (param i32) (result i32))
+    (tfunc $g (import "M" "g") (param i32) (result i32))
     (tglobal tfuncref (tref.tfunc 7))
   )
-  "unknown tfunction 7"
+  "unknown function 7"
 )
 
 
@@ -88,7 +88,7 @@
   (ttable $t 1 tfuncref)
 
   (tglobal tfuncref (tref.tfunc $f1))
-  (texport "f" (tfunc $f2))
+  (export "f" (tfunc $f2))
   (telem (ttable $t) (i32.const 0) tfunc $f3)
   (telem (ttable $t) (i32.const 0) tfuncref (tref.tfunc $f4))
   (telem tfunc $f5)
@@ -107,9 +107,9 @@
 
 (assert_invalid
   (module (tfunc $f (drop (tref.tfunc $f))))
-  "undeclared tfunction reference"
+  "undeclared function reference"
 )
 (assert_invalid
-  (module (tstart $f) (tfunc $f (drop (tref.tfunc $f))))
-  "undeclared tfunction reference"
+  (module (start $f) (tfunc $f (drop (tref.tfunc $f))))
+  "undeclared function reference"
 )

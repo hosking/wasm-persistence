@@ -10,7 +10,7 @@
 )
 (assert_invalid
   (module (tfunc $tfunc-index (unreachable) (tcall 1)))
-  "unknown tfunction"
+  "unknown function"
 )
 (assert_invalid
   (module (tfunc $label-index (unreachable) (br 1)))

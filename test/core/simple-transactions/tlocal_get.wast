@@ -3,17 +3,17 @@
 (module
   ;; Typing
 
-  (tfunc (texport "type-local-i32") (result i32) (local i32) (local.get 0))
-  (tfunc (texport "type-local-i64") (result i64) (local i64) (local.get 0))
-  (tfunc (texport "type-local-f32") (result f32) (local f32) (local.get 0))
-  (tfunc (texport "type-local-f64") (result f64) (local f64) (local.get 0))
+  (tfunc (export "type-local-i32") (result i32) (local i32) (local.get 0))
+  (tfunc (export "type-local-i64") (result i64) (local i64) (local.get 0))
+  (tfunc (export "type-local-f32") (result f32) (local f32) (local.get 0))
+  (tfunc (export "type-local-f64") (result f64) (local f64) (local.get 0))
 
-  (tfunc (texport "type-param-i32") (param i32) (result i32) (local.get 0))
-  (tfunc (texport "type-param-i64") (param i64) (result i64) (local.get 0))
-  (tfunc (texport "type-param-f32") (param f32) (result f32) (local.get 0))
-  (tfunc (texport "type-param-f64") (param f64) (result f64) (local.get 0))
+  (tfunc (export "type-param-i32") (param i32) (result i32) (local.get 0))
+  (tfunc (export "type-param-i64") (param i64) (result i64) (local.get 0))
+  (tfunc (export "type-param-f32") (param f32) (result f32) (local.get 0))
+  (tfunc (export "type-param-f64") (param f64) (result f64) (local.get 0))
 
-  (tfunc (texport "type-mixed") (param i64 f32 f64 i32 i32)
+  (tfunc (export "type-mixed") (param i64 f32 f64 i32 i32)
     (local f32 i64 i64 f64)
     (drop (i64.eqz (local.get 0)))
     (drop (f32.neg (local.get 1)))
@@ -28,7 +28,7 @@
 
   ;; Reading
 
-  (tfunc (texport "read") (param i64 f32 f64 i32 i32) (result f64)
+  (tfunc (export "read") (param i64 f32 f64 i32 i32) (result f64)
     (local f32 i64 i64 f64)
     (local.set 5 (f32.const 5.5))
     (local.set 6 (i64.const 6))
@@ -62,25 +62,25 @@
 
   ;; As parameter of control constructs and instructions
 
-  (tfunc (texport "as-block-value") (param i32) (result i32)
+  (tfunc (export "as-block-value") (param i32) (result i32)
     (block (result i32) (local.get 0))
   )
-  (tfunc (texport "as-loop-value") (param i32) (result i32)
+  (tfunc (export "as-loop-value") (param i32) (result i32)
     (loop (result i32) (local.get 0))
   )
-  (tfunc (texport "as-br-value") (param i32) (result i32)
+  (tfunc (export "as-br-value") (param i32) (result i32)
     (block (result i32) (br 0 (local.get 0)))
   )
-  (tfunc (texport "as-br_if-value") (param i32) (result i32)
+  (tfunc (export "as-br_if-value") (param i32) (result i32)
     (block $l0 (result i32) (br_if $l0 (local.get 0) (i32.const 1)))
   )
 
-  (tfunc (texport "as-br_if-value-cond") (param i32) (result i32)
+  (tfunc (export "as-br_if-value-cond") (param i32) (result i32)
     (block (result i32)
       (br_if 0 (local.get 0) (local.get 0))
     )
   )
-  (tfunc (texport "as-br_table-value") (param i32) (result i32)
+  (tfunc (export "as-br_table-value") (param i32) (result i32)
     (block
       (block
         (block
@@ -94,14 +94,14 @@
     (i32.const 3)
   )
 
-  (tfunc (texport "as-return-value") (param i32) (result i32)
+  (tfunc (export "as-return-value") (param i32) (result i32)
     (return (local.get 0))
   )
 
-  (tfunc (texport "as-if-then") (param i32) (result i32)
+  (tfunc (export "as-if-then") (param i32) (result i32)
     (if (result i32) (local.get 0) (then (local.get 0)) (else (i32.const 0)))
   )
-  (tfunc (texport "as-if-else") (param i32) (result i32)
+  (tfunc (export "as-if-else") (param i32) (result i32)
     (if (result i32) (local.get 0) (then (i32.const 1)) (else (local.get 0)))
   )
 )

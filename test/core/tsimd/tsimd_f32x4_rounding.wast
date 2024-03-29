@@ -2,10 +2,10 @@
 
 
 (module
-  (tfunc (texport "f32x4.ceil") (param v128) (result v128) (f32x4.ceil (local.get 0)))
-  (tfunc (texport "f32x4.floor") (param v128) (result v128) (f32x4.floor (local.get 0)))
-  (tfunc (texport "f32x4.trunc") (param v128) (result v128) (f32x4.trunc (local.get 0)))
-  (tfunc (texport "f32x4.nearest") (param v128) (result v128) (f32x4.nearest (local.get 0)))
+  (tfunc (export "f32x4.ceil") (param v128) (result v128) (f32x4.ceil (local.get 0)))
+  (tfunc (export "f32x4.floor") (param v128) (result v128) (f32x4.floor (local.get 0)))
+  (tfunc (export "f32x4.trunc") (param v128) (result v128) (f32x4.trunc (local.get 0)))
+  (tfunc (export "f32x4.nearest") (param v128) (result v128) (f32x4.nearest (local.get 0)))
 )
 
 (assert_return (tinvoke "f32x4.ceil" (v128.const f32x4 0x0p+0 0x0p+0 0x0p+0 0x0p+0))

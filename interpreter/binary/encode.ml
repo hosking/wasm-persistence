@@ -1106,9 +1106,12 @@ struct
   let import_desc d =
     match d.it with
     | FuncImport x -> byte 0x00; var x
-    | TableImport t -> byte 0x01; table_type t
-    | MemoryImport t -> byte 0x02; memory_type t
-    | GlobalImport t -> byte 0x03; global_type t
+    | TableImport  t ->            byte 0x01; table_type t
+    | TTableImport t -> byte 0xfa; byte 0x01; ttable_type t
+    | MemoryImport  t ->            byte 0x02; memory_type t
+    | TMemoryImport t -> byte 0xfa; byte 0x02; tmemory_type t
+    | GlobalImport  t ->            byte 0x03; global_type t
+    | TGlobalImport t -> byte 0xfa; byte 0x03; global_type t
 
   let import im =
     let {module_name; item_name; idesc} = im.it in
@@ -1118,37 +1121,12 @@ struct
     section 2 (vec import) ims (ims <> [])
 
 
-  (* TImport section *)
-
-  let timport_desc d =
-    match d.it with
-    | TFuncImport x -> byte 0x00; var x
-    | TTableImport t -> byte 0x01; ttable_type t
-    | TMemoryImport t -> byte 0x02; tmemory_type t
-    | TGlobalImport t -> byte 0x03; global_type t
-
-  let timport im =
-    let {module_name; titem_name; tidesc} = im.it in
-    name module_name; name titem_name; timport_desc tidesc
-
-  let timport_section ims =
-    section 13 (vec timport) ims (ims <> [])
-
-
   (* Function section *)
 
   let func f = var f.it.ftype
 
   let func_section fs =
     section 3 (vec func) fs (fs <> [])
-
-
-  (* TFunction section *)
-
-  let tfunc f = var f.it.tftype
-
-  let tfunc_section fs =
-    section 14 (vec tfunc) fs (fs <> [])
 
 
   (* Table section *)
@@ -1212,9 +1190,12 @@ struct
   let export_desc d =
     match d.it with
     | FuncExport x -> byte 0; var x
-    | TableExport x -> byte 1; var x
-    | MemoryExport x -> byte 2; var x
-    | GlobalExport x -> byte 3; var x
+    | TableExport  x ->            byte 1; var x
+    | TTableExport x -> byte 0xfa; byte 1; var x
+    | MemoryExport  x ->            byte 2; var x
+    | TMemoryExport x -> byte 0xfa; byte 2; var x
+    | GlobalExport  x ->            byte 3; var x
+    | TGlobalExport x -> byte 0xfa; byte 3; var x
 
   let export ex =
     let {name = n; edesc} = ex.it in
@@ -1222,23 +1203,6 @@ struct
 
   let export_section exs =
     section 7 (vec export) exs (exs <> [])
-
-
-  (* TExport section *)
-
-  let texport_desc d =
-    match d.it with
-    | TFuncExport x -> byte 0; var x
-    | TTableExport x -> byte 1; var x
-    | TMemoryExport x -> byte 2; var x
-    | TGlobalExport x -> byte 3; var x
-
-  let texport ex =
-    let {name = n; tedesc} = ex.it in
-    name n; texport_desc tedesc
-
-  let texport_section exs =
-    section 18 (vec texport) exs (exs <> [])
 
 
   (* Start section *)
@@ -1249,16 +1213,6 @@ struct
 
   let start_section xo =
     section 8 (opt start) xo (xo <> None)
-
-  (* TStart section *)
-
-  let tstart st =
-    let {tsfunc} = st.it in
-    var tsfunc
-
-  let tstart_section xo =
-    section 23 (opt tstart) xo (xo <> None)
-
 
   (* Code section *)
 
@@ -1273,21 +1227,6 @@ struct
 
   let code_section fs =
     section 10 (vec code) fs (fs <> [])
-
-
-  (* TCode section *)
-
-  let tcode f =
-    let {locals = locs; tbody; _} = f.it in
-    let g = gap32 () in
-    let p = pos s in
-    locals locs;
-    list instr tbody;
-    end_ ();
-    patch_gap32 g (pos s - p)
-
-  let tcode_section fs =
-    section 20 (vec tcode) fs (fs <> [])
 
 
   (* Element section *)
@@ -1310,36 +1249,6 @@ struct
     | [{it = RefFunc x; _}] -> var x
     | _ -> assert false
 
-  let elem seg =
-    let {etype; einit; emode} = seg.it in
-    if is_elem_kind etype && List.for_all is_elem_index einit then
-      match emode.it with
-      | Passive ->
-        u32 0x01l; elem_kind etype; vec elem_index einit
-      | Active {index; offset} when index.it = 0l && is_elem_kind etype ->
-        u32 0x00l; const offset; vec elem_index einit
-      | Active {index; offset} ->
-        u32 0x02l;
-        var index; const offset; elem_kind etype; vec elem_index einit
-      | Declarative ->
-        u32 0x03l; elem_kind etype; vec elem_index einit
-    else
-      match emode.it with
-      | Passive ->
-        u32 0x05l; ref_type etype; vec const einit
-      | Active {index; offset} when index.it = 0l && is_elem_kind etype ->
-        u32 0x04l; const offset; vec const einit
-      | Active {index; offset} ->
-        u32 0x06l; var index; const offset; ref_type etype; vec const einit
-      | Declarative ->
-        u32 0x07l; ref_type etype; vec const einit
-
-  let elem_section elems =
-    section 9 (vec elem) elems (elems <> [])
-
-
-  (* TElement section *)
-
   let is_telem_kind = function
     | (NoNull, TPermNone, TFuncHT) -> true
     | _ -> false
@@ -1358,38 +1267,68 @@ struct
     | [{it = TRefTFunc x; _}] -> var x
     | _ -> assert false
 
-  let telem seg =
-    let {tetype; teinit; temode} = seg.it in
-    if is_telem_kind tetype && List.for_all is_telem_index teinit then
-      match temode.it with
-      | Passive ->
-        u32 0x01l; telem_kind tetype; vec telem_index teinit
-      | Active {index; offset} when index.it = 0l && is_telem_kind tetype ->
-        u32 0x00l; const offset; vec telem_index teinit
-      | Active {index; offset} ->
-        u32 0x02l;
-        var index; const offset; telem_kind tetype; vec telem_index teinit
-      | Declarative ->
-        u32 0x03l; telem_kind tetype; vec telem_index teinit
-    else
-      match temode.it with
-      | Passive ->
-        u32 0x05l; tref_type tetype; vec const teinit
-      | Active {index; offset} when index.it = 0l && is_telem_kind tetype ->
-        u32 0x04l; const offset; vec const teinit
-      | Active {index; offset} ->
-        u32 0x06l; var index; const offset; tref_type tetype; vec const teinit
-      | Declarative ->
-        u32 0x07l; tref_type tetype; vec const teinit
+  let elem seg =
+    let {etype; einit; emode} = seg.it in
+    (match etype with
+     | RefT et -> (
+       if is_elem_kind et && List.for_all is_elem_index einit then
+         match emode.it with
+         | Passive ->
+           u32 0x01l; elem_kind et; vec elem_index einit
+         | Active {index; offset} when index.it = 0l && is_elem_kind et ->
+           u32 0x00l; const offset; vec elem_index einit
+         | Active {index; offset} ->
+           u32 0x02l;
+           var index; const offset; elem_kind et; vec elem_index einit
+         | Declarative ->
+           u32 0x03l; elem_kind et; vec elem_index einit
+       else
+         match emode.it with
+         | Passive ->
+           u32 0x05l; ref_type et; vec const einit
+         | Active {index; offset} when index.it = 0l && is_elem_kind et ->
+           u32 0x04l; const offset; vec const einit
+         | Active {index; offset} ->
+           u32 0x06l; var index; const offset; ref_type et; vec const einit
+         | Declarative ->
+           u32 0x07l; ref_type et; vec const einit
+       )
+     | TRefT et -> (
+       u32 0xfal;
+       if is_telem_kind et && List.for_all is_telem_index einit then
+         match emode.it with
+         | Passive ->
+           u32 0x01l; telem_kind et; vec telem_index einit
+         | Active {index; offset} when index.it = 0l && is_telem_kind et ->
+           u32 0x00l; const offset; vec telem_index einit
+         | Active {index; offset} ->
+           u32 0x02l;
+           var index; const offset; telem_kind et; vec telem_index einit
+         | Declarative ->
+           u32 0x03l; telem_kind et; vec telem_index einit
+       else
+         match emode.it with
+         | Passive ->
+           u32 0x05l; tref_type et; vec const einit
+         | Active {index; offset} when index.it = 0l && is_telem_kind et ->
+           u32 0x04l; const offset; vec const einit
+         | Active {index; offset} ->
+           u32 0x06l; var index; const offset; tref_type et; vec const einit
+         | Declarative ->
+           u32 0x07l; tref_type et; vec const einit
+       )
+     | _ -> assert false
+    )
 
-  let telem_section elems =
-    section 19 (vec telem) elems (elems <> [])
+  let elem_section elems =
+    section 9 (vec elem) elems (elems <> [])
 
 
   (* Data section *)
 
   let data seg =
-    let {dinit; dmode} = seg.it in
+    let {dinit; dmode; dkind} = seg.it in
+    if dkind = Transactional then u32 0xfal;
     match dmode.it with
     | Passive ->
       u32 0x01l; string dinit
@@ -1404,34 +1343,10 @@ struct
     section 11 (vec data) datas (datas <> [])
 
 
-  (* TData section *)
-
-  let tdata seg =
-    let {tdinit; tdmode} = seg.it in
-    match tdmode.it with
-    | Passive ->
-      u32 0x01l; string tdinit
-    | Active {index; offset} when index.it = 0l ->
-      u32 0x00l; const offset; string tdinit
-    | Active {index; offset} ->
-      u32 0x02l; var index; const offset; string tdinit
-    | Declarative ->
-      error tdmode.at "illegal declarative tdata segment"
-
-  let tdata_section datas =
-    section 21 (vec tdata) datas (datas <> [])
-
-
   (* Data count section *)
 
   let data_count_section datas m =
     section 12 len (List.length datas) Free.((module_ m).datas <> Set.empty)
-
-
-  (* TData count section *)
-
-  let tdata_count_section datas m =
-    section 22 len (List.length datas) Free.((module_ m).tdatas <> Set.empty)
 
 
   (* Custom section *)
@@ -1451,26 +1366,18 @@ struct
     word32 version;
     type_section m.it.types;
     import_section m.it.imports;
-    timport_section m.it.timports;
     func_section m.it.funcs;
-    tfunc_section m.it.tfuncs;
     table_section m.it.tables;
     ttable_section m.it.ttables;
     memory_section m.it.memories;
     tmemory_section m.it.tmemories;
     global_section (m.it.globals @ m.it.tglobals);
     export_section m.it.exports;
-    texport_section m.it.texports;
     start_section m.it.start;
-    tstart_section m.it.tstart;
     elem_section m.it.elems;
-    telem_section m.it.telems;
     data_count_section m.it.datas m;
-    tdata_count_section m.it.tdatas m;
     code_section m.it.funcs;
-    tcode_section m.it.tfuncs;
     data_section m.it.datas;
-    tdata_section m.it.tdatas
 end
 
 

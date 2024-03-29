@@ -13,13 +13,13 @@
 (module
   (tmemory 1)
 
-  (tfunc (texport "fill") (param i32 i32 i32)
+  (tfunc (export "fill") (param i32 i32 i32)
     (tmemory.fill
       (local.get 0)
       (local.get 1)
       (local.get 2)))
 
-  (tfunc (texport "load8_u") (param i32) (result i32)
+  (tfunc (export "load8_u") (param i32) (result i32)
     (i32.tload8_u (local.get 0)))
 )
 
@@ -57,13 +57,13 @@
 (module
   (tmemory (tdata "\aa\bb\cc\dd"))
 
-  (tfunc (texport "copy") (param i32 i32 i32)
+  (tfunc (export "copy") (param i32 i32 i32)
     (tmemory.copy
       (local.get 0)
       (local.get 1)
       (local.get 2)))
 
-  (tfunc (texport "load8_u") (param i32) (result i32)
+  (tfunc (export "load8_u") (param i32) (result i32)
     (i32.tload8_u (local.get 0)))
 )
 
@@ -116,13 +116,13 @@
   (tmemory 1)
   (tdata "\aa\bb\cc\dd")
 
-  (tfunc (texport "init") (param i32 i32 i32)
+  (tfunc (export "init") (param i32 i32 i32)
     (tmemory.init 0
       (local.get 0)
       (local.get 1)
       (local.get 2)))
 
-  (tfunc (texport "load8_u") (param i32) (result i32)
+  (tfunc (export "load8_u") (param i32) (result i32)
     (i32.tload8_u (local.get 0)))
 )
 
@@ -156,12 +156,12 @@
   (tdata $p "x")
   (tdata $a (tmemory 0) (i32.const 0) "x")
 
-  (tfunc (texport "drop_passive") (tdata.drop $p))
-  (tfunc (texport "init_passive") (param $len i32)
+  (tfunc (export "drop_passive") (tdata.drop $p))
+  (tfunc (export "init_passive") (param $len i32)
     (tmemory.init $p (i32.const 0) (i32.const 0) (local.get $len)))
 
-  (tfunc (texport "drop_active") (tdata.drop $a))
-  (tfunc (texport "init_active") (param $len i32)
+  (tfunc (export "drop_active") (tdata.drop $a))
+  (tfunc (export "init_active") (param $len i32)
     (tmemory.init $a (i32.const 0) (i32.const 0) (local.get $len)))
 )
 
@@ -204,13 +204,13 @@
   (tfunc $zero (result i32) (i32.const 0))
   (tfunc $one (result i32) (i32.const 1))
 
-  (tfunc (texport "init") (param i32 i32 i32)
+  (tfunc (export "init") (param i32 i32 i32)
     (ttable.init 0
       (local.get 0)
       (local.get 1)
       (local.get 2)))
 
-  (tfunc (texport "call") (param i32) (result i32)
+  (tfunc (export "call") (param i32) (result i32)
     (tcall_indirect (result i32)
       (local.get 0)))
 )
@@ -247,13 +247,13 @@
   (telem $p tfuncref (tref.tfunc $f))
   (telem $a (ttable 0) (i32.const 0) tfunc $f)
 
-  (tfunc (texport "drop_passive") (telem.drop $p))
-  (tfunc (texport "init_passive") (param $len i32)
+  (tfunc (export "drop_passive") (telem.drop $p))
+  (tfunc (export "init_passive") (param $len i32)
     (ttable.init $p (i32.const 0) (i32.const 0) (local.get $len))
   )
 
-  (tfunc (texport "drop_active") (telem.drop $a))
-  (tfunc (texport "init_active") (param $len i32)
+  (tfunc (export "drop_active") (telem.drop $a))
+  (tfunc (export "init_active") (param $len i32)
     (ttable.init $a (i32.const 0) (i32.const 0) (local.get $len))
   )
 )
@@ -304,13 +304,13 @@
   (tfunc $one (result i32) (i32.const 1))
   (tfunc $two (result i32) (i32.const 2))
 
-  (tfunc (texport "copy") (param i32 i32 i32)
+  (tfunc (export "copy") (param i32 i32 i32)
     (ttable.copy
       (local.get 0)
       (local.get 1)
       (local.get 2)))
 
-  (tfunc (texport "call") (param i32) (result i32)
+  (tfunc (export "call") (param i32) (result i32)
     (tcall_indirect (result i32)
       (local.get 0)))
 )

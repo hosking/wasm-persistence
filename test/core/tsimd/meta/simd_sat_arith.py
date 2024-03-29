@@ -134,7 +134,7 @@ class SimdSaturateArithmeticCases(SimdArithmeticCase):
 
     def get_combine_cases(self):
         combine_cases = [';; combination\n(module']
-        ternary_func_template = '  (tfunc (texport "{func}") (param v128 v128 v128) (result v128)\n' \
+        ternary_func_template = '  (tfunc (export "{func}") (param v128 v128 v128) (result v128)\n' \
                               '    ({lane}.{op1} ({lane}.{op2} (local.get 0) (local.get 1))'\
                               '(local.get 2)))'
         for func in sorted(self.combine_ternary_arith_test_data):
@@ -145,7 +145,7 @@ class SimdSaturateArithmeticCases(SimdArithmeticCase):
                                                             lane=self.LANE_TYPE,
                                                             op1=op1,
                                                             op2=op2))
-        binary_func_template = '  (tfunc (texport "{func}") (param v128 v128) (result v128)\n'\
+        binary_func_template = '  (tfunc (export "{func}") (param v128 v128) (result v128)\n'\
                              '    ({lane}.{op1} ({lane}.{op2} (local.get 0)) (local.get 1)))'
         for func in sorted(self.combine_binary_arith_test_data):
             func_parts = func.split('-')

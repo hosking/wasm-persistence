@@ -2,12 +2,12 @@
 
 
 (module
-  (tfunc (texport "f64x2.eq") (param v128 v128) (result v128) (f64x2.eq (local.get 0) (local.get 1)))
-  (tfunc (texport "f64x2.ne") (param v128 v128) (result v128) (f64x2.ne (local.get 0) (local.get 1)))
-  (tfunc (texport "f64x2.lt") (param v128 v128) (result v128) (f64x2.lt (local.get 0) (local.get 1)))
-  (tfunc (texport "f64x2.le") (param v128 v128) (result v128) (f64x2.le (local.get 0) (local.get 1)))
-  (tfunc (texport "f64x2.gt") (param v128 v128) (result v128) (f64x2.gt (local.get 0) (local.get 1)))
-  (tfunc (texport "f64x2.ge") (param v128 v128) (result v128) (f64x2.ge (local.get 0) (local.get 1)))
+  (tfunc (export "f64x2.eq") (param v128 v128) (result v128) (f64x2.eq (local.get 0) (local.get 1)))
+  (tfunc (export "f64x2.ne") (param v128 v128) (result v128) (f64x2.ne (local.get 0) (local.get 1)))
+  (tfunc (export "f64x2.lt") (param v128 v128) (result v128) (f64x2.lt (local.get 0) (local.get 1)))
+  (tfunc (export "f64x2.le") (param v128 v128) (result v128) (f64x2.le (local.get 0) (local.get 1)))
+  (tfunc (export "f64x2.gt") (param v128 v128) (result v128) (f64x2.gt (local.get 0) (local.get 1)))
+  (tfunc (export "f64x2.ge") (param v128 v128) (result v128) (f64x2.ge (local.get 0) (local.get 1)))
 )
 
 (assert_return (tinvoke "f64x2.eq" (v128.const f64x2 0x1p-1074 0x1p-1074)
@@ -8067,7 +8067,7 @@
 
 ;; combination
 (module (tmemory 1)
-  (tfunc (texport "f64x2.eq-in-block")
+  (tfunc (export "f64x2.eq-in-block")
     (block
       (drop
         (block (result v128)
@@ -8079,7 +8079,7 @@
       )
     )
   )
-  (tfunc (texport "f64x2.ne-in-block")
+  (tfunc (export "f64x2.ne-in-block")
     (block
       (drop
         (block (result v128)
@@ -8091,7 +8091,7 @@
       )
     )
   )
-  (tfunc (texport "f64x2.lt-in-block")
+  (tfunc (export "f64x2.lt-in-block")
     (block
       (drop
         (block (result v128)
@@ -8103,7 +8103,7 @@
       )
     )
   )
-  (tfunc (texport "f64x2.le-in-block")
+  (tfunc (export "f64x2.le-in-block")
     (block
       (drop
         (block (result v128)
@@ -8115,7 +8115,7 @@
       )
     )
   )
-  (tfunc (texport "f64x2.gt-in-block")
+  (tfunc (export "f64x2.gt-in-block")
     (block
       (drop
         (block (result v128)
@@ -8127,7 +8127,7 @@
       )
     )
   )
-  (tfunc (texport "f64x2.ge-in-block")
+  (tfunc (export "f64x2.ge-in-block")
     (block
       (drop
         (block (result v128)
@@ -8139,7 +8139,7 @@
       )
     )
   )
-  (tfunc (texport "nested-f64x2.eq")
+  (tfunc (export "nested-f64x2.eq")
     (drop
       (f64x2.eq
         (f64x2.eq
@@ -8165,7 +8165,7 @@
       )
     )
   )
-  (tfunc (texport "nested-f64x2.ne")
+  (tfunc (export "nested-f64x2.ne")
     (drop
       (f64x2.ne
         (f64x2.ne
@@ -8191,7 +8191,7 @@
       )
     )
   )
-  (tfunc (texport "nested-f64x2.lt")
+  (tfunc (export "nested-f64x2.lt")
     (drop
       (f64x2.lt
         (f64x2.lt
@@ -8217,7 +8217,7 @@
       )
     )
   )
-  (tfunc (texport "nested-f64x2.le")
+  (tfunc (export "nested-f64x2.le")
     (drop
       (f64x2.le
         (f64x2.le
@@ -8243,7 +8243,7 @@
       )
     )
   )
-  (tfunc (texport "nested-f64x2.gt")
+  (tfunc (export "nested-f64x2.gt")
     (drop
       (f64x2.gt
         (f64x2.gt
@@ -8269,7 +8269,7 @@
       )
     )
   )
-  (tfunc (texport "nested-f64x2.ge")
+  (tfunc (export "nested-f64x2.ge")
     (drop
       (f64x2.ge
         (f64x2.ge
@@ -8295,7 +8295,7 @@
       )
     )
   )
-  (tfunc (texport "as-param")
+  (tfunc (export "as-param")
     (drop
       (f64x2.eq
         (f64x2.ne

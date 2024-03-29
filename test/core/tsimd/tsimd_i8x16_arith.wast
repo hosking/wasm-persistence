@@ -2,9 +2,9 @@
 
 
 (module
-  (tfunc (texport "i8x16.add") (param v128 v128) (result v128) (i8x16.add (local.get 0) (local.get 1)))
-  (tfunc (texport "i8x16.sub") (param v128 v128) (result v128) (i8x16.sub (local.get 0) (local.get 1)))
-  (tfunc (texport "i8x16.neg") (param v128) (result v128) (i8x16.neg (local.get 0)))
+  (tfunc (export "i8x16.add") (param v128 v128) (result v128) (i8x16.add (local.get 0) (local.get 1)))
+  (tfunc (export "i8x16.sub") (param v128 v128) (result v128) (i8x16.sub (local.get 0) (local.get 1)))
+  (tfunc (export "i8x16.neg") (param v128) (result v128) (i8x16.neg (local.get 0)))
 )
 
 
@@ -400,13 +400,13 @@
 
 ;; combination
 (module
-  (tfunc (texport "add-sub") (param v128 v128 v128) (result v128)
+  (tfunc (export "add-sub") (param v128 v128 v128) (result v128)
     (i8x16.add (i8x16.sub (local.get 0) (local.get 1))(local.get 2)))
-  (tfunc (texport "sub-add") (param v128 v128 v128) (result v128)
+  (tfunc (export "sub-add") (param v128 v128 v128) (result v128)
     (i8x16.sub (i8x16.add (local.get 0) (local.get 1))(local.get 2)))
-  (tfunc (texport "add-neg") (param v128 v128) (result v128)
+  (tfunc (export "add-neg") (param v128 v128) (result v128)
     (i8x16.add (i8x16.neg (local.get 0)) (local.get 1)))
-  (tfunc (texport "sub-neg") (param v128 v128) (result v128)
+  (tfunc (export "sub-neg") (param v128 v128) (result v128)
     (i8x16.sub (i8x16.neg (local.get 0)) (local.get 1)))
 )
 

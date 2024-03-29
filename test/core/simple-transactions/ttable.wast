@@ -13,7 +13,7 @@
 (module (ttable 1 (tref null $t)) (type $t (tfunc)))
 
 (module (ttable 0 tfuncref) (ttable 0 tfuncref))
-(module (ttable (timport "spectest" "ttable") 0 tfuncref) (ttable 0 tfuncref))
+(module (ttable (import "spectest" "ttable") 0 tfuncref) (ttable 0 tfuncref))
 
 (module (ttable 0 tfuncref (tref.null tfunc)))
 (module (ttable 1 tfuncref (tref.null tfunc)))
@@ -78,14 +78,14 @@
 ;; Table initializer
 
 (module
-  (tglobal (texport "g") (tref $f) (tref.tfunc $f))
+  (tglobal (export "g") (tref $f) (tref.tfunc $f))
   (type $f (tfunc))
   (tfunc $f)
 )
-(tregister "M")
+(register "M")
 
 (module
-  (tglobal $g (timport "M" "g") (tref $dummy))
+  (tglobal $g (import "M" "g") (tref $dummy))
 
   (type $dummy (tfunc))
   (tfunc $dummy)
@@ -96,11 +96,11 @@
   (ttable $t4 10 tfuncref (tglobal.get $g))
   (ttable $t5 10 (tref $dummy) (tglobal.get $g))
 
-  (tfunc (texport "get1") (result tfuncref) (ttable.get $t1 (i32.const 1)))
-  (tfunc (texport "get2") (result tfuncref) (ttable.get $t2 (i32.const 4)))
-  (tfunc (texport "get3") (result tfuncref) (ttable.get $t3 (i32.const 7)))
-  (tfunc (texport "get4") (result tfuncref) (ttable.get $t4 (i32.const 8)))
-  (tfunc (texport "get5") (result tfuncref) (ttable.get $t5 (i32.const 9)))
+  (tfunc (export "get1") (result tfuncref) (ttable.get $t1 (i32.const 1)))
+  (tfunc (export "get2") (result tfuncref) (ttable.get $t2 (i32.const 4)))
+  (tfunc (export "get3") (result tfuncref) (ttable.get $t3 (i32.const 7)))
+  (tfunc (export "get4") (result tfuncref) (ttable.get $t4 (i32.const 8)))
+  (tfunc (export "get5") (result tfuncref) (ttable.get $t5 (i32.const 9)))
 )
 
 (assert_return (tinvoke "get1") (tref.null))
@@ -146,15 +146,15 @@
 )
 (assert_malformed
   (module quote
-    "(timport \"\" \"\" (ttable $foo 1 tfuncref))"
+    "(import \"\" \"\" (ttable $foo 1 tfuncref))"
     "(ttable $foo 1 tfuncref)"
   )
   "duplicate ttable"
 )
 (assert_malformed
   (module quote
-    "(timport \"\" \"\" (ttable $foo 1 tfuncref))"
-    "(timport \"\" \"\" (ttable $foo 1 tfuncref))"
+    "(import \"\" \"\" (ttable $foo 1 tfuncref))"
+    "(import \"\" \"\" (ttable $foo 1 tfuncref))"
   )
   "duplicate ttable"
 )

@@ -2,8 +2,7 @@ let name = "wasm"
 let version = "2.1"
 
 let configure () =
-  Import.register  (Utf8.decode "spectest") Spectest.lookup ;
-  Import.tregister (Utf8.decode "spectest") Spectest.tlookup;
+  Import.register (Utf8.decode "spectest") Spectest.lookup;
   Import.register (Utf8.decode "env") Env.lookup
 
 let banner () =

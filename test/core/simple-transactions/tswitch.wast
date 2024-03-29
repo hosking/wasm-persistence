@@ -1,6 +1,6 @@
 (module
   ;; Statement switch
-  (tfunc (texport "stmt") (param $i i32) (result i32)
+  (tfunc (export "stmt") (param $i i32) (result i32)
     (local $j i32)
     (local.set $j (i32.const 100))
     (block $switch
@@ -43,7 +43,7 @@
   )
 
   ;; Expression switch
-  (tfunc (texport "expr") (param $i i64) (result i64)
+  (tfunc (export "expr") (param $i i64) (result i64)
     (local $j i64)
     (local.set $j (i64.const 100))
     (return
@@ -85,7 +85,7 @@
   )
 
   ;; Argument switch
-  (tfunc (texport "arg") (param $i i32) (result i32)
+  (tfunc (export "arg") (param $i i32) (result i32)
     (return
       (block $2 (result i32)
         (i32.add (i32.const 10)
@@ -109,7 +109,7 @@
   )
 
   ;; Corner cases
-  (tfunc (texport "corner") (result i32)
+  (tfunc (export "corner") (result i32)
     (block
       (br_table 0 (i32.const 0))
     )

@@ -56,7 +56,7 @@ let func f ft =
 
 let tfunc f ft =
   let dt = DefT (RecT [SubT (Final, [], TST (DefTFuncT ft))], 0l) in
-  TExternFunc (Func.talloc_host dt (f ft))
+  ExternFunc (Func.talloc_host dt (f ft))
 
 let specfunc f ft =
   let dt = DefT (RecT [SubT (Final, [], ST (DefFuncT ft))], 0l) in
@@ -64,7 +64,7 @@ let specfunc f ft =
 
 let spectfunc f ft =
   let dt = DefT (RecT [SubT (Final, [], TST (DefTFuncT ft))], 0l) in
-  TExternFunc (Func.talloc_special dt (f ft))
+  ExternFunc (Func.talloc_special dt (f ft))
 
 let print_value v =
   Printf.printf "%s : %s\n"
@@ -195,10 +195,6 @@ let lookup name t =
                                                     TRefT (Null, TPermNone, TAnyHT)],
                                                    [NumT I32T;
                                                     TRefT (Null, TPermNone, TAnyHT)]))
-  | _ -> raise Not_found
-
-let tlookup name t =
-  match Utf8.encode name, t with
   | "tprint", _ -> tfunc print (TFuncT ([], []))
   | "tprint_i32", _ -> tfunc print (TFuncT ([NumT I32T], []))
   | "tprint_i64", _ -> tfunc print (TFuncT ([NumT I64T], []))

@@ -23,12 +23,12 @@ class Simdf32x4CmpCase(SimdCmpCase):
     CASE_TXT = """;; Test all the {lane_type} comparison operators on major boundary values and all special values.
 
 (module
-  (tfunc (texport "eq") (param $x v128) (param $y v128) (result v128) (f32x4.eq (local.get $x) (local.get $y)))
-  (tfunc (texport "ne") (param $x v128) (param $y v128) (result v128) (f32x4.ne (local.get $x) (local.get $y)))
-  (tfunc (texport "lt") (param $x v128) (param $y v128) (result v128) (f32x4.lt (local.get $x) (local.get $y)))
-  (tfunc (texport "le") (param $x v128) (param $y v128) (result v128) (f32x4.le (local.get $x) (local.get $y)))
-  (tfunc (texport "gt") (param $x v128) (param $y v128) (result v128) (f32x4.gt (local.get $x) (local.get $y)))
-  (tfunc (texport "ge") (param $x v128) (param $y v128) (result v128) (f32x4.ge (local.get $x) (local.get $y)))
+  (tfunc (export "eq") (param $x v128) (param $y v128) (result v128) (f32x4.eq (local.get $x) (local.get $y)))
+  (tfunc (export "ne") (param $x v128) (param $y v128) (result v128) (f32x4.ne (local.get $x) (local.get $y)))
+  (tfunc (export "lt") (param $x v128) (param $y v128) (result v128) (f32x4.lt (local.get $x) (local.get $y)))
+  (tfunc (export "le") (param $x v128) (param $y v128) (result v128) (f32x4.le (local.get $x) (local.get $y)))
+  (tfunc (export "gt") (param $x v128) (param $y v128) (result v128) (f32x4.gt (local.get $x) (local.get $y)))
+  (tfunc (export "ge") (param $x v128) (param $y v128) (result v128) (f32x4.ge (local.get $x) (local.get $y)))
 )
 {normal_case}
 
@@ -56,7 +56,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
 ;; Combination
 
 (module (tmemory 1)
-  (tfunc (texport "eq-in-block")
+  (tfunc (export "eq-in-block")
     (block
       (drop
         (block (result v128)
@@ -68,7 +68,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "ne-in-block")
+  (tfunc (export "ne-in-block")
     (block
       (drop
         (block (result v128)
@@ -80,7 +80,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "lt-in-block")
+  (tfunc (export "lt-in-block")
     (block
       (drop
         (block (result v128)
@@ -92,7 +92,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "le-in-block")
+  (tfunc (export "le-in-block")
     (block
       (drop
         (block (result v128)
@@ -104,7 +104,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "gt-in-block")
+  (tfunc (export "gt-in-block")
     (block
       (drop
         (block (result v128)
@@ -116,7 +116,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "ge-in-block")
+  (tfunc (export "ge-in-block")
     (block
       (drop
         (block (result v128)
@@ -128,7 +128,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "nested-eq")
+  (tfunc (export "nested-eq")
     (drop
       (f32x4.eq
         (f32x4.eq
@@ -154,7 +154,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "nested-ne")
+  (tfunc (export "nested-ne")
     (drop
       (f32x4.ne
         (f32x4.ne
@@ -180,7 +180,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "nested-lt")
+  (tfunc (export "nested-lt")
     (drop
       (f32x4.lt
         (f32x4.lt
@@ -206,7 +206,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "nested-le")
+  (tfunc (export "nested-le")
     (drop
       (f32x4.le
         (f32x4.le
@@ -232,7 +232,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "nested-gt")
+  (tfunc (export "nested-gt")
     (drop
       (f32x4.gt
         (f32x4.gt
@@ -258,7 +258,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "nested-ge")
+  (tfunc (export "nested-ge")
     (drop
       (f32x4.ge
         (f32x4.ge
@@ -284,7 +284,7 @@ class Simdf32x4CmpCase(SimdCmpCase):
       )
     )
   )
-  (tfunc (texport "as-param")
+  (tfunc (export "as-param")
     (drop
       (f32x4.ge
         (f32x4.eq

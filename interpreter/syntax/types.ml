@@ -87,21 +87,15 @@ type tmemory_type = TMemoryT of Int32.t limits
 type extern_type =
   | ExternFuncT of def_type
   | ExternTableT of table_type
-  | ExternMemoryT of memory_type
-  | ExternGlobalT of global_type
-
-type textern_type =
-  | ExternTFuncT of def_type
   | ExternTTableT of ttable_type
+  | ExternMemoryT of memory_type
   | ExternTMemoryT of tmemory_type
+  | ExternGlobalT of global_type
   | ExternTGlobalT of global_type
 
 type export_type = ExportT of extern_type * name
 type import_type = ImportT of extern_type * name * name
-type texport_type = TExportT of textern_type * name
-type timport_type = TImportT of textern_type * name * name
-type module_type = ModuleT of import_type list * export_type list *
-                              timport_type list * texport_type list
+type module_type = ModuleT of import_type list * export_type list
 
 
 (* Attributes *)
@@ -218,8 +212,6 @@ let as_theap_type (t : all_heap_type) : theap_type =
 
 let extern_type_of_import_type (ImportT (et, _, _)) = et
 let extern_type_of_export_type (ExportT (et, _)) = et
-let textern_type_of_timport_type (TImportT (et, _, _)) = et
-let textern_type_of_texport_type (TExportT (et, _)) = et
 
 
 (* Filters *)
@@ -229,7 +221,6 @@ let tables = List.filter_map (function ExternTableT tt -> Some tt | _ -> None)
 let memories = List.filter_map (function ExternMemoryT mt -> Some mt | _ -> None)
 let globals = List.filter_map (function ExternGlobalT gt -> Some gt | _ -> None)
 
-let tfuncs = List.filter_map (function ExternTFuncT ft -> Some ft | _ -> None)
 let ttables = List.filter_map (function ExternTTableT tt -> Some tt | _ -> None)
 let tmemories = List.filter_map (function ExternTMemoryT mt -> Some mt | _ -> None)
 let tglobals = List.filter_map (function ExternTGlobalT gt -> Some gt | _ -> None)
@@ -370,15 +361,11 @@ let subst_ttable_type s = function
 let subst_extern_type s = function
   | ExternFuncT dt -> ExternFuncT (subst_def_type s dt)
   | ExternTableT tt -> ExternTableT (subst_table_type s tt)
-  | ExternMemoryT mt -> ExternMemoryT (subst_memory_type s mt)
-  | ExternGlobalT gt -> ExternGlobalT (subst_global_type s gt)
-
-let subst_textern_type s = function
-  | ExternTFuncT dt -> ExternTFuncT (subst_def_type s dt)
   | ExternTTableT tt -> ExternTTableT (subst_ttable_type s tt)
+  | ExternMemoryT mt -> ExternMemoryT (subst_memory_type s mt)
   | ExternTMemoryT mt -> ExternTMemoryT (subst_tmemory_type s mt)
+  | ExternGlobalT gt -> ExternGlobalT (subst_global_type s gt)
   | ExternTGlobalT gt -> ExternTGlobalT (subst_global_type s gt)
-
 
 let subst_export_type s = function
   | ExportT (et, name) -> ExportT (subst_extern_type s et, name)
@@ -387,20 +374,11 @@ let subst_import_type s = function
   | ImportT (et, module_name, name) ->
     ImportT (subst_extern_type s et, module_name, name)
 
-let subst_texport_type s = function
-  | TExportT (et, name) -> TExportT (subst_textern_type s et, name)
-
-let subst_timport_type s = function
-  | TImportT (et, module_name, name) ->
-    TImportT (subst_textern_type s et, module_name, name)
-
 let subst_module_type s = function
-  | ModuleT (its, ets, tits, tets) ->
+  | ModuleT (its, ets) ->
     ModuleT (
       List.map (subst_import_type s) its,
-      List.map (subst_export_type s) ets,
-      List.map (subst_timport_type s) tits,
-      List.map (subst_texport_type s) tets
+      List.map (subst_export_type s) ets
     )
 
 
@@ -629,13 +607,10 @@ let string_of_ttable_type = function
 let string_of_extern_type = function
   | ExternFuncT dt -> "func " ^ string_of_def_type dt
   | ExternTableT tt -> "table " ^ string_of_table_type tt
-  | ExternMemoryT mt -> "memory " ^ string_of_memory_type mt
-  | ExternGlobalT gt -> "global " ^ string_of_global_type gt
-
-let string_of_textern_type = function
-  | ExternTFuncT dt -> "tfunc " ^ string_of_def_type dt
   | ExternTTableT tt -> "ttable " ^ string_of_ttable_type tt
+  | ExternMemoryT mt -> "memory " ^ string_of_memory_type mt
   | ExternTMemoryT mt -> "tmemory " ^ string_of_tmemory_type mt
+  | ExternGlobalT gt -> "global " ^ string_of_global_type gt
   | ExternTGlobalT gt -> "tglobal " ^ string_of_global_type gt
 
 
@@ -648,20 +623,9 @@ let string_of_import_type = function
     "\"" ^ string_of_name module_name ^ "\" \"" ^
       string_of_name name ^ "\" : " ^ string_of_extern_type et
 
-let string_of_texport_type = function
-  | TExportT (et, name) ->
-    "\"" ^ string_of_name name ^ "\" : " ^ string_of_textern_type et
-
-let string_of_timport_type = function
-  | TImportT (et, module_name, name) ->
-    "\"" ^ string_of_name module_name ^ "\" \"" ^
-      string_of_name name ^ "\" : " ^ string_of_textern_type et
-
 let string_of_module_type = function
-  | ModuleT (its, ets, tits, tets) ->
+  | ModuleT (its, ets) ->
     String.concat "" (
       List.map (fun it -> "import " ^ string_of_import_type it ^ "\n") its @
-      List.map (fun et -> "export " ^ string_of_export_type et ^ "\n") ets @
-      List.map (fun it -> "timport " ^ string_of_timport_type it ^ "\n") tits @
-      List.map (fun et -> "texport " ^ string_of_texport_type et ^ "\n") tets
+      List.map (fun et -> "export " ^ string_of_export_type et ^ "\n") ets
     )

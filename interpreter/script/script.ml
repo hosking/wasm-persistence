@@ -62,7 +62,6 @@ type command = command' Source.phrase
 and command' =
   | Module of var option * definition
   | Register  of Ast.name * var option
-  | TRegister of Ast.name * var option
   | Action of action
   | Assertion of assertion
   | Meta of meta

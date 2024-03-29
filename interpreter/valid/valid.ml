@@ -17,18 +17,15 @@ let require b at s = if not b then error at s
 type context =
 {
   types : def_type list;
-  funcs  : def_type list;
-  tfuncs : def_type list;
+  funcs : def_type list;
   tables  : table_type  list;
   ttables : ttable_type list;
   memories  : memory_type  list;
   tmemories : tmemory_type list;
-  globals  : global_type  list;
+  globals  : global_type list;
   tglobals : global_type list;
-  elems  : ref_type  list;
-  telems : tref_type list;
-  datas  : unit list;
-  tdatas : unit list;
+  elems  : val_type list;
+  datas  : segment_kind list;
   locals  : local_type  list;
   results : val_type list;
   labels : result_type list;
@@ -40,8 +37,7 @@ let empty_context =
   { types = [];
     funcs = []; globals = []; tables = []; memories = [];
     elems = []; datas = []; locals = [];
-    tfuncs = []; tglobals = []; ttables = []; tmemories = [];
-    telems = []; tdatas = [];
+    tglobals = []; ttables = []; tmemories = [];
     results = []; labels = [];
     refs = Free.empty;
     in_tfunc = false
@@ -57,18 +53,22 @@ let table (c : context) x = lookup "table" c.tables x
 let memory (c : context) x = lookup "memory" c.memories x
 let global (c : context) x = lookup "global" c.globals x
 let elem (c : context) x = lookup "elem segment" c.elems x
-let data  (c : context) x = lookup "data segment"  c.datas  x
-(*
-let tdata (c : context) x = lookup "tdata segment" c.tdatas x
-*)
+let data (c : context) x = lookup "data segment" c.datas x
 let local (c : context) x = lookup "local" c.locals x
-let tfunc (c : context) x = lookup "tfunction" c.tfuncs x
 let ttable (c : context) x = lookup "ttable" c.ttables x
 let tmemory (c : context) x = lookup "tmemory" c.tmemories x
 let tglobal (c : context) x = lookup "tglobal" c.tglobals x
-let telem (c : context) x = lookup "telem segment" c.telems x
-let tdata (c : context) x = lookup "tdata segment" c.tdatas x
 let label (c : context) x = lookup "label" c.labels x
+
+let data_normal (c : context) x =
+  match data c x with
+  | Normal -> ()
+  | _ -> error x.at ("data " ^ I32.to_string_u x.it ^ " not Normal")
+
+let data_transactional (c : context) x =
+  match data c x with
+  | Transactional -> ()
+  | _ -> error x.at ("data " ^ I32.to_string_u x.it ^ " not Normal")
 
 let replace category list x y =
   try Lib.List32.replace list x.it y with Failure _ ->
@@ -80,6 +80,12 @@ let init_local (c : context) x =
 
 let init_locals (c : context) xs =
   List.fold_left init_local c xs
+
+let genl_func_type (c : context) x =
+  match expand_def_type (type_ c x) with
+  | ST  DefFuncT  ft -> ()
+  | TST DefTFuncT ft -> ()
+  | _ -> error x.at ("non-function/tfunction type " ^ I32.to_string_u x.it)
 
 let func_type (c : context) x =
   match expand_def_type (type_ c x) with
@@ -117,9 +123,6 @@ let refer category (s : Free.Set.t) x =
       ("undeclared " ^ category ^ " reference " ^ I32.to_string_u x.it)
 
 let refer_func (c : context) x = refer "function" c.refs.Free.funcs x
-
-let refer_tfunc (c : context) x = refer "tfunction" c.refs.Free.tfuncs x
-
 
 (* Types *)
 
@@ -180,6 +183,26 @@ let check_val_type (c : context) (t : val_type) at =
   | RefT t'  -> check_ref_type  c t' at
   | TRefT t' -> check_tref_type c t' at
   | BotT -> assert false
+
+let val_is_ref_type (t : val_type) =
+  match t with
+  | RefT _ -> true
+  | _ -> false
+
+let val_as_ref_type (t : val_type) =
+  match t with
+  | RefT t' -> t'
+  | _ -> assert false
+
+let val_is_tref_type (t : val_type) =
+  match t with
+  | TRefT _ -> true
+  | _ -> false
+
+let val_as_tref_type (t : val_type) =
+  match t with
+  | TRefT t' -> t'
+  | _ -> assert false
 
 let check_result_type (c : context) (ts : result_type) at =
   List.iter (fun t -> check_val_type c t at) ts
@@ -720,7 +743,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | TCall x ->
     (* ok in func and tfunc *)
-    let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c x))) in
+    let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (func c x))) in
     ts1 --> ts2, []
 
   | CallRef x ->
@@ -762,7 +785,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | ReturnTCall x ->
     (* ok in func and tfunc *)
-    let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c x))) in
+    let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (func c x))) in
     require (match_result_type c.types ts2 c.results) e.at
       ("type mismatch: current tfunction requires result type " ^
        string_of_result_type c.results ^
@@ -921,18 +944,22 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require_no_tfunc c e.at;
     let TableT (_lim1, t1) = table c x in
     let t2 = elem c y in
-    require (match_ref_type c.types t2 t1) x.at
+    require (val_is_ref_type t2) x.at ("type is not a ref type " ^ string_of_val_type t2);
+    let t2' = val_as_ref_type t2 in
+    require (match_ref_type c.types t2' t1) x.at
       ("type mismatch: element segment's type " ^ string_of_ref_type t1 ^
-       " does not match table's element type " ^ string_of_ref_type t2);
+       " does not match table's element type " ^ string_of_ref_type t2');
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TTableInit (x, y) ->
     require_tfunc c e.at;
     let TTableT (_lim1, t1) = ttable c x in
-    let t2 = telem c y in
-    require (match_tref_type c.types t2 t1) x.at
+    let t2 = elem c y in
+    require (val_is_tref_type t2) x.at ("type is not a tref type " ^ string_of_val_type t2);
+    let t2' = val_as_tref_type t2 in
+    require (match_tref_type c.types t2' t1) x.at
       ("type mismatch: telement segment's type " ^ string_of_tref_type t1 ^
-       " does not match ttable's telement type " ^ string_of_tref_type t2);
+       " does not match ttable's telement type " ^ string_of_tref_type t2');
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | ElemDrop x ->
@@ -942,7 +969,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | TElemDrop x ->
     require_tfunc c e.at;
-    ignore (telem c x);
+    ignore (elem c x);
     [] --> [], []
 
   | Load memop ->
@@ -1056,23 +1083,23 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | MemoryInit x ->
     require_no_tfunc c e.at;
     let _mt = memory c (0l @@ e.at) in
-    let () = data c x in
+    let () = data_normal c x in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TMemoryInit x ->
     require_tfunc c e.at;
     let _mt = tmemory c (0l @@ e.at) in
-    let () = tdata c x in
+    let () = data_transactional c x in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | DataDrop x ->
     require_no_tfunc c e.at;
-    let () = data c x in
+    let () = data_normal c x in
     [] --> [], []
 
   | TDataDrop x ->
     require_tfunc c e.at;
-    let () = tdata c x in
+    let () = data_transactional c x in
     [] --> [], []
 
   | RefNull ht ->
@@ -1093,8 +1120,8 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | TRefTFunc x ->
     (* ok in func and tfunc *)
-    let dt = tfunc c x in
-    refer_tfunc c x;
+    let dt = func c x in
+    refer_func c x;
     [] --> [TRefT (NoNull, TPermNone, TIHT (DefHT dt))], []
 
   | RefIsNull ->
@@ -1281,8 +1308,10 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let FieldT (mut, _) = ft in
     if mut = Var then require_no_tfunc c e.at;
     let rt = elem c y in
-    require (match_val_type c.types (RefT rt) (unpacked_field_type ft)) x.at
-      ("type mismatch: element segment's type " ^ string_of_ref_type rt ^
+    require (val_is_ref_type rt) x.at ("type is not a ref type " ^ string_of_val_type rt);
+    let rt' = val_as_ref_type rt in
+    require (match_val_type c.types (RefT rt') (unpacked_field_type ft)) x.at
+      ("type mismatch: element segment's type " ^ string_of_ref_type rt' ^
        " does not match array's field type " ^ string_of_field_type ft);
     [NumT I32T; NumT I32T] --> [RefT (NoNull, IHT (DefHT (type_ c x)))], []
 
@@ -1290,9 +1319,11 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let TArrayT ft = tarray_type c x in
     let FieldT (mut, _) = ft in
     if mut = Var then require_tfunc c e.at;
-    let rt = telem c y in
-    require (match_val_type c.types (TRefT rt) (unpacked_field_type ft)) x.at
-      ("type mismatch: telement segment's type " ^ string_of_tref_type rt ^
+    let rt = elem c y in
+    require (val_is_tref_type rt) x.at ("type is not tref type " ^ string_of_val_type rt);
+    let rt' = val_as_tref_type rt in
+    require (match_val_type c.types (TRefT rt') (unpacked_field_type ft)) x.at
+      ("type mismatch: telement segment's type " ^ string_of_tref_type rt' ^
        " does not match tarray's field type " ^ string_of_field_type ft);
     let p = if mut = Var then TPermWrite else TPermRead in
     [NumT I32T; NumT I32T] --> [TRefT (NoNull, p, TIHT (DefHT (type_ c x)))], []
@@ -1301,7 +1332,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let ArrayT ft = array_type c x in
     let FieldT (mut, _) = ft in
     if mut = Var then require_no_tfunc c e.at;
-    let () = data c y in
+    let () = data_normal c y in
     let t = unpacked_field_type ft in
     require (is_num_type t || is_vec_type t) x.at
       "array type is not numeric or vector";
@@ -1312,7 +1343,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let TArrayT ft = tarray_type c x in
     let FieldT (mut, _) = ft in
     if mut = Var then require_tfunc c e.at;
-    let () = tdata c y in
+    let () = data_transactional c y in
     let t = unpacked_field_type ft in
     require (is_num_type t || is_vec_type t) x.at
       "tarray type is not numeric or vector";
@@ -1391,7 +1422,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require_no_tfunc c e.at;
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";
-    let () = data c y in
+    let () = data_normal c y in
     let t = unpacked_storage_type st in
     require (is_num_type t || is_vec_type t) x.at
       "array type is not numeric or vector";
@@ -1401,7 +1432,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require_tfunc c e.at;
     let TArrayT (FieldT (mut, st)) = tarray_type c x in
     require (mut = Var) e.at "tarray is immutable";
-    let () = tdata c y in
+    let () = data_transactional c y in
     let t = unpacked_storage_type st in
     require (is_num_type t || is_vec_type t) x.at
       "tarray type is not numeric or vector";
@@ -1412,8 +1443,10 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let ArrayT (FieldT (mut, st)) = array_type c x in
     require (mut = Var) e.at "array is immutable";
     let rt = elem c y in
-    require (match_val_type c.types (RefT rt) (unpacked_storage_type st)) x.at
-      ("type mismatch: element segment's type " ^ string_of_ref_type rt ^
+    require (val_is_ref_type rt) x.at ("type is not ref type " ^ string_of_val_type rt);
+    let rt' = val_as_ref_type rt in
+    require (match_val_type c.types (RefT rt') (unpacked_storage_type st)) x.at
+      ("type mismatch: element segment's type " ^ string_of_ref_type rt' ^
        " does not match array's field type " ^ string_of_field_type (FieldT (mut, st)));
     [RefT (Null, IHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
@@ -1421,9 +1454,11 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require_tfunc c e.at;
     let TArrayT (FieldT (mut, st)) = tarray_type c x in
     require (mut = Var) e.at "tarray is immutable";
-    let rt = telem c y in
-    require (match_val_type c.types (TRefT rt) (unpacked_storage_type st)) x.at
-      ("type mismatch: telement segment's type " ^ string_of_tref_type rt ^
+    let rt = elem c y in
+    require (val_is_tref_type rt) x.at ("type is not tref type " ^ string_of_val_type rt);
+    let rt' = val_as_tref_type rt in
+    require (match_val_type c.types (TRefT rt') (unpacked_storage_type st)) x.at
+      ("type mismatch: telement segment's type " ^ string_of_tref_type rt' ^
        " does not match tarray's field type " ^ string_of_field_type (FieldT (mut, st)));
     [TRefT (Null, TPermWrite, TIHT (DefHT (type_ c x))); NumT I32T; NumT I32T; NumT I32T] --> [], []
 
@@ -1574,38 +1609,35 @@ let check_local (c : context) (loc : local) : local_type =
 
 let check_func (c : context) (f : func) : context =
   let {ftype; locals; body} = f.it in
-  let _ft = func_type c ftype in
+  let () = genl_func_type c ftype in
   {c with funcs = c.funcs @ [type_ c ftype]}
-
-let check_tfunc (c : context) (tf : tfunc) : context =
-  let {tftype; locals; tbody} = tf.it in
-  let _ft = tfunc_type c tftype in
-  {c with tfuncs = c.tfuncs @ [type_ c tftype]}
 
 let check_func_body (c : context) (f : func) =
   let {ftype; locals; body} = f.it in
-  let FuncT (ts1, ts2) = func_type c ftype in
-  let lts = List.map (check_local c) locals in
-  let c' =
-    { c with
-      locals = List.map (fun t -> LocalT (Set, t)) ts1 @ lts;
-      results = ts2;
-      labels = [ts2]
-    }
-  in check_block c' body (InstrT ([], ts2, [])) f.at
-
-let check_tfunc_body (c : context) (f : tfunc) =
-  let {tftype; locals; tbody} = f.it in
-  let TFuncT (ts1, ts2) = tfunc_type c tftype in
-  let lts = List.map (check_local c) locals in
-  let c' =
-    { c with
-      locals = List.map (fun t -> LocalT (Set, t)) ts1 @ lts;
-      results = ts2;
-      labels = [ts2];
-      in_tfunc = true
-    }
-  in check_block c' tbody (InstrT ([], ts2, [])) f.at
+  match expand_def_type (type_ c ftype) with
+  | ST _ -> (
+    let FuncT (ts1, ts2) = func_type c ftype in
+    let lts = List.map (check_local c) locals in
+    let c' =
+      { c with
+        locals = List.map (fun t -> LocalT (Set, t)) ts1 @ lts;
+        results = ts2;
+        labels = [ts2]
+      }
+    in check_block c' body (InstrT ([], ts2, [])) f.at
+    )
+  | TST _ -> (
+    let TFuncT (ts1, ts2) = tfunc_type c ftype in
+    let lts = List.map (check_local c) locals in
+    let c' =
+      { c with
+        locals = List.map (fun t -> LocalT (Set, t)) ts1 @ lts;
+        results = ts2;
+        labels = [ts2];
+        in_tfunc = true
+      }
+    in check_block c' body (InstrT ([], ts2, [])) f.at
+    )
 
 
 let is_const (c : context) (e : instr) =
@@ -1680,13 +1712,6 @@ let check_elem_mode (c : context) (t : ref_type) (mode : segment_mode) =
     check_const c offset (NumT I32T)
   | Declarative -> ()
 
-let check_elem (c : context) (seg : elem_segment) : context =
-  let {etype; einit; emode} = seg.it in
-  check_ref_type c etype seg.at;
-  List.iter (fun const -> check_const c const (RefT etype)) einit;
-  check_elem_mode c etype emode;
-  {c with elems = c.elems @ [etype]}
-
 let check_telem_mode (c : context) (t : tref_type) (mode : segment_mode) =
   match mode.it with
   | Passive -> ()
@@ -1698,12 +1723,22 @@ let check_telem_mode (c : context) (t : tref_type) (mode : segment_mode) =
     check_const {c with in_tfunc = true} offset (NumT I32T)
   | Declarative -> ()
 
-let check_telem (c : context) (seg : telem_segment) : context =
-  let {tetype; teinit; temode} = seg.it in
-  check_tref_type c tetype seg.at;
-  List.iter (fun const -> check_const {c with in_tfunc = true} const (TRefT tetype)) teinit;
-  check_telem_mode c tetype temode;
-  {c with telems = c.telems @ [tetype]}
+let check_elem (c : context) (seg : elem_segment) : context =
+  let {etype; einit; emode} = seg.it in
+  match etype with
+  | RefT et -> (
+    check_ref_type c et seg.at;
+    List.iter (fun const -> check_const c const (RefT et)) einit;
+    check_elem_mode c et emode;
+    {c with elems = c.elems @ [etype]}
+    )
+  | TRefT et -> (
+    check_tref_type c et seg.at;
+    List.iter (fun const -> check_const {c with in_tfunc = true} const (TRefT et)) einit;
+    check_telem_mode c et emode;
+    {c with elems = c.elems @ [etype]}
+    )
+  | _ -> assert false
 
 let check_data_mode (c : context) (mode : segment_mode) =
   match mode.it with
@@ -1722,64 +1757,62 @@ let check_tdata_mode (c : context) (mode : segment_mode) =
   | Declarative -> assert false
 
 let check_data (c : context) (seg : data_segment) : context =
-  let {dinit; dmode} = seg.it in
-  check_data_mode c dmode;
-  {c with datas = c.datas @ [()]}
-
-let check_tdata (c : context) (seg : tdata_segment) : context =
-  let {tdinit; tdmode} = seg.it in
-  check_tdata_mode {c with in_tfunc = true} tdmode;
-  {c with tdatas = c.tdatas @ [()]}
+  let {dinit; dmode; dkind} = seg.it in
+  match dkind with
+  | Normal -> (
+    check_data_mode c dmode;
+    {c with datas = c.datas @ [Normal]}
+    )
+  | Transactional -> (
+    check_tdata_mode c dmode;
+    {c with datas = c.datas @ [Transactional]}
+    )
 
 
 (* Modules *)
 
 let check_start (c : context) (start : start) =
   let {sfunc} = start.it in
-  let ft = as_func_str_type (as_str_type (expand_def_type (func c sfunc))) in
-  require (ft = FuncT ([], [])) start.at
-    "start function must not have parameters or results"
-
-let check_tstart (c : context) (tstart : tstart) =
-  let {tsfunc} = tstart.it in
-  let ft = as_tfunc_str_type (as_tstr_type (expand_def_type (tfunc c tsfunc))) in
-  require (ft = TFuncT ([], [])) tstart.at
-    "tstart tfunction must not have parameters or results"
+  let dt = expand_def_type (func c sfunc) in
+  match dt with
+  | ST _ -> (
+    let ft = as_func_str_type (as_str_type dt) in
+    require (ft = FuncT ([], [])) start.at
+      "start function must not have parameters or results"
+    )
+  | TST _ -> (
+    let ft = as_tfunc_str_type (as_tstr_type dt) in
+    require (ft = TFuncT ([], [])) start.at
+      "start function must not have parameters or results"
+    )
 
 let check_import (c : context) (im : import) : context =
   let {module_name = _; item_name = _; idesc} = im.it in
   match idesc.it with
   | FuncImport x ->
-    let _ = func_type c x in
+    let () = genl_func_type c x in
     {c with funcs = c.funcs @ [type_ c x]}
   | GlobalImport gt ->
     check_global_type c gt idesc.at;
     let GlobalT(_mut, _t, kind) = gt in
     require (kind = BaseGlobal) idesc.at "wrong kind of global";
     {c with globals = c.globals @ [gt]}
+  | TGlobalImport gt ->
+    check_global_type c gt idesc.at;
+    let GlobalT(_mut, _t, kind) = gt in
+    require (kind = TxnGlobal) idesc.at "wrong kind of global";
+    {c with tglobals = c.tglobals @ [gt]}
   | TableImport tt ->
     check_table_type c tt idesc.at;
     {c with tables = c.tables @ [tt]}
+  | TTableImport tt ->
+    check_ttable_type c tt idesc.at;
+    {c with ttables = c.ttables @ [tt]}
   | MemoryImport mt ->
     check_memory_type c mt idesc.at;
     {c with memories = c.memories @ [mt]}
-
-let check_timport (c : context) (tim : timport) : context =
-  let {module_name = _; titem_name = _; tidesc} = tim.it in
-  match tidesc.it with
-  | TFuncImport x ->
-    let _ = tfunc_type c x in
-    {c with tfuncs = c.tfuncs @ [type_ c x]}
-  | TGlobalImport gt ->
-    check_global_type c gt tidesc.at;
-    let GlobalT(_mut, _t, kind) = gt in
-    require (kind = TxnGlobal) tidesc.at "wrong kind of global";
-    {c with tglobals = c.tglobals @ [gt]}
-  | TTableImport tt ->
-    check_ttable_type c tt tidesc.at;
-    {c with ttables = c.ttables @ [tt]}
   | TMemoryImport mt ->
-    check_tmemory_type c mt tidesc.at;
+    check_tmemory_type c mt idesc.at;
     {c with tmemories = c.tmemories @ [mt]}
 
 module NameSet = Set.Make(struct type t = Ast.name let compare = compare end)
@@ -1788,22 +1821,14 @@ let check_export (c : context) (set : NameSet.t) (ex : export) : NameSet.t =
   let {name; edesc} = ex.it in
   (match edesc.it with
   | FuncExport x -> ignore (func c x)
-  | GlobalExport x -> ignore (global c x)
-  | TableExport x -> ignore (table c x)
-  | MemoryExport x -> ignore (memory c x)
-  );
-  require (not (NameSet.mem name set)) ex.at "duplicate export name";
-  NameSet.add name set
-
-let check_texport (c : context) (set : NameSet.t) (ex : texport) : NameSet.t =
-  let {name; tedesc} = ex.it in
-  (match tedesc.it with
-  | TFuncExport x -> ignore (tfunc c x)
+  | GlobalExport  x -> ignore (global  c x)
   | TGlobalExport x -> ignore (tglobal c x)
+  | TableExport  x -> ignore (table  c x)
   | TTableExport x -> ignore (ttable c x)
+  | MemoryExport  x -> ignore (memory  c x)
   | TMemoryExport x -> ignore (tmemory c x)
   );
-  require (not (NameSet.mem name set)) ex.at "duplicate texport name";
+  require (not (NameSet.mem name set)) ex.at "duplicate export name";
   NameSet.add name set
 
 
@@ -1811,14 +1836,12 @@ let check_list f xs (c : context) : context =
   List.fold_left f c xs
 
 let check_module (m : module_) =
-  let refs = Free.module_ ({m.it with funcs = []; tfuncs = []; start = None; tstart = None} @@ m.at) in
+  let refs = Free.module_ ({m.it with funcs = []; start = None} @@ m.at) in
   let c =
     {empty_context with refs}
     |> check_list check_type m.it.types
     |> check_list check_import m.it.imports
-    |> check_list check_timport m.it.timports
     |> check_list check_func m.it.funcs
-    |> check_list check_tfunc m.it.tfuncs
     |> check_list check_table m.it.tables
     |> check_list check_ttable m.it.ttables
     |> check_list check_memory m.it.memories
@@ -1826,17 +1849,12 @@ let check_module (m : module_) =
     |> check_list check_global m.it.globals
     |> check_list check_tglobal m.it.tglobals
     |> check_list check_elem m.it.elems
-    |> check_list check_telem m.it.telems
     |> check_list check_data m.it.datas
-    |> check_list check_tdata m.it.tdatas
   in
   require (List.length c.memories <= 1) m.at
     "multiple memories are not allowed (yet)";
   require (List.length c.tmemories <= 1) m.at
     "multiple tmemories are not allowed (yet)";
   List.iter (check_func_body c) m.it.funcs;
-  List.iter (check_tfunc_body c) m.it.tfuncs;
-  Option.iter (check_start  c) m.it.start ;
-  Option.iter (check_tstart c) m.it.tstart;
-  ignore (List.fold_left (check_export c) NameSet.empty m.it.exports);
-  ignore (List.fold_left (check_texport c) NameSet.empty m.it.texports)
+  Option.iter (check_start c) m.it.start;
+  ignore (List.fold_left (check_export c) NameSet.empty m.it.exports)

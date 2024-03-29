@@ -300,14 +300,9 @@ let match_extern_type c et1 et2 =
   match et1, et2 with
   | ExternFuncT dt1, ExternFuncT dt2 -> match_def_type c dt1 dt2
   | ExternTableT tt1, ExternTableT tt2 -> match_table_type c tt1 tt2
-  | ExternMemoryT mt1, ExternMemoryT mt2 -> match_memory_type c mt1 mt2
-  | ExternGlobalT gt1, ExternGlobalT gt2 -> match_global_type c gt1 gt2
-  | _, _ -> false
-
-let match_textern_type c et1 et2 =
-  match et1, et2 with
-  | ExternTFuncT dt1, ExternTFuncT dt2 -> match_def_type c dt1 dt2
   | ExternTTableT tt1, ExternTTableT tt2 -> match_ttable_type c tt1 tt2
+  | ExternMemoryT mt1, ExternMemoryT mt2 -> match_memory_type c mt1 mt2
   | ExternTMemoryT mt1, ExternTMemoryT mt2 -> match_tmemory_type c mt1 mt2
+  | ExternGlobalT gt1, ExternGlobalT gt2 -> match_global_type c gt1 gt2
   | ExternTGlobalT gt1, ExternTGlobalT gt2 -> match_global_type c gt1 gt2
   | _, _ -> false

@@ -81,14 +81,14 @@ and admin_instr' =
   | Refer of ref_
   | TRefer of tref_
   | Invoke of func_inst
-  | TInvoke of tfunc_inst
+  | TInvoke of func_inst
   | Trapping of string
   | Txn of int * int * int * code
   | Aborting of int32
   | TxnCatch of int * code * value option list option * instr list
   | Returning of value stack
   | ReturningInvoke  of value stack * func_inst
-  | ReturningTInvoke of value stack * tfunc_inst
+  | ReturningTInvoke of value stack * func_inst
   | Breaking of int32 * value stack
   | Label of int * instr list * code
   | Frame of int * frame * code
@@ -128,7 +128,6 @@ let lookup category list x =
 
 let type_ (inst : module_inst) x = lookup "type" inst.types x
 let func  (inst : module_inst) x = lookup "function"  inst.funcs  x
-let tfunc (inst : module_inst) x = lookup "tfunction" inst.tfuncs x
 let table  (inst : module_inst) x = lookup "table"  inst.tables  x
 let ttable (inst : module_inst) x = lookup "ttable" inst.ttables x
 let memory  (inst : module_inst) x = lookup "memory"  inst.memories  x
@@ -378,7 +377,7 @@ let rec step (c : config) : config =
         vs, [Invoke (func c.frame.inst x) @@ e.at]
 
       | TCall x, vs ->
-        vs, [TInvoke (tfunc c.frame.inst x) @@ e.at]
+        vs, [TInvoke (func c.frame.inst x) @@ e.at]
 
       | CallRef _x, Ref (NullRef _) :: vs ->
         vs, [Trapping "null function reference" @@ e.at]
@@ -403,12 +402,12 @@ let rec step (c : config) : config =
 
       | TCallIndirect (x, y), Num (I32 i) :: vs ->
         let f = tfunc_ref c.frame.inst x i e.at in
-        if Match.match_def_type [] (Func.ttype_of f) (type_ c.frame.inst y) then
+        if Match.match_def_type [] (Func.type_of f) (type_ c.frame.inst y) then
           vs, [TInvoke f @@ e.at]
         else
           vs, [Trapping ("indirect tcall type mismatch, expected " ^
             string_of_def_type (type_ c.frame.inst y) ^ " but got " ^
-            string_of_def_type (Func.ttype_of f)) @@ e.at]
+            string_of_def_type (Func.type_of f)) @@ e.at]
 
       | ReturnCallRef _x, Ref (NullRef _) :: vs ->
         vs, [Trapping "null function reference" @@ e.at]
@@ -1130,7 +1129,7 @@ let rec step (c : config) : config =
         Ref (FuncRef f) :: vs', []
 
       | TRefTFunc x, vs' ->
-        let f = tfunc c.frame.inst x in
+        let f = func c.frame.inst x in
         TRef (TFuncRef f) :: vs', []
 
       | RefIsNull, Ref (NullRef _) :: vs' ->
@@ -1953,7 +1952,7 @@ let rec step (c : config) : config =
       take (List.length ts1) vs0 e.at @ vs, [Invoke f @@ at]
 
     | Frame (n, frame', (vs', {it = ReturningTInvoke (vs0, f); at} :: es')), vs ->
-      let TFuncT (ts1, _ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f))) in
+      let TFuncT (ts1, _ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.type_of f))) in
       take (List.length ts1) vs0 e.at @ vs, [TInvoke f @@ at]
 
     | Frame (n, frame', code'), vs ->
@@ -1970,7 +1969,7 @@ let rec step (c : config) : config =
       let tid = get_next_txn_id () in (
       if !Flags.ttrace then
         print_endline ("TInvoke new txn id = " ^ string_of_int tid);
-      let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f))) in
+      let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.type_of f))) in
       let n1, n2 = List.length ts1, List.length ts2 in
       vs, [Txn (tid, n1, n2, (vs, [e])) @@ e.at])
 
@@ -1995,21 +1994,22 @@ let rec step (c : config) : config =
         (try
            List.rev (f c.tid (List.rev args)) @ vs', []
          with Crash (_, msg) -> Crash.error e.at msg)
+      | _ -> assert false
       )
 
     | TInvoke f, vs ->
-      let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f))) in
+      let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.type_of f))) in
       let n1, n2 = List.length ts1, List.length ts2 in
       let args, vs' = split n1 vs e.at in
       (match f with
       | Func.AstTFunc (_, inst', func) ->
-        let {locals; tbody; _} = func.it in
+        let {locals; body; _} = func.it in
         let m = Lib.Promise.value inst' in
         let s = subst_of m in
         let ts = List.map (fun loc -> subst_val_type s loc.it.ltype) locals in
         let locs' = List.(rev (map Option.some args) @ map default_value ts) in
         let frame' = {inst = m; locals = List.map ref locs'} in
-        let instr' = [Label (n2, [], ([], List.map plain tbody)) @@ func.at] in
+        let instr' = [Label (n2, [], ([], List.map plain body)) @@ func.at] in
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
       | Func.HostTFunc (_, f) ->
         (try List.rev (f (List.rev args)) @ vs', []
@@ -2022,6 +2022,7 @@ let rec step (c : config) : config =
          with
          | Crash (_, "uncaught transaction failure") -> vs', [Aborting 0l @@ e.at]
          | Crash (_, msg) -> Crash.error e.at msg)
+      | _ -> assert false
       )
 
   in {c with code = vs', es' @ List.tl es}
@@ -2042,13 +2043,11 @@ let rec eval (c : config) : value stack =
 (* Functions & Constants *)
 
 let at_func = function
- | Func.AstFunc (_, _, f) -> f.at
- | Func.HostFunc _ -> no_region
- | Func.SpecialFunc (_, _) -> no_region
-
-let at_tfunc = function
+ | Func.AstFunc  (_, _, f) -> f.at
  | Func.AstTFunc (_, _, f) -> f.at
+ | Func.HostFunc  _ -> no_region
  | Func.HostTFunc _ -> no_region
+ | Func.SpecialFunc  (_, _) -> no_region
  | Func.SpecialTFunc (_, _) -> no_region
 
 let invoke (func : func_inst) (vs : value list) : value list =
@@ -2062,9 +2061,9 @@ let invoke (func : func_inst) (vs : value list) : value list =
   try List.rev (eval c) with Stack_overflow ->
     Exhaustion.error at "call stack exhausted"
 
-let tinvoke (func : tfunc_inst) (vs : value list) tid : value list =
-  let at = at_tfunc func in
-  let TFuncT (ts1, _ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of func))) in
+let tinvoke (func : func_inst) (vs : value list) tid : value list =
+  let at = at_func func in
+  let TFuncT (ts1, _ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (Func.type_of func))) in
   if List.length vs <> List.length ts1 then
     Crash.error at "wrong number of arguments";
   if not (List.for_all2 (fun v -> Match.match_val_type [] (type_of_value v)) vs ts1) then
@@ -2092,9 +2091,12 @@ let init_import (inst : module_inst) (ex : extern) (im : import) : module_inst =
   let it =
     match idesc.it with
     | FuncImport x -> ExternFuncT (type_ inst x)
-    | TableImport tt -> ExternTableT tt
-    | MemoryImport mt -> ExternMemoryT mt
-    | GlobalImport gt -> ExternGlobalT gt
+    | TableImport  tt -> ExternTableT  tt
+    | TTableImport tt -> ExternTTableT tt
+    | MemoryImport  mt -> ExternMemoryT  mt
+    | TMemoryImport mt -> ExternTMemoryT mt
+    | GlobalImport  gt -> ExternGlobalT  gt
+    | TGlobalImport gt -> ExternTGlobalT gt
   in
   let et = subst_extern_type (subst_of inst) it in
   let et' = extern_type_of inst.types ex in
@@ -2106,40 +2108,23 @@ let init_import (inst : module_inst) (ex : extern) (im : import) : module_inst =
       ", got " ^ Types.string_of_extern_type et');
   match ex with
   | ExternFunc func -> {inst with funcs = inst.funcs @ [func]}
-  | ExternTable tab -> {inst with tables = inst.tables @ [tab]}
-  | ExternMemory mem -> {inst with memories = inst.memories @ [mem]}
-  | ExternGlobal glob -> {inst with globals = inst.globals @ [glob]}
-
-let init_timport (inst : module_inst) (ex : textern) (im : timport) : module_inst =
-  let {tidesc; _} = im.it in
-  let it =
-    match tidesc.it with
-    | TFuncImport x -> ExternTFuncT (type_ inst x)
-    | TTableImport tt -> ExternTTableT tt
-    | TMemoryImport mt -> ExternTMemoryT mt
-    | TGlobalImport gt -> ExternTGlobalT gt
-  in
-  let et = subst_textern_type (subst_of inst) it in
-  let et' = textern_type_of inst.types ex in
-  if not (Match.match_textern_type [] et' et) then
-    Link.error im.at ("incompatible timport type for " ^
-      "\"" ^ Utf8.encode im.it.module_name ^ "\" " ^
-      "\"" ^ Utf8.encode im.it.titem_name ^ "\": " ^
-      "expected " ^ Types.string_of_textern_type et ^
-      ", got " ^ Types.string_of_textern_type et');
-  match ex with
-  | TExternFunc func -> {inst with tfuncs = inst.tfuncs @ [func]}
+  | ExternTable  tab -> {inst with tables  = inst.tables  @ [tab]}
   | TExternTable tab -> {inst with ttables = inst.ttables @ [tab]}
+  | ExternMemory  mem -> {inst with memories  = inst.memories  @ [mem]}
   | TExternMemory mem -> {inst with tmemories = inst.tmemories @ [mem]}
+  | ExternGlobal  glob -> {inst with globals  = inst.globals  @ [glob]}
   | TExternGlobal glob -> {inst with tglobals = inst.tglobals @ [glob]}
 
 let init_func (inst : module_inst) (f : func) : module_inst =
-  let func = Func.alloc (type_ inst f.it.ftype) (Lib.Promise.make ()) f in
-  {inst with funcs = inst.funcs @ [func]}
-
-let init_tfunc (inst : module_inst) (f : tfunc) : module_inst =
-  let func = Func.talloc (type_ inst f.it.tftype) (Lib.Promise.make ()) f in
-  {inst with tfuncs = inst.tfuncs @ [func]}
+  let dt = type_ inst f.it.ftype in
+  (match expand_def_type dt with
+   | ST _ ->
+     let func = Func.alloc dt (Lib.Promise.make ()) f in
+     {inst with funcs = inst.funcs @ [func]}
+   | TST _ ->
+     let func = Func.talloc dt (Lib.Promise.make ()) f in
+     {inst with funcs = inst.funcs @ [func]}
+  )
 
 let init_global (inst : module_inst) (glob : global) : module_inst =
   let {gtype; ginit} = glob.it in
@@ -2191,55 +2176,44 @@ let init_tmemory (inst : module_inst) (mem : tmemory) : module_inst =
 
 let init_elem (inst : module_inst) (seg : elem_segment) : module_inst =
   let {etype; einit; _} = seg.it in
-  let elem = Elem.alloc (List.map (fun c -> as_ref (eval_const inst c)) einit) in
-  {inst with elems = inst.elems @ [elem]}
-
-let init_telem (inst : module_inst) (seg : telem_segment) : module_inst =
-  let {tetype; teinit; _} = seg.it in
-  let elem = Elem.talloc (List.map (fun c -> as_tref (eval_const inst c)) teinit) in
-  {inst with telems = inst.telems @ [elem]}
+  match etype with
+  | RefT _ ->
+    let elem = Elem.alloc (List.map (fun c -> as_ref (eval_const inst c)) einit) in
+    {inst with elems = inst.elems @ [elem]}
+  | TRefT _ ->
+    let telem = Elem.talloc (List.map (fun c -> as_tref (eval_const inst c)) einit) in
+    {inst with telems = inst.telems @ [telem]}
+  | _ -> assert false
 
 let init_data (inst : module_inst) (seg : data_segment) : module_inst =
-  let {dinit; _} = seg.it in
-  let data = Data.alloc dinit in
-  {inst with datas = inst.datas @ [data]}
-
-let init_tdata (inst : module_inst) (seg : tdata_segment) : module_inst =
-  let {tdinit; _} = seg.it in
-  let data = Data.talloc tdinit in
-  {inst with tdatas = inst.tdatas @ [data]}
+  let {dinit; dkind; _} = seg.it in
+  match dkind with
+  | Normal ->
+    let data = Data.alloc dinit in
+    {inst with datas = inst.datas @ [data]}
+  | Transactional ->
+    let tdata = Data.talloc dinit in
+    {inst with tdatas = inst.tdatas @ [tdata]}
 
 let init_export (inst : module_inst) (ex : export) : module_inst =
   let {name; edesc} = ex.it in
   let ext =
     match edesc.it with
     | FuncExport x -> ExternFunc (func inst x)
-    | TableExport x -> ExternTable (table inst x)
-    | MemoryExport x -> ExternMemory (memory inst x)
-    | GlobalExport x -> ExternGlobal (global inst x)
-  in
-  {inst with exports = inst.exports @ [(name, ext)]}
-
-let init_texport (inst : module_inst) (ex : texport) : module_inst =
-  let {name; tedesc} = ex.it in
-  let ext =
-    match tedesc.it with
-    | TFuncExport x -> TExternFunc (tfunc inst x)
+    | TableExport  x -> ExternTable  (table  inst x)
     | TTableExport x -> TExternTable (ttable inst x)
+    | MemoryExport  x -> ExternMemory  (memory  inst x)
     | TMemoryExport x -> TExternMemory (tmemory inst x)
+    | GlobalExport  x -> ExternGlobal  (global  inst x)
     | TGlobalExport x -> TExternGlobal (tglobal inst x)
   in
-  {inst with texports = inst.texports @ [(name, ext)]}
+  {inst with exports = inst.exports @ [(name, ext)]}
 
 
 let init_func_inst (inst : module_inst) (func : func_inst) =
   match func with
   | Func.AstFunc (_, prom, _) when Lib.Promise.value_opt prom = None ->
     Lib.Promise.fulfill prom inst
-  | _ -> ()
-
-let init_tfunc_inst (inst : module_inst) (func : tfunc_inst) =
-  match func with
   | Func.AstTFunc (_, prom, _) when Lib.Promise.value_opt prom = None ->
     Lib.Promise.fulfill prom inst
   | _ -> ()
@@ -2247,69 +2221,74 @@ let init_tfunc_inst (inst : module_inst) (func : tfunc_inst) =
 let run_elem i elem =
   let at = elem.it.emode.at in
   let x = i @@ at in
-  match elem.it.emode.it with
-  | Passive -> []
-  | Active {index; offset} ->
-    offset.it @ [
-      Const (I32 0l @@ at) @@ at;
-      Const (I32 (Lib.List32.length elem.it.einit) @@ at) @@ at;
-      TableInit (index, x) @@ at;
-      ElemDrop x @@ at
-    ]
-  | Declarative ->
-    [ElemDrop x @@ at]
-
-let run_telem i elem =
-  let at = elem.it.temode.at in
-  let x = i @@ at in
-  match elem.it.temode.it with
-  | Passive -> []
-  | Active {index; offset} ->
-    offset.it @ [
-      Const (I32 0l @@ at) @@ at;
-      Const (I32 (Lib.List32.length elem.it.teinit) @@ at) @@ at;
-      TTableInit (index, x) @@ at;
-      TElemDrop x @@ at
-    ]
-  | Declarative ->
-    [TElemDrop x @@ at]
+  match elem.it.etype with
+  | RefT _ -> (
+    match elem.it.emode.it with
+    | Passive -> []
+    | Active {index; offset} ->
+      offset.it @ [
+        Const (I32 0l @@ at) @@ at;
+        Const (I32 (Lib.List32.length elem.it.einit) @@ at) @@ at;
+        TableInit (index, x) @@ at;
+        ElemDrop x @@ at
+      ]
+    | Declarative ->
+      [ElemDrop x @@ at]
+    )
+  | TRefT _ -> (
+    match elem.it.emode.it with
+    | Passive -> []
+    | Active {index; offset} ->
+        offset.it @ [
+        Const (I32 0l @@ at) @@ at;
+        Const (I32 (Lib.List32.length elem.it.einit) @@ at) @@ at;
+        TTableInit (index, x) @@ at;
+        TElemDrop x @@ at
+      ]
+    | Declarative ->
+      [TElemDrop x @@ at]
+    )
+  | _ -> assert false
 
 let run_data i data =
   let at = data.it.dmode.at in
   let x = i @@ at in
-  match data.it.dmode.it with
-  | Passive -> []
-  | Active {index; offset} ->
-    assert (index.it = 0l);
-    offset.it @ [
-      Const (I32 0l @@ at) @@ at;
-      Const (I32 (Int32.of_int (String.length data.it.dinit)) @@ at) @@ at;
-      MemoryInit x @@ at;
-      DataDrop x @@ at
-    ]
-  | Declarative -> assert false
+  match data.it.dkind with
+  | Normal -> (
+    match data.it.dmode.it with
+    | Passive -> []
+    | Active {index; offset} ->
+      assert (index.it = 0l);
+      offset.it @ [
+        Const (I32 0l @@ at) @@ at;
+        Const (I32 (Int32.of_int (String.length data.it.dinit)) @@ at) @@ at;
+        MemoryInit x @@ at;
+        DataDrop x @@ at
+      ]
+    | Declarative -> assert false
+    )
+  | Transactional -> (
+    match data.it.dmode.it with
+    | Passive -> []
+    | Active {index; offset} ->
+      assert (index.it = 0l);
+      offset.it @ [
+        Const (I32 0l @@ at) @@ at;
+        Const (I32 (Int32.of_int (String.length data.it.dinit)) @@ at) @@ at;
+        TMemoryInit x @@ at;
+        TDataDrop x @@ at
+      ]
+    | Declarative -> assert false
+    )
 
-let run_tdata i data =
-  let at = data.it.tdmode.at in
-  let x = i @@ at in
-  match data.it.tdmode.it with
-  | Passive -> []
-  | Active {index; offset} ->
-    assert (index.it = 0l);
-    offset.it @ [
-      Const (I32 0l @@ at) @@ at;
-      Const (I32 (Int32.of_int (String.length data.it.tdinit)) @@ at) @@ at;
-      TMemoryInit x @@ at;
-      TDataDrop x @@ at
-    ]
-  | Declarative -> assert false
-
-let run_start start =
-  [Call start.it.sfunc @@ start.at]
-
-let run_tstart tstart =
-  [TCall tstart.it.tsfunc @@ tstart.at]
-
+let run_start (inst : module_inst) start =
+  let finst = func inst start.it.sfunc in
+  let dt = Func.type_of finst in
+  match expand_def_type dt with
+  | ST _ ->
+    [Call start.it.sfunc @@ start.at]
+  | TST _ ->
+    [TCall start.it.sfunc @@ start.at]
 
 let init_list f xs (inst : module_inst) : module_inst =
   List.fold_left f inst xs
@@ -2317,16 +2296,14 @@ let init_list f xs (inst : module_inst) : module_inst =
 let init_list2 f xs ys (inst : module_inst) : module_inst =
   List.fold_left2 f inst xs ys
 
-let init (m : module_) (exts : extern list) (texts : textern list) : module_inst =
+let init (m : module_) (exts : extern list) : module_inst =
   if List.length exts <> List.length m.it.imports then
     Link.error m.at "wrong number of imports provided for initialisation";
   let inst =
     empty_module_inst
     |> init_list init_type m.it.types
-    |> init_list2 init_import  exts  m.it.imports
-    |> init_list2 init_timport texts m.it.timports
-    |> init_list init_func  m.it.funcs
-    |> init_list init_tfunc m.it.tfuncs
+    |> init_list2 init_import exts m.it.imports
+    |> init_list init_func m.it.funcs
     |> init_list init_global m.it.globals
     |> init_list init_tglobal m.it.tglobals
     |> init_list init_table  m.it.tables
@@ -2334,21 +2311,14 @@ let init (m : module_) (exts : extern list) (texts : textern list) : module_inst
     |> init_list init_memory m.it.memories
     |> init_list init_tmemory m.it.tmemories
     |> init_list init_elem m.it.elems
-    |> init_list init_telem m.it.telems
     |> init_list init_data m.it.datas
-    |> init_list init_tdata m.it.tdatas
-    |> init_list init_export  m.it.exports
-    |> init_list init_texport m.it.texports
+    |> init_list init_export m.it.exports
   in
-  List.iter (init_func_inst  inst) inst.funcs ;
-  List.iter (init_tfunc_inst inst) inst.tfuncs;
+  List.iter (init_func_inst inst) inst.funcs;
   let es_elem = List.concat (Lib.List32.mapi run_elem m.it.elems) in
-  let es_telem = List.concat (Lib.List32.mapi run_telem m.it.telems) in
   let es_data = List.concat (Lib.List32.mapi run_data m.it.datas) in
-  let es_tdata = List.concat (Lib.List32.mapi run_tdata m.it.tdatas) in
-  let es_start  = Lib.Option.get (Lib.Option.map run_start  m.it.start ) [] in
-  let es_tstart = Lib.Option.get (Lib.Option.map run_tstart m.it.tstart) [] in
+  let es_start = Lib.Option.get (Lib.Option.map (fun st -> run_start inst st) m.it.start) [] in
   ignore (
-    eval (config inst [] (List.map plain (es_elem @ es_telem @ es_data @ es_tdata @ es_start @ es_tstart)) (-1))
+    eval (config inst [] (List.map plain (es_elem @ es_data @ es_start)) (-1))
   );
   inst

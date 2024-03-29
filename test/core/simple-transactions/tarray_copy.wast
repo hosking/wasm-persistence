@@ -7,7 +7,7 @@
     (type $a (tarray i8))
     (type $b (tarray (mut i8)))
 
-    (tfunc (texport "tarray.copy-immutable") (param $1 (tref $a)) (param $2 (tref $b))
+    (tfunc (export "tarray.copy-immutable") (param $1 (tref $a)) (param $2 (tref $b))
       (tarray.copy $a $b (local.get $1) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
     )
   )
@@ -19,7 +19,7 @@
     (type $a (tarray (mut i8)))
     (type $b (tarray i16))
 
-    (tfunc (texport "tarray.copy-packed-invalid") (param $1 (tref $a)) (param $2 (tref $b))
+    (tfunc (export "tarray.copy-packed-invalid") (param $1 (tref $a)) (param $2 (tref $b))
       (tarray.copy $a $b (local.get $1) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
     )
   )
@@ -31,7 +31,7 @@
     (type $a (tarray (mut i8)))
     (type $b (tarray (mut (ref $a))))
 
-    (tfunc (texport "tarray.copy-ref-invalid-1") (param $1 (tref $a)) (param $2 (tref $b))
+    (tfunc (export "tarray.copy-ref-invalid-1") (param $1 (tref $a)) (param $2 (tref $b))
       (tarray.copy $a $b (local.get $1) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
     )
   )
@@ -44,7 +44,7 @@
     (type $b (tarray (mut (ref $a))))
     (type $c (tarray (mut (ref $b))))
 
-    (tfunc (texport "tarray.copy-ref-invalid-1") (param $1 (tref $b)) (param $2 (tref $c))
+    (tfunc (export "tarray.copy-ref-invalid-1") (param $1 (tref $b)) (param $2 (tref $c))
       (tarray.copy $b $c (local.get $1) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
     )
   )
@@ -55,7 +55,7 @@
   (module
     (type $a (tarray (mut i8)))
 
-    (tfunc (texport "tarray.copy-perm-invalid-1") (param $1 (tref $a)) (param $2 (tref $a))
+    (tfunc (export "tarray.copy-perm-invalid-1") (param $1 (tref $a)) (param $2 (tref $a))
       (tarray.copy $a $a (local.get $1) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
     )
   )
@@ -66,7 +66,7 @@
   (module
     (type $a (tarray (mut i8)))
 
-    (tfunc (texport "tarray.copy-perm-invalid-2") (param $1 (tref $a)) (param $2 (tref $a))
+    (tfunc (export "tarray.copy-perm-invalid-2") (param $1 (tref $a)) (param $2 (tref $a))
       (tarray.copy $a $a (tref.cast_read (local.get $1)) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
     )
   )
@@ -77,7 +77,7 @@
   (module
     (type $a (tarray (mut i8)))
 
-    (tfunc (texport "tarray.copy-perm-invalid-3") (param $1 (tref $a)) (param $2 (tref $a))
+    (tfunc (export "tarray.copy-perm-invalid-3") (param $1 (tref $a)) (param $2 (tref $a))
       (tarray.copy $a $a (tref.cast_write (local.get $1)) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
     )
   )
@@ -88,7 +88,7 @@
   (module
     (type $a (tarray (mut i8)))
 
-    (tfunc (texport "tarray.copy-perm-invalid-4") (param $1 (tref $a)) (param $2 (tref $a))
+    (tfunc (export "tarray.copy-perm-invalid-4") (param $1 (tref $a)) (param $2 (tref $a))
       (tarray.copy $a $a (local.get $1) (i32.const 0) (tref.cast_read (local.get $2)) (i32.const 0) (i32.const 0))
     )
   )
@@ -99,7 +99,7 @@
   (module
     (type $a (tarray (mut i8)))
 
-    (tfunc (texport "tarray.copy-perm-invalid-5") (param $1 (tref $a)) (param $2 (tref $a))
+    (tfunc (export "tarray.copy-perm-invalid-5") (param $1 (tref $a)) (param $2 (tref $a))
       (tarray.copy $a $a (local.get $1) (i32.const 0) (tref.cast_write (local.get $2)) (i32.const 0) (i32.const 0))
     )
   )
@@ -110,7 +110,7 @@
   (module
     (type $a (tarray (mut i8)))
 
-    (tfunc (texport "tarray.copy-perm-invalid-6") (param $1 (tref $a)) (param $2 (tref $a))
+    (tfunc (export "tarray.copy-perm-invalid-6") (param $1 (tref $a)) (param $2 (tref $a))
       (tarray.copy $a $a (tref.cast_read (local.get $1)) (i32.const 0)
                          (tref.cast_read (local.get $2)) (i32.const 0) (i32.const 0))
     )
@@ -121,7 +121,7 @@
 (module
   (type $a (tarray (mut i8)))
 
-  (tfunc (texport "tarray.copy-perm-valid") (param $1 (tref $a)) (param $2 (tref $a))
+  (tfunc (export "tarray.copy-perm-valid") (param $1 (tref $a)) (param $2 (tref $a))
     (tarray.copy $a $a (tref.cast_write (local.get $1)) (i32.const 0)
                        (tref.cast_write (local.get $2)) (i32.const 0) (i32.const 0))
   )
@@ -136,26 +136,26 @@
 
   (tdata $d1 "abcdefghijkl")
 
-  (tfunc (texport "tarray_get_nth") (param $1 i32) (result i32)
+  (tfunc (export "tarray_get_nth") (param $1 i32) (result i32)
     (tarray.get_u $arr8_mut (tref.cast_read (tglobal.get $g_arr8_mut)) (local.get $1))
   )
 
-  (tfunc (texport "tarray_copy-null-left")
+  (tfunc (export "tarray_copy-null-left")
     (tarray.copy $arr8_mut $arr8 (tref.cast_write (tref.null $arr8_mut)) (i32.const 0)
                                  (tref.cast_read (tglobal.get $g_arr8)) (i32.const 0) (i32.const 0))
   )
 
-  (tfunc (texport "tarray_copy-null-right")
+  (tfunc (export "tarray_copy-null-right")
     (tarray.copy $arr8_mut $arr8 (tref.cast_write (tglobal.get $g_arr8_mut)) (i32.const 0)
                                  (tref.cast_read (tref.null $arr8)) (i32.const 0) (i32.const 0))
   )
 
-  (tfunc (texport "tarray_copy") (param $1 i32) (param $2 i32) (param $3 i32)
+  (tfunc (export "tarray_copy") (param $1 i32) (param $2 i32) (param $3 i32)
     (tarray.copy $arr8_mut $arr8 (tref.cast_write (tglobal.get $g_arr8_mut)) (local.get $1)
                                  (tref.cast_read (tglobal.get $g_arr8)) (local.get $2) (local.get $3))
   )
 
-  (tfunc (texport "tarray_copy_overlap_test-1")
+  (tfunc (export "tarray_copy_overlap_test-1")
     (local $1 (tref $arr8_mut))
     (tarray.new_data $arr8_mut $d1 (i32.const 0) (i32.const 12))
     (local.set $1)
@@ -164,7 +164,7 @@
     (tglobal.set $g_arr8_mut (local.get $1))
   )
 
-  (tfunc (texport "tarray_copy_overlap_test-2")
+  (tfunc (export "tarray_copy_overlap_test-2")
     (local $1 (tref $arr8_mut))
     (tarray.new_data $arr8_mut $d1 (i32.const 0) (i32.const 12))
     (local.set $1)

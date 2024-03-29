@@ -7,21 +7,21 @@
   (type $T (tfunc (param i32) (result i32)))  ;; 5: i32 -> i32
   (type $U (tfunc (param i32)))               ;; 6: i32 -> void
 
-  (tfunc $print (timport "spectest" "tprint_i32") (type 6))
+  (tfunc $print (import "spectest" "tprint_i32") (type 6))
 
   (tfunc (type 0))
   (tfunc (type $S))
 
-  (tfunc (texport "one") (type 4) (i32.const 13))
-  (tfunc (texport "two") (type $T) (i32.add (local.get 0) (i32.const 1)))
+  (tfunc (export "one") (type 4) (i32.const 13))
+  (tfunc (export "two") (type $T) (i32.add (local.get 0) (i32.const 1)))
 
   ;; Both signature and parameters are allowed (and required to match)
   ;; since this allows the naming of parameters.
-  (tfunc (texport "three") (type $T) (param $a i32) (result i32)
+  (tfunc (export "three") (type $T) (param $a i32) (result i32)
     (i32.sub (local.get 0) (i32.const 2))
   )
 
-  (tfunc (texport "four") (type $U) (tcall $print (local.get 0)))
+  (tfunc (export "four") (type $U) (tcall $print (local.get 0)))
 )
 
 (assert_return (tinvoke "one") (i32.const 13))
@@ -46,7 +46,7 @@
 )
 
 (assert_invalid (module (tfunc (type 42))) "unknown type")
-(assert_invalid (module (timport "spectest" "tprint_i32" (tfunc (type 43)))) "unknown type")
+(assert_invalid (module (import "spectest" "tprint_i32" (tfunc (type 43)))) "unknown type")
 
 (module
   (type $T (tfunc (param) (result i32)))
@@ -59,11 +59,11 @@
   (tfunc $u1 (type $U) (i32.const 4))
   (tfunc $u2 (type $U) (i32.const 5))
 
-  (tfunc (texport "callt") (param $i i32) (result i32)
+  (tfunc (export "callt") (param $i i32) (result i32)
     (tcall_indirect (type $T) (local.get $i))
   )
 
-  (tfunc (texport "callu") (param $i i32) (result i32)
+  (tfunc (export "callu") (param $i i32) (result i32)
     (tcall_indirect (type $U) (local.get $i))
   )
 )
@@ -97,7 +97,7 @@
   (tfunc $t1 (type $T) (i32.const 1))
   (tfunc $t2 (type $T) (i32.const 2))
 
-  (tfunc (texport "callt") (param $i i32) (result i32)
+  (tfunc (export "callt") (param $i i32) (result i32)
     (tcall_indirect (type $T) (local.get $i))
   )
 )

@@ -14,11 +14,8 @@ type t =
   memories  : Set.t;
   tmemories : Set.t;
   funcs  : Set.t;
-  tfuncs : Set.t;
   elems  : Set.t;
-  telems : Set.t;
   datas  : Set.t;
-  tdatas : Set.t;
   locals  : Set.t;
   labels : Set.t;
 }
@@ -33,11 +30,8 @@ let empty : t =
   memories  = Set.empty;
   tmemories = Set.empty;
   funcs  = Set.empty;
-  tfuncs = Set.empty;
   elems  = Set.empty;
-  telems = Set.empty;
   datas  = Set.empty;
-  tdatas = Set.empty;
   locals  = Set.empty;
   labels = Set.empty;
 }
@@ -52,11 +46,8 @@ let union (s1 : t) (s2 : t) : t =
   memories  = Set.union s1.memories  s2.memories;
   tmemories = Set.union s1.tmemories s2.tmemories;
   funcs  = Set.union s1.funcs  s2.funcs;
-  tfuncs = Set.union s1.tfuncs s2.tfuncs;
   elems  = Set.union s1.elems  s2.elems;
-  telems = Set.union s1.telems s2.telems;
   datas  = Set.union s1.datas  s2.datas;
-  tdatas = Set.union s1.tdatas s2.tdatas;
   locals  = Set.union s1.locals  s2.locals;
   labels = Set.union s1.labels s2.labels;
 }
@@ -69,11 +60,8 @@ let ttables s = {empty with ttables = s}
 let memories  s = {empty with memories  = s}
 let tmemories s = {empty with tmemories = s}
 let funcs  s = {empty with funcs  = s}
-let tfuncs s = {empty with tfuncs = s}
 let elems  s = {empty with elems  = s}
-let telems s = {empty with telems = s}
 let datas  s = {empty with datas  = s}
-let tdatas s = {empty with tdatas = s}
 let locals  s = {empty with locals  = s}
 let labels s = {empty with labels = s}
 
@@ -177,20 +165,17 @@ let global_type (GlobalT (_mut, t, _kind)) = val_type t
 let table_type (TableT (_lim, t)) = ref_type t
 let memory_type (MemoryT (_lim)) = empty
 
-let extern_type = function
-  | ExternFuncT dt -> def_type dt
-  | ExternTableT tt -> table_type tt
-  | ExternMemoryT mt -> memory_type mt
-  | ExternGlobalT gt -> global_type gt
-
 let tglobal_type (GlobalT (_mut, t, _kind)) = val_type t
 let ttable_type (TTableT (_lim, t)) = tref_type t
 let tmemory_type (TMemoryT (_lim)) = empty
 
-let textern_type = function
-  | ExternTFuncT dt -> def_type dt
+let extern_type = function
+  | ExternFuncT dt -> def_type dt
+  | ExternTableT  tt -> table_type  tt
   | ExternTTableT tt -> ttable_type tt
+  | ExternMemoryT  mt -> memory_type  mt
   | ExternTMemoryT mt -> tmemory_type mt
+  | ExternGlobalT  gt -> global_type  gt
   | ExternTGlobalT gt -> tglobal_type gt
 
 let block_type = function
@@ -210,16 +195,16 @@ let rec instr (e : instr) =
   | TRefEq -> empty
   | RefNull  t -> heap_type  t
   | TRefNull t -> theap_type t
-  | RefFunc   x -> funcs  (idx x)
-  | TRefTFunc x -> tfuncs (idx x)
+  | RefFunc   x -> funcs (idx x)
+  | TRefTFunc x -> funcs (idx x)
   | RefI31   | I31Get  _ -> empty
   | TRefTI31 | TI31Get _ -> empty
   | StructNew  (x, _) | ArrayNew  (x, _) | ArrayNewFixed  (x, _) -> types (idx x)
   | TStructNew (x, _) | TArrayNew (x, _) | TArrayNewFixed (x, _) -> types (idx x)
-  | ArrayNewElem  (x, y) -> types (idx x) ++ elems  (idx y)
-  | TArrayNewElem (x, y) -> types (idx x) ++ telems (idx y)
-  | ArrayNewData  (x, y) -> types (idx x) ++ datas  (idx y)
-  | TArrayNewData (x, y) -> types (idx x) ++ tdatas (idx y)
+  | ArrayNewElem  (x, y) -> types (idx x) ++ elems (idx y)
+  | TArrayNewElem (x, y) -> types (idx x) ++ elems (idx y)
+  | ArrayNewData  (x, y) -> types (idx x) ++ datas (idx y)
+  | TArrayNewData (x, y) -> types (idx x) ++ datas (idx y)
   | StructGet  (x, _, _) | StructSet  (x, _) -> types (idx x)
   | TStructGet (x, _, _) | TStructSet (x, _) -> types (idx x)
   | ArrayGet  (x, _) | ArraySet  x -> types (idx x)
@@ -230,10 +215,10 @@ let rec instr (e : instr) =
   | TArrayCopy (x, y) -> types (idx x) ++ types (idx y)
   | ArrayFill  x -> types (idx x)
   | TArrayFill x -> types (idx x)
-  | ArrayInitData  (x, y) -> types (idx x) ++ datas  (idx y)
-  | TArrayInitData (x, y) -> types (idx x) ++ tdatas (idx y)
-  | ArrayInitElem  (x, y) -> types (idx x) ++ elems  (idx y)
-  | TArrayInitElem (x, y) -> types (idx x) ++ telems (idx y)
+  | ArrayInitData  (x, y) -> types (idx x) ++ datas (idx y)
+  | TArrayInitData (x, y) -> types (idx x) ++ datas (idx y)
+  | ArrayInitElem  (x, y) -> types (idx x) ++ elems (idx y)
+  | TArrayInitElem (x, y) -> types (idx x) ++ elems (idx y)
   | ExternConvert  _ -> empty
   | TExternConvert _ -> empty
   | Const _ | Test _ | Compare _ | Unary _ | Binary _ | Convert _ -> empty
@@ -250,8 +235,8 @@ let rec instr (e : instr) =
     labels (idx x) ++ tref_type t1 ++ tref_type t2
   | BrTable (xs, x) -> list (fun x -> labels (idx x)) (x::xs)
   | Return -> empty
-  | Call  x | ReturnCall  x -> funcs  (idx x)
-  | TCall x | ReturnTCall x -> tfuncs (idx x)
+  | Call  x | ReturnCall  x -> funcs (idx x)
+  | TCall x | ReturnTCall x -> funcs (idx x)
   | CallRef  x | ReturnCallRef  x -> types (idx x)
   | TCallRef x | ReturnTCallRef x -> types (idx x)
   | CallIndirect (x, y) | ReturnCallIndirect (x, y) ->
@@ -267,10 +252,10 @@ let rec instr (e : instr) =
     ttables (idx x)
   | TableCopy  (x, y) -> tables  (idx x) ++ tables  (idx y)
   | TTableCopy (x, y) -> ttables (idx x) ++ ttables (idx y)
-  | TableInit  (x, y) -> tables  (idx x) ++ elems  (idx y)
-  | TTableInit (x, y) -> ttables (idx x) ++ telems (idx y)
-  | ElemDrop  x -> elems  (idx x)
-  | TElemDrop x -> telems (idx x)
+  | TableInit  (x, y) -> tables  (idx x) ++ elems (idx y)
+  | TTableInit (x, y) -> ttables (idx x) ++ elems (idx y)
+  | ElemDrop  x -> elems (idx x)
+  | TElemDrop x -> elems (idx x)
   | Load _ | Store _
   | VecLoad _ | VecStore _ | VecLoadLane _ | VecStoreLane _
   | MemorySize | MemoryGrow | MemoryCopy | MemoryFill ->
@@ -284,10 +269,10 @@ let rec instr (e : instr) =
   | VecTestBits _ | VecUnaryBits _ | VecBinaryBits _ | VecTernaryBits _
   | VecSplat _ | VecExtract _ | VecReplace _ ->
     memories zero
-  | MemoryInit  x -> memories  zero ++ datas  (idx x)
-  | TMemoryInit x -> tmemories zero ++ tdatas (idx x)
-  | DataDrop  x -> datas  (idx x)
-  | TDataDrop x -> tdatas (idx x)
+  | MemoryInit  x -> memories  zero ++ datas (idx x)
+  | TMemoryInit x -> tmemories zero ++ datas (idx x)
+  | DataDrop  x -> datas (idx x)
+  | TDataDrop x -> datas (idx x)
 
 and block (es : instr list) =
   let free = list instr es in {free with labels = shift free.labels}
@@ -301,8 +286,6 @@ let table (t : table) = table_type t.it.ttype ++ const t.it.tinit
 let memory (m : memory) = memory_type m.it.mtype
 
 let tglobal (g : global) = global_type g.it.gtype ++ const g.it.ginit
-let tfunc (f : tfunc) =
-  {(types (idx f.it.tftype) ++ block f.it.tbody) with locals = Set.empty}
 let ttable (t : ttable) = ttable_type t.it.tttype ++ const t.it.ttinit
 let tmemory (m : tmemory) = tmemory_type m.it.tmtype
 
@@ -317,50 +300,32 @@ let elem (s : elem_segment) =
 let data (s : data_segment) =
   segment_mode memories s.it.dmode
 
-let telem (s : telem_segment) =
-  list const s.it.teinit ++ segment_mode ttables s.it.temode
-
-let tdata (s : tdata_segment) =
-  segment_mode tmemories s.it.tdmode
-
 let type_ (t : type_) = rec_type t.it
 
 let export_desc (d : export_desc) =
   match d.it with
   | FuncExport x -> funcs (idx x)
-  | TableExport x -> tables (idx x)
-  | MemoryExport x -> memories (idx x)
-  | GlobalExport x -> globals (idx x)
+  | TableExport  x -> tables  (idx x)
+  | TTableExport x -> ttables (idx x)
+  | MemoryExport  x -> memories  (idx x)
+  | TMemoryExport x -> tmemories (idx x)
+  | GlobalExport  x -> globals  (idx x)
+  | TGlobalExport x -> tglobals (idx x)
 
 let import_desc (d : import_desc) =
   match d.it with
   | FuncImport x -> types (idx x)
-  | TableImport tt -> table_type tt
-  | MemoryImport mt -> memory_type mt
-  | GlobalImport gt -> global_type gt
+  | TableImport  tt -> table_type  tt
+  | TTableImport tt -> ttable_type tt
+  | MemoryImport  mt -> memory_type  mt
+  | TMemoryImport mt -> tmemory_type mt
+  | GlobalImport  gt -> global_type  gt
+  | TGlobalImport gt -> tglobal_type gt
 
 let export (e : export) = export_desc e.it.edesc
 let import (i : import) = import_desc i.it.idesc
 
-let texport_desc (d : texport_desc) =
-  match d.it with
-  | TFuncExport x -> tfuncs (idx x)
-  | TTableExport x -> ttables (idx x)
-  | TMemoryExport x -> tmemories (idx x)
-  | TGlobalExport x -> tglobals (idx x)
-
-let timport_desc (d : timport_desc) =
-  match d.it with
-  | TFuncImport x -> types (idx x)
-  | TTableImport tt -> ttable_type tt
-  | TMemoryImport mt -> tmemory_type mt
-  | TGlobalImport gt -> tglobal_type gt
-
-let texport (e : texport) = texport_desc e.it.tedesc
-let timport (i : timport) = timport_desc i.it.tidesc
-
 let start  (s : start ) = funcs  (idx s.it.sfunc )
-let tstart (s : tstart) = tfuncs (idx s.it.tsfunc)
 
 let module_ (m : module_) =
   list type_ m.it.types ++
@@ -370,15 +335,9 @@ let module_ (m : module_) =
   list ttable m.it.ttables ++
   list memory  m.it.memories  ++
   list tmemory m.it.tmemories ++
-  list func  m.it.funcs  ++
-  list tfunc m.it.tfuncs ++
-  opt start  m.it.start  ++
-  opt tstart m.it.tstart ++
-  list elem  m.it.elems  ++
-  list telem m.it.telems ++
-  list data  m.it.datas  ++
-  list tdata m.it.tdatas ++
-  list import  m.it.imports  ++
-  list timport m.it.timports ++
-  list export  m.it.exports  ++
-  list texport m.it.texports
+  list func  m.it.funcs ++
+  opt start  m.it.start ++
+  list elem  m.it.elems ++
+  list data  m.it.datas ++
+  list import  m.it.imports ++
+  list export  m.it.exports

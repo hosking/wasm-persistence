@@ -19,32 +19,32 @@
 
   ;; Typing
 
-  (tfunc (texport "type-i32") (result i32) (return_tcall $const-i32))
-  (tfunc (texport "type-i64") (result i64) (return_tcall $const-i64))
-  (tfunc (texport "type-f32") (result f32) (return_tcall $const-f32))
-  (tfunc (texport "type-f64") (result f64) (return_tcall $const-f64))
+  (tfunc (export "type-i32") (result i32) (return_tcall $const-i32))
+  (tfunc (export "type-i64") (result i64) (return_tcall $const-i64))
+  (tfunc (export "type-f32") (result f32) (return_tcall $const-f32))
+  (tfunc (export "type-f64") (result f64) (return_tcall $const-f64))
 
-  (tfunc (texport "type-first-i32") (result i32) (return_tcall $id-i32 (i32.const 32)))
-  (tfunc (texport "type-first-i64") (result i64) (return_tcall $id-i64 (i64.const 64)))
-  (tfunc (texport "type-first-f32") (result f32) (return_tcall $id-f32 (f32.const 1.32)))
-  (tfunc (texport "type-first-f64") (result f64) (return_tcall $id-f64 (f64.const 1.64)))
+  (tfunc (export "type-first-i32") (result i32) (return_tcall $id-i32 (i32.const 32)))
+  (tfunc (export "type-first-i64") (result i64) (return_tcall $id-i64 (i64.const 64)))
+  (tfunc (export "type-first-f32") (result f32) (return_tcall $id-f32 (f32.const 1.32)))
+  (tfunc (export "type-first-f64") (result f64) (return_tcall $id-f64 (f64.const 1.64)))
 
-  (tfunc (texport "type-second-i32") (result i32)
+  (tfunc (export "type-second-i32") (result i32)
     (return_tcall $f32-i32 (f32.const 32.1) (i32.const 32))
   )
-  (tfunc (texport "type-second-i64") (result i64)
+  (tfunc (export "type-second-i64") (result i64)
     (return_tcall $i32-i64 (i32.const 32) (i64.const 64))
   )
-  (tfunc (texport "type-second-f32") (result f32)
+  (tfunc (export "type-second-f32") (result f32)
     (return_tcall $f64-f32 (f64.const 64) (f32.const 32))
   )
-  (tfunc (texport "type-second-f64") (result f64)
+  (tfunc (export "type-second-f64") (result f64)
     (return_tcall $i64-f64 (i64.const 64) (f64.const 64.1))
   )
 
   ;; Recursion
 
-  (tfunc $fac-acc (texport "fac-acc") (param i64 i64) (result i64)
+  (tfunc $fac-acc (export "fac-acc") (param i64 i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (local.get 1))
       (else
@@ -56,20 +56,20 @@
     )
   )
 
-  (tfunc $count (texport "count") (param i64) (result i64)
+  (tfunc $count (export "count") (param i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (local.get 0))
       (else (return_tcall $count (i64.sub (local.get 0) (i64.const 1))))
     )
   )
 
-  (tfunc $even (texport "even") (param i64) (result i32)
+  (tfunc $even (export "even") (param i64) (result i32)
     (if (result i32) (i64.eqz (local.get 0))
       (then (i32.const 44))
       (else (return_tcall $odd (i64.sub (local.get 0) (i64.const 1))))
     )
   )
-  (tfunc $odd (texport "odd") (param i64) (result i32)
+  (tfunc $odd (export "odd") (param i64) (result i32)
     (if (result i32) (i64.eqz (local.get 0))
       (then (i32.const 99))
       (else (return_tcall $even (i64.sub (local.get 0) (i64.const 1))))
@@ -194,9 +194,9 @@
 
 (assert_invalid
   (module (tfunc $unbound-tfunc (return_tcall 1)))
-  "unknown tfunction"
+  "unknown function"
 )
 (assert_invalid
   (module (tfunc $large-tfunc (return_tcall 1012321300)))
-  "unknown tfunction"
+  "unknown function"
 )

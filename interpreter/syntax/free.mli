@@ -10,11 +10,8 @@ type t =
   memories  : Set.t;
   tmemories : Set.t;
   funcs  : Set.t;
-  tfuncs : Set.t;
   elems  : Set.t;
-  telems : Set.t;
   datas  : Set.t;
-  tdatas : Set.t;
   locals  : Set.t;
   labels : Set.t;
 }
@@ -38,7 +35,6 @@ val tfunc_type : Types.tfunc_type -> t
 val tglobal_type : Types.global_type -> t
 val ttable_type : Types.ttable_type -> t
 val tmemory_type : Types.tmemory_type -> t
-val textern_type : Types.textern_type -> t
 
 val str_type  : Types.str_type  -> t
 val tstr_type : Types.tstr_type -> t
@@ -54,19 +50,14 @@ val type_ : Ast.type_ -> t
 val global  : Ast.global  -> t
 val tglobal : Ast.global -> t
 val func  : Ast.func  -> t
-val tfunc : Ast.tfunc -> t
 val table  : Ast.table  -> t
 val ttable : Ast.ttable -> t
 val memory  : Ast.memory  -> t
 val tmemory : Ast.tmemory -> t
 val elem  : Ast.elem_segment  -> t
-val telem : Ast.telem_segment -> t
 val data  : Ast.data_segment  -> t
-val tdata : Ast.tdata_segment -> t
 val export  : Ast.export  -> t
-val texport : Ast.texport -> t
 val import  : Ast.import  -> t
-val timport : Ast.timport -> t
 val start : Ast.start -> t
 
 val module_ : Ast.module_ -> t

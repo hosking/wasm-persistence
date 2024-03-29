@@ -2,16 +2,16 @@
 ;; Test all the i32x4 comparison operators on major boundary values and all special values.
 
 (module
-  (tfunc (texport "eq") (param $x v128) (param $y v128) (result v128) (i32x4.eq (local.get $x) (local.get $y)))
-  (tfunc (texport "ne") (param $x v128) (param $y v128) (result v128) (i32x4.ne (local.get $x) (local.get $y)))
-  (tfunc (texport "lt_s") (param $x v128) (param $y v128) (result v128) (i32x4.lt_s (local.get $x) (local.get $y)))
-  (tfunc (texport "lt_u") (param $x v128) (param $y v128) (result v128) (i32x4.lt_u (local.get $x) (local.get $y)))
-  (tfunc (texport "le_s") (param $x v128) (param $y v128) (result v128) (i32x4.le_s (local.get $x) (local.get $y)))
-  (tfunc (texport "le_u") (param $x v128) (param $y v128) (result v128) (i32x4.le_u (local.get $x) (local.get $y)))
-  (tfunc (texport "gt_s") (param $x v128) (param $y v128) (result v128) (i32x4.gt_s (local.get $x) (local.get $y)))
-  (tfunc (texport "gt_u") (param $x v128) (param $y v128) (result v128) (i32x4.gt_u (local.get $x) (local.get $y)))
-  (tfunc (texport "ge_s") (param $x v128) (param $y v128) (result v128) (i32x4.ge_s (local.get $x) (local.get $y)))
-  (tfunc (texport "ge_u") (param $x v128) (param $y v128) (result v128) (i32x4.ge_u (local.get $x) (local.get $y)))
+  (tfunc (export "eq") (param $x v128) (param $y v128) (result v128) (i32x4.eq (local.get $x) (local.get $y)))
+  (tfunc (export "ne") (param $x v128) (param $y v128) (result v128) (i32x4.ne (local.get $x) (local.get $y)))
+  (tfunc (export "lt_s") (param $x v128) (param $y v128) (result v128) (i32x4.lt_s (local.get $x) (local.get $y)))
+  (tfunc (export "lt_u") (param $x v128) (param $y v128) (result v128) (i32x4.lt_u (local.get $x) (local.get $y)))
+  (tfunc (export "le_s") (param $x v128) (param $y v128) (result v128) (i32x4.le_s (local.get $x) (local.get $y)))
+  (tfunc (export "le_u") (param $x v128) (param $y v128) (result v128) (i32x4.le_u (local.get $x) (local.get $y)))
+  (tfunc (export "gt_s") (param $x v128) (param $y v128) (result v128) (i32x4.gt_s (local.get $x) (local.get $y)))
+  (tfunc (export "gt_u") (param $x v128) (param $y v128) (result v128) (i32x4.gt_u (local.get $x) (local.get $y)))
+  (tfunc (export "ge_s") (param $x v128) (param $y v128) (result v128) (i32x4.ge_s (local.get $x) (local.get $y)))
+  (tfunc (export "ge_u") (param $x v128) (param $y v128) (result v128) (i32x4.ge_u (local.get $x) (local.get $y)))
 )
 
 
@@ -1473,7 +1473,7 @@
 ;; combination
 
 (module (tmemory 1)
-  (tfunc (texport "eq-in-block")
+  (tfunc (export "eq-in-block")
     (block
       (drop
         (block (result v128)
@@ -1485,7 +1485,7 @@
       )
     )
   )
-  (tfunc (texport "ne-in-block")
+  (tfunc (export "ne-in-block")
     (block
       (drop
         (block (result v128)
@@ -1497,7 +1497,7 @@
       )
     )
   )
-  (tfunc (texport "lt_s-in-block")
+  (tfunc (export "lt_s-in-block")
     (block
       (drop
         (block (result v128)
@@ -1509,7 +1509,7 @@
       )
     )
   )
-  (tfunc (texport "le_u-in-block")
+  (tfunc (export "le_u-in-block")
     (block
       (drop
         (block (result v128)
@@ -1521,7 +1521,7 @@
       )
     )
   )
-  (tfunc (texport "gt_u-in-block")
+  (tfunc (export "gt_u-in-block")
     (block
       (drop
         (block (result v128)
@@ -1533,7 +1533,7 @@
       )
     )
   )
-  (tfunc (texport "ge_s-in-block")
+  (tfunc (export "ge_s-in-block")
     (block
       (drop
         (block (result v128)
@@ -1545,7 +1545,7 @@
       )
     )
   )
-  (tfunc (texport "nested-eq")
+  (tfunc (export "nested-eq")
     (drop
       (i32x4.eq
         (i32x4.eq
@@ -1571,7 +1571,7 @@
       )
     )
   )
-  (tfunc (texport "nested-ne")
+  (tfunc (export "nested-ne")
     (drop
       (i32x4.ne
         (i32x4.ne
@@ -1597,7 +1597,7 @@
       )
     )
   )
-  (tfunc (texport "nested-lt_s")
+  (tfunc (export "nested-lt_s")
     (drop
       (i32x4.lt_s
         (i32x4.lt_s
@@ -1623,7 +1623,7 @@
       )
     )
   )
-  (tfunc (texport "nested-le_u")
+  (tfunc (export "nested-le_u")
     (drop
       (i32x4.le_u
         (i32x4.le_u
@@ -1649,7 +1649,7 @@
       )
     )
   )
-  (tfunc (texport "nested-gt_u")
+  (tfunc (export "nested-gt_u")
     (drop
       (i32x4.gt_u
         (i32x4.gt_u
@@ -1675,7 +1675,7 @@
       )
     )
   )
-  (tfunc (texport "nested-ge_s")
+  (tfunc (export "nested-ge_s")
     (drop
       (i32x4.ge_s
         (i32x4.ge_s
@@ -1701,7 +1701,7 @@
       )
     )
   )
-  (tfunc (texport "as-param")
+  (tfunc (export "as-param")
     (drop
       (i32x4.ge_u
         (i32x4.eq

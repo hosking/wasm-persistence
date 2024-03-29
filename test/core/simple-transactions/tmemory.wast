@@ -8,13 +8,13 @@
 (module (tmemory 0 65536))
 
 (assert_invalid (module (tmemory 0) (tmemory 0)) "multiple tmemories")
-(assert_invalid (module (tmemory (timport "spectest" "tmemory") 0) (tmemory 0)) "multiple tmemories")
+(assert_invalid (module (tmemory (import "spectest" "tmemory") 0) (tmemory 0)) "multiple tmemories")
 
-(module (tmemory (tdata)) (tfunc (texport "memsize") (result i32) (tmemory.size)))
+(module (tmemory (tdata)) (tfunc (export "memsize") (result i32) (tmemory.size)))
 (assert_return (tinvoke "memsize") (i32.const 0))
-(module (tmemory (tdata "")) (tfunc (texport "memsize") (result i32) (tmemory.size)))
+(module (tmemory (tdata "")) (tfunc (export "memsize") (result i32) (tmemory.size)))
 (assert_return (tinvoke "memsize") (i32.const 0))
-(module (tmemory (tdata "x")) (tfunc (texport "memsize") (result i32) (tmemory.size)))
+(module (tmemory (tdata "x")) (tfunc (export "memsize") (result i32) (tmemory.size)))
 (assert_return (tinvoke "memsize") (i32.const 1))
 
 (assert_invalid (module (tdata (i32.const 0))) "unknown tmemory")
@@ -94,7 +94,7 @@
   (tdata (i32.const 0) "ABC\a7D") (tdata (i32.const 20) "WASM")
 
   ;; Tdata section
-  (tfunc (texport "tdata") (result i32)
+  (tfunc (export "tdata") (result i32)
     (i32.and
       (i32.and
         (i32.and
@@ -120,7 +120,7 @@
   )
 
   ;; Tmemory cast
-  (tfunc (texport "cast") (result f64)
+  (tfunc (export "cast") (result f64)
     (i64.tstore (i32.const 8) (i64.const -12345))
     (if
       (f64.eq
@@ -135,43 +135,43 @@
   )
 
   ;; Sign and zero extending tmemory tloads
-  (tfunc (texport "i32_tload8_s") (param $i i32) (result i32)
+  (tfunc (export "i32_tload8_s") (param $i i32) (result i32)
 	(i32.tstore8 (i32.const 8) (local.get $i))
 	(i32.tload8_s (i32.const 8))
   )
-  (tfunc (texport "i32_tload8_u") (param $i i32) (result i32)
+  (tfunc (export "i32_tload8_u") (param $i i32) (result i32)
 	(i32.tstore8 (i32.const 8) (local.get $i))
 	(i32.tload8_u (i32.const 8))
   )
-  (tfunc (texport "i32_tload16_s") (param $i i32) (result i32)
+  (tfunc (export "i32_tload16_s") (param $i i32) (result i32)
 	(i32.tstore16 (i32.const 8) (local.get $i))
 	(i32.tload16_s (i32.const 8))
   )
-  (tfunc (texport "i32_tload16_u") (param $i i32) (result i32)
+  (tfunc (export "i32_tload16_u") (param $i i32) (result i32)
 	(i32.tstore16 (i32.const 8) (local.get $i))
 	(i32.tload16_u (i32.const 8))
   )
-  (tfunc (texport "i64_tload8_s") (param $i i64) (result i64)
+  (tfunc (export "i64_tload8_s") (param $i i64) (result i64)
 	(i64.tstore8 (i32.const 8) (local.get $i))
 	(i64.tload8_s (i32.const 8))
   )
-  (tfunc (texport "i64_tload8_u") (param $i i64) (result i64)
+  (tfunc (export "i64_tload8_u") (param $i i64) (result i64)
 	(i64.tstore8 (i32.const 8) (local.get $i))
 	(i64.tload8_u (i32.const 8))
   )
-  (tfunc (texport "i64_tload16_s") (param $i i64) (result i64)
+  (tfunc (export "i64_tload16_s") (param $i i64) (result i64)
 	(i64.tstore16 (i32.const 8) (local.get $i))
 	(i64.tload16_s (i32.const 8))
   )
-  (tfunc (texport "i64_tload16_u") (param $i i64) (result i64)
+  (tfunc (export "i64_tload16_u") (param $i i64) (result i64)
 	(i64.tstore16 (i32.const 8) (local.get $i))
 	(i64.tload16_u (i32.const 8))
   )
-  (tfunc (texport "i64_tload32_s") (param $i i64) (result i64)
+  (tfunc (export "i64_tload32_s") (param $i i64) (result i64)
 	(i64.tstore32 (i32.const 8) (local.get $i))
 	(i64.tload32_s (i32.const 8))
   )
-  (tfunc (texport "i64_tload32_u") (param $i i64) (result i64)
+  (tfunc (export "i64_tload32_u") (param $i i64) (result i64)
 	(i64.tstore32 (i32.const 8) (local.get $i))
 	(i64.tload32_u (i32.const 8))
   )
@@ -233,10 +233,10 @@
   "(tmemory $foo 1)")
   "duplicate tmemory")
 (assert_malformed (module quote
-  "(timport \"\" \"\" (tmemory $foo 1))"
+  "(import \"\" \"\" (tmemory $foo 1))"
   "(tmemory $foo 1)")
   "duplicate tmemory")
 (assert_malformed (module quote
-  "(timport \"\" \"\" (tmemory $foo 1))"
-  "(timport \"\" \"\" (tmemory $foo 1))")
+  "(import \"\" \"\" (tmemory $foo 1))"
+  "(import \"\" \"\" (tmemory $foo 1))")
   "duplicate tmemory")

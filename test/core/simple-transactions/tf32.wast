@@ -3,17 +3,17 @@
 ;; f32_bitwise.wast and f32_cmp.wast).
 
 (module
-  (tfunc (texport "add") (param $x f32) (param $y f32) (result f32) (f32.add (local.get $x) (local.get $y)))
-  (tfunc (texport "sub") (param $x f32) (param $y f32) (result f32) (f32.sub (local.get $x) (local.get $y)))
-  (tfunc (texport "mul") (param $x f32) (param $y f32) (result f32) (f32.mul (local.get $x) (local.get $y)))
-  (tfunc (texport "div") (param $x f32) (param $y f32) (result f32) (f32.div (local.get $x) (local.get $y)))
-  (tfunc (texport "sqrt") (param $x f32) (result f32) (f32.sqrt (local.get $x)))
-  (tfunc (texport "min") (param $x f32) (param $y f32) (result f32) (f32.min (local.get $x) (local.get $y)))
-  (tfunc (texport "max") (param $x f32) (param $y f32) (result f32) (f32.max (local.get $x) (local.get $y)))
-  (tfunc (texport "ceil") (param $x f32) (result f32) (f32.ceil (local.get $x)))
-  (tfunc (texport "floor") (param $x f32) (result f32) (f32.floor (local.get $x)))
-  (tfunc (texport "trunc") (param $x f32) (result f32) (f32.trunc (local.get $x)))
-  (tfunc (texport "nearest") (param $x f32) (result f32) (f32.nearest (local.get $x)))
+  (tfunc (export "add") (param $x f32) (param $y f32) (result f32) (f32.add (local.get $x) (local.get $y)))
+  (tfunc (export "sub") (param $x f32) (param $y f32) (result f32) (f32.sub (local.get $x) (local.get $y)))
+  (tfunc (export "mul") (param $x f32) (param $y f32) (result f32) (f32.mul (local.get $x) (local.get $y)))
+  (tfunc (export "div") (param $x f32) (param $y f32) (result f32) (f32.div (local.get $x) (local.get $y)))
+  (tfunc (export "sqrt") (param $x f32) (result f32) (f32.sqrt (local.get $x)))
+  (tfunc (export "min") (param $x f32) (param $y f32) (result f32) (f32.min (local.get $x) (local.get $y)))
+  (tfunc (export "max") (param $x f32) (param $y f32) (result f32) (f32.max (local.get $x) (local.get $y)))
+  (tfunc (export "ceil") (param $x f32) (result f32) (f32.ceil (local.get $x)))
+  (tfunc (export "floor") (param $x f32) (result f32) (f32.floor (local.get $x)))
+  (tfunc (export "trunc") (param $x f32) (result f32) (f32.trunc (local.get $x)))
+  (tfunc (export "nearest") (param $x f32) (result f32) (f32.nearest (local.get $x)))
 )
 
 (assert_return (tinvoke "add" (f32.const -0x0p+0) (f32.const -0x0p+0)) (f32.const -0x0p+0))

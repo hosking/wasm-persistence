@@ -1,14 +1,14 @@
 (module
 
   ;; Check that both sides of the select are evaluated
-  (tfunc (texport "select-trap-left") (param $cond i32) (result i32)
+  (tfunc (export "select-trap-left") (param $cond i32) (result i32)
     (select (unreachable) (i32.const 0) (local.get $cond))
   )
-  (tfunc (texport "select-trap-right") (param $cond i32) (result i32)
+  (tfunc (export "select-trap-right") (param $cond i32) (result i32)
     (select (i32.const 0) (unreachable) (local.get $cond))
   )
 
-  (tfunc (texport "select-unreached")
+  (tfunc (export "select-unreached")
     (unreachable) (select)
     (unreachable) (i32.const 0) (select)
     (unreachable) (i32.const 0) (i32.const 0) (select)
@@ -17,21 +17,21 @@
     (unreachable)
   )
 
-  (tfunc (texport "select-unreached-result1") (result i32)
+  (tfunc (export "select-unreached-result1") (result i32)
     (unreachable) (i32.add (select))
   )
 
-  (tfunc (texport "select-unreached-result2") (result i64)
+  (tfunc (export "select-unreached-result2") (result i64)
     (unreachable) (i64.add (select (i64.const 0) (i32.const 0)))
   )
 
-  (tfunc (texport "select-unreached-num")
+  (tfunc (export "select-unreached-num")
     (unreachable)
     (select)
     (i32.eqz)
     (drop)
   )
-  (tfunc (texport "select-unreached-ref")
+  (tfunc (export "select-unreached-ref")
     (unreachable)
     (select)
     (tref.is_null)
@@ -39,7 +39,7 @@
   )
 
   (type $t (tfunc (param i32) (result i32)))
-  (tfunc (texport "tcall_ref-unreached") (result i32)
+  (tfunc (export "tcall_ref-unreached") (result i32)
     (unreachable)
     (tcall_ref $t)
   )
@@ -61,7 +61,7 @@
 ;; Validation after unreachable
 
 (module
-  (tfunc (texport "meet-bottom")
+  (tfunc (export "meet-bottom")
     (block (result f64)
       (block (result f32)
         (unreachable)

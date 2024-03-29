@@ -1301,17 +1301,17 @@ let id s =
     | 10 -> `CodeSection
     | 11 -> `DataSection
     | 12 -> `DataCountSection
-    | 13 -> `TImportSection
-    | 14 -> `TFuncSection
+(*  | 13 -> `TImportSection *)
+(*  | 14 -> `TFuncSection *)
     | 15 -> `TTableSection
     | 16 -> `TMemorySection
 (*  | 17 -> `TGlobalSection *)
-    | 18 -> `TExportSection
-    | 19 -> `TElemSection
-    | 20 -> `TCodeSection
-    | 21 -> `TDataSection
-    | 22 -> `TDataCountSection
-    | 23 -> `TStartSection
+(*  | 18 -> `TExportSection *)
+(*  | 19 -> `TElemSection *)
+(*  | 20 -> `TCodeSection  *)
+(*  | 21 -> `TDataSection *)
+(*  | 22 -> `TDataCountSection *)
+(*  | 23 -> `TStartSection *)
     | _ -> error s (pos s) "malformed section id"
     ) bo
 
@@ -1340,6 +1340,13 @@ let import_desc s =
   | 0x01 -> TableImport (table_type s)
   | 0x02 -> MemoryImport (memory_type s)
   | 0x03 -> GlobalImport (global_type s)
+  | 0xfa -> (
+    match byte s with
+    | 0x01 -> TTableImport (ttable_type s)
+    | 0x02 -> TMemoryImport (tmemory_type s)
+    | 0x03 -> TGlobalImport (global_type s)
+    | _ -> error s (pos s - 1) "malformed import kind"
+    )
   | _ -> error s (pos s - 1) "malformed import kind"
 
 let import s =
@@ -1352,36 +1359,10 @@ let import_section s =
   section `ImportSection (vec (at import)) [] s
 
 
-(* TImport section *)
-
-let timport_desc s =
-  match byte s with
-  | 0x00 -> TFuncImport (at var s)
-  | 0x01 -> TTableImport (ttable_type s)
-  | 0x02 -> TMemoryImport (tmemory_type s)
-  | 0x03 -> TGlobalImport (global_type s)
-  | _ -> error s (pos s - 1) "malformed timport kind"
-
-let timport s =
-  let module_name = name s in
-  let titem_name = name s in
-  let tidesc = at timport_desc s in
-  {module_name; titem_name; tidesc}
-
-let timport_section s =
-  section `TImportSection (vec (at timport)) [] s
-
-
 (* Function section *)
 
 let func_section s =
   section `FuncSection (vec (at var)) [] s
-
-
-(* TFunction section *)
-
-let tfunc_section s =
-  section `TFuncSection (vec (at var)) [] s
 
 
 (* Table section *)
@@ -1467,6 +1448,13 @@ let export_desc s =
   | 0x01 -> TableExport (at var s)
   | 0x02 -> MemoryExport (at var s)
   | 0x03 -> GlobalExport (at var s)
+  | 0xfa -> (
+    match byte s with
+    | 0x01 -> TTableExport (at var s)
+    | 0x02 -> TMemoryExport (at var s)
+    | 0x03 -> TGlobalExport (at var s)
+    | _ -> error s (pos s - 1) "malformed export kind"
+    )
   | _ -> error s (pos s - 1) "malformed export kind"
 
 let export s =
@@ -1476,25 +1464,6 @@ let export s =
 
 let export_section s =
   section `ExportSection (vec (at export)) [] s
-
-
-(* TExport section *)
-
-let texport_desc s =
-  match byte s with
-  | 0x00 -> TFuncExport (at var s)
-  | 0x01 -> TTableExport (at var s)
-  | 0x02 -> TMemoryExport (at var s)
-  | 0x03 -> TGlobalExport (at var s)
-  | _ -> error s (pos s - 1) "malformed texport kind"
-
-let texport s =
-  let name = name s in
-  let tedesc = at texport_desc s in
-  {name; tedesc}
-
-let texport_section s =
-  section `TExportSection (vec (at texport)) [] s
 
 
 (* Start section *)
@@ -1507,16 +1476,6 @@ let start_section s =
   section `StartSection (opt (at start) true) None s
 
 
-(* TStart section *)
-
-let tstart s =
-  let tsfunc = at var s in
-  {tsfunc}
-
-let tstart_section s =
-  section `TStartSection (opt (at tstart) true) None s
-
-
 (* Code section *)
 
 let code _ s =
@@ -1527,18 +1486,6 @@ let code _ s =
 
 let code_section s =
   section `CodeSection (vec (at (sized code))) [] s
-
-
-(* TCode section *)
-
-let tcode _ s =
-  let locals = locals s in
-  let tbody = instr_block s in
-  end_ s;
-  {locals; tbody; tftype = -1l @@ no_region}
-
-let tcode_section s =
-  section `TCodeSection (vec (at (sized tcode))) [] s
 
 
 (* Element section *)
@@ -1568,54 +1515,6 @@ let elem_kind s =
   | 0x00 -> (NoNull, FuncHT)
   | _ -> error s (pos s - 1) "malformed element kind"
 
-let elem s =
-  match u32 s with
-  | 0x00l ->
-    let emode = at active_zero s in
-    let einit = vec (at elem_index) s in
-    {etype = (NoNull, FuncHT); einit; emode}
-  | 0x01l ->
-    let emode = at passive s in
-    let etype = elem_kind s in
-    let einit = vec (at elem_index) s in
-    {etype; einit; emode}
-  | 0x02l ->
-    let emode = at active s in
-    let etype = elem_kind s in
-    let einit = vec (at elem_index) s in
-    {etype; einit; emode}
-  | 0x03l ->
-    let emode = at declarative s in
-    let etype = elem_kind s in
-    let einit = vec (at elem_index) s in
-    {etype; einit; emode}
-  | 0x04l ->
-    let emode = at active_zero s in
-    let einit = vec const s in
-    {etype = (NoNull, FuncHT); einit; emode}
-  | 0x05l ->
-    let emode = at passive s in
-    let etype = ref_type s in
-    let einit = vec const s in
-    {etype; einit; emode}
-  | 0x06l ->
-    let emode = at active s in
-    let etype = ref_type s in
-    let einit = vec const s in
-    {etype; einit; emode}
-  | 0x07l ->
-    let emode = at declarative s in
-    let etype = ref_type s in
-    let einit = vec const s in
-    {etype; einit; emode}
-  | _ -> error s (pos s - 1) "malformed elements segment kind"
-
-let elem_section s =
-  section `ElemSection (vec (at elem)) [] s
-
-
-(* TElement section *)
-
 let telem_index s =
   let x = at var s in
   [tref_tfunc x @@ x.at]
@@ -1625,50 +1524,92 @@ let telem_kind s =
   | 0x00 -> (NoNull, TPermNone, TFuncHT)
   | _ -> error s (pos s - 1) "malformed telement kind"
 
-let telem s =
+let elem s =
   match u32 s with
   | 0x00l ->
-    let temode = at active_zero s in
-    let teinit = vec (at telem_index) s in
-    {tetype = (NoNull, TPermNone, TFuncHT); teinit; temode}
+    let emode = at active_zero s in
+    let einit = vec (at elem_index) s in
+    {etype = RefT (NoNull, FuncHT); einit; emode}
   | 0x01l ->
-    let temode = at passive s in
-    let tetype = telem_kind s in
-    let teinit = vec (at telem_index) s in
-    {tetype; teinit; temode}
+    let emode = at passive s in
+    let etype = RefT (elem_kind s) in
+    let einit = vec (at elem_index) s in
+    {etype; einit; emode}
   | 0x02l ->
-    let temode = at active s in
-    let tetype = telem_kind s in
-    let teinit = vec (at telem_index) s in
-    {tetype; teinit; temode}
+    let emode = at active s in
+    let etype = RefT (elem_kind s) in
+    let einit = vec (at elem_index) s in
+    {etype; einit; emode}
   | 0x03l ->
-    let temode = at declarative s in
-    let tetype = telem_kind s in
-    let teinit = vec (at telem_index) s in
-    {tetype; teinit; temode}
+    let emode = at declarative s in
+    let etype = RefT (elem_kind s) in
+    let einit = vec (at elem_index) s in
+    {etype; einit; emode}
   | 0x04l ->
-    let temode = at active_zero s in
-    let teinit = vec const s in
-    {tetype = (NoNull, TPermNone, TFuncHT); teinit; temode}
+    let emode = at active_zero s in
+    let einit = vec const s in
+    {etype = RefT (NoNull, FuncHT); einit; emode}
   | 0x05l ->
-    let temode = at passive s in
-    let tetype = tref_type s in
-    let teinit = vec const s in
-    {tetype; teinit; temode}
+    let emode = at passive s in
+    let etype = RefT (ref_type s) in
+    let einit = vec const s in
+    {etype; einit; emode}
   | 0x06l ->
-    let temode = at active s in
-    let tetype = tref_type s in
-    let teinit = vec const s in
-    {tetype; teinit; temode}
+    let emode = at active s in
+    let etype = RefT (ref_type s) in
+    let einit = vec const s in
+    {etype; einit; emode}
   | 0x07l ->
-    let temode = at declarative s in
-    let tetype = tref_type s in
-    let teinit = vec const s in
-    {tetype; teinit; temode}
+    let emode = at declarative s in
+    let etype = RefT (ref_type s) in
+    let einit = vec const s in
+    {etype; einit; emode}
+  | 0xfal -> (
+    match u32 s with
+    | 0x00l ->
+      let emode = at active_zero s in
+      let einit = vec (at telem_index) s in
+      {etype = TRefT (NoNull, TPermNone, TFuncHT); einit; emode}
+    | 0x01l ->
+      let emode = at passive s in
+      let etype = TRefT (telem_kind s) in
+      let einit = vec (at telem_index) s in
+      {etype; einit; emode}
+    | 0x02l ->
+      let emode = at active s in
+      let etype = TRefT (telem_kind s) in
+      let einit = vec (at telem_index) s in
+      {etype; einit; emode}
+    | 0x03l ->
+      let emode = at declarative s in
+      let etype = TRefT (telem_kind s) in
+      let einit = vec (at telem_index) s in
+      {etype; einit; emode}
+    | 0x04l ->
+      let emode = at active_zero s in
+      let einit = vec const s in
+      {etype = TRefT (NoNull, TPermNone, TFuncHT); einit; emode}
+    | 0x05l ->
+      let emode = at passive s in
+      let etype = TRefT (tref_type s) in
+      let einit = vec const s in
+      {etype; einit; emode}
+    | 0x06l ->
+      let emode = at active s in
+      let etype = TRefT (tref_type s) in
+      let einit = vec const s in
+      {etype; einit; emode}
+    | 0x07l ->
+      let emode = at declarative s in
+      let etype = TRefT (tref_type s) in
+      let einit = vec const s in
+      {etype; einit; emode}
+    | _ -> error s (pos s - 1) "malformed elements segment kind"
+    )
   | _ -> error s (pos s - 1) "malformed elements segment kind"
 
-let telem_section s =
-  section `TElemSection (vec (at telem)) [] s
+let elem_section s =
+  section `ElemSection (vec (at elem)) [] s
 
 
 (* Data section *)
@@ -1678,41 +1619,35 @@ let data s =
   | 0x00l ->
     let dmode = at active_zero s in
     let dinit = string s in
-    {dinit; dmode}
+    {dinit; dmode; dkind = Normal}
   | 0x01l ->
     let dmode = at passive s in
     let dinit = string s in
-    {dinit; dmode}
+    {dinit; dmode; dkind = Normal}
   | 0x02l ->
     let dmode = at active s in
     let dinit = string s in
-    {dinit; dmode}
+    {dinit; dmode; dkind = Normal}
+  | 0xfal -> (
+    match u32 s with
+    | 0x00l ->
+      let dmode = at active_zero s in
+      let dinit = string s in
+      {dinit; dmode; dkind = Transactional}
+    | 0x01l ->
+      let dmode = at passive s in
+      let dinit = string s in
+      {dinit; dmode; dkind = Transactional}
+    | 0x02l ->
+      let dmode = at active s in
+      let dinit = string s in
+      {dinit; dmode; dkind = Transactional}
+    | _ -> error s (pos s - 1) "malformed data segment kind"
+    )
   | _ -> error s (pos s - 1) "malformed data segment kind"
 
 let data_section s =
   section `DataSection (vec (at data)) [] s
-
-
-(* TData section *)
-
-let tdata s =
-  match u32 s with
-  | 0x00l ->
-    let tdmode = at active_zero s in
-    let tdinit = string s in
-    {tdinit; tdmode}
-  | 0x01l ->
-    let tdmode = at passive s in
-    let tdinit = string s in
-    {tdinit; tdmode}
-  | 0x02l ->
-    let tdmode = at active s in
-    let tdinit = string s in
-    {tdinit; tdmode}
-  | _ -> error s (pos s - 1) "malformed data segment kind"
-
-let tdata_section s =
-  section `TDataSection (vec (at tdata)) [] s
 
 
 (* DataCount section *)
@@ -1722,15 +1657,6 @@ let data_count s =
 
 let data_count_section s =
   section `DataCountSection data_count None s
-
-
-(* TDataCount section *)
-
-let tdata_count s =
-  Some (u32 s)
-
-let tdata_count_section s =
-  section `TDataCountSection tdata_count None s
 
 
 (* Custom section *)
@@ -1766,11 +1692,7 @@ let module_ s =
   iterate custom_section s;
   let imports = import_section s in
   iterate custom_section s;
-  let timports = timport_section s in
-  iterate custom_section s;
   let func_types = func_section s in
-  iterate custom_section s;
-  let tfunc_types = tfunc_section s in
   iterate custom_section s;
   let tables = table_section s in
   iterate custom_section s;
@@ -1787,49 +1709,28 @@ let module_ s =
   iterate custom_section s;
   let exports = export_section s in
   iterate custom_section s;
-  let texports = texport_section s in
-  iterate custom_section s;
   let start = start_section s in
-  iterate custom_section s;
-  let tstart = tstart_section s in
   iterate custom_section s;
   let elems = elem_section s in
   iterate custom_section s;
-  let telems = telem_section s in
-  iterate custom_section s;
   let data_count = data_count_section s in
-  iterate custom_section s;
-  let tdata_count = tdata_count_section s in
   iterate custom_section s;
   let func_bodies = code_section s in
   iterate custom_section s;
-  let tfunc_bodies = tcode_section s in
-  iterate custom_section s;
   let datas = data_section s in
-  iterate custom_section s;
-  let tdatas = tdata_section s in
   iterate custom_section s;
   require (pos s = len s) s (len s) "unexpected content after last section";
   require (List.length func_types = List.length func_bodies)
     s (len s) "function and code section have inconsistent lengths";
-  require (List.length tfunc_types = List.length tfunc_bodies)
-    s (len s) "tfunction and tcode section have inconsistent lengths";
   require (data_count = None || data_count = Some (Lib.List32.length datas))
     s (len s) "data count and data section have inconsistent lengths";
   require (data_count <> None ||
     List.for_all Free.(fun f -> (func f).datas = Set.empty) func_bodies)
     s (len s) "data count section required";
-  require (tdata_count = None || tdata_count = Some (Lib.List32.length tdatas))
-    s (len s) "tdata count and tdata section have inconsistent lengths";
-  require (tdata_count <> None ||
-    List.for_all Free.(fun f -> (tfunc f).tdatas = Set.empty) tfunc_bodies)
-    s (len s) "tdata count section required";
   let funcs =
-    List.map2 (fun t f -> {f.it with ftype = t} @@ f.at) func_types func_bodies in
-  let tfuncs =
-    List.map2 (fun t f -> {f.it with tftype = t} @@ f.at) tfunc_types tfunc_bodies
-  in {types; tables; ttables; memories; tmemories; globals; tglobals; funcs; tfuncs;
-      imports; exports; timports; texports; elems; telems; datas; tdatas; start; tstart}
+    List.map2 (fun t f -> {f.it with ftype = t} @@ f.at) func_types func_bodies
+  in {types; tables; ttables; memories; tmemories; globals; tglobals; funcs;
+      imports; exports; elems; datas; start}
 
 
 let decode name bs = at module_ (stream name bs)

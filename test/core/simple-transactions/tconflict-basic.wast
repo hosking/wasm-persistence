@@ -5,13 +5,13 @@
 
   (func $print_i32 (import "spectest" "print_i32") (param $val i32))
   (func $current_tid (import "spectest" "current_tid") (result (;tid;) i32))
-  (tfunc $tprint_i32 (timport "spectest" "tprint_i32") (param $val i32))
-  (tfunc $tcurrent_tid (timport "spectest" "tcurrent_tid") (result (;tid;) i32))
+  (tfunc $tprint_i32 (import "spectest" "tprint_i32") (param $val i32))
+  (tfunc $tcurrent_tid (import "spectest" "tcurrent_tid") (result (;tid;) i32))
 
   (func $next_lo_tid (import "spectest" "next_lo_tid") (result (;tid;) i32))
   (func $next_hi_tid (import "spectest" "next_hi_tid") (result (;tid;) i32))
-  (tfunc $tnext_lo_tid (timport "spectest" "tnext_lo_tid") (result (;tid;) i32))
-  (tfunc $tnext_hi_tid (timport "spectest" "tnext_hi_tid") (result (;tid;) i32))
+  (tfunc $tnext_lo_tid (import "spectest" "tnext_lo_tid") (result (;tid;) i32))
+  (tfunc $tnext_hi_tid (import "spectest" "tnext_hi_tid") (result (;tid;) i32))
 
   (func $run_as (import "spectest" "run_as_tid")
     (param $tid i32) (param $func tfuncref) (param $arg tanyref)
@@ -23,7 +23,7 @@
     ;; 3: argument type mismatch
     ;; 4: result type mismatch
   )
-  (tfunc $trun_as (timport "spectest" "trun_as_tid")
+  (tfunc $trun_as (import "spectest" "trun_as_tid")
     (param $tid i32) (param $func tfuncref) (param $arg tanyref)
     (result (;code;) i32  (;result;) tanyref)
     ;; result code meanings:
@@ -42,7 +42,7 @@
     ;; 3: argument type mismatch
   )
 
-  (tfunc $tabort_txn (timport "spectest" "tabort_txn")
+  (tfunc $tabort_txn (import "spectest" "tabort_txn")
     (param $tid i32) (result (;code;) i32)
     ;; result code meanings:
     ;; 0: tid was around so abort was run
@@ -50,7 +50,7 @@
     ;; 3: argument type mismatch
   )
 
-  (tfunc $tcommit_txn (timport "spectest" "tcommit_txn")
+  (tfunc $tcommit_txn (import "spectest" "tcommit_txn")
     (param $tid i32) (result (;code;) i32)
     ;; result code meanings:
     ;; 0: tid was around and commit was successful
@@ -267,12 +267,12 @@
     (call $abort_txn (local.get $tid))
   )
 
-  (tfunc $tget_tglobal (texport "tget_tglobal")
+  (tfunc $tget_tglobal (export "tget_tglobal")
     (result i32)
     (tglobal.get $tg)
   )
 
-  (tfunc $tset_tglobal (texport "tset_tglobal")
+  (tfunc $tset_tglobal (export "tset_tglobal")
     (param $value i32)
     (tglobal.set $tg (local.get $value))
   )
@@ -281,7 +281,7 @@
     (call $current_tid)
   )
 
-  (tfunc $tget_tid (texport "tget_tid") (result (;tid;) i32)
+  (tfunc $tget_tid (export "tget_tid") (result (;tid;) i32)
     (tcall $tcurrent_tid)
   )
 
@@ -297,11 +297,11 @@
     (call $next_hi_tid)
   )
 
-  (tfunc (texport "tget_next_lo_tid") (result (;tid;) i32)
+  (tfunc (export "tget_next_lo_tid") (result (;tid;) i32)
     (tcall $tnext_lo_tid)
   )
 
-  (tfunc (texport "tget_next_hi_tid") (result (;tid;) i32)
+  (tfunc (export "tget_next_hi_tid") (result (;tid;) i32)
     (tcall $tnext_hi_tid)
   )
 
@@ -314,13 +314,13 @@
     )
   )
 
-  (tfunc $tdo_run_as_tid (texport "tdo_run_as_tid")
+  (tfunc $tdo_run_as_tid (export "tdo_run_as_tid")
     (param $tid i32) (param $func tfuncref) (param $arg tanyref)
     (result (;ok;) i32  (;result;) tanyref)
     (tcall $trun_as (local.get $tid) (local.get $func) (local.get $arg))
   )
 
-  (tfunc $tdo_run_identity_as_tid_i32 (texport "trun_identity_as_tid_i32")
+  (tfunc $tdo_run_identity_as_tid_i32 (export "trun_identity_as_tid_i32")
     (param $use_lo i32) (param $int i32)
     (result (;ok;) i32  (;result;) i32)
     (local $tid i32)
@@ -340,7 +340,7 @@
     (drop)
   )
 
-  (tfunc $tdo_run_tglobal_get_as_tid (texport "trun_tglobal_get_as_tid")
+  (tfunc $tdo_run_tglobal_get_as_tid (export "trun_tglobal_get_as_tid")
     (param $use_lo i32)
     (result (;ok;) i32  (;value;) i32  (;abort ok;) i32)
     (local $tid i32)
@@ -359,7 +359,7 @@
     (tcall $tabort_txn (local.get $tid))
   )
 
-  (tfunc $tdo_run_tglobal_set_as_tid (texport "trun_tglobal_set_as_tid")
+  (tfunc $tdo_run_tglobal_set_as_tid (export "trun_tglobal_set_as_tid")
     (param $use_lo i32) (param $value i32) (param $commit i32)
     (result  (;ok;) i32  (;commit/abort info;) i32  (;value at end;) i32)
     (local $tid i32)

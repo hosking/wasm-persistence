@@ -1,15 +1,15 @@
 (module
   (ttable $t 10 texterntref)
 
-  (tfunc (texport "fill") (param $i i32) (param $r texterntref) (param $n i32)
+  (tfunc (export "fill") (param $i i32) (param $r texterntref) (param $n i32)
     (ttable.fill $t (local.get $i) (local.get $r) (local.get $n))
   )
 
-  (tfunc (texport "fill-abbrev") (param $i i32) (param $r texterntref) (param $n i32)
+  (tfunc (export "fill-abbrev") (param $i i32) (param $r texterntref) (param $n i32)
     (ttable.fill (local.get $i) (local.get $r) (local.get $n))
   )
 
-  (tfunc (texport "get") (param $i i32) (result texterntref)
+  (tfunc (export "get") (param $i i32) (result texterntref)
     (ttable.get $t (local.get $i))
   )
 )

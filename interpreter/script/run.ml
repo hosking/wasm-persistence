@@ -290,7 +290,6 @@ let scripts : script Map.t ref = ref Map.empty
 let modules : Ast.module_ Map.t ref = ref Map.empty
 let instances : Instance.module_inst Map.t ref = ref Map.empty
 let registry  : Instance.module_inst Map.t ref = ref Map.empty
-let tregistry : Instance.module_inst Map.t ref = ref Map.empty
 
 let bind map x_opt y =
   let map' =
@@ -314,12 +313,6 @@ let lookup_registry module_name item_name _t =
   match Instance.export (Map.find module_name !registry) item_name with
   | Some ext -> ext
   | None -> raise Not_found
-
-let lookup_tregistry module_name item_name _t =
-  match Instance.texport (Map.find module_name !tregistry) item_name with
-  | Some ext -> ext
-  | None -> raise Not_found
-
 
 (* Running *)
 
@@ -357,10 +350,10 @@ let run_action act : Value.t list =
   | TInvoke (x_opt, name, vs) ->
     trace ("Invoking tfunction \"" ^ Types.string_of_name name ^ "\"...");
     let inst = lookup_instance x_opt act.at in
-    (match Instance.texport inst name with
-    | Some (Instance.TExternFunc f) ->
+    (match Instance.export inst name with
+    | Some (Instance.ExternFunc f) ->
       let Types.TFuncT (ts1, _ts2) =
-        Types.(as_tfunc_str_type (as_tstr_type (expand_def_type (Func.ttype_of f)))) in
+        Types.(as_tfunc_str_type (as_tstr_type (expand_def_type (Func.type_of f)))) in
       if List.length vs <> List.length ts1 then
         Script.error act.at "wrong number of arguments";
       List.iter2 (fun v t ->
@@ -384,7 +377,7 @@ let run_action act : Value.t list =
   | TGet (x_opt, name) ->
     trace ("Getting tglobal \"" ^ Types.string_of_name name ^ "\"...");
     let inst = lookup_instance x_opt act.at in
-    (match Instance.texport inst name with
+    (match Instance.export inst name with
     | Some (Instance.TExternGlobal gl) -> [Global.tload gl]
     | Some _ -> Assert.error act.at "texport is not a tglobal"
     | None -> Assert.error act.at "undefined texport"
@@ -507,8 +500,7 @@ let run_assertion ass =
     if not !Flags.unchecked then Valid.check_module m;
     (match
       let imports  = Import.link m  in
-      let timports = Import.tlink m in
-      ignore (Eval.init m imports timports)
+      ignore (Eval.init m imports)
     with
     | exception (Import.Unknown (_, msg) | Eval.Link (_, msg)) ->
       assert_message ass.at "linking" msg re
@@ -521,8 +513,7 @@ let run_assertion ass =
     if not !Flags.unchecked then Valid.check_module m;
     (match
       let imports  = Import.link  m in
-      let timports = Import.tlink m in
-      ignore (Eval.init m imports timports)
+      ignore (Eval.init m imports)
     with
     | exception Eval.Trap (_, msg) ->
       assert_message ass.at "instantiation" msg re
@@ -568,8 +559,7 @@ let rec run_command cmd =
     if not !Flags.dry then begin
       trace "Initializing...";
       let imports  = Import.link  m in
-      let timports = Import.tlink m in
-      let inst = Eval.init m imports timports in
+      let inst = Eval.init m imports in
       bind instances x_opt inst
     end
 
@@ -580,15 +570,6 @@ let rec run_command cmd =
       let inst = lookup_instance x_opt cmd.at in
       registry := Map.add (Utf8.encode name) inst !registry;
       Import.register name (lookup_registry (Utf8.encode name))
-    end
-
-  | TRegister (name, x_opt) ->
-    quote := cmd :: !quote;
-    if not !Flags.dry then begin
-      trace ("TRegistering module \"" ^ Types.string_of_name name ^ "\"...");
-      let inst = lookup_instance x_opt cmd.at in
-      tregistry := Map.add (Utf8.encode name) inst !tregistry;
-      Import.tregister name (lookup_tregistry (Utf8.encode name))
     end
 
   | Action act ->

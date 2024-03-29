@@ -1,6 +1,6 @@
 (module
   ;; Recursive factorial
-  (tfunc (texport "fac-rec") (param i64) (result i64)
+  (tfunc (export "fac-rec") (param i64) (result i64)
     (if (result i64) (i64.eq (local.get 0) (i64.const 0))
       (then (i64.const 1))
       (else
@@ -10,7 +10,7 @@
   )
 
   ;; Recursive factorial named
-  (tfunc $fac-rec-named (texport "fac-rec-named") (param $n i64) (result i64)
+  (tfunc $fac-rec-named (export "fac-rec-named") (param $n i64) (result i64)
     (if (result i64) (i64.eq (local.get $n) (i64.const 0))
       (then (i64.const 1))
       (else
@@ -23,7 +23,7 @@
   )
 
   ;; Iterative factorial
-  (tfunc (texport "fac-iter") (param i64) (result i64)
+  (tfunc (export "fac-iter") (param i64) (result i64)
     (local i64 i64)
     (local.set 1 (local.get 0))
     (local.set 2 (i64.const 1))
@@ -44,7 +44,7 @@
   )
 
   ;; Iterative factorial named
-  (tfunc (texport "fac-iter-named") (param $n i64) (result i64)
+  (tfunc (export "fac-iter-named") (param $n i64) (result i64)
     (local $i i64)
     (local $res i64)
     (local.set $i (local.get $n))
@@ -66,7 +66,7 @@
   )
 
   ;; Optimized factorial.
-  (tfunc (texport "fac-opt") (param i64) (result i64)
+  (tfunc (export "fac-opt") (param i64) (result i64)
     (local i64)
     (local.set 1 (i64.const 1))
     (block
@@ -87,7 +87,7 @@
   (tfunc $pick1 (param i64 i64) (result i64 i64 i64)
     (local.get 0) (local.get 1) (local.get 0)
   )
-  (tfunc (texport "fac-ssa") (param i64) (result i64)
+  (tfunc (export "fac-ssa") (param i64) (result i64)
     (i64.const 1) (local.get 0)
     (loop $l (param i64 i64) (result i64)
       (tcall $pick1) (tcall $pick1) (i64.mul)

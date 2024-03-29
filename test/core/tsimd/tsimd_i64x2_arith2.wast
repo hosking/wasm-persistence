@@ -1,8 +1,8 @@
 ;; Tests for i64x2 [abs] operations.
 
 (module
-  (tfunc (texport "i64x2.abs") (param v128) (result v128) (i64x2.abs (local.get 0)))
-  (tfunc (texport "i64x2.abs_with_const_0") (result v128) (i64x2.abs (v128.const i64x2 -9223372036854775808 9223372036854775807)))
+  (tfunc (export "i64x2.abs") (param v128) (result v128) (i64x2.abs (local.get 0)))
+  (tfunc (export "i64x2.abs_with_const_0") (result v128) (i64x2.abs (v128.const i64x2 -9223372036854775808 9223372036854775807)))
 )
 
 (assert_return (tinvoke "i64x2.abs" (v128.const i64x2 1 1))
@@ -71,7 +71,7 @@
 
 ;; Combination
 (module
-  (tfunc (texport "i64x2.abs-i64x2.abs") (param v128) (result v128) (i64x2.abs (i64x2.abs (local.get 0))))
+  (tfunc (export "i64x2.abs-i64x2.abs") (param v128) (result v128) (i64x2.abs (i64x2.abs (local.get 0))))
 )
 
 (assert_return (tinvoke "i64x2.abs-i64x2.abs" (v128.const i64x2 -1 -1))

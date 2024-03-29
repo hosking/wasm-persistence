@@ -3,7 +3,7 @@
 (module
   (tmemory 1)
   (tdata (i32.const 0) "\00\01\02\03\04\05\06\07\08\09\0a\0b\0c\0d\0e\0f\00\01\02\03")
-  (tfunc (texport "v128.tload") (result v128)
+  (tfunc (export "v128.tload") (result v128)
     (v128.tload (i32.const 0))
   )
 )
@@ -17,7 +17,7 @@
 
 (module (tmemory 1)
   (tdata (i32.const 0) "\00\01\02\03\04\05\06\07\08\09\0a\0b\0c\0d\0e\0f\00\01\02\03")
-  (tfunc (texport "as-i8x16_extract_lane_s-value/0") (result i32)
+  (tfunc (export "as-i8x16_extract_lane_s-value/0") (result i32)
     (i8x16.extract_lane_s 0 (v128.tload (i32.const 0)))
   )
 )
@@ -25,7 +25,7 @@
 
 (module (tmemory 1)
   (tdata (i32.const 0) "\00\01\02\03\04\05\06\07\08\09\0a\0b\0c\0d\0e\0f\00\01\02\03")
-  (tfunc (texport "as-i8x16.eq-operand") (result v128)
+  (tfunc (export "as-i8x16.eq-operand") (result v128)
     (i8x16.eq (v128.tload offset=0 (i32.const 0)) (v128.tload offset=16 (i32.const 0)))
   )
 )
@@ -33,10 +33,10 @@
 
 (module (tmemory 1)
   (tdata (i32.const 0) "\00\01\02\03\04\05\06\07\08\09\0a\0b\0c\0d\0e\0f\00\01\02\03")
-  (tfunc (texport "as-v128.not-operand") (result v128)
+  (tfunc (export "as-v128.not-operand") (result v128)
     (v128.not (v128.tload (i32.const 0)))
   )
-  (tfunc (texport "as-i8x16.all_true-operand") (result i32)
+  (tfunc (export "as-i8x16.all_true-operand") (result i32)
     (i8x16.all_true (v128.tload (i32.const 0)))
   )
 )
@@ -47,7 +47,7 @@
   (tdata (offset (i32.const 0))  "\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA")
   (tdata (offset (i32.const 16)) "\BB\BB\BB\BB\BB\BB\BB\BB\BB\BB\BB\BB\BB\BB\BB\BB")
   (tdata (offset (i32.const 32)) "\F0\F0\F0\F0\FF\FF\FF\FF\00\00\00\00\FF\00\FF\00")
-  (tfunc (texport "as-v128.bitselect-operand") (result v128)
+  (tfunc (export "as-v128.bitselect-operand") (result v128)
     (v128.bitselect (v128.tload (i32.const 0)) (v128.tload (i32.const 16)) (v128.tload (i32.const 32)))
   )
 )
@@ -55,7 +55,7 @@
 
 (module (tmemory 1)
   (tdata (offset (i32.const 0)) "\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA")
-  (tfunc (texport "as-i8x16.shl-operand") (result v128)
+  (tfunc (export "as-i8x16.shl-operand") (result v128)
     (i8x16.shl (v128.tload (i32.const 0)) (i32.const 1))
   )
 )
@@ -64,7 +64,7 @@
 (module (tmemory 1)
   (tdata (offset (i32.const 0))  "\02\00\00\00\02\00\00\00\02\00\00\00\02\00\00\00")
   (tdata (offset (i32.const 16)) "\03\00\00\00\03\00\00\00\03\00\00\00\03\00\00\00")
-  (tfunc (texport "as-add/sub-operand") (result v128)
+  (tfunc (export "as-add/sub-operand") (result v128)
     ;; 2 2 2 2 + 3 3 3 3 = 5 5 5 5
     ;; 5 5 5 5 - 3 3 3 3 = 2 2 2 2
     (i8x16.sub
@@ -78,7 +78,7 @@
 (module (tmemory 1)
   (tdata (offset (i32.const 0))  "\00\00\00\43\00\00\80\3f\66\66\e6\3f\00\00\80\bf")  ;; 128 1.0 1.8 -1
   (tdata (offset (i32.const 16)) "\00\00\00\40\00\00\00\40\00\00\00\40\00\00\00\40")  ;; 2.0 2.0 2.0 2.0
-  (tfunc (texport "as-f32x4.mul-operand") (result v128)
+  (tfunc (export "as-f32x4.mul-operand") (result v128)
     (f32x4.mul (v128.tload (i32.const 0)) (v128.tload (i32.const 16)))
   )
 )
@@ -86,7 +86,7 @@
 
 (module (tmemory 1)
   (tdata (offset (i32.const 0)) "\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff\ff")  ;; 1111 ...
-  (tfunc (texport "as-f32x4.abs-operand") (result v128)
+  (tfunc (export "as-f32x4.abs-operand") (result v128)
     (f32x4.abs (v128.tload (i32.const 0)))
   )
 )
@@ -95,7 +95,7 @@
 (module (tmemory 1)
   (tdata (offset (i32.const 0)) "\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA\AA")
   (tdata (offset (i32.const 16)) "\02\00\00\00\02\00\00\00\02\00\00\00\02\00\00\00")
-  (tfunc (texport "as-f32x4.min-operand") (result v128)
+  (tfunc (export "as-f32x4.min-operand") (result v128)
     (f32x4.min (v128.tload (i32.const 0)) (v128.tload offset=16 (i32.const 1)))
   )
 )
@@ -103,7 +103,7 @@
 
 (module (tmemory 1)
   (tdata (offset (i32.const 0))  "\00\00\00\43\00\00\80\3f\66\66\e6\3f\00\00\80\bf")  ;; 128 1.0 1.8 -1
-  (tfunc (texport "as-i32x4.trunc_sat_f32x4_s-operand") (result v128)
+  (tfunc (export "as-i32x4.trunc_sat_f32x4_s-operand") (result v128)
     (i32x4.trunc_sat_f32x4_s (v128.tload (i32.const 0)))
   )
 )
@@ -111,7 +111,7 @@
 
 (module (tmemory 1)
   (tdata (offset (i32.const 0)) "\02\00\00\00\02\00\00\00\02\00\00\00\02\00\00\00")
-  (tfunc (texport "as-f32x4.convert_i32x4_u-operand") (result v128)
+  (tfunc (export "as-f32x4.convert_i32x4_u-operand") (result v128)
     (f32x4.convert_i32x4_u (v128.tload (i32.const 0)))
   )
 )
@@ -120,7 +120,7 @@
 (module (tmemory 1)
   (tdata (offset (i32.const 0)) "\64\65\66\67\68\69\6a\6b\6c\6d\6e\6f\70\71\72\73")  ;; 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115
   (tdata (offset (i32.const 16)) "\0f\0e\0d\0c\0b\0a\09\08\07\06\05\04\03\02\01\00")  ;;  15  14  13  12  11  10  09  08  07  06  05  04  03  02  01  00
-  (tfunc (texport "as-i8x16.swizzle-operand") (result v128)
+  (tfunc (export "as-i8x16.swizzle-operand") (result v128)
     (i8x16.swizzle (v128.tload (i32.const 0)) (v128.tload offset=15 (i32.const 1)))
   )
 )
@@ -128,7 +128,7 @@
 
 (module (tmemory 1)
   (tdata (i32.const 0) "\00\01\02\03\04\05\06\07\08\09\0a\0b\0c\0d\0e\0f\00\01\02\03")
-  (tfunc (texport "as-br-value") (result v128)
+  (tfunc (export "as-br-value") (result v128)
     (block (result v128) (br 0 (v128.tload (i32.const 0))))
   )
 )
