@@ -1444,13 +1444,9 @@ let export_desc s =
   | 0x01 -> TableExport (at var s)
   | 0x02 -> MemoryExport (at var s)
   | 0x03 -> GlobalExport (at var s)
-  | 0xfa -> (
-    match byte s with
-    | 0x01 -> TTableExport (at var s)
-    | 0x02 -> TMemoryExport (at var s)
-    | 0x03 -> TGlobalExport (at var s)
-    | _ -> error s (pos s - 1) "malformed export kind"
-    )
+  | 0x41 -> TTableExport (at var s)
+  | 0x42 -> TMemoryExport (at var s)
+  | 0x43 -> TGlobalExport (at var s)
   | _ -> error s (pos s - 1) "malformed export kind"
 
 let export s =

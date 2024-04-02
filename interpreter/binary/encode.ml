@@ -1189,13 +1189,13 @@ struct
 
   let export_desc d =
     match d.it with
-    | FuncExport x -> byte 0; var x
-    | TableExport  x ->            byte 1; var x
-    | TTableExport x -> byte 0xfa; byte 1; var x
-    | MemoryExport  x ->            byte 2; var x
-    | TMemoryExport x -> byte 0xfa; byte 2; var x
-    | GlobalExport  x ->            byte 3; var x
-    | TGlobalExport x -> byte 0xfa; byte 3; var x
+    | FuncExport    x -> byte 0x00; var x
+    | TableExport   x -> byte 0x01; var x
+    | MemoryExport  x -> byte 0x02; var x
+    | GlobalExport  x -> byte 0x03; var x
+    | TTableExport  x -> byte 0x41; var x
+    | TMemoryExport x -> byte 0x42; var x
+    | TGlobalExport x -> byte 0x43; var x
 
   let export ex =
     let {name = n; edesc} = ex.it in
