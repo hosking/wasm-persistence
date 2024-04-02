@@ -372,11 +372,11 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\02\9a\80\80\80\00"             ;; timport section
+    "\02\99\80\80\80\00"             ;; import section
       "\01"                          ;; length 1
       "\08\73\70\65\63\74\65\73\74"  ;; "spectest"
       "\0b\74\67\6c\6f\62\61\6c\5f\69\33\32" ;; "tglobal_i32"
-      "\fa\03"                       ;; TGlobalImport
+      "\43"                          ;; TGlobalImport
       "\7f"                          ;; i32
       "\02"                          ;; malformed mutability
   )
@@ -385,11 +385,11 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\02\9a\80\80\80\00"             ;; timport section
+    "\02\99\80\80\80\00"             ;; timport section
       "\01"                          ;; length 1
       "\08\73\70\65\63\74\65\73\74"  ;; "spectest"
       "\0b\74\67\6c\6f\62\61\6c\5f\69\33\32" ;; "tglobal_i32"
-      "\fa\03"                          ;; TGlobalImport
+      "\43"                          ;; TGlobalImport
       "\7f"                          ;; i32
       "\ff"                          ;; malformed mutability
   )

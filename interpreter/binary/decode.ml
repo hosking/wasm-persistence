@@ -1340,13 +1340,9 @@ let import_desc s =
   | 0x01 -> TableImport (table_type s)
   | 0x02 -> MemoryImport (memory_type s)
   | 0x03 -> GlobalImport (global_type s)
-  | 0xfa -> (
-    match byte s with
-    | 0x01 -> TTableImport (ttable_type s)
-    | 0x02 -> TMemoryImport (tmemory_type s)
-    | 0x03 -> TGlobalImport (global_type s)
-    | _ -> error s (pos s - 1) "malformed import kind"
-    )
+  | 0x41 -> TTableImport (ttable_type s)
+  | 0x42 -> TMemoryImport (tmemory_type s)
+  | 0x43 -> TGlobalImport (global_type s)
   | _ -> error s (pos s - 1) "malformed import kind"
 
 let import s =

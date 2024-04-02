@@ -1105,13 +1105,13 @@ struct
 
   let import_desc d =
     match d.it with
-    | FuncImport x -> byte 0x00; var x
-    | TableImport  t ->            byte 0x01; table_type t
-    | TTableImport t -> byte 0xfa; byte 0x01; ttable_type t
-    | MemoryImport  t ->            byte 0x02; memory_type t
-    | TMemoryImport t -> byte 0xfa; byte 0x02; tmemory_type t
-    | GlobalImport  t ->            byte 0x03; global_type t
-    | TGlobalImport t -> byte 0xfa; byte 0x03; global_type t
+    | FuncImport    x -> byte 0x00; var x
+    | TableImport   t -> byte 0x01; table_type   t
+    | MemoryImport  t -> byte 0x02; memory_type  t
+    | GlobalImport  t -> byte 0x03; global_type  t
+    | TTableImport  t -> byte 0x41; ttable_type  t
+    | TMemoryImport t -> byte 0x42; tmemory_type t
+    | TGlobalImport t -> byte 0x43; global_type  t
 
   let import im =
     let {module_name; item_name; idesc} = im.it in
