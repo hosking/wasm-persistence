@@ -1294,28 +1294,27 @@ struct
            u32 0x07l; ref_type et; vec const einit
        )
      | TRefT et -> (
-       u32 0xfal;
        if is_telem_kind et && List.for_all is_telem_index einit then
          match emode.it with
          | Passive ->
-           u32 0x01l; telem_kind et; vec telem_index einit
+           u32 0x41l; telem_kind et; vec telem_index einit
          | Active {index; offset} when index.it = 0l && is_telem_kind et ->
-           u32 0x00l; const offset; vec telem_index einit
+           u32 0x40l; const offset; vec telem_index einit
          | Active {index; offset} ->
-           u32 0x02l;
+           u32 0x42l;
            var index; const offset; telem_kind et; vec telem_index einit
          | Declarative ->
-           u32 0x03l; telem_kind et; vec telem_index einit
+           u32 0x43l; telem_kind et; vec telem_index einit
        else
          match emode.it with
          | Passive ->
-           u32 0x05l; tref_type et; vec const einit
+           u32 0x45l; tref_type et; vec const einit
          | Active {index; offset} when index.it = 0l && is_telem_kind et ->
-           u32 0x04l; const offset; vec const einit
+           u32 0x44l; const offset; vec const einit
          | Active {index; offset} ->
-           u32 0x06l; var index; const offset; tref_type et; vec const einit
+           u32 0x46l; var index; const offset; tref_type et; vec const einit
          | Declarative ->
-           u32 0x07l; tref_type et; vec const einit
+           u32 0x47l; tref_type et; vec const einit
        )
      | _ -> assert false
     )

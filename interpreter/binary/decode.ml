@@ -1556,48 +1556,44 @@ let elem s =
     let etype = RefT (ref_type s) in
     let einit = vec const s in
     {etype; einit; emode}
-  | 0xfal -> (
-    match u32 s with
-    | 0x00l ->
-      let emode = at active_zero s in
-      let einit = vec (at telem_index) s in
-      {etype = TRefT (NoNull, TPermNone, TFuncHT); einit; emode}
-    | 0x01l ->
-      let emode = at passive s in
-      let etype = TRefT (telem_kind s) in
-      let einit = vec (at telem_index) s in
-      {etype; einit; emode}
-    | 0x02l ->
-      let emode = at active s in
-      let etype = TRefT (telem_kind s) in
-      let einit = vec (at telem_index) s in
-      {etype; einit; emode}
-    | 0x03l ->
-      let emode = at declarative s in
-      let etype = TRefT (telem_kind s) in
-      let einit = vec (at telem_index) s in
-      {etype; einit; emode}
-    | 0x04l ->
-      let emode = at active_zero s in
-      let einit = vec const s in
-      {etype = TRefT (NoNull, TPermNone, TFuncHT); einit; emode}
-    | 0x05l ->
-      let emode = at passive s in
-      let etype = TRefT (tref_type s) in
-      let einit = vec const s in
-      {etype; einit; emode}
-    | 0x06l ->
-      let emode = at active s in
-      let etype = TRefT (tref_type s) in
-      let einit = vec const s in
-      {etype; einit; emode}
-    | 0x07l ->
-      let emode = at declarative s in
-      let etype = TRefT (tref_type s) in
-      let einit = vec const s in
-      {etype; einit; emode}
-    | _ -> error s (pos s - 1) "malformed elements segment kind"
-    )
+  | 0x40l ->
+    let emode = at active_zero s in
+    let einit = vec (at telem_index) s in
+    {etype = TRefT (NoNull, TPermNone, TFuncHT); einit; emode}
+  | 0x41l ->
+    let emode = at passive s in
+    let etype = TRefT (telem_kind s) in
+    let einit = vec (at telem_index) s in
+    {etype; einit; emode}
+  | 0x42l ->
+    let emode = at active s in
+    let etype = TRefT (telem_kind s) in
+    let einit = vec (at telem_index) s in
+    {etype; einit; emode}
+  | 0x43l ->
+    let emode = at declarative s in
+    let etype = TRefT (telem_kind s) in
+    let einit = vec (at telem_index) s in
+    {etype; einit; emode}
+  | 0x44l ->
+    let emode = at active_zero s in
+    let einit = vec const s in
+    {etype = TRefT (NoNull, TPermNone, TFuncHT); einit; emode}
+  | 0x45l ->
+    let emode = at passive s in
+    let etype = TRefT (tref_type s) in
+    let einit = vec const s in
+    {etype; einit; emode}
+  | 0x46l ->
+    let emode = at active s in
+    let etype = TRefT (tref_type s) in
+    let einit = vec const s in
+    {etype; einit; emode}
+  | 0x47l ->
+    let emode = at declarative s in
+    let etype = TRefT (tref_type s) in
+    let einit = vec const s in
+    {etype; einit; emode}
   | _ -> error s (pos s - 1) "malformed elements segment kind"
 
 let elem_section s =

@@ -386,8 +386,8 @@
 
     "\10\03\01\00\00"          ;; TMemory section
 
-    "\09\0b\01"                ;; Element section with one segment
-    "\fa\01\05\69\70\00"       ;; Passive, tfuncref
+    "\09\09\01"                ;; Element section with one segment
+    "\45\69\70\00"             ;; Passive, tfuncref
     "\01"                      ;; 1 telement
     "\f3\00\0b"                ;; bad opcode, index 0, end
 
@@ -412,8 +412,8 @@
 
     "\10\03\01\00\00"          ;; TMemory section
 
-    "\09\09\01"                ;; Element section with one segment
-    "\fa\01\05\7f"             ;; Passive, i32
+    "\09\07\01"                ;; Element section with one segment
+    "\45\7f"                   ;; Passive, i32
     "\01"                      ;; 1 telement
     "\fa\d2\00\0b"             ;; tref.func, index 0, end
 
@@ -437,8 +437,8 @@
 
   "\10\03\01\00\00"          ;; TMemory section
 
-  "\09\0c\01"                ;; Element section with one segment
-  "\fa\01\05\69\70\00"       ;; Passive, tfuncref
+  "\09\0a\01"                ;; Element section with one segment
+  "\45\69\70\00"             ;; Passive, tfuncref
   "\01"                      ;; 1 telement
   "\fa\d2\00\0b"             ;; tref.func, index 0, end
 
@@ -461,8 +461,8 @@
 
   "\10\03\01\00\00"          ;; TMemory section
 
-  "\09\0d\01"                ;; Element section with one segment
-  "\fa\01\05\69\70\00"       ;; Passive, tfuncref
+  "\09\0b\01"                ;; Element section with one segment
+  "\45\69\70\00"             ;; Passive, tfuncref
   "\01"                      ;; 1 telement
   "\fa\d0\69\70\0b"          ;; tref.null, end
 
@@ -785,9 +785,9 @@
     "\03\02\01\00"                          ;; func section
     "\0f\06\01"                             ;; ttable section
     "\69\70\00\00\01"                       ;; ttable 0
-    "\09\09\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
-    "\fa\01\00\41\00\0b\01\00"              ;; telem 0
-    ;; "\fa\0100\41\00\0b\01\00"            ;; elem 1 (missed)
+    "\09\07\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
+    "\40\41\00\0b\01\00"                    ;; telem 0
+    ;; "\40\41\00\0b\01\00"                 ;; elem 1 (missed)
   )
   "unexpected end"
 )
@@ -801,9 +801,9 @@
     "\03\02\01\00"                          ;; func section
     "\0f\06\01"                             ;; ttable section
     "\69\70\00\00\01"                       ;; ttable 0
-    "\09\0c\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
-    "\fa\01\00\41\00\0b\01\00"              ;; telem 0
-    "\00\41\00"                             ;; telem 1 (partial)
+    "\09\0a\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
+    "\40\41\00\0b\01\00"                    ;; telem 0
+    "\40\41\00"                             ;; telem 1 (partial)
     ;; "\0b\01\00"                          ;; telem 1 (missing part)
   )
   "unexpected end"
@@ -818,9 +818,9 @@
     "\03\02\01\00"                          ;; func section
     "\0f\06\01"                             ;; ttable section
     "\69\70\00\00\01"                       ;; ttable 0
-    "\09\11\01"                             ;; telem with inconsistent segment count (1 declared, 2 given)
-    "\fa\01\00\41\00\0b\01\00"              ;; telem 0
-    "\fa\01\00\41\00\0b\01\00"              ;; telem 1 (redundant)
+    "\09\0d\01"                             ;; telem with inconsistent segment count (1 declared, 2 given)
+    "\40\41\00\0b\01\00"                    ;; telem 0
+    "\40\41\00\0b\01\00"                    ;; telem 1 (redundant)
     "\0a\04\01"                             ;; code section
     "\02\00\0b"                             ;; tfunction body
   )
