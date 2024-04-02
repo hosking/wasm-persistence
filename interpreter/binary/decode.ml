@@ -1616,22 +1616,18 @@ let data s =
     let dmode = at active s in
     let dinit = string s in
     {dinit; dmode; dkind = Normal}
-  | 0xfal -> (
-    match u32 s with
-    | 0x00l ->
-      let dmode = at active_zero s in
-      let dinit = string s in
-      {dinit; dmode; dkind = Transactional}
-    | 0x01l ->
-      let dmode = at passive s in
-      let dinit = string s in
-      {dinit; dmode; dkind = Transactional}
-    | 0x02l ->
-      let dmode = at active s in
-      let dinit = string s in
-      {dinit; dmode; dkind = Transactional}
-    | _ -> error s (pos s - 1) "malformed data segment kind"
-    )
+  | 0x40l ->
+    let dmode = at active_zero s in
+    let dinit = string s in
+    {dinit; dmode; dkind = Transactional}
+  | 0x41l ->
+    let dmode = at passive s in
+    let dinit = string s in
+    {dinit; dmode; dkind = Transactional}
+  | 0x42l ->
+    let dmode = at active s in
+    let dinit = string s in
+    {dinit; dmode; dkind = Transactional}
   | _ -> error s (pos s - 1) "malformed data segment kind"
 
 let data_section s =

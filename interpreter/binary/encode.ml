@@ -1327,15 +1327,20 @@ struct
 
   let data seg =
     let {dinit; dmode; dkind} = seg.it in
-    if dkind = Transactional then u32 0xfal;
-    match dmode.it with
-    | Passive ->
+    match dmode.it, dkind with
+    | Passive, Normal ->
       u32 0x01l; string dinit
-    | Active {index; offset} when index.it = 0l ->
+    | Active {index; offset}, Normal when index.it = 0l ->
       u32 0x00l; const offset; string dinit
-    | Active {index; offset} ->
+    | Active {index; offset}, Normal ->
       u32 0x02l; var index; const offset; string dinit
-    | Declarative ->
+    | Passive, Transactional ->
+      u32 0x41l; string dinit
+    | Active {index; offset}, Transactional when index.it = 0l ->
+      u32 0x40l; const offset; string dinit
+    | Active {index; offset}, Transactional ->
+      u32 0x42l; var index; const offset; string dinit
+    | Declarative, _ ->
       error dmode.at "illegal declarative data segment"
 
   let data_section datas =

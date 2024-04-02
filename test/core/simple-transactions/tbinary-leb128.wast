@@ -25,8 +25,8 @@
   "\00asm" "\01\00\00\00"
   "\10\03\01"                          ;; TMemory section with 1 entry
   "\00\00"                             ;; no max, minimum 0
-  "\0b\09\01"                          ;; TData section with 1 entry
-  "\fa\01\80\00"                       ;; TMemory index 0, encoded with 2 bytes
+  "\0b\07\01"                          ;; TData section with 1 entry
+  "\c0\00"                             ;; TMemory index 0, encoded with 2 bytes
   "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
 )
 (module binary
@@ -220,8 +220,8 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                          ;; TMemory section with 1 entry
     "\00\00"                             ;; no max, minimum 0
-    "\0b\0d\01"                          ;; Data section with 1 entry
-    "\fa\01\80\80\80\80\80\00"           ;; Memory index 0 with one byte too many
+    "\0b\0b\01"                          ;; Data section with 1 entry
+    "\c0\80\80\80\80\00"                 ;; Memory index 0 with one byte too many
     "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
   )
   "integer representation too long"
@@ -523,8 +523,8 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                          ;; TMemory section with 1 entry
     "\00\00"                             ;; no max, minimum 0
-    "\0b\0c\01"                          ;; TData section with 1 entry
-    "\fa\01\80\80\80\80\10"              ;; TMemory index 0 with unused bits set
+    "\0b\0a\01"                          ;; TData section with 1 entry
+    "\c0\80\80\80\10"                    ;; TMemory index 0 with unused bits set
     "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
   )
   "integer too large"
@@ -948,16 +948,16 @@
   "\00asm" "\01\00\00\00"
   "\10\03\01"                          ;; TMemory section with 1 entry
   "\00\00"                             ;; no max, minimum 0
-  "\0b\09\01"                          ;; TData section with 1 entry
-  "\fa\01\80\00"                       ;; Active segment, encoded with 2 bytes
+  "\0b\07\01"                          ;; TData section with 1 entry
+  "\c0\00"                             ;; Active segment, encoded with 2 bytes
   "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
 )
 (module binary
   "\00asm" "\01\00\00\00"
   "\10\03\01"                          ;; TMemory section with 1 entry
   "\00\00"                             ;; no max, minimum 0
-  "\0b\0a\01"                          ;; TData section with 1 entry
-  "\fa\01\82\00"                       ;; Active segment, encoded with 2 bytes
+  "\0b\08\01"                          ;; TData section with 1 entry
+  "\c2\00"                             ;; Active segment, encoded with 2 bytes
   "\00"                                ;; explicit memory index
   "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
 )
@@ -965,8 +965,8 @@
   "\00asm" "\01\00\00\00"
   "\10\03\01"                          ;; TMemory section with 1 entry
   "\00\00"                             ;; no max, minimum 0
-  "\0b\0b\01"                          ;; TData section with 1 entry
-  "\fa\01\82\00"                       ;; Active segment, encoded with 2 bytes
+  "\0b\09\01"                          ;; TData section with 1 entry
+  "\c2\00"                             ;; Active segment, encoded with 2 bytes
   "\80\00"                             ;; explicit memory index, encoded with 2 bytes
   "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
 )

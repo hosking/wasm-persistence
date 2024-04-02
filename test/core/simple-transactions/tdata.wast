@@ -302,8 +302,8 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                             ;; tmemory section
     "\00\00"                                ;; tmemory 0
-    "\0b\09\01"                             ;; tdata section
-    "\fa\01\02\01\41\00\0b"                 ;; active tdata segment 0 for tmemory 1
+    "\0b\07\01"                             ;; tdata section
+    "\42\01\41\00\0b"                       ;; active tdata segment 0 for tmemory 1
     "\00"                                   ;; empty vec(byte)
   )
   "unknown tmemory 1"
@@ -313,8 +313,8 @@
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
-    "\0b\08\01"                             ;; tdata section
-    "\fa\01\00\41\00\0b"                    ;; active tdata segment 0 for tmemory 0
+    "\0b\06\01"                             ;; tdata section
+    "\40\41\00\0b"                          ;; active tdata segment 0 for tmemory 0
     "\00"                                   ;; empty vec(byte)
   )
   "unknown tmemory 0"
@@ -324,8 +324,8 @@
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
-    "\0b\09\01"                             ;; tdata section
-    "\fa\01\02\01\41\00\0b"                 ;; active tdata segment 0 for tmemory 1
+    "\0b\07\01"                             ;; tdata section
+    "\42\01\41\00\0b"                       ;; active tdata segment 0 for tmemory 1
     "\00"                                   ;; empty vec(byte)
   )
   "unknown tmemory 1"
@@ -338,8 +338,8 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                             ;; tmemory section
     "\00\00"                                ;; tmemory 0
-    "\0b\47\01"                             ;; tdata section
-    "\fa\01\02"                             ;; active segment
+    "\0b\45\01"                             ;; tdata section
+    "\42"                                   ;; active segment
     "\01"                                   ;; tmemory index
     "\41\00\0b"                             ;; offset constant expression
     "\3e"                                   ;; vec(byte) length
@@ -358,8 +358,8 @@
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
-    "\0b\47\01"                             ;; tdata section
-    "\fa\01\02"                             ;; active segment
+    "\0b\45\01"                             ;; tdata section
+    "\42"                                   ;; active segment
     "\01"                                   ;; tmemory index
     "\41\00\0b"                             ;; offset constant expression
     "\3e"                                   ;; vec(byte) length

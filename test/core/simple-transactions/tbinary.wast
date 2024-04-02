@@ -317,9 +317,9 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\0c\01\03"                   ;; Datacount section with value "3"
-    "\0b\09\02"                   ;; Data section with two entries
-    "\fa\01\01\00"                ;; Passive tdata section
-    "\fa\01\01\00")               ;; Passive tdata section
+    "\0b\05\02"                   ;; Data section with two entries
+    "\41\00"                      ;; Passive tdata section
+    "\41\00")                     ;; Passive tdata section
   "data count and data section have inconsistent lengths")
 
 ;; More passive segments than datacount
@@ -327,9 +327,9 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\0c\01\01"                   ;; Datacount section with value "1"
-    "\0b\09\02"                   ;; Data section with two entries
-    "\fa\01\01\00"                ;; Passive tdata section
-    "\fa\01\01\00")               ;; Passive tdata section
+    "\0b\05\02"                   ;; Data section with two entries
+    "\41\00"                      ;; Passive tdata section
+    "\41\00")                     ;; Passive tdata section
   "data count and data section have inconsistent lengths")
 
 ;; tmemory.init requires a datacount section
@@ -350,7 +350,7 @@
     "\fa\fc\08\00\00"          ;; tmemory.init
     "\0b"
 
-    "\0b\05\01\fa\01\01\00"    ;; TData section
+    "\0b\03\01\41\00"          ;; TData section
   )                            ;; end
   "data count section required")
 ;; data.drop requires a datacount section
@@ -368,7 +368,7 @@
     "\fa\fc\09\00"             ;; Data.drop
     "\0b"
 
-    "\0b\05\01\fa\01\01\00"    ;; TData section
+    "\0b\03\01\41\00"          ;; TData section
   )                            ;; end
   "data count section required")
 
@@ -841,9 +841,9 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                             ;; tmemory section
     "\00\01"                                ;; tmemory 0
-    "\0b\09\02"                             ;; data with inconsistent segment count (2 declared, 1 given)
-    "\fa\01\00\41\00\0b\01\61"              ;; tdata 0
-    ;; "\fa\01\00\41\01\0b\01\62"           ;; tdata 1 (missed)
+    "\0b\07\02"                             ;; data with inconsistent segment count (2 declared, 1 given)
+    "\40\41\00\0b\01\61"                    ;; tdata 0
+    ;; "\40\41\01\0b\01\62"                 ;; tdata 1 (missed)
   )
   "unexpected end of section or function"
 )
@@ -854,9 +854,9 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                             ;; tmemory section
     "\00\01"                                ;; tmemory 0
-    "\0b\11\01"                             ;; tdata with inconsistent segment count (1 declared, 2 given)
-    "\fa\01\00\41\00\0b\01\61"              ;; tdata 0
-    "\fa\01\00\41\01\0b\01\62"              ;; tdata 1 (redundant)
+    "\0b\0d\01"                             ;; tdata with inconsistent segment count (1 declared, 2 given)
+    "\40\41\00\0b\01\61"                    ;; tdata 0
+    "\40\41\01\0b\01\62"                    ;; tdata 1 (redundant)
   )
   "section size mismatch"
 )
@@ -867,8 +867,8 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                             ;; tmemory section
     "\00\01"                                ;; tmemory 0
-    "\0b\0e\01"                             ;; data section
-    "\fa\01\00\41\03\0b"                    ;; tdata segment 0
+    "\0b\0c\01"                             ;; data section
+    "\40\41\03\0b"                          ;; tdata segment 0
     "\07"                                   ;; data segment size with inconsistent lengths (7 declared, 6 given)
     "\61\62\63\64\65\66"                    ;; 6 bytes given
   )
@@ -881,8 +881,8 @@
     "\00asm" "\01\00\00\00"
     "\10\03\01"                             ;; tmemory section
     "\00\01"                                ;; tmemory 0
-    "\0b\0e\01"                             ;; data section
-    "\fa\01\00\41\00\0b"                    ;; tdata segment 0
+    "\0b\0c\01"                             ;; data section
+    "\40\41\00\0b"                          ;; tdata segment 0
     "\05"                                   ;; data segment size with inconsistent lengths (5 declared, 6 given)
     "\61\62\63\64\65\66"                    ;; 6 bytes given
   )
