@@ -389,16 +389,17 @@ let memory_type s =
   let lim = limits u32 s in
   MemoryT lim
 
-let global_kind s =
+let global_mutability_kind s =
   match byte s with
-  | 0x00 -> BaseGlobal
-  | 0x01 -> TxnGlobal
-  | _ -> error s (pos s - 1) "malformed global kind"
+  | 0x00 -> Cons, BaseGlobal
+  | 0x01 -> Var , BaseGlobal
+  | 0x40 -> Cons, TxnGlobal
+  | 0x41 -> Var , TxnGlobal
+  | _ -> error s (pos s - 1) "malformed global mutability/kind"
 
 let global_type s =
   let t = val_type s in
-  let mut = mutability s in
-  let kind = global_kind s in
+  let mut, kind = global_mutability_kind s in
   GlobalT (mut, t, kind)
 
 let ttable_type s =

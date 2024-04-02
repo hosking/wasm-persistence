@@ -266,12 +266,14 @@ struct
   let tmemory_type = function
     | TMemoryT lim -> limits u32 lim
 
-  let global_kind = function
-    | BaseGlobal -> byte 0x00
-    | TxnGlobal  -> byte 0x01
+  let global_mutability_kind = function
+    | Cons, BaseGlobal -> byte 0x00
+    | Var , BaseGlobal -> byte 0x01
+    | Cons, TxnGlobal  -> byte 0x40
+    | Var , TxnGlobal  -> byte 0x41
 
   let global_type = function
-    | GlobalT (mut, t, kind) -> val_type t; mutability mut; global_kind kind
+    | GlobalT (mut, t, kind) -> val_type t; global_mutability_kind (mut, kind)
 
 
   (* Instructions *)

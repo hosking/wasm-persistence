@@ -380,7 +380,7 @@
       "\7f"                          ;; i32
       "\02"                          ;; malformed mutability
   )
-  "malformed mutability"
+  "malformed global mutability/kind"
 )
 (assert_malformed
   (module binary
@@ -393,7 +393,7 @@
       "\7f"                          ;; i32
       "\ff"                          ;; malformed mutability
   )
-  "malformed mutability"
+  "malformed global mutability/kind"
 )
 
 (module
@@ -410,7 +410,7 @@
       "\41\00"            ;; i32.const 0
       "\0b"               ;; end
   )
-  "malformed mutability"
+  "malformed global mutability/kind"
 )
 (assert_malformed
   (module binary
@@ -423,7 +423,7 @@
       "\41\00"            ;; i32.const 0
       "\0b"               ;; end
   )
-  "malformed mutability"
+  "malformed global mutability/kind"
 )
 
 (assert_malformed
@@ -432,12 +432,11 @@
     "\06\87\80\80\80\00"  ;; global section
       "\01"               ;; length 1
       "\7f"               ;; i32
-      "\01"               ;; mutable
-      "\02"               ;; malformed global kind
+      "\02"               ;; malformed global mutability/kind
       "\41\00"            ;; i32.const 0
       "\0b"               ;; end
   )
-  "malformed global kind"
+  "malformed global mutability/kind"
 )
 
 (assert_malformed
@@ -446,12 +445,11 @@
     "\06\87\80\80\80\00"  ;; global section
       "\01"               ;; length 1
       "\7f"               ;; i32
-      "\01"               ;; mutable
-      "\ff"               ;; malformed global kind
+      "\ff"               ;; malformed global mutability/kind
       "\41\00"            ;; i32.const 0
       "\0b"               ;; end
   )
-  "malformed global kind"
+  "malformed global mutability/kind"
 )
 
 ;; tglobal.get with invalid index
