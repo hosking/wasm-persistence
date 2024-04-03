@@ -2092,7 +2092,6 @@ let init_import (inst : module_inst) (ex : extern) (im : import) : module_inst =
     match idesc.it with
     | FuncImport x -> ExternFuncT (type_ inst x)
     | TableImport  tt -> ExternTableT  tt
-    | TTableImport tt -> ExternTTableT tt
     | MemoryImport  mt -> ExternMemoryT  mt
     | TMemoryImport mt -> ExternTMemoryT mt
     | GlobalImport  gt -> ExternGlobalT  gt
@@ -2142,25 +2141,29 @@ let init_tglobal (inst : module_inst) (glob : global) : module_inst =
 
 let init_table (inst : module_inst) (tab : table) : module_inst =
   let {ttype; tinit} = tab.it in
-  let tt = subst_table_type (subst_of inst) ttype in
-  let r =
-    match eval_const inst tinit with
-    | Ref r -> r
-    | _ -> Crash.error tinit.at "non-reference table initializer"
-  in
-  let tab = Table.alloc tt r in
-  {inst with tables = inst.tables @ [tab]}
+  let TableT (_lim, rt) as tt = subst_table_type (subst_of inst) ttype in
+  if val_is_ref_type rt then (
+    let r =
+      match eval_const inst tinit with
+      | Ref r -> r
+      | _ -> Crash.error tinit.at "non-reference table initializer"
+    in
+    let tab = Table.alloc tt r in
+    {inst with tables = inst.tables @ [tab]})
+  else inst
 
-let init_ttable (inst : module_inst) (tab : ttable) : module_inst =
-  let {tttype; ttinit} = tab.it in
-  let tt = subst_ttable_type (subst_of inst) tttype in
-  let r =
-    match eval_const inst ttinit with
-    | TRef r -> r
-    | _ -> Crash.error ttinit.at "non-treference table initializer"
-  in
-  let tab = Table.talloc tt r in
-  {inst with ttables = inst.ttables @ [tab]}
+let init_ttable (inst : module_inst) (tab : table) : module_inst =
+  let {ttype; tinit} = tab.it in
+  let TableT (_lim, rt) as tt = subst_table_type (subst_of inst) ttype in
+  if val_is_tref_type rt then (
+    let r =
+      match eval_const inst tinit with
+      | TRef r -> r
+      | _ -> Crash.error tinit.at "non-treference table initializer"
+    in
+    let ttab = Table.talloc tt r in
+    {inst with ttables = inst.ttables @ [ttab]})
+  else inst
 
 let init_memory (inst : module_inst) (mem : memory) : module_inst =
   let {mtype} = mem.it in
@@ -2208,7 +2211,6 @@ let init_export (inst : module_inst) (ex : export) : module_inst =
     | TGlobalExport x -> TExternGlobal (tglobal inst x)
   in
   {inst with exports = inst.exports @ [(name, ext)]}
-
 
 let init_func_inst (inst : module_inst) (func : func_inst) =
   match func with
@@ -2307,7 +2309,7 @@ let init (m : module_) (exts : extern list) : module_inst =
     |> init_list init_global m.it.globals
     |> init_list init_tglobal m.it.tglobals
     |> init_list init_table  m.it.tables
-    |> init_list init_ttable m.it.ttables
+    |> init_list init_ttable m.it.tables
     |> init_list init_memory m.it.memories
     |> init_list init_tmemory m.it.tmemories
     |> init_list init_elem m.it.elems

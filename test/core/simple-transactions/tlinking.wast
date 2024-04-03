@@ -95,7 +95,7 @@
 
 (module $Mref_ex
   (type $t (tfunc))
-  (tfunc $f) (telem declare tfunc $f)
+  (tfunc $f) (elem declare tfunc $f)
   (tglobal (export "g-const-tfuncnull") (tref null tfunc) (tref.null tfunc))
   (tglobal (export "g-const-tfunc") (tref tfunc) (tref.tfunc $f))
   (tglobal (export "g-const-refnull") (tref null $t) (tref.null $t))
@@ -270,8 +270,8 @@
   (type (tfunc (result i32)))
   (type (tfunc))
 
-  (ttable (export "tab") 10 tfuncref)
-  (telem (i32.const 2) $g $g $g $g)
+  (table (export "tab") 10 tfuncref)
+  (elem (i32.const 2) tfunc $g $g $g $g)
   (tfunc $g (result i32) (i32.const 4))
   (tfunc (export "h") (result i32) (i32.const -4))
 
@@ -288,7 +288,7 @@
   (tfunc $f (import "Mt" "tcall") (param i32) (result i32))
   (tfunc $h (import "Mt" "h") (result i32))
 
-  (ttable tfuncref (telem $g $g $g $h $f))
+  (table tfuncref (elem $g $g $g $h $f))
   (tfunc $g (result i32) (i32.const 5))
 
   (export "Mt.tcall" (tfunc $f))
@@ -327,8 +327,8 @@
   (type (tfunc (result i32)))
 
   (tfunc $h (import "Mt" "h") (result i32))
-  (ttable (import "Mt" "tab") 5 tfuncref)
-  (telem (i32.const 1) $i $h)
+  (table (import "Mt" "tab") 5 tfuncref)
+  (elem (i32.const 1) tfunc $i $h)
   (tfunc $i (result i32) (i32.const 6))
 
   (tfunc (export "tcall") (param i32) (result i32)
@@ -362,8 +362,8 @@
 (assert_trap (tinvoke $Ot "tcall" (i32.const 20)) "undefined telement")
 
 (module
-  (ttable (import "Mt" "tab") 0 tfuncref)
-  (telem (i32.const 9) $f)
+  (table (import "Mt" "tab") 0 tfuncref)
+  (elem (i32.const 9) tfunc $f)
   (tfunc $f)
 )
 
@@ -377,8 +377,8 @@
 
 (assert_trap
   (module
-    (ttable (import "Mt" "tab") 0 tfuncref)
-    (telem (i32.const 10) $f)
+    (table (import "Mt" "tab") 0 tfuncref)
+    (elem (i32.const 10) tfunc $f)
     (tfunc $f)
   )
   "out of bounds ttable access"
@@ -386,11 +386,11 @@
 
 (assert_unlinkable
   (module
-    (ttable (import "Mt" "tab") 10 tfuncref)
+    (table (import "Mt" "tab") 10 tfuncref)
     (tmemory (import "Mt" "mem") 1)  ;; does not exist
     (tfunc $f (result i32) (i32.const 0))
-    (telem (i32.const 7) $f)
-    (telem (i32.const 9) $f)
+    (elem (i32.const 7) tfunc $f)
+    (elem (i32.const 9) tfunc $f)
   )
   "unknown import"
 )
@@ -400,10 +400,10 @@
 ;; out-of-bounds access persist after the instantiation failure.
 (assert_trap
   (module
-    (ttable (import "Mt" "tab") 10 tfuncref)
+    (table (import "Mt" "tab") 10 tfuncref)
     (tfunc $f (result i32) (i32.const 0))
-    (telem (i32.const 7) $f)
-    (telem (i32.const 8) $f $f $f $f $f)  ;; (partially) out of bounds
+    (elem (i32.const 7) tfunc $f)
+    (elem (i32.const 8) tfunc $f $f $f $f $f)  ;; (partially) out of bounds
   )
   "out of bounds ttable access"
 )
@@ -412,9 +412,9 @@
 
 (assert_trap
   (module
-    (ttable (import "Mt" "tab") 10 tfuncref)
+    (table (import "Mt" "tab") 10 tfuncref)
     (tfunc $f (result i32) (i32.const 0))
-    (telem (i32.const 7) $f)
+    (elem (i32.const 7) tfunc $f)
     (tmemory 1)
     (tdata (i32.const 0x10000) "d")  ;; out of bounds
   )
@@ -425,43 +425,43 @@
 
 (module $Mttable_ex
   (type $t (tfunc))
-  (ttable (export "t-tfuncnull") 1 (tref null tfunc))
-  (ttable (export "t-refnull") 1 (tref null $t))
-  (ttable (export "t-extern") 1 texterntref)
+  (table (export "t-tfuncnull") 1 (tref null tfunc))
+  (table (export "t-refnull") 1 (tref null $t))
+  (table (export "t-extern") 1 texterntref)
 )
 (register "Mttable_ex" $Mttable_ex)
 
 (module
   (type $t (tfunc))
-  (ttable (import "Mttable_ex" "t-tfuncnull") 1 (tref null tfunc))
-  (ttable (import "Mttable_ex" "t-refnull") 1 (tref null $t))
-  (ttable (import "Mttable_ex" "t-extern") 1 texterntref)
+  (table (import "Mttable_ex" "t-tfuncnull") 1 (tref null tfunc))
+  (table (import "Mttable_ex" "t-refnull") 1 (tref null $t))
+  (table (import "Mttable_ex" "t-extern") 1 texterntref)
 )
 
 (assert_unlinkable
-  (module (ttable (import "Mttable_ex" "t-refnull") 1 (tref null tfunc)))
+  (module (table (import "Mttable_ex" "t-refnull") 1 (tref null tfunc)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (ttable (import "Mttable_ex" "t-extern") 1 (tref null tfunc)))
-  "incompatible import type"
-)
-
-(assert_unlinkable
-  (module (type $t (tfunc)) (ttable (import "Mttable_ex" "t-tfuncnull") 1 (tref null $t)))
-  "incompatible import type"
-)
-(assert_unlinkable
-  (module (type $t (tfunc)) (ttable (import "Mttable_ex" "t-extern") 1 (tref null $t)))
+  (module (table (import "Mttable_ex" "t-extern") 1 (tref null tfunc)))
   "incompatible import type"
 )
 
 (assert_unlinkable
-  (module (ttable (import "Mttable_ex" "t-tfuncnull") 1 texterntref))
+  (module (type $t (tfunc)) (table (import "Mttable_ex" "t-tfuncnull") 1 (tref null $t)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (ttable (import "Mttable_ex" "t-refnull") 1 texterntref))
+  (module (type $t (tfunc)) (table (import "Mttable_ex" "t-extern") 1 (tref null $t)))
+  "incompatible import type"
+)
+
+(assert_unlinkable
+  (module (table (import "Mttable_ex" "t-tfuncnull") 1 texterntref))
+  "incompatible import type"
+)
+(assert_unlinkable
+  (module (table (import "Mttable_ex" "t-refnull") 1 texterntref))
   "incompatible import type"
 )
 
@@ -542,7 +542,7 @@
   (module
     (tfunc $host (import "spectest" "tprint"))
     (tmemory (import "Mm" "mem") 1)
-    (ttable (import "Mm" "tab") 0 tfuncref)  ;; does not exist
+    (table (import "Mm" "tab") 0 tfuncref)  ;; does not exist
     (tdata (i32.const 0) "abc")
   )
   "unknown import"
@@ -567,9 +567,9 @@
   (module
     (tmemory (import "Mm" "mem") 1)
     (tdata (i32.const 0) "abc")
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc)
-    (telem (i32.const 0) 0)  ;; out of bounds
+    (elem (i32.const 0) tfunc 0)  ;; out of bounds
   )
   "out of bounds ttable access"
 )
@@ -579,7 +579,7 @@
 (module $Ms
   (type $t (tfunc (result i32)))
   (tmemory (export "tmemory") 1)
-  (ttable (export "ttable") 1 tfuncref)
+  (table (export "ttable") 1 tfuncref)
   (tfunc (export "get tmemory[0]") (type $t)
     (i32.tload8_u (i32.const 0))
   )
@@ -592,9 +592,9 @@
 (assert_trap
   (module
     (import "Ms" "tmemory" (tmemory 1))
-    (import "Ms" "ttable" (ttable 1 tfuncref))
+    (import "Ms" "ttable" (table 1 tfuncref))
     (tdata (i32.const 0) "hello")
-    (telem (i32.const 0) $f)
+    (elem (i32.const 0) tfunc $f)
     (tfunc $f (result i32)
       (i32.const 0xdead)
     )

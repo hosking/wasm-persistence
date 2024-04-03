@@ -890,18 +890,16 @@ rule token = parse
       | "local" -> LOCAL
       | "global" -> GLOBAL
       | "table" -> TABLE
+      | "ttable" -> TTABLE
       | "memory" -> MEMORY
       | "elem" -> ELEM
-      | "telem" -> TELEM
       | "data" -> DATA
       | "tglobal" -> TGLOBAL
-      | "ttable" -> TTABLE
       | "tmemory" -> TMEMORY
       | "tdata" -> TDATA
       | "declare" -> DECLARE
       | "offset" -> OFFSET
       | "item" -> ITEM
-      | "titem" -> TITEM
       | "import" -> IMPORT
       | "export" -> EXPORT
 

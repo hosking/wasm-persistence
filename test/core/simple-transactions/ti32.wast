@@ -540,7 +540,7 @@
   (module
     (tfunc $f (param i32) (result i32) (local.get 0))
     (type $sig (tfunc (param i32) (result i32)))
-    (ttable tfuncref (telem $f))
+    (table tfuncref (elem $f))
     (tfunc $type-unary-operand-empty-in-call_indirect
       (block (result i32)
         (call_indirect (type $sig)
@@ -805,7 +805,7 @@
   (module
     (tfunc $f (param i32) (result i32) (local.get 0))
     (type $sig (tfunc (param i32) (result i32)))
-    (ttable tfuncref (telem $f))
+    (table tfuncref (elem $f))
     (tfunc $type-binary-1st-operand-empty-in-call_indirect
       (block (result i32)
         (call_indirect (type $sig)
@@ -821,7 +821,7 @@
   (module
     (tfunc $f (param i32) (result i32) (local.get 0))
     (type $sig (tfunc (param i32) (result i32)))
-    (ttable tfuncref (telem $f))
+    (table tfuncref (elem $f))
     (tfunc $type-binary-2nd-operand-empty-in-call_indirect
       (block (result i32)
         (call_indirect (type $sig)

@@ -11,7 +11,7 @@ type count = int32
 type table = {mutable ty : table_type; mutable content : ref_ array}
 type t = table
 
-type ttable = {mutable tty : ttable_type; mutable tcontent : tref_ array;
+type ttable = {mutable ty : table_type; mutable tcontent : tref_ array;
                mutable ginfo : granule_info_array; sz_ginfo : granule_info}
 type tt = ttable
 

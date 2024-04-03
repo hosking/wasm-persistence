@@ -946,7 +946,7 @@
   )
 
   (type $sig (tfunc (param v128 v128 v128) (result v128)))
-  (ttable tfuncref (telem $f $f2))
+  (table tfuncref (elem $f $f2))
   (tfunc (export "as-call_indirect-param") (result v128)
     (tcall_indirect (type $sig)
       (v128.const i32x4 0 1 2 3) (v128.const i32x4 0 1 2 3) (v128.const i32x4 0 1 2 3) (i32.const 0)

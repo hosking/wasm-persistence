@@ -132,7 +132,7 @@
   )
 
   (type $sig (tfunc (param i32 i32 i32)))
-  (ttable tfuncref (telem $dummy3))
+  (table tfuncref (elem $dummy3))
   (tfunc (export "as-tcall_indirect-tfunc")
     (tcall_indirect (type $sig)
       (unreachable) (i32.const 1) (i32.const 2) (i32.const 3)

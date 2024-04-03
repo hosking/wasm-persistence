@@ -252,13 +252,13 @@
     (tref.ti31 (local.get $temp))  ;; just to return *something*
   )
 
-  (ttable $ttab0 5 tfuncref)
-  (telem (ttable $ttab0) (i32.const 0) tfuncref
-   (titem tref.tfunc $id_func)
-   (titem tref.tfunc $tglobal_get_func)
-   (titem tref.tfunc $tglobal_set_func)
-   (titem tref.tfunc $tglobal_get_generic)
-   (titem tref.tfunc $tglobal_set_generic)
+  (table $ttab0 5 tfuncref)
+  (elem (table $ttab0) (i32.const 0) tfuncref
+   (item tref.tfunc $id_func)
+   (item tref.tfunc $tglobal_get_func)
+   (item tref.tfunc $tglobal_set_func)
+   (item tref.tfunc $tglobal_get_generic)
+   (item tref.tfunc $tglobal_set_generic)
   )
 
   (func (export "abort_txn")

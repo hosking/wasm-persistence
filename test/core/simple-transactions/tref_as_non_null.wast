@@ -8,7 +8,7 @@
     (tcall_ref $t (tref.as_non_null (local.get $r)))
   )
 
-  (telem tfunc $f)
+  (elem tfunc $f)
   (tfunc $f (result i32) (i32.const 7))
 
   (tfunc (export "nullable-null") (result i32) (tcall $n (tref.null $t)))

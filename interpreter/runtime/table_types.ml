@@ -11,7 +11,7 @@ type count = int32
 type table = {mutable ty : table_type; mutable content : ref_ array}
 type t = table
 
-type ttable = {mutable tty : ttable_type; mutable tcontent : tref_ array;
+type ttable = {mutable ty : table_type; mutable tcontent : tref_ array;
                mutable ginfo : granule_info_array; sz_ginfo : granule_info}
 type tt = ttable
 
@@ -32,7 +32,7 @@ let create size r =
   with Out_of_memory | Invalid_argument _ -> raise OutOfMemory
 
 let trestore tab old_size r =
-  let TTableT (lim, t) = tab.tty in
+  let TableT (lim, t) = (tab : ttable).ty in
   assert (lim.min = tsize tab);
   let curr_size = Array.length tab.tcontent in
   (* TODO: change error below to something else *)
@@ -43,7 +43,7 @@ let trestore tab old_size r =
   let gafter = new_granule_info_array (Int32.to_int old_size) ttable_gsize in
   let gdim = Array.length gafter in
   Array.blit tab.ginfo 0 gafter 0 gdim;
-  tab.tty <- TTableT (lim', t);
+  tab.ty <- TableT (lim', t);
   tab.tcontent <- after;
   tab.ginfo <- gafter
 

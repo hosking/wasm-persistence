@@ -1,7 +1,7 @@
 (module
   ;; Auxiliary
   (tfunc $dummy)
-  (ttable $tab tfuncref (telem $dummy))
+  (table $tab tfuncref (elem $dummy))
   (tmemory 1)
 
   (tfunc (export "select-i32") (param i32 i32 i32) (result i32)
@@ -37,7 +37,7 @@
   )
 
   (type $t (tfunc))
-  (tfunc $tf) (telem declare tfunc $tf)
+  (tfunc $tf) (elem declare tfunc $tf)
   (tfunc (export "join-tfuncnull") (param i32) (result (tref null tfunc))
     (select (result (tref null tfunc))
       (tref.tfunc $tf)
@@ -120,7 +120,7 @@
 
   (tfunc $tfunc (param i32 i32) (result i32) (local.get 0))
   (type $check (tfunc (param i32 i32) (result i32)))
-  (ttable $t tfuncref (telem $tfunc))
+  (table $t tfuncref (elem $tfunc))
   (tfunc (export "as-tcall_indirect-first") (param i32) (result i32)
     (block (result i32)
       (tcall_indirect $t (type $check)
@@ -577,7 +577,7 @@
 ;; Flat syntax
 
 (module
-  (ttable 1 tfuncref)
+  (table 1 tfuncref)
   (tfunc (result i32) unreachable select)
   (tfunc (result i32) unreachable select nop)
   (tfunc (result i32) unreachable select (select))

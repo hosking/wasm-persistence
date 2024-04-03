@@ -282,7 +282,7 @@
   (module
     (tfunc $f (param i32) (result i32) (local.get 0))
     (type $sig (tfunc (param i32) (result i32)))
-    (ttable tfuncref (telem $f))
+    (table tfuncref (elem $f))
     (tfunc $type-param-arg-empty-vs-num-in-tcall_indirect (param i32)
       (block (result i32)
         (tcall_indirect (type $sig)

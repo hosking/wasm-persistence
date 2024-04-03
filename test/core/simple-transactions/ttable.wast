@@ -1,76 +1,76 @@
 ;; Test ttable section structure
 
-(module (ttable 0 tfuncref))
-(module (ttable 1 tfuncref))
-(module (ttable 0 0 tfuncref))
-(module (ttable 0 1 tfuncref))
-(module (ttable 1 256 tfuncref))
-(module (ttable 0 65536 tfuncref))
-(module (ttable 0 0xffff_ffff tfuncref))
+(module (table 0 tfuncref))
+(module (table 1 tfuncref))
+(module (table 0 0 tfuncref))
+(module (table 0 1 tfuncref))
+(module (table 1 256 tfuncref))
+(module (table 0 65536 tfuncref))
+(module (table 0 0xffff_ffff tfuncref))
 
-(module (ttable 1 (tref null tfunc)))
-(module (ttable 1 (tref null textern)))
-(module (ttable 1 (tref null $t)) (type $t (tfunc)))
+(module (table 1 (tref null tfunc)))
+(module (table 1 (tref null textern)))
+(module (table 1 (tref null $t)) (type $t (tfunc)))
 
-(module (ttable 0 tfuncref) (ttable 0 tfuncref))
-(module (ttable (import "spectest" "ttable") 0 tfuncref) (ttable 0 tfuncref))
+(module (table 0 tfuncref) (table 0 tfuncref))
+(module (table (import "spectest" "ttable") 0 tfuncref) (table 0 tfuncref))
 
-(module (ttable 0 tfuncref (tref.null tfunc)))
-(module (ttable 1 tfuncref (tref.null tfunc)))
-(module (ttable 1 (tref null tfunc) (tref.null tfunc)))
+(module (table 0 tfuncref (tref.null tfunc)))
+(module (table 1 tfuncref (tref.null tfunc)))
+(module (table 1 (tref null tfunc) (tref.null tfunc)))
 
-(assert_invalid (module (telem (i32.const 0))) "unknown ttable")
-(assert_invalid (module (telem (i32.const 0) $f) (tfunc $f)) "unknown ttable")
+(assert_invalid (module (elem (i32.const 0) tfunc)) "unknown table")
+(assert_invalid (module (elem (i32.const 0) tfunc $f) (tfunc $f)) "unknown table")
 
 
 (assert_invalid
-  (module (ttable 1 0 tfuncref))
+  (module (table 1 0 tfuncref))
   "size minimum must not be greater than maximum"
 )
 (assert_invalid
-  (module (ttable 0xffff_ffff 0 tfuncref))
+  (module (table 0xffff_ffff 0 tfuncref))
   "size minimum must not be greater than maximum"
 )
 
 (assert_malformed
-  (module quote "(ttable 0x1_0000_0000 tfuncref)")
+  (module quote "(table 0x1_0000_0000 tfuncref)")
   "i32 constant out of range"
 )
 (assert_malformed
-  (module quote "(ttable 0x1_0000_0000 0x1_0000_0000 tfuncref)")
+  (module quote "(table 0x1_0000_0000 0x1_0000_0000 tfuncref)")
   "i32 constant out of range"
 )
 (assert_malformed
-  (module quote "(ttable 0 0x1_0000_0000 tfuncref)")
+  (module quote "(table 0 0x1_0000_0000 tfuncref)")
   "i32 constant out of range"
 )
 
 (assert_invalid
-  (module (ttable 1 (tref null tfunc) (i32.const 0)))
+  (module (table 1 (tref null tfunc) (i32.const 0)))
   "type mismatch"
 )
 (assert_invalid
-  (module (ttable 1 (tref tfunc) (tref.null textern)))
+  (module (table 1 (tref tfunc) (tref.null textern)))
   "type mismatch"
 )
 (assert_invalid
-  (module (type $t (tfunc)) (ttable 1 (tref $t) (tref.null tfunc)))
+  (module (type $t (tfunc)) (table 1 (tref $t) (tref.null tfunc)))
   "type mismatch"
 )
 (assert_invalid
-  (module (ttable 1 (tref tfunc) (tref.null tfunc)))
+  (module (table 1 (tref tfunc) (tref.null tfunc)))
   "type mismatch"
 )
 (assert_invalid
-  (module (ttable 0 (tref tfunc)))
+  (module (table 0 (tref tfunc)))
   "type mismatch"
 )
 (assert_invalid
-  (module (ttable 0 (tref textern)))
+  (module (table 0 (tref textern)))
   "type mismatch"
 )
 (assert_invalid
-  (module (type $t (tfunc)) (ttable 0 (tref $t)))
+  (module (type $t (tfunc)) (table 0 (tref $t)))
   "type mismatch"
 )
 
@@ -90,11 +90,11 @@
   (type $dummy (tfunc))
   (tfunc $dummy)
 
-  (ttable $t1 10 tfuncref)
-  (ttable $t2 10 tfuncref (tref.tfunc $dummy))
-  (ttable $t3 10 (tref $dummy) (tref.tfunc $dummy))
-  (ttable $t4 10 tfuncref (tglobal.get $g))
-  (ttable $t5 10 (tref $dummy) (tglobal.get $g))
+  (table $t1 10 tfuncref)
+  (table $t2 10 tfuncref (tref.tfunc $dummy))
+  (table $t3 10 (tref $dummy) (tref.tfunc $dummy))
+  (table $t4 10 tfuncref (tglobal.get $g))
+  (table $t5 10 (tref $dummy) (tglobal.get $g))
 
   (tfunc (export "get1") (result tfuncref) (ttable.get $t1 (i32.const 1)))
   (tfunc (export "get2") (result tfuncref) (ttable.get $t2 (i32.const 4)))
@@ -113,7 +113,7 @@
 (assert_invalid
   (module
     (type $f (tfunc))
-    (ttable 10 (tref $f))
+    (table 10 (tref $f))
   )
   "type mismatch"
 )
@@ -121,7 +121,7 @@
 (assert_invalid
   (module
     (type $f (tfunc))
-    (ttable 0 (tref $f))
+    (table 0 (tref $f))
   )
   "type mismatch"
 )
@@ -129,7 +129,7 @@
 (assert_invalid
   (module
     (type $f (tfunc))
-    (ttable 0 0 (tref $f))
+    (table 0 0 (tref $f))
   )
   "type mismatch"
 )
@@ -139,22 +139,22 @@
 
 (assert_malformed
   (module quote
-    "(ttable $foo 1 tfuncref)"
-    "(ttable $foo 1 tfuncref)"
+    "(table $foo 1 tfuncref)"
+    "(table $foo 1 tfuncref)"
   )
-  "duplicate ttable"
+  "duplicate table"
 )
 (assert_malformed
   (module quote
-    "(import \"\" \"\" (ttable $foo 1 tfuncref))"
-    "(ttable $foo 1 tfuncref)"
+    "(import \"\" \"\" (table $foo 1 tfuncref))"
+    "(table $foo 1 tfuncref)"
   )
-  "duplicate ttable"
+  "duplicate table"
 )
 (assert_malformed
   (module quote
-    "(import \"\" \"\" (ttable $foo 1 tfuncref))"
-    "(import \"\" \"\" (ttable $foo 1 tfuncref))"
+    "(import \"\" \"\" (table $foo 1 tfuncref))"
+    "(import \"\" \"\" (table $foo 1 tfuncref))"
   )
-  "duplicate ttable"
+  "duplicate table"
 )

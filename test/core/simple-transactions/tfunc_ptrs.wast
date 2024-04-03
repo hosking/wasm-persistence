@@ -29,19 +29,19 @@
 (assert_return (tinvoke "three" (i32.const 13)) (i32.const 11))
 (tinvoke "four" (i32.const 83))
 
-(assert_invalid (module (telem (i32.const 0))) "unknown ttable")
-(assert_invalid (module (telem (i32.const 0) 0) (tfunc)) "unknown ttable")
+(assert_invalid (module (elem (i32.const 0))) "unknown table")
+(assert_invalid (module (elem (i32.const 0) tfunc 0) (tfunc)) "unknown table")
 
 (assert_invalid
-  (module (ttable 1 tfuncref) (telem (i64.const 0)))
+  (module (table 1 tfuncref) (elem (i64.const 0)))
   "type mismatch"
 )
 (assert_invalid
-  (module (ttable 1 tfuncref) (telem (i32.ctz (i32.const 0))))
+  (module (table 1 tfuncref) (elem (i32.ctz (i32.const 0)) tfunc))
   "constant expression required"
 )
 (assert_invalid
-  (module (ttable 1 tfuncref) (telem (nop)))
+  (module (table 1 tfuncref) (elem (nop) tfunc))
   "constant expression required"
 )
 
@@ -51,7 +51,7 @@
 (module
   (type $T (tfunc (param) (result i32)))
   (type $U (tfunc (param) (result i32)))
-  (ttable tfuncref (telem $t1 $t2 $t3 $u1 $u2 $t1 $t3))
+  (table tfuncref (elem $t1 $t2 $t3 $u1 $u2 $t1 $t3))
 
   (tfunc $t1 (type $T) (i32.const 1))
   (tfunc $t2 (type $T) (i32.const 2))
@@ -92,7 +92,7 @@
 
 (module
   (type $T (tfunc (result i32)))
-  (ttable tfuncref (telem 0 1))
+  (table tfuncref (elem 0 1))
 
   (tfunc $t1 (type $T) (i32.const 1))
   (tfunc $t2 (type $T) (i32.const 2))

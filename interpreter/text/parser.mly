@@ -127,7 +127,7 @@ type context =
     funcs : space; locals : space; globals : space;
     datas : space; elems : space; labels : space;
     deferred_locals : (unit -> unit) list ref;
-    ttables : space; tmemories : space;
+    tmemories : space;
     tglobals : space;
   }
 
@@ -136,7 +136,7 @@ let empty_context () =
     funcs = empty (); locals = empty (); globals = empty ();
     datas = empty (); elems = empty (); labels = empty ();
     deferred_locals = ref [];
-    ttables = empty (); tmemories = empty ();
+    tmemories = empty ();
     tglobals = empty ();
   }
 
@@ -165,7 +165,6 @@ let memory (c : context) x = lookup "memory" c.memories x
 let data (c : context) x = lookup "data segment" c.datas x
 let elem (c : context) x = lookup "elem segment" c.elems x
 let tglobal (c : context) x = lookup "tglobal" c.tglobals x
-let ttable (c : context) x = lookup "ttable" c.ttables x
 let tmemory (c : context) x = lookup "tmemory" c.tmemories x
 let label (c : context) x = lookup "label " c.labels x
 let field x (c : context) y =
@@ -208,7 +207,6 @@ let bind_memory (c : context) x = bind_abs "memory" c.memories x
 let bind_elem (c : context) x = bind_abs "elem segment" c.elems x
 let bind_data (c : context) x = bind_abs "data segment" c.datas x
 let bind_tglobal (c : context) x = bind_abs "tglobal" c.tglobals x
-let bind_ttable (c : context) x = bind_abs "ttable" c.ttables x
 let bind_tmemory (c : context) x = bind_abs "tmemory" c.tmemories x
 let bind_label (c : context) x = bind_rel "label" c.labels x
 let bind_field (c : context) x y =
@@ -231,7 +229,6 @@ let anon_memory (c : context) at = bind "memory" c.memories 1l at
 let anon_elem (c : context) at = bind "elem segment" c.elems 1l at
 let anon_data (c : context) at = bind "data segment" c.datas 1l at
 let anon_tglobal (c : context) at = bind "tglobal" c.tglobals 1l at
-let anon_ttable (c : context) at = bind "ttable" c.ttables 1l at
 let anon_tmemory (c : context) at = bind "tmemory" c.tmemories 1l at
 let anon_label (c : context) at = bind "label" c.labels 1l at
 let anon_fields (c : context) x n at =
@@ -352,7 +349,7 @@ let inline_tfunc_type_explicit (c : context) x ft at =
 %token VEC_SHUFFLE
 %token<int -> Ast.instr'> VEC_EXTRACT VEC_REPLACE
 %token FUNC TFUNC START TYPE PARAM RESULT LOCAL GLOBAL TGLOBAL
-%token TABLE TTABLE ELEM TELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM TITEM IMPORT EXPORT
+%token TABLE TTABLE ELEM MEMORY TMEMORY DATA TDATA DECLARE OFFSET ITEM IMPORT EXPORT
 %token MODULE BIN QUOTE
 %token SCRIPT REGISTER TREGISTER INVOKE TINVOKE GET TGET
 %token ASSERT_MALFORMED ASSERT_INVALID ASSERT_UNLINKABLE
@@ -547,11 +544,12 @@ sub_type :
     { fun c x -> SubT (Final,
         List.map (fun y -> THT (TIHT (VarHT (StatX y.it)))) ($4 c type_), TST ($5 c x)) }
 
-table_type :
-  | limits ref_type { fun c -> TableT ($1, $2 c) }
+ref_or_tref_type :
+  | ref_type  { fun c -> RefT  ($1 c) }
+  | tref_type { fun c -> TRefT ($1 c) }
 
-ttable_type :
-  | limits tref_type { fun c -> TTableT ($1, $2 c) }
+table_type :
+  | limits ref_or_tref_type { fun c -> TableT ($1, $2 c) }
 
 memory_type :
   | limits { fun c -> MemoryT $1 }
@@ -670,20 +668,20 @@ plain_instr :
   | TGLOBAL_GET var { fun c -> tglobal_get ($2 c tglobal) }
   | GLOBAL_SET  var { fun c -> global_set  ($2 c global ) }
   | TGLOBAL_SET var { fun c -> tglobal_set ($2 c tglobal) }
-  | TABLE_GET  var { fun c -> table_get  ($2 c table ) }
-  | TTABLE_GET var { fun c -> ttable_get ($2 c ttable) }
-  | TABLE_SET  var { fun c -> table_set  ($2 c table ) }
-  | TTABLE_SET var { fun c -> ttable_set ($2 c ttable) }
-  | TABLE_SIZE  var { fun c -> table_size  ($2 c table ) }
-  | TTABLE_SIZE var { fun c -> ttable_size ($2 c ttable) }
-  | TABLE_GROW  var { fun c -> table_grow  ($2 c table ) }
-  | TTABLE_GROW var { fun c -> ttable_grow ($2 c ttable) }
-  | TABLE_FILL  var { fun c -> table_fill  ($2 c table ) }
-  | TTABLE_FILL var { fun c -> ttable_fill ($2 c ttable) }
-  | TABLE_COPY  var var { fun c -> table_copy  ($2 c table ) ($3 c table ) }
-  | TTABLE_COPY var var { fun c -> ttable_copy ($2 c ttable) ($3 c ttable) }
-  | TABLE_INIT  var var { fun c -> table_init  ($2 c table ) ($3 c elem) }
-  | TTABLE_INIT var var { fun c -> ttable_init ($2 c ttable) ($3 c elem) }
+  | TABLE_GET  var { fun c -> table_get  ($2 c table) }
+  | TTABLE_GET var { fun c -> ttable_get ($2 c table) }
+  | TABLE_SET  var { fun c -> table_set  ($2 c table) }
+  | TTABLE_SET var { fun c -> ttable_set ($2 c table) }
+  | TABLE_SIZE  var { fun c -> table_size  ($2 c table) }
+  | TTABLE_SIZE var { fun c -> ttable_size ($2 c table) }
+  | TABLE_GROW  var { fun c -> table_grow  ($2 c table) }
+  | TTABLE_GROW var { fun c -> ttable_grow ($2 c table) }
+  | TABLE_FILL  var { fun c -> table_fill  ($2 c table) }
+  | TTABLE_FILL var { fun c -> ttable_fill ($2 c table) }
+  | TABLE_COPY  var var { fun c -> table_copy  ($2 c table) ($3 c table) }
+  | TTABLE_COPY var var { fun c -> ttable_copy ($2 c table) ($3 c table) }
+  | TABLE_INIT  var var { fun c -> table_init  ($2 c table) ($3 c elem) }
+  | TTABLE_INIT var var { fun c -> ttable_init ($2 c table) ($3 c elem) }
   | TABLE_GET  { let at = at () in fun c -> table_get  (0l @@ at) }  /* Sugar */
   | TTABLE_GET { let at = at () in fun c -> ttable_get (0l @@ at) }  /* Sugar */
   | TABLE_SET  { let at = at () in fun c -> table_set  (0l @@ at) }  /* Sugar */
@@ -836,7 +834,7 @@ tcall_instr_instr_list :
   | TCALL_INDIRECT var tcall_instr_type_instr_list
     { let at1 = ati 1 in
       fun c -> let x, es = $3 c in
-      (tcall_indirect ($2 c ttable) x @@ at1) :: es }
+      (tcall_indirect ($2 c table) x @@ at1) :: es }
   | TCALL_INDIRECT tcall_instr_type_instr_list  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in
@@ -844,7 +842,7 @@ tcall_instr_instr_list :
   | RETURN_TCALL_INDIRECT var tcall_instr_type_instr_list
     { let at1 = ati 1 in
       fun c -> let x, es = $3 c in
-      (return_tcall_indirect ($2 c ttable) x @@ at1) :: es }
+      (return_tcall_indirect ($2 c table) x @@ at1) :: es }
   | RETURN_TCALL_INDIRECT tcall_instr_type_instr_list  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in
@@ -963,7 +961,7 @@ expr1 :  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in es, call_indirect (0l @@ at1) x }
   | TCALL_INDIRECT var tcall_expr_type
-    { fun c -> let x, es = $3 c in es, tcall_indirect ($2 c ttable) x }
+    { fun c -> let x, es = $3 c in es, tcall_indirect ($2 c table) x }
   | TCALL_INDIRECT tcall_expr_type  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in es, tcall_indirect (0l @@ at1) x }
@@ -973,7 +971,7 @@ expr1 :  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in es, return_call_indirect (0l @@ at1) x }
   | RETURN_TCALL_INDIRECT var tcall_expr_type
-    { fun c -> let x, es = $3 c in es, return_tcall_indirect ($2 c ttable) x }
+    { fun c -> let x, es = $3 c in es, return_tcall_indirect ($2 c table) x }
   | RETURN_TCALL_INDIRECT tcall_expr_type  /* Sugar */
     { let at1 = ati 1 in
       fun c -> let x, es = $2 c in es, return_tcall_indirect (0l @@ at1) x }
@@ -1317,9 +1315,6 @@ tfunc_result_body :
 table_use :
   | LPAR TABLE var RPAR { fun c -> $3 c }
 
-ttable_use :
-  | LPAR TTABLE var RPAR { fun c -> $3 c }
-
 memory_use :
   | LPAR MEMORY var RPAR { fun c -> $3 c }
 
@@ -1330,9 +1325,6 @@ offset :
   | LPAR OFFSET const_expr RPAR { $3 }
   | expr { let at = at () in fun c -> $1 c @@ at }  /* Sugar */
 
-elem_kind :
-  | FUNC { (NoNull, FuncHT) }
-
 elem_expr :
   | LPAR ITEM const_expr RPAR { $3 }
   | expr { let at = at () in fun c -> $1 c @@ at }  /* Sugar */
@@ -1341,99 +1333,54 @@ elem_expr_list :
   | /* empty */ { fun c -> [] }
   | elem_expr elem_expr_list { fun c -> $1 c :: $2 c }
 
-elem_var_list :
+elem_func_var_list :
   | var_list
     { let f = function {at; _} as x -> [ref_func x @@ at] @@ at in
       fun c -> List.map f ($1 c func) }
 
-elem_list :
-  | elem_kind elem_var_list
-    { fun c -> $1, $2 c }
-  | ref_type elem_expr_list
-    { fun c -> $1 c, $2 c }
+elem_tfunc_var_list :
+  | var_list
+    { let f = function {at; _} as x -> [tref_tfunc x @@ at] @@ at in
+      fun c -> List.map f ($1 c func) }
 
+elem_list :
+  | FUNC  elem_func_var_list
+    { fun c -> RefT  (NoNull,            FuncHT ), $2 c }
+  | TFUNC elem_tfunc_var_list
+    { fun c -> TRefT (NoNull, TPermNone, TFuncHT), $2 c }
+  | ref_type elem_expr_list
+    { fun c -> RefT  ($1 c), $2 c }
+  | tref_type elem_expr_list
+    { fun c -> TRefT ($1 c), $2 c }
 
 elem :
   | LPAR ELEM bind_var_opt elem_list RPAR
     { let at = at () in
       fun c -> ignore ($3 c anon_elem bind_elem);
       fun () -> let etype, einit = $4 c in
-      { etype = RefT etype; einit; emode = Passive @@ at } @@ at }
+      { etype = etype; einit; emode = Passive @@ at } @@ at }
   | LPAR ELEM bind_var_opt table_use offset elem_list RPAR
     { let at = at () in
       fun c -> ignore ($3 c anon_elem bind_elem);
       fun () -> let etype, einit = $6 c in
-      { etype = RefT etype; einit;
+      { etype = etype; einit;
         emode = Active {index = $4 c table; offset = $5 c} @@ at } @@ at }
   | LPAR ELEM bind_var_opt DECLARE elem_list RPAR
     { let at = at () in
       fun c -> ignore ($3 c anon_elem bind_elem);
       fun () -> let etype, einit = $5 c in
-      { etype = RefT etype; einit; emode = Declarative @@ at } @@ at }
+      { etype; einit; emode = Declarative @@ at } @@ at }
   | LPAR ELEM bind_var_opt offset elem_list RPAR  /* Sugar */
     { let at = at () in
       fun c -> ignore ($3 c anon_elem bind_elem);
       fun () -> let etype, einit = $5 c in
-      { etype = RefT etype; einit;
+      { etype; einit;
         emode = Active {index = 0l @@ at; offset = $4 c} @@ at } @@ at }
-  | LPAR ELEM bind_var_opt offset elem_var_list RPAR  /* Sugar */
+  | LPAR ELEM bind_var_opt offset elem_func_var_list RPAR  /* Sugar */
     { let at = at () in
       fun c -> ignore ($3 c anon_elem bind_elem);
       fun () ->
       { etype = RefT (NoNull, FuncHT); einit = $5 c;
-        emode = Active {index = 0l @@ at; offset = $4 c} @@ at } @@ at }
-
-telem_kind :
-  | TFUNC { (NoNull, TPermNone, TFuncHT) }
-
-telem_expr :
-  | LPAR TITEM const_expr RPAR { $3 }
-  | expr { let at = at () in fun c -> $1 c @@ at }  /* Sugar */
-
-telem_expr_list :
-  | /* empty */ { fun c -> [] }
-  | telem_expr telem_expr_list { fun c -> $1 c :: $2 c }
-
-telem_var_list :
-  | var_list
-    { let f = function {at; _} as x -> [tref_tfunc x @@ at] @@ at in
-      fun c -> List.map f ($1 c func) }
-
-telem_list :
-  | telem_kind telem_var_list
-    { fun c -> $1, $2 c }
-  | tref_type telem_expr_list
-    { fun c -> $1 c, $2 c }
-
-
-telem :
-  | LPAR TELEM bind_var_opt telem_list RPAR
-    { let at = at () in
-      fun c -> ignore ($3 c anon_elem bind_elem);
-      fun () -> let etype, einit = $4 c in
-      { etype = TRefT etype; einit; emode = Passive @@ at } @@ at }
-  | LPAR TELEM bind_var_opt ttable_use offset telem_list RPAR
-    { let at = at () in
-      fun c -> ignore ($3 c anon_elem bind_elem);
-      fun () -> let etype, einit = $6 c in
-      { etype = TRefT etype; einit;
-        emode = Active {index = $4 c ttable; offset = $5 c} @@ at } @@ at }
-  | LPAR TELEM bind_var_opt DECLARE telem_list RPAR
-    { let at = at () in
-      fun c -> ignore ($3 c anon_elem bind_elem);
-      fun () -> let etype, einit = $5 c in
-      { etype= TRefT etype; einit; emode = Declarative @@ at } @@ at }
-  | LPAR TELEM bind_var_opt offset telem_list RPAR  /* Sugar */
-    { let at = at () in
-      fun c -> ignore ($3 c anon_elem bind_elem);
-      fun () -> let etype, einit = $5 c in
-      { etype = TRefT etype; einit;
-        emode = Active {index = 0l @@ at; offset = $4 c} @@ at } @@ at }
-  | LPAR TELEM bind_var_opt offset telem_var_list RPAR  /* Sugar */
-    { let at = at () in
-      fun c -> ignore ($3 c anon_elem bind_elem);
-      fun () ->
-      { etype = TRefT (NoNull, TPermNone, TFuncHT); einit = $5 c;
         emode = Active {index = 0l @@ at; offset = $4 c} @@ at } @@ at }
 
 table :
@@ -1446,8 +1393,14 @@ table_fields :
   | table_type const_expr1
     { fun c x at -> [{ttype = $1 c; tinit = $2 c} @@ at], [], [], [] }
   | table_type  /* Sugar */
-    { fun c x at -> let TableT (_, (_, ht)) as ttype = $1 c in
-      [{ttype; tinit = [RefNull ht @@ at] @@ at} @@ at], [], [], [] }
+    { fun c x at -> let TableT (_, tt) as ttype = $1 c in
+      match tt with
+      | RefT (_, ht) ->
+        [{ttype; tinit = [RefNull  ht @@ at] @@ at} @@ at], [], [], []
+      | TRefT (_, _, ht) ->
+        [{ttype; tinit = [TRefNull ht @@ at] @@ at} @@ at], [], [], []
+      | _ -> assert false
+    }
   | inline_import table_type  /* Sugar */
     { fun c x at ->
       [], [],
@@ -1455,7 +1408,14 @@ table_fields :
         idesc = TableImport ($2 c) @@ at } @@ at], [] }
   | inline_export table_fields  /* Sugar */
     { fun c x at -> let tabs, elems, ims, exs = $2 c x at in
-      tabs, elems, ims, $1 (TableExport x) c :: exs }
+      let {ttype; tinit} = (List.hd tabs).it in
+      let TableT (_lim, rt) = ttype in
+      let ex = (
+        match rt with
+        | RefT  _ -> (TableExport  x)
+        | TRefT _ -> (TTableExport x)
+        | _ -> assert false) in
+      tabs, elems, ims, $1 ex c :: exs }
   | ref_type LPAR ELEM elem_expr elem_expr_list RPAR  /* Sugar */
     { fun c x at ->
       let offset = [i32_const (0l @@ at) @@ at] @@ at in
@@ -1464,10 +1424,21 @@ table_fields :
       let emode = Active {index = x; offset} @@ at in
       let (_, ht) as etype = $1 c in
       let tinit = [RefNull ht @@ at] @@ at in
-      [{ttype = TableT ({min = size; max = Some size}, etype); tinit} @@ at],
+      [{ttype = TableT ({min = size; max = Some size}, RefT etype); tinit} @@ at],
       [{etype = RefT etype; einit; emode} @@ at],
       [], [] }
-  | ref_type LPAR ELEM elem_var_list RPAR  /* Sugar */
+  | tref_type LPAR ELEM elem_expr elem_expr_list RPAR  /* Sugar */
+    { fun c x at ->
+      let offset = [i32_const (0l @@ at) @@ at] @@ at in
+      let einit = $4 c :: $5 c in
+      let size = Lib.List32.length einit in
+      let emode = Active {index = x; offset} @@ at in
+      let (_, _, ht) as etype = $1 c in
+      let tinit = [TRefNull ht @@ at] @@ at in
+      [{ttype = TableT ({min = size; max = Some size}, TRefT etype); tinit} @@ at],
+      [{etype = TRefT etype; einit; emode} @@ at],
+      [], [] }
+  | ref_type LPAR ELEM elem_func_var_list RPAR  /* Sugar */
     { fun c x at ->
       let offset = [i32_const (0l @@ at) @@ at] @@ at in
       let einit = $4 c in
@@ -1475,50 +1446,18 @@ table_fields :
       let emode = Active {index = x; offset} @@ at in
       let (_, ht) as etype = $1 c in
       let tinit = [RefNull ht @@ at] @@ at in
-      [{ttype = TableT ({min = size; max = Some size}, etype); tinit} @@ at],
+      [{ttype = TableT ({min = size; max = Some size}, RefT etype); tinit} @@ at],
       [{etype = RefT etype; einit; emode} @@ at],
       [], [] }
-
-ttable :
-  | LPAR TTABLE bind_var_opt ttable_fields RPAR
-    { let at = at () in
-      fun c -> let x = $3 c anon_ttable bind_ttable @@ at in
-      fun () -> $4 c x at }
-
-ttable_fields :
-  | ttable_type const_expr1
-    { fun c x at -> [{tttype = $1 c; ttinit = $2 c} @@ at], [], [], [] }
-  | ttable_type  /* Sugar */
-    { fun c x at -> let TTableT (_, (_, _, ht)) as tttype = $1 c in
-      [{tttype; ttinit = [TRefNull ht @@ at] @@ at} @@ at], [], [], [] }
-  | inline_import ttable_type  /* Sugar */
-    { fun c x at ->
-      [], [],
-      [{ module_name = fst $1; item_name = snd $1;
-        idesc = TTableImport ($2 c) @@ at } @@ at], [] }
-  | inline_export ttable_fields  /* Sugar */
-    { fun c x at -> let ttabs, telems, tims, texs = $2 c x at in
-      ttabs, telems, tims, $1 (TTableExport x) c :: texs }
-  | tref_type LPAR TELEM telem_expr telem_expr_list RPAR  /* Sugar */
-    { fun c x at ->
-      let offset = [i32_const (0l @@ at) @@ at] @@ at in
-      let einit = $4 c :: $5 c in
-      let size = Lib.List32.length einit in
-      let emode = Active {index = x; offset} @@ at in
-      let (_, _, ht) as etype = $1 c in
-      let ttinit = [TRefNull ht @@ at] @@ at in
-      [{tttype = TTableT ({min = size; max = Some size}, etype); ttinit} @@ at],
-      [{etype = TRefT etype; einit; emode} @@ at],
-      [], [] }
-  | tref_type LPAR TELEM telem_var_list RPAR  /* Sugar */
+  | tref_type LPAR ELEM elem_tfunc_var_list RPAR  /* Sugar */
     { fun c x at ->
       let offset = [i32_const (0l @@ at) @@ at] @@ at in
       let einit = $4 c in
       let size = Lib.List32.length einit in
       let emode = Active {index = x; offset} @@ at in
       let (_, _, ht) as etype = $1 c in
-      let ttinit = [TRefNull ht @@ at] @@ at in
-      [{tttype = TTableT ({min = size; max = Some size}, etype); ttinit} @@ at],
+      let tinit = [TRefNull ht @@ at] @@ at in
+      [{ttype = TableT ({min = size; max = Some size}, TRefT etype); tinit} @@ at],
       [{etype = TRefT etype; einit; emode} @@ at],
       [], [] }
 
@@ -1661,9 +1600,6 @@ import_desc :
   | LPAR TABLE bind_var_opt table_type RPAR
     { fun c -> ignore ($3 c anon_table bind_table);
       fun () -> TableImport ($4 c) }
-  | LPAR TTABLE bind_var_opt ttable_type RPAR
-    { fun c -> ignore ($3 c anon_ttable bind_ttable);
-      fun () -> TTableImport ($4 c) }
   | LPAR MEMORY bind_var_opt memory_type RPAR
     { fun c -> ignore ($3 c anon_memory bind_memory);
       fun () -> MemoryImport ($4 c) }
@@ -1690,7 +1626,7 @@ export_desc :
   | LPAR FUNC  var RPAR { fun c -> FuncExport ($3 c func) }
   | LPAR TFUNC var RPAR { fun c -> FuncExport ($3 c func) }
   | LPAR TABLE  var RPAR { fun c -> TableExport  ($3 c table) }
-  | LPAR TTABLE var RPAR { fun c -> TTableExport ($3 c ttable) }
+  | LPAR TTABLE var RPAR { fun c -> TTableExport ($3 c table) }
   | LPAR MEMORY  var RPAR { fun c -> MemoryExport  ($3 c memory) }
   | LPAR TMEMORY var RPAR { fun c -> TMemoryExport ($3 c tmemory) }
   | LPAR GLOBAL  var RPAR { fun c -> GlobalExport  ($3 c global) }
@@ -1775,14 +1711,6 @@ module_fields1 :
         error (List.hd m.imports).at "import after table definition";
       { m with tables = tabs @ m.tables; elems = elems @ m.elems;
         imports = ims @ m.imports; exports = exs @ m.exports } }
-  | ttable module_fields
-    { fun c -> let tf = $1 c in let mff = $2 c in
-      fun () -> let mf = mff () in
-      fun () -> let ttabs, elems, ims, exs = tf () in let m = mf () in
-      if ttabs <> [] && m.imports <> [] then
-        error (List.hd m.imports).at "import after ttable definition";
-      { m with ttables = ttabs @ m.ttables; elems = elems @ m.elems;
-        imports = ims @ m.imports; exports = exs @ m.exports} }
   | memory module_fields
     { fun c -> let mmf = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
@@ -1816,11 +1744,6 @@ module_fields1 :
       { m with funcs = funcs @ m.funcs;
         imports = ims @ m.imports; exports = exs @ m.exports } }
   | elem module_fields
-    { fun c -> let ef = $1 c in let mff = $2 c in
-      fun () -> let mf = mff () in
-      fun () -> let elems = ef () in let m = mf () in
-      {m with elems = elems :: m.elems} }
-  | telem module_fields
     { fun c -> let ef = $1 c in let mff = $2 c in
       fun () -> let mf = mff () in
       fun () -> let elems = ef () in let m = mf () in

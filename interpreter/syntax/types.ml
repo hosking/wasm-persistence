@@ -76,18 +76,17 @@ and sub_type = SubT of final * all_heap_type list * all_str_type
 and rec_type = RecT of sub_type list
 and def_type = DefT of rec_type * int32
 
-type table_type = TableT of Int32.t limits * ref_type
+type table_type = TableT of Int32.t limits * val_type  (* must be ref or tref type *)
 type memory_type = MemoryT of Int32.t limits
 type global_type = GlobalT of mut * val_type * global_kind
 type local_type = LocalT of init * val_type
 
-type ttable_type = TTableT of Int32.t limits * tref_type
 type tmemory_type = TMemoryT of Int32.t limits
 
 type extern_type =
   | ExternFuncT of def_type
-  | ExternTableT of table_type
-  | ExternTTableT of ttable_type
+  | ExternTableT  of table_type
+  | ExternTTableT of table_type
   | ExternMemoryT of memory_type
   | ExternTMemoryT of tmemory_type
   | ExternGlobalT of global_type
@@ -213,6 +212,25 @@ let as_theap_type (t : all_heap_type) : theap_type =
 let extern_type_of_import_type (ImportT (et, _, _)) = et
 let extern_type_of_export_type (ExportT (et, _)) = et
 
+let val_is_ref_type (t : val_type) =
+  match t with
+  | RefT _ -> true
+  | _ -> false
+
+let val_as_ref_type (t : val_type) =
+  match t with
+  | RefT t' -> t'
+  | _ -> assert false
+
+let val_is_tref_type (t : val_type) =
+  match t with
+  | TRefT _ -> true
+  | _ -> false
+
+let val_as_tref_type (t : val_type) =
+  match t with
+  | TRefT t' -> t'
+  | _ -> assert false
 
 (* Filters *)
 
@@ -221,7 +239,6 @@ let tables = List.filter_map (function ExternTableT tt -> Some tt | _ -> None)
 let memories = List.filter_map (function ExternMemoryT mt -> Some mt | _ -> None)
 let globals = List.filter_map (function ExternGlobalT gt -> Some gt | _ -> None)
 
-let ttables = List.filter_map (function ExternTTableT tt -> Some tt | _ -> None)
 let tmemories = List.filter_map (function ExternTMemoryT mt -> Some mt | _ -> None)
 let tglobals = List.filter_map (function ExternTGlobalT gt -> Some gt | _ -> None)
 
@@ -347,7 +364,7 @@ let subst_memory_type s = function
   | MemoryT lim -> MemoryT lim
 
 let subst_table_type s = function
-  | TableT (lim, t) -> TableT (lim, subst_ref_type s t)
+  | TableT (lim, t) -> TableT (lim, subst_val_type s t)
 
 let subst_global_type s = function
   | GlobalT (mut, t, kind) ->  GlobalT (mut, subst_val_type s t, kind)
@@ -355,13 +372,10 @@ let subst_global_type s = function
 let subst_tmemory_type s = function
   | TMemoryT lim -> TMemoryT lim
 
-let subst_ttable_type s = function
-  | TTableT (lim, t) -> TTableT (lim, subst_tref_type s t)
-
 let subst_extern_type s = function
   | ExternFuncT dt -> ExternFuncT (subst_def_type s dt)
-  | ExternTableT tt -> ExternTableT (subst_table_type s tt)
-  | ExternTTableT tt -> ExternTTableT (subst_ttable_type s tt)
+  | ExternTableT  tt -> ExternTableT  (subst_table_type s tt)
+  | ExternTTableT tt -> ExternTTableT (subst_table_type s tt)
   | ExternMemoryT mt -> ExternMemoryT (subst_memory_type s mt)
   | ExternTMemoryT mt -> ExternTMemoryT (subst_tmemory_type s mt)
   | ExternGlobalT gt -> ExternGlobalT (subst_global_type s gt)
@@ -589,7 +603,7 @@ let string_of_memory_type = function
   | MemoryT lim -> string_of_limits lim
 
 let string_of_table_type = function
-  | TableT (lim, t) -> string_of_limits lim ^ " " ^ string_of_ref_type t
+  | TableT (lim, t) -> string_of_limits lim ^ " " ^ string_of_val_type t
 
 let string_of_global_type = function
   | GlobalT (mut, t, _) -> string_of_mut (string_of_val_type t) mut
@@ -601,13 +615,10 @@ let string_of_local_type = function
 let string_of_tmemory_type = function
   | TMemoryT lim -> string_of_limits lim
 
-let string_of_ttable_type = function
-  | TTableT (lim, t) -> string_of_limits lim ^ " " ^ string_of_tref_type t
-
 let string_of_extern_type = function
   | ExternFuncT dt -> "func " ^ string_of_def_type dt
-  | ExternTableT tt -> "table " ^ string_of_table_type tt
-  | ExternTTableT tt -> "ttable " ^ string_of_ttable_type tt
+  | ExternTableT  tt -> "table " ^ string_of_table_type tt
+  | ExternTTableT tt -> "table " ^ string_of_table_type tt
   | ExternMemoryT mt -> "memory " ^ string_of_memory_type mt
   | ExternTMemoryT mt -> "tmemory " ^ string_of_tmemory_type mt
   | ExternGlobalT gt -> "global " ^ string_of_global_type gt

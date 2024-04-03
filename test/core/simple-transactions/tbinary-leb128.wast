@@ -31,11 +31,11 @@
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\0f\06\01"                          ;; TTable section with 1 entry
+  "\04\06\01"                          ;; Table section with 1 entry
   "\69\70\00\00\00"                    ;; no max, minimum 0, tfuncref
   "\09\09\01"                          ;; Element section with 1 entry
   "\42"                                ;; TElement with explicit table index
-  "\80\00"                             ;; TTable index 0, encoded with 2 bytes
+  "\80\00"                             ;; Table index 0, encoded with 2 bytes
   "\41\00\0b\00\00"                    ;; (i32.const 0) with no elements
 )
 (module binary
@@ -229,10 +229,10 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\0f\06\01"                          ;; TTable section with 1 entry
+    "\04\06\01"                          ;; Table section with 1 entry
     "\69\70\00\00\00"                    ;; no max, minimum 0, funcref
     "\09\0b\01"                          ;; TElement section with 1 entry
-    "\c0\80\80\80\80\00"                 ;; TTable index 0 with one byte too many
+    "\c0\80\80\80\80\00"                 ;; Table index 0 with one byte too many
     "\41\00\0b\00"                       ;; (i32.const 0) with no elements
   )
   "integer representation too long"
@@ -532,10 +532,10 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\0f\06\01"                          ;; TTable section with 1 entry
+    "\04\06\01"                          ;; Table section with 1 entry
     "\69\70\00\00\00"                    ;; no max, minimum 0, tfuncref
     "\09\0a\01"                          ;; TElement section with 1 entry
-    "\c0\80\80\80\10"                    ;; TTable index 0 with unused bits set
+    "\c0\80\80\80\10"                    ;; Table index 0 with unused bits set
     "\41\00\0b\00"                       ;; (i32.const 0) with no elements
   )
   "integer too large"
@@ -974,7 +974,7 @@
 ;; Element segment tags and table index can have non-minimal length
 (module binary
   "\00asm" "\01\00\00\00"
-  "\0f\06\01"                          ;; TTable section with 1 entry
+  "\04\06\01"                          ;; Table section with 1 entry
   "\69\70\00\00\00"                    ;; no max, minimum 0, tfuncref
   "\09\07\01"                          ;; TElement section with 1 entry
   "\c0\00"                             ;; Active segment
@@ -982,7 +982,7 @@
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\0f\06\01"                          ;; TTable section with 1 entry
+  "\04\06\01"                          ;; Table section with 1 entry
   "\69\70\00\00\00"                    ;; no max, minimum 0, funcref
   "\09\09\01"                          ;; TElement section with 1 entry
   "\42"                                ;; Active segment
@@ -991,7 +991,7 @@
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\0f\06\01"                          ;; TTable section with 1 entry
+  "\04\06\01"                          ;; Table section with 1 entry
   "\69\70\00\00\00"                    ;; no max, minimum 0, funcref
   "\09\09\01"                          ;; TElement section with 1 entry
   "\c2\00"                             ;; Active segment, encoded with 2 bytes
@@ -1000,7 +1000,7 @@
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\0f\06\01"                          ;; TTable section with 1 entry
+  "\04\06\01"                          ;; Table section with 1 entry
   "\69\70\00\00\00"                    ;; no max, minimum 0, funcref
   "\09\0a\01"                          ;; TElement section with 1 entry
   "\c2\00"                             ;; Active segment, encoded with 2 bytes

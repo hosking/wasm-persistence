@@ -381,7 +381,7 @@
 
     "\03\02\01\00"             ;; Function section
 
-    "\0f\06\01"                ;; TTable section with 1 entry
+    "\04\06\01"                ;; Table section with 1 entry
     "\69\70\00\00\00"          ;; no max, minimum 0, funcref
 
     "\10\03\01\00\00"          ;; TMemory section
@@ -407,7 +407,7 @@
 
     "\03\02\01\00"             ;; Function section
 
-    "\0f\06\01"                ;; TTable section with 1 entry
+    "\04\06\01"                ;; Table section with 1 entry
     "\69\70\00\00\00"          ;; no max, minimum 0, funcref
 
     "\10\03\01\00\00"          ;; TMemory section
@@ -432,7 +432,7 @@
 
   "\03\02\01\00"             ;; Function section
 
-  "\0f\06\01"                ;; TTable section with 1 entry
+  "\04\06\01"                ;; Table section with 1 entry
   "\69\70\00\00\00"          ;; no max, minimum 0, tfuncref
 
   "\10\03\01\00\00"          ;; TMemory section
@@ -456,7 +456,7 @@
 
   "\03\02\01\00"             ;; Function section
 
-  "\0f\06\01"                ;; TTable section with 1 entry
+  "\04\06\01"                ;; Table section with 1 entry
   "\69\70\00\00\00"          ;; no max, minimum 0, tfuncref
 
   "\10\03\01\00\00"          ;; TMemory section
@@ -590,38 +590,38 @@
   "section size mismatch"
 )
 
-;; TTable count can be zero
+;; Table count can be zero
 (module binary
     "\00asm" "\01\00\00\00"
-    "\0f\01\00"                             ;; ttable count can be zero
+    "\04\01\00"                             ;; table count can be zero
 )
 
-;; 1 ttable declared, 0 given
+;; 1 table declared, 0 given
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\0f\01\01"                           ;; ttable section with inconsistent count (1 declared, 0 given)
+      "\04\01\01"                           ;; table section with inconsistent count (1 declared, 0 given)
       ;; "\70\01\00\00"                     ;; table entity
   )
   "unexpected end of section or function"
 )
 
-;; Malformed ttable limits flag
+;; Malformed table limits flag
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\0f\05\01"                           ;; ttable section with one entry
+      "\04\05\01"                           ;; table section with one entry
       "\69\70\00"                           ;; tanyfunc
-      "\02"                                 ;; malformed ttable limits flag
+      "\02"                                 ;; malformed table limits flag
   )
   "integer too large"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\0f\06\01"                           ;; ttable section with one entry
+      "\04\06\01"                           ;; table section with one entry
       "\69\70\00"                           ;; tanyfunc
-      "\02"                                 ;; malformed ttable limits flag
+      "\02"                                 ;; malformed table limits flag
       "\00"                                 ;; dummy byte
   )
   "integer too large"
@@ -629,9 +629,9 @@
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\0f\08\01"                           ;; ttable section with one entry
+      "\04\08\01"                           ;; table section with one entry
       "\69\70\00"                           ;; tanyfunc
-      "\81\00"                              ;; malformed ttable limits flag as LEB128
+      "\81\00"                              ;; malformed table limits flag as LEB128
       "\00\00"                              ;; dummy bytes
   )
   "integer representation too long"
@@ -769,8 +769,8 @@
   "\01\05\01"                               ;; type section
   "\69\60\00\00"                            ;; type 0
   "\03\02\01\00"                            ;; func section
-  "\0f\06\01"                               ;; ttable section
-  "\69\70\00\00\01"                         ;; ttable 0
+  "\04\06\01"                               ;; table section
+  "\69\70\00\00\01"                         ;; table 0
   "\09\01\00"                               ;; elem segment count can be zero
   "\0a\04\01"                               ;; code section
   "\02\00\0b"                               ;; tfunction body
@@ -783,8 +783,8 @@
     "\01\05\01"                             ;; type section
     "\69\60\00\00"                          ;; type 0
     "\03\02\01\00"                          ;; func section
-    "\0f\06\01"                             ;; ttable section
-    "\69\70\00\00\01"                       ;; ttable 0
+    "\04\06\01"                             ;; table section
+    "\69\70\00\00\01"                       ;; table 0
     "\09\07\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
     "\40\41\00\0b\01\00"                    ;; telem 0
     ;; "\40\41\00\0b\01\00"                 ;; elem 1 (missed)
@@ -799,8 +799,8 @@
     "\01\05\01"                             ;; type section
     "\69\60\00\00"                          ;; type 0
     "\03\02\01\00"                          ;; func section
-    "\0f\06\01"                             ;; ttable section
-    "\69\70\00\00\01"                       ;; ttable 0
+    "\04\06\01"                             ;; table section
+    "\69\70\00\00\01"                       ;; table 0
     "\09\0a\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
     "\40\41\00\0b\01\00"                    ;; telem 0
     "\40\41\00"                             ;; telem 1 (partial)
@@ -816,8 +816,8 @@
     "\01\05\01"                             ;; type section
     "\69\60\00\00"                          ;; type 0
     "\03\02\01\00"                          ;; func section
-    "\0f\06\01"                             ;; ttable section
-    "\69\70\00\00\01"                       ;; ttable 0
+    "\04\06\01"                             ;; table section
+    "\69\70\00\00\01"                       ;; table 0
     "\09\0d\01"                             ;; telem with inconsistent segment count (1 declared, 2 given)
     "\40\41\00\0b\01\00"                    ;; telem 0
     "\40\41\00\0b\01\00"                    ;; telem 1 (redundant)

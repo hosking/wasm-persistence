@@ -737,7 +737,7 @@
   )
 
   (type $sig (tfunc (param i32 i32 i32) (result i32)))
-  (ttable tfuncref (telem $f))
+  (table tfuncref (elem $f))
   (tfunc (export "as-tcall_indirect-first") (result i32)
     (block (result i32)
       (tcall_indirect (type $sig)
@@ -1016,7 +1016,7 @@
 
   (type $t (tfunc))
   (tfunc $tf)
-  (ttable $t (tref null $t) (telem $tf))
+  (table $t (tref null $t) (elem $tf))
   (tfunc (export "meet-tfuncref-1") (param i32) (result (tref null tfunc))
     (block $l1 (result (tref null tfunc))
       (block $l2 (result (tref null $t))

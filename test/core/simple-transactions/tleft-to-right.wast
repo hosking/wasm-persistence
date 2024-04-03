@@ -5,8 +5,8 @@
   (type $i64_T (tfunc (param i64 i64) (result i32)))
   (type $f32_T (tfunc (param f32 f32) (result i32)))
   (type $f64_T (tfunc (param f64 f64) (result i32)))
-  (ttable tfuncref
-    (telem $i32_t0 $i32_t1 $i64_t0 $i64_t1 $f32_t0 $f32_t1 $f64_t0 $f64_t1)
+  (table tfuncref
+    (elem $i32_t0 $i32_t1 $i64_t0 $i64_t1 $f32_t0 $f32_t1 $f64_t0 $f64_t1)
   )
 
   (tfunc $i32_t0 (type $i32_T) (i32.const -1))

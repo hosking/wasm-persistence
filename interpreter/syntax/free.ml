@@ -10,7 +10,6 @@ type t =
   globals  : Set.t;
   tglobals : Set.t;
   tables  : Set.t;
-  ttables : Set.t;
   memories  : Set.t;
   tmemories : Set.t;
   funcs  : Set.t;
@@ -26,7 +25,6 @@ let empty : t =
   globals  = Set.empty;
   tglobals = Set.empty;
   tables  = Set.empty;
-  ttables = Set.empty;
   memories  = Set.empty;
   tmemories = Set.empty;
   funcs  = Set.empty;
@@ -42,7 +40,6 @@ let union (s1 : t) (s2 : t) : t =
   globals  = Set.union s1.globals  s2.globals;
   tglobals = Set.union s1.tglobals s2.tglobals;
   tables  = Set.union s1.tables  s2.tables;
-  ttables = Set.union s1.ttables s2.ttables;
   memories  = Set.union s1.memories  s2.memories;
   tmemories = Set.union s1.tmemories s2.tmemories;
   funcs  = Set.union s1.funcs  s2.funcs;
@@ -56,7 +53,6 @@ let types s = {empty with types = s}
 let globals  s = {empty with globals  = s}
 let tglobals s = {empty with tglobals = s}
 let tables  s = {empty with tables  = s}
-let ttables s = {empty with ttables = s}
 let memories  s = {empty with memories  = s}
 let tmemories s = {empty with tmemories = s}
 let funcs  s = {empty with funcs  = s}
@@ -162,17 +158,16 @@ let def_type = function
   | DefT (rt, _i) -> rec_type rt
 
 let global_type (GlobalT (_mut, t, _kind)) = val_type t
-let table_type (TableT (_lim, t)) = ref_type t
+let table_type (TableT (_lim, t)) = val_type t
 let memory_type (MemoryT (_lim)) = empty
 
 let tglobal_type (GlobalT (_mut, t, _kind)) = val_type t
-let ttable_type (TTableT (_lim, t)) = tref_type t
 let tmemory_type (TMemoryT (_lim)) = empty
 
 let extern_type = function
   | ExternFuncT dt -> def_type dt
-  | ExternTableT  tt -> table_type  tt
-  | ExternTTableT tt -> ttable_type tt
+  | ExternTableT   tt -> table_type tt
+  | ExternTTableT  tt -> table_type tt
   | ExternMemoryT  mt -> memory_type  mt
   | ExternTMemoryT mt -> tmemory_type mt
   | ExternGlobalT  gt -> global_type  gt
@@ -242,18 +237,18 @@ let rec instr (e : instr) =
   | CallIndirect (x, y) | ReturnCallIndirect (x, y) ->
     tables (idx x) ++ types (idx y)
   | TCallIndirect (x, y) | ReturnTCallIndirect (x, y) ->
-    ttables (idx x) ++ types (idx y)
+    tables (idx x) ++ types (idx y)
   | LocalGet x | LocalSet x | LocalTee x -> locals (idx x)
   | GlobalGet  x | GlobalSet  x -> globals  (idx x)
   | TGlobalGet x | TGlobalSet x -> tglobals (idx x)
   | TableGet x | TableSet x | TableSize x | TableGrow x | TableFill x ->
     tables (idx x)
   | TTableGet x | TTableSet x | TTableSize x | TTableGrow x | TTableFill x ->
-    ttables (idx x)
-  | TableCopy  (x, y) -> tables  (idx x) ++ tables  (idx y)
-  | TTableCopy (x, y) -> ttables (idx x) ++ ttables (idx y)
-  | TableInit  (x, y) -> tables  (idx x) ++ elems (idx y)
-  | TTableInit (x, y) -> ttables (idx x) ++ elems (idx y)
+    tables (idx x)
+  | TableCopy  (x, y) -> tables (idx x) ++ tables (idx y)
+  | TTableCopy (x, y) -> tables (idx x) ++ tables (idx y)
+  | TableInit  (x, y) -> tables (idx x) ++ elems (idx y)
+  | TTableInit (x, y) -> tables (idx x) ++ elems (idx y)
   | ElemDrop  x -> elems (idx x)
   | TElemDrop x -> elems (idx x)
   | Load _ | Store _
@@ -286,7 +281,6 @@ let table (t : table) = table_type t.it.ttype ++ const t.it.tinit
 let memory (m : memory) = memory_type m.it.mtype
 
 let tglobal (g : global) = global_type g.it.gtype ++ const g.it.ginit
-let ttable (t : ttable) = ttable_type t.it.tttype ++ const t.it.ttinit
 let tmemory (m : tmemory) = tmemory_type m.it.tmtype
 
 let segment_mode f (m : segment_mode) =
@@ -305,8 +299,8 @@ let type_ (t : type_) = rec_type t.it
 let export_desc (d : export_desc) =
   match d.it with
   | FuncExport x -> funcs (idx x)
-  | TableExport  x -> tables  (idx x)
-  | TTableExport x -> ttables (idx x)
+  | TableExport  x -> tables (idx x)
+  | TTableExport x -> tables (idx x)
   | MemoryExport  x -> memories  (idx x)
   | TMemoryExport x -> tmemories (idx x)
   | GlobalExport  x -> globals  (idx x)
@@ -316,7 +310,6 @@ let import_desc (d : import_desc) =
   match d.it with
   | FuncImport x -> types (idx x)
   | TableImport  tt -> table_type  tt
-  | TTableImport tt -> ttable_type tt
   | MemoryImport  mt -> memory_type  mt
   | TMemoryImport mt -> tmemory_type mt
   | GlobalImport  gt -> global_type  gt
@@ -331,8 +324,7 @@ let module_ (m : module_) =
   list type_ m.it.types ++
   list global  m.it.globals  ++
   list tglobal m.it.tglobals ++
-  list table  m.it.tables  ++
-  list ttable m.it.ttables ++
+  list table m.it.tables ++
   list memory  m.it.memories  ++
   list tmemory m.it.tmemories ++
   list func  m.it.funcs ++

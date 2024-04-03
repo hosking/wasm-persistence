@@ -16,8 +16,8 @@
   (tglobal tfuncref (tref.tfunc $gf1))
   (tglobal tfuncref (tref.tfunc $gf2))
   (tfunc (drop (tref.tfunc $ff1)) (drop (tref.tfunc $ff2)))
-  (telem declare tfunc $gf1 $ff1)
-  (telem declare tfuncref (tref.tfunc $gf2) (tref.tfunc $ff2))
+  (elem declare tfunc $gf1 $ff1)
+  (elem declare tfuncref (tref.tfunc $gf2) (tref.tfunc $ff2))
   (tfunc $gf1)
   (tfunc $gf2)
   (tfunc $ff1)
@@ -36,8 +36,8 @@
   (tfunc (export "set-f") (tglobal.set $v (tref.tfunc $f)))
   (tfunc (export "set-g") (tglobal.set $v (tref.tfunc $g)))
 
-  (ttable $t 1 tfuncref)
-  (telem declare tfunc $f $g)
+  (table $t 1 tfuncref)
+  (elem declare tfunc $f $g)
 
   (tfunc (export "call-f") (param $x i32) (result i32)
     (ttable.set $t (i32.const 0) (tref.tfunc $f))
@@ -85,14 +85,14 @@
   (tfunc $f5)
   (tfunc $f6)
 
-  (ttable $t 1 tfuncref)
+  (table $t 1 tfuncref)
 
   (tglobal tfuncref (tref.tfunc $f1))
   (export "f" (tfunc $f2))
-  (telem (ttable $t) (i32.const 0) tfunc $f3)
-  (telem (ttable $t) (i32.const 0) tfuncref (tref.tfunc $f4))
-  (telem tfunc $f5)
-  (telem tfuncref (tref.tfunc $f6))
+  (elem (table $t) (i32.const 0) tfunc $f3)
+  (elem (table $t) (i32.const 0) tfuncref (tref.tfunc $f4))
+  (elem tfunc $f5)
+  (elem tfuncref (tref.tfunc $f6))
 
   (tfunc
     (tref.tfunc $f1)

@@ -6,7 +6,7 @@
   (module
     (type $a (tarray tfuncref))
 
-    (telem $e1 tfuncref)
+    (elem $e1 tfuncref)
 
     (tfunc (export "tarray.init_elem-immutable") (param $1 (tref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
@@ -19,7 +19,7 @@
   (module
     (type $a (tarray (mut i8)))
 
-    (telem $e1 tfuncref)
+    (elem $e1 tfuncref)
 
     (tfunc (export "tarray.init_elem-invalid-1") (param $1 (tref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
@@ -32,7 +32,7 @@
   (module
     (type $a (tarray (mut tfuncref)))
 
-    (telem $e1 texterntref)
+    (elem $e1 texterntref)
 
     (tfunc (export "tarray.init_elem-invalid-2") (param $1 (ref $a))
       (tarray.init_elem $a $e1 (local.get $1) (i32.const 0) (i32.const 0) (i32.const 0))
@@ -49,9 +49,9 @@
   (tglobal $g_arrref (tref $arrref) (tarray.new $arrref (tref.tfunc $dummy) (i32.const 12)))
   (tglobal $g_arrref_mut (tref $arrref_mut) (tarray.new_default $arrref_mut (i32.const 12)))
 
-  (ttable $t 1 tfuncref)
+  (table $t 1 tfuncref)
 
-  (telem $e1 tfunc $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy)
+  (elem $e1 tfunc $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy $dummy)
 
   (tfunc $dummy
   )

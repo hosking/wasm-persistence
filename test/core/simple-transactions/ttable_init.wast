@@ -19,13 +19,13 @@
   (import "a" "ef2" (tfunc (result i32)))
   (import "a" "ef3" (tfunc (result i32)))
   (import "a" "ef4" (tfunc (result i32)))    ;; index 4
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 30 30 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 30 30 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 5))  ;; index 5
   (tfunc (result i32) (i32.const 6))
@@ -77,13 +77,13 @@
   (import "a" "ef2" (tfunc (result i32)))
   (import "a" "ef3" (tfunc (result i32)))
   (import "a" "ef4" (tfunc (result i32)))    ;; index 4
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 30 30 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 30 30 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 5))  ;; index 5
   (tfunc (result i32) (i32.const 6))
@@ -135,13 +135,13 @@
   (import "a" "ef2" (tfunc (result i32)))
   (import "a" "ef3" (tfunc (result i32)))
   (import "a" "ef4" (tfunc (result i32)))    ;; index 4
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 30 30 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 30 30 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 5))  ;; index 5
   (tfunc (result i32) (i32.const 6))
@@ -201,13 +201,13 @@
   (import "a" "ef2" (tfunc (result i32)))
   (import "a" "ef3" (tfunc (result i32)))
   (import "a" "ef4" (tfunc (result i32)))    ;; index 4
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 30 30 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 30 30 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 5))  ;; index 5
   (tfunc (result i32) (i32.const 6))
@@ -259,13 +259,13 @@
   (import "a" "ef2" (tfunc (result i32)))
   (import "a" "ef3" (tfunc (result i32)))
   (import "a" "ef4" (tfunc (result i32)))    ;; index 4
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 30 30 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 30 30 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 5))  ;; index 5
   (tfunc (result i32) (i32.const 6))
@@ -317,13 +317,13 @@
   (import "a" "ef2" (tfunc (result i32)))
   (import "a" "ef3" (tfunc (result i32)))
   (import "a" "ef4" (tfunc (result i32)))    ;; index 4
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 30 30 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 30 30 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 5))  ;; index 5
   (tfunc (result i32) (i32.const 6))
@@ -385,11 +385,11 @@
   (module
     (tfunc (export "test")
       (ttable.init 0 (i32.const 12) (i32.const 1) (i32.const 1))))
-  "unknown ttable 0")
+  "unknown table 0")
 
 (assert_invalid
   (module
-    (telem tfuncref (tref.tfunc 0))
+    (elem tfuncref (tref.tfunc 0))
     (tfunc (result i32) (i32.const 0))
     (tfunc (export "test")
       (telem.drop 4)))
@@ -397,21 +397,21 @@
 
 (assert_invalid
   (module
-    (telem tfuncref (tref.tfunc 0))
+    (elem tfuncref (tref.tfunc 0))
     (tfunc (result i32) (i32.const 0))
     (tfunc (export "test")
       (ttable.init 4 (i32.const 12) (i32.const 1) (i32.const 1))))
-  "unknown ttable 0")
+  "unknown table 0")
 
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -429,13 +429,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -453,13 +453,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -477,13 +477,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -501,13 +501,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -525,13 +525,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -549,13 +549,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -573,13 +573,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -597,13 +597,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -621,13 +621,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -645,13 +645,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -669,13 +669,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -693,13 +693,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -717,13 +717,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t0) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t0) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t0) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t0) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -741,13 +741,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -765,13 +765,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -789,13 +789,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -813,13 +813,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -837,13 +837,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -861,13 +861,13 @@
 (assert_trap (tinvoke "test") "out of bounds ttable access")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -885,13 +885,13 @@
 (tinvoke "test")
 
 (module
-  (ttable $t0 30 30 tfuncref)
-  (ttable $t1 28 28 tfuncref)
-  (telem (ttable $t1) (i32.const 2) tfunc 3 1 4 1)
-  (telem tfuncref
+  (table $t0 30 30 tfuncref)
+  (table $t1 28 28 tfuncref)
+  (elem (table $t1) (i32.const 2) tfunc 3 1 4 1)
+  (elem tfuncref
     (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 1) (tref.tfunc 8))
-  (telem (ttable $t1) (i32.const 12) tfunc 7 5 2 3 6)
-  (telem tfuncref
+  (elem (table $t1) (i32.const 12) tfunc 7 5 2 3 6)
+  (elem tfuncref
     (tref.tfunc 5) (tref.tfunc 9) (tref.tfunc 2) (tref.tfunc 7) (tref.tfunc 6))
   (tfunc (result i32) (i32.const 0))
   (tfunc (result i32) (i32.const 1))
@@ -910,8 +910,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (i32.const 1) (f32.const 1))))
@@ -919,8 +919,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (i32.const 1) (i64.const 1))))
@@ -928,8 +928,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (i32.const 1) (f64.const 1))))
@@ -937,8 +937,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (f32.const 1) (i32.const 1))))
@@ -946,8 +946,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (f32.const 1) (f32.const 1))))
@@ -955,8 +955,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (f32.const 1) (i64.const 1))))
@@ -964,8 +964,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (f32.const 1) (f64.const 1))))
@@ -973,8 +973,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (i64.const 1) (i32.const 1))))
@@ -982,8 +982,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (i64.const 1) (f32.const 1))))
@@ -991,8 +991,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (i64.const 1) (i64.const 1))))
@@ -1000,8 +1000,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (i64.const 1) (f64.const 1))))
@@ -1009,8 +1009,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (f64.const 1) (i32.const 1))))
@@ -1018,8 +1018,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (f64.const 1) (f32.const 1))))
@@ -1027,8 +1027,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (f64.const 1) (i64.const 1))))
@@ -1036,8 +1036,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i32.const 1) (f64.const 1) (f64.const 1))))
@@ -1045,8 +1045,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (i32.const 1) (i32.const 1))))
@@ -1054,8 +1054,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (i32.const 1) (f32.const 1))))
@@ -1063,8 +1063,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (i32.const 1) (i64.const 1))))
@@ -1072,8 +1072,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (i32.const 1) (f64.const 1))))
@@ -1081,8 +1081,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (f32.const 1) (i32.const 1))))
@@ -1090,8 +1090,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (f32.const 1) (f32.const 1))))
@@ -1099,8 +1099,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (f32.const 1) (i64.const 1))))
@@ -1108,8 +1108,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (f32.const 1) (f64.const 1))))
@@ -1117,8 +1117,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (i64.const 1) (i32.const 1))))
@@ -1126,8 +1126,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (i64.const 1) (f32.const 1))))
@@ -1135,8 +1135,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (i64.const 1) (i64.const 1))))
@@ -1144,8 +1144,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (i64.const 1) (f64.const 1))))
@@ -1153,8 +1153,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (f64.const 1) (i32.const 1))))
@@ -1162,8 +1162,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (f64.const 1) (f32.const 1))))
@@ -1171,8 +1171,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (f64.const 1) (i64.const 1))))
@@ -1180,8 +1180,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f32.const 1) (f64.const 1) (f64.const 1))))
@@ -1189,8 +1189,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (i32.const 1) (i32.const 1))))
@@ -1198,8 +1198,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (i32.const 1) (f32.const 1))))
@@ -1207,8 +1207,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (i32.const 1) (i64.const 1))))
@@ -1216,8 +1216,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (i32.const 1) (f64.const 1))))
@@ -1225,8 +1225,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (f32.const 1) (i32.const 1))))
@@ -1234,8 +1234,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (f32.const 1) (f32.const 1))))
@@ -1243,8 +1243,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (f32.const 1) (i64.const 1))))
@@ -1252,8 +1252,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (f32.const 1) (f64.const 1))))
@@ -1261,8 +1261,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (i64.const 1) (i32.const 1))))
@@ -1270,8 +1270,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (i64.const 1) (f32.const 1))))
@@ -1279,8 +1279,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (i64.const 1) (i64.const 1))))
@@ -1288,8 +1288,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (i64.const 1) (f64.const 1))))
@@ -1297,8 +1297,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (f64.const 1) (i32.const 1))))
@@ -1306,8 +1306,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (f64.const 1) (f32.const 1))))
@@ -1315,8 +1315,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (f64.const 1) (i64.const 1))))
@@ -1324,8 +1324,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (i64.const 1) (f64.const 1) (f64.const 1))))
@@ -1333,8 +1333,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (i32.const 1) (i32.const 1))))
@@ -1342,8 +1342,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (i32.const 1) (f32.const 1))))
@@ -1351,8 +1351,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (i32.const 1) (i64.const 1))))
@@ -1360,8 +1360,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (i32.const 1) (f64.const 1))))
@@ -1369,8 +1369,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (f32.const 1) (i32.const 1))))
@@ -1378,8 +1378,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (f32.const 1) (f32.const 1))))
@@ -1387,8 +1387,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (f32.const 1) (i64.const 1))))
@@ -1396,8 +1396,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (f32.const 1) (f64.const 1))))
@@ -1405,8 +1405,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (i64.const 1) (i32.const 1))))
@@ -1414,8 +1414,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (i64.const 1) (f32.const 1))))
@@ -1423,8 +1423,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (i64.const 1) (i64.const 1))))
@@ -1432,8 +1432,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (i64.const 1) (f64.const 1))))
@@ -1441,8 +1441,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (f64.const 1) (i32.const 1))))
@@ -1450,8 +1450,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (f64.const 1) (f32.const 1))))
@@ -1459,8 +1459,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (f64.const 1) (i64.const 1))))
@@ -1468,8 +1468,8 @@
 
 (assert_invalid
   (module
-    (ttable 10 tfuncref)
-    (telem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
+    (table 10 tfuncref)
+    (elem tfuncref (tref.tfunc $f0) (tref.tfunc $f0) (tref.tfunc $f0))
     (tfunc $f0)
     (tfunc (export "test")
       (ttable.init 0 (f64.const 1) (f64.const 1) (f64.const 1))))
@@ -1477,8 +1477,8 @@
 
 (module
   (type (tfunc (result i32)))
-  (ttable 32 64 tfuncref)
-  (telem tfuncref
+  (table 32 64 tfuncref)
+  (elem tfuncref
     (tref.tfunc $f0) (tref.tfunc $f1) (tref.tfunc $f2) (tref.tfunc $f3)
     (tref.tfunc $f4) (tref.tfunc $f5) (tref.tfunc $f6) (tref.tfunc $f7)
     (tref.tfunc $f8) (tref.tfunc $f9) (tref.tfunc $f10) (tref.tfunc $f11)
@@ -1539,8 +1539,8 @@
 
 (module
   (type (tfunc (result i32)))
-  (ttable 32 64 tfuncref)
-  (telem tfuncref
+  (table 32 64 tfuncref)
+  (elem tfuncref
     (tref.tfunc $f0) (tref.tfunc $f1) (tref.tfunc $f2) (tref.tfunc $f3)
     (tref.tfunc $f4) (tref.tfunc $f5) (tref.tfunc $f6) (tref.tfunc $f7)
     (tref.tfunc $f8) (tref.tfunc $f9) (tref.tfunc $f10) (tref.tfunc $f11)
@@ -1601,8 +1601,8 @@
 
 (module
   (type (tfunc (result i32)))
-  (ttable 160 320 tfuncref)
-  (telem tfuncref
+  (table 160 320 tfuncref)
+  (elem tfuncref
     (tref.tfunc $f0) (tref.tfunc $f1) (tref.tfunc $f2) (tref.tfunc $f3)
     (tref.tfunc $f4) (tref.tfunc $f5) (tref.tfunc $f6) (tref.tfunc $f7)
     (tref.tfunc $f8) (tref.tfunc $f9) (tref.tfunc $f10) (tref.tfunc $f11)
@@ -1791,8 +1791,8 @@
 
 (module
   (type (tfunc (result i32)))
-  (ttable 160 320 tfuncref)
-  (telem tfuncref
+  (table 160 320 tfuncref)
+  (elem tfuncref
     (tref.tfunc $f0) (tref.tfunc $f1) (tref.tfunc $f2) (tref.tfunc $f3)
     (tref.tfunc $f4) (tref.tfunc $f5) (tref.tfunc $f6) (tref.tfunc $f7)
     (tref.tfunc $f8) (tref.tfunc $f9) (tref.tfunc $f10) (tref.tfunc $f11)
@@ -1981,8 +1981,8 @@
 
 (module
   (type (tfunc (result i32)))
-  (ttable 64 64 tfuncref)
-  (telem tfuncref
+  (table 64 64 tfuncref)
+  (elem tfuncref
     (tref.tfunc $f0) (tref.tfunc $f1) (tref.tfunc $f2) (tref.tfunc $f3)
     (tref.tfunc $f4) (tref.tfunc $f5) (tref.tfunc $f6) (tref.tfunc $f7)
     (tref.tfunc $f8) (tref.tfunc $f9) (tref.tfunc $f10) (tref.tfunc $f11)
@@ -2075,8 +2075,8 @@
 
 (module
   (type (tfunc (result i32)))
-  (ttable 16 16 tfuncref)
-  (telem tfuncref
+  (table 16 16 tfuncref)
+  (elem tfuncref
     (tref.tfunc $f0) (tref.tfunc $f1) (tref.tfunc $f2) (tref.tfunc $f3)
     (tref.tfunc $f4) (tref.tfunc $f5) (tref.tfunc $f6) (tref.tfunc $f7)
     (tref.tfunc $f8) (tref.tfunc $f9) (tref.tfunc $f10) (tref.tfunc $f11)
@@ -2120,24 +2120,24 @@
 (assert_trap (tinvoke "test" (i32.const 15)) "uninitialized telement")
 
 (module
-  (ttable 1 tfuncref)
+  (table 1 tfuncref)
   ;; 65 telem segments. 64 is the smallest positive number that is encoded
   ;; differently as a signed LEB.
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref)
   (tfunc (ttable.init 64 (i32.const 0) (i32.const 0) (i32.const 0))))

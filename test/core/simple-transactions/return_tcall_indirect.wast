@@ -40,8 +40,8 @@
   (tfunc $over-f32-duplicate (type $over-f32-duplicate) (local.get 0))
   (tfunc $over-f64-duplicate (type $over-f64-duplicate) (local.get 0))
 
-  (ttable tfuncref
-    (telem
+  (table tfuncref
+    (elem
       $const-i32 $const-i64 $const-f32 $const-f64
       $id-i32 $id-i64 $id-f32 $id-f64
       $f32-i32 $i32-i64 $f64-f32 $i64-f64
@@ -146,8 +146,8 @@
 
   ;; Multiple ttables
 
-  (ttable $tab2 tfuncref (telem $tab-f1))
-  (ttable $tab3 tfuncref (telem $tab-f2))
+  (table $tab2 tfuncref (elem $tab-f1))
+  (table $tab3 tfuncref (elem $tab-f2))
 
   (tfunc $tab-f1 (result i32) (i32.const 0x133))
   (tfunc $tab-f2 (result i32) (i32.const 0x134))
@@ -272,7 +272,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc (param i32) (result i32)))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (type $sig) (result i32) (param i32)"
     "    (i32.const 0) (i32.const 0)"
@@ -284,7 +284,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc (param i32) (result i32)))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (param i32) (type $sig) (result i32)"
     "    (i32.const 0) (i32.const 0)"
@@ -296,7 +296,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc (param i32) (result i32)))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (param i32) (result i32) (type $sig)"
     "    (i32.const 0) (i32.const 0)"
@@ -308,7 +308,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc (param i32) (result i32)))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (result i32) (type $sig) (param i32)"
     "    (i32.const 0) (i32.const 0)"
@@ -320,7 +320,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc (param i32) (result i32)))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (result i32) (param i32) (type $sig)"
     "    (i32.const 0) (i32.const 0)"
@@ -331,7 +331,7 @@
 )
 (assert_malformed
   (module quote
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (result i32) (param i32)"
     "    (i32.const 0) (i32.const 0)"
@@ -343,7 +343,7 @@
 
 (assert_malformed
   (module quote
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (return_tcall_indirect (param $x i32) (i32.const 0) (i32.const 0)))"
   )
   "unexpected token"
@@ -351,7 +351,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (type $sig) (result i32) (i32.const 0))"
     ")"
@@ -361,7 +361,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc (param i32) (result i32)))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (type $sig) (result i32) (i32.const 0))"
     ")"
@@ -371,7 +371,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc (param i32) (result i32)))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc"
     "  (return_tcall_indirect (type $sig) (param i32)"
     "    (i32.const 0) (i32.const 0)"
@@ -383,7 +383,7 @@
 (assert_malformed
   (module quote
     "(type $sig (tfunc (param i32 i32) (result i32)))"
-    "(ttable 0 tfuncref)"
+    "(table 0 tfuncref)"
     "(tfunc (result i32)"
     "  (return_tcall_indirect (type $sig) (param i32) (result i32)"
     "    (i32.const 0) (i32.const 0)"
@@ -400,13 +400,13 @@
     (type (tfunc))
     (tfunc $no-ttable (return_tcall_indirect (type 0) (i32.const 0)))
   )
-  "unknown ttable"
+  "unknown table"
 )
 
 (assert_invalid
   (module
     (type (tfunc))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $type-void-vs-num (i32.eqz (return_tcall_indirect (type 0) (i32.const 0))))
   )
   "type mismatch"
@@ -414,7 +414,7 @@
 (assert_invalid
   (module
     (type (tfunc (result i64)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $type-num-vs-num (i32.eqz (return_tcall_indirect (type 0) (i32.const 0))))
   )
   "type mismatch"
@@ -423,7 +423,7 @@
 (assert_invalid
   (module
     (type (tfunc (param i32)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $arity-0-vs-1 (return_tcall_indirect (type 0) (i32.const 0)))
   )
   "type mismatch"
@@ -431,7 +431,7 @@
 (assert_invalid
   (module
     (type (tfunc (param f64 i32)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $arity-0-vs-2 (return_tcall_indirect (type 0) (i32.const 0)))
   )
   "type mismatch"
@@ -439,13 +439,13 @@
 
 (module
   (type (tfunc))
-  (ttable 0 tfuncref)
+  (table 0 tfuncref)
   (tfunc $arity-1-vs-0 (return_tcall_indirect (type 0) (i32.const 1) (i32.const 0)))
 )
 
 (module
   (type (tfunc))
-  (ttable 0 tfuncref)
+  (table 0 tfuncref)
   (tfunc $arity-2-vs-0
     (return_tcall_indirect (type 0) (f64.const 2) (i32.const 1) (i32.const 0))
   )
@@ -454,7 +454,7 @@
 (assert_invalid
   (module
     (type (tfunc (param i32)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $type-tfunc-void-vs-i32 (return_tcall_indirect (type 0) (i32.const 1) (nop)))
   )
   "type mismatch"
@@ -462,7 +462,7 @@
 (assert_invalid
   (module
     (type (tfunc (param i32)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $type-tfunc-num-vs-i32 (return_tcall_indirect (type 0) (i32.const 0) (i64.const 1)))
   )
   "type mismatch"
@@ -471,7 +471,7 @@
 (assert_invalid
   (module
     (type (tfunc (param i32 i32)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $type-first-void-vs-num
       (return_tcall_indirect (type 0) (nop) (i32.const 1) (i32.const 0))
     )
@@ -481,7 +481,7 @@
 (assert_invalid
   (module
     (type (tfunc (param i32 i32)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $type-second-void-vs-num
       (return_tcall_indirect (type 0) (i32.const 1) (nop) (i32.const 0))
     )
@@ -491,7 +491,7 @@
 (assert_invalid
   (module
     (type (tfunc (param i32 f64)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $type-first-num-vs-num
       (return_tcall_indirect (type 0) (f64.const 1) (i32.const 1) (i32.const 0))
     )
@@ -501,7 +501,7 @@
 (assert_invalid
   (module
     (type (tfunc (param f64 i32)))
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $type-second-num-vs-num
       (return_tcall_indirect (type 0) (i32.const 1) (f64.const 1) (i32.const 0))
     )
@@ -514,14 +514,14 @@
 
 (assert_invalid
   (module
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $unbound-type (return_tcall_indirect (type 1) (i32.const 0)))
   )
   "unknown type"
 )
 (assert_invalid
   (module
-    (ttable 0 tfuncref)
+    (table 0 tfuncref)
     (tfunc $large-type (return_tcall_indirect (type 1012321300) (i32.const 0)))
   )
   "unknown type"
@@ -531,6 +531,6 @@
 ;; Unbound tfunction in ttable
 
 (assert_invalid
-  (module (ttable tfuncref (telem 0 0)))
+  (module (table tfuncref (elem 0 0)))
   "unknown function 0"
 )
