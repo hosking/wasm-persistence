@@ -127,7 +127,6 @@ type context =
     funcs : space; locals : space; globals : space;
     datas : space; elems : space; labels : space;
     deferred_locals : (unit -> unit) list ref;
-    tmemories : space;
     tglobals : space;
   }
 
@@ -136,7 +135,6 @@ let empty_context () =
     funcs = empty (); locals = empty (); globals = empty ();
     datas = empty (); elems = empty (); labels = empty ();
     deferred_locals = ref [];
-    tmemories = empty ();
     tglobals = empty ();
   }
 
@@ -165,7 +163,6 @@ let memory (c : context) x = lookup "memory" c.memories x
 let data (c : context) x = lookup "data segment" c.datas x
 let elem (c : context) x = lookup "elem segment" c.elems x
 let tglobal (c : context) x = lookup "tglobal" c.tglobals x
-let tmemory (c : context) x = lookup "tmemory" c.tmemories x
 let label (c : context) x = lookup "label " c.labels x
 let field x (c : context) y =
   lookup "field " (Lib.List32.nth c.types.fields x) y
@@ -207,7 +204,6 @@ let bind_memory (c : context) x = bind_abs "memory" c.memories x
 let bind_elem (c : context) x = bind_abs "elem segment" c.elems x
 let bind_data (c : context) x = bind_abs "data segment" c.datas x
 let bind_tglobal (c : context) x = bind_abs "tglobal" c.tglobals x
-let bind_tmemory (c : context) x = bind_abs "tmemory" c.tmemories x
 let bind_label (c : context) x = bind_rel "label" c.labels x
 let bind_field (c : context) x y =
   bind_abs "field" (Lib.List32.nth c.types.fields x) y
@@ -229,7 +225,6 @@ let anon_memory (c : context) at = bind "memory" c.memories 1l at
 let anon_elem (c : context) at = bind "elem segment" c.elems 1l at
 let anon_data (c : context) at = bind "data segment" c.datas 1l at
 let anon_tglobal (c : context) at = bind "tglobal" c.tglobals 1l at
-let anon_tmemory (c : context) at = bind "tmemory" c.tmemories 1l at
 let anon_label (c : context) at = bind "label" c.labels 1l at
 let anon_fields (c : context) x n at =
   bind "field" (Lib.List32.nth c.types.fields x) n at
@@ -1486,7 +1481,7 @@ tdata :
     { let at = at () in
       fun c -> ignore ($3 c anon_data bind_data);
       fun () ->
-      {dinit = $6; dmode = Active {index = $4 c tmemory; offset = $5 c} @@ at; dkind = Transactional } @@ at }
+      {dinit = $6; dmode = Active {index = $4 c memory; offset = $5 c} @@ at; dkind = Transactional } @@ at }
   | LPAR TDATA bind_var_opt offset string_list RPAR  /* Sugar */
     { let at = at () in
       fun c -> ignore ($3 c anon_data bind_data);
@@ -1521,12 +1516,12 @@ memory_fields :
 tmemory :
   | LPAR TMEMORY bind_var_opt tmemory_fields RPAR
     { let at = at () in
-      fun c -> let x = $3 c anon_tmemory bind_tmemory @@ at in
+      fun c -> let x = $3 c anon_memory bind_memory @@ at in
       fun () -> $4 c x at }
 
 tmemory_fields :
   | tmemory_type
-    { fun c x at -> [{tmtype = $1 c} @@ at], [], [], [] }
+    { fun c x at -> [{mtype = $1 c} @@ at], [], [], [] }
   | inline_import tmemory_type  /* Sugar */
     { fun c x at ->
       [], [],
@@ -1539,7 +1534,7 @@ tmemory_fields :
     { fun c x at ->
       let offset = [i32_const (0l @@ at) @@ at] @@ at in
       let size = Int32.(div (add (of_int (String.length $3)) 65535l) 65536l) in
-      [{tmtype = TMemoryT {min = size; max = Some size}} @@ at],
+      [{mtype = TMemoryT {min = size; max = Some size}} @@ at],
       [{dinit = $3; dmode = Active {index = x; offset} @@ at; dkind = Transactional } @@ at],
       [], [] }
 
@@ -1604,7 +1599,7 @@ import_desc :
     { fun c -> ignore ($3 c anon_memory bind_memory);
       fun () -> MemoryImport ($4 c) }
   | LPAR TMEMORY bind_var_opt tmemory_type RPAR
-    { fun c -> ignore ($3 c anon_tmemory bind_tmemory);
+    { fun c -> ignore ($3 c anon_memory bind_memory);
       fun () -> TMemoryImport ($4 c) }
   | LPAR GLOBAL bind_var_opt global_type RPAR
     { fun c -> ignore ($3 c anon_global bind_global);
@@ -1628,7 +1623,7 @@ export_desc :
   | LPAR TABLE  var RPAR { fun c -> TableExport  ($3 c table) }
   | LPAR TTABLE var RPAR { fun c -> TTableExport ($3 c table) }
   | LPAR MEMORY  var RPAR { fun c -> MemoryExport  ($3 c memory) }
-  | LPAR TMEMORY var RPAR { fun c -> TMemoryExport ($3 c tmemory) }
+  | LPAR TMEMORY var RPAR { fun c -> TMemoryExport ($3 c memory) }
   | LPAR GLOBAL  var RPAR { fun c -> GlobalExport  ($3 c global) }
   | LPAR TGLOBAL var RPAR { fun c -> TGlobalExport ($3 c tglobal) }
 
@@ -1725,7 +1720,7 @@ module_fields1 :
       fun () -> let tmems, data, ims, exs = mmf () in let m = mf () in
       if tmems <> [] && m.imports <> [] then
         error (List.hd m.imports).at "import after tmemory definition";
-      { m with tmemories = tmems @ m.tmemories; datas = data @ m.datas;
+      { m with memories = tmems @ m.memories; datas = data @ m.datas;
         imports = ims @ m.imports; exports = exs @ m.exports } }
   | func module_fields
     { fun c -> let ff = $1 c in let mff = $2 c in

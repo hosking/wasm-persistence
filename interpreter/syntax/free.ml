@@ -11,7 +11,6 @@ type t =
   tglobals : Set.t;
   tables  : Set.t;
   memories  : Set.t;
-  tmemories : Set.t;
   funcs  : Set.t;
   elems  : Set.t;
   datas  : Set.t;
@@ -26,7 +25,6 @@ let empty : t =
   tglobals = Set.empty;
   tables  = Set.empty;
   memories  = Set.empty;
-  tmemories = Set.empty;
   funcs  = Set.empty;
   elems  = Set.empty;
   datas  = Set.empty;
@@ -41,7 +39,6 @@ let union (s1 : t) (s2 : t) : t =
   tglobals = Set.union s1.tglobals s2.tglobals;
   tables  = Set.union s1.tables  s2.tables;
   memories  = Set.union s1.memories  s2.memories;
-  tmemories = Set.union s1.tmemories s2.tmemories;
   funcs  = Set.union s1.funcs  s2.funcs;
   elems  = Set.union s1.elems  s2.elems;
   datas  = Set.union s1.datas  s2.datas;
@@ -54,7 +51,6 @@ let globals  s = {empty with globals  = s}
 let tglobals s = {empty with tglobals = s}
 let tables  s = {empty with tables  = s}
 let memories  s = {empty with memories  = s}
-let tmemories s = {empty with tmemories = s}
 let funcs  s = {empty with funcs  = s}
 let elems  s = {empty with elems  = s}
 let datas  s = {empty with datas  = s}
@@ -159,17 +155,18 @@ let def_type = function
 
 let global_type (GlobalT (_mut, t, _kind)) = val_type t
 let table_type (TableT (_lim, t)) = val_type t
-let memory_type (MemoryT (_lim)) = empty
+let memory_type = function
+  | MemoryT  _lim -> empty
+  | TMemoryT _lim -> empty
 
 let tglobal_type (GlobalT (_mut, t, _kind)) = val_type t
-let tmemory_type (TMemoryT (_lim)) = empty
 
 let extern_type = function
   | ExternFuncT dt -> def_type dt
   | ExternTableT   tt -> table_type tt
   | ExternTTableT  tt -> table_type tt
-  | ExternMemoryT  mt -> memory_type  mt
-  | ExternTMemoryT mt -> tmemory_type mt
+  | ExternMemoryT  mt -> memory_type mt
+  | ExternTMemoryT mt -> memory_type mt
   | ExternGlobalT  gt -> global_type  gt
   | ExternTGlobalT gt -> tglobal_type gt
 
@@ -258,14 +255,14 @@ let rec instr (e : instr) =
   | TLoad _ | TStore _
   | TVecLoad _ | TVecStore _ | TVecLoadLane _ | TVecStoreLane _
   | TMemorySize | TMemoryGrow | TMemoryCopy | TMemoryFill ->
-    tmemories zero
+    memories zero
   | VecConst _ | VecTest _ | VecUnary _ | VecBinary _ | VecCompare _
   | VecConvert _ | VecShift _ | VecBitmask _
   | VecTestBits _ | VecUnaryBits _ | VecBinaryBits _ | VecTernaryBits _
   | VecSplat _ | VecExtract _ | VecReplace _ ->
     memories zero
-  | MemoryInit  x -> memories  zero ++ datas (idx x)
-  | TMemoryInit x -> tmemories zero ++ datas (idx x)
+  | MemoryInit  x -> memories zero ++ datas (idx x)
+  | TMemoryInit x -> memories zero ++ datas (idx x)
   | DataDrop  x -> datas (idx x)
   | TDataDrop x -> datas (idx x)
 
@@ -281,7 +278,6 @@ let table (t : table) = table_type t.it.ttype ++ const t.it.tinit
 let memory (m : memory) = memory_type m.it.mtype
 
 let tglobal (g : global) = global_type g.it.gtype ++ const g.it.ginit
-let tmemory (m : tmemory) = tmemory_type m.it.tmtype
 
 let segment_mode f (m : segment_mode) =
   match m.it with
@@ -301,8 +297,8 @@ let export_desc (d : export_desc) =
   | FuncExport x -> funcs (idx x)
   | TableExport  x -> tables (idx x)
   | TTableExport x -> tables (idx x)
-  | MemoryExport  x -> memories  (idx x)
-  | TMemoryExport x -> tmemories (idx x)
+  | MemoryExport  x -> memories (idx x)
+  | TMemoryExport x -> memories (idx x)
   | GlobalExport  x -> globals  (idx x)
   | TGlobalExport x -> tglobals (idx x)
 
@@ -310,8 +306,8 @@ let import_desc (d : import_desc) =
   match d.it with
   | FuncImport x -> types (idx x)
   | TableImport  tt -> table_type  tt
-  | MemoryImport  mt -> memory_type  mt
-  | TMemoryImport mt -> tmemory_type mt
+  | MemoryImport  mt -> memory_type mt
+  | TMemoryImport mt -> memory_type mt
   | GlobalImport  gt -> global_type  gt
   | TGlobalImport gt -> tglobal_type gt
 
@@ -325,8 +321,7 @@ let module_ (m : module_) =
   list global  m.it.globals  ++
   list tglobal m.it.tglobals ++
   list table m.it.tables ++
-  list memory  m.it.memories  ++
-  list tmemory m.it.tmemories ++
+  list memory m.it.memories  ++
   list func  m.it.funcs ++
   opt start  m.it.start ++
   list elem  m.it.elems ++

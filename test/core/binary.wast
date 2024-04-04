@@ -826,7 +826,7 @@
       "\05\02\01"                           ;; memory section with one entry
       "\02"                                 ;; malformed memory limits flag
   )
-  "integer too large"
+  "malformed memory type"
 )
 (assert_malformed
   (module binary
@@ -835,7 +835,7 @@
       "\02"                                 ;; malformed memory limits flag
       "\00"                                 ;; dummy byte
   )
-  "integer too large"
+  "malformed memory type"
 )
 (assert_malformed
   (module binary
@@ -844,7 +844,7 @@
       "\81\00"                              ;; malformed memory limits flag as LEB128
       "\00\00"                              ;; dummy bytes
   )
-  "integer representation too long"
+  "malformed memory type"
 )
 (assert_malformed
   (module binary
@@ -853,7 +853,7 @@
       "\81\01"                              ;; malformed memory limits flag as LEB128
       "\00\00"                              ;; dummy bytes
   )
-  "integer representation too long"
+  "malformed memory type"
 )
 
 ;; Global count can be zero

@@ -2168,14 +2168,11 @@ let init_ttable (inst : module_inst) (tab : table) : module_inst =
 let init_memory (inst : module_inst) (mem : memory) : module_inst =
   let {mtype} = mem.it in
   let mt = subst_memory_type (subst_of inst) mtype in
-  let mem = Memory.alloc mt in
-  {inst with memories = inst.memories @ [mem]}
-
-let init_tmemory (inst : module_inst) (mem : tmemory) : module_inst =
-  let {tmtype} = mem.it in
-  let mt = subst_tmemory_type (subst_of inst) tmtype in
-  let mem = Memory.talloc mt in
-  {inst with tmemories = inst.tmemories @ [mem]}
+  match mt with
+  | MemoryT  _ -> let mem = Memory.alloc  mt in
+      {inst with memories  = inst.memories  @ [mem]}
+  | TMemoryT _ -> let mem = Memory.talloc mt in
+      {inst with tmemories = inst.tmemories @ [mem]}
 
 let init_elem (inst : module_inst) (seg : elem_segment) : module_inst =
   let {etype; einit; _} = seg.it in
@@ -2311,7 +2308,6 @@ let init (m : module_) (exts : extern list) : module_inst =
     |> init_list init_table  m.it.tables
     |> init_list init_ttable m.it.tables
     |> init_list init_memory m.it.memories
-    |> init_list init_tmemory m.it.tmemories
     |> init_list init_elem m.it.elems
     |> init_list init_data m.it.datas
     |> init_list init_export m.it.exports

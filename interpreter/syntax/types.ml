@@ -77,18 +77,18 @@ and rec_type = RecT of sub_type list
 and def_type = DefT of rec_type * int32
 
 type table_type = TableT of Int32.t limits * val_type  (* must be ref or tref type *)
-type memory_type = MemoryT of Int32.t limits
+type memory_type =
+  | MemoryT  of Int32.t limits
+  | TMemoryT of Int32.t limits
 type global_type = GlobalT of mut * val_type * global_kind
 type local_type = LocalT of init * val_type
-
-type tmemory_type = TMemoryT of Int32.t limits
 
 type extern_type =
   | ExternFuncT of def_type
   | ExternTableT  of table_type
   | ExternTTableT of table_type
   | ExternMemoryT of memory_type
-  | ExternTMemoryT of tmemory_type
+  | ExternTMemoryT of memory_type
   | ExternGlobalT of global_type
   | ExternTGlobalT of global_type
 
@@ -142,6 +142,13 @@ let is_packed_storage_type = function
   | ValStorageT _ -> false
   | PackStorageT _ -> true
 
+let is_memory_type = function
+  | MemoryT _ -> true
+  | _ -> false
+
+let is_tmemory_type = function
+  | TMemoryT _ -> true
+  | _ -> false
 
 let defaultable = function
   | NumT _ -> true
@@ -361,7 +368,8 @@ let subst_def_type s = function
 
 
 let subst_memory_type s = function
-  | MemoryT lim -> MemoryT lim
+  | MemoryT  lim -> MemoryT  lim
+  | TMemoryT lim -> TMemoryT lim
 
 let subst_table_type s = function
   | TableT (lim, t) -> TableT (lim, subst_val_type s t)
@@ -369,15 +377,12 @@ let subst_table_type s = function
 let subst_global_type s = function
   | GlobalT (mut, t, kind) ->  GlobalT (mut, subst_val_type s t, kind)
 
-let subst_tmemory_type s = function
-  | TMemoryT lim -> TMemoryT lim
-
 let subst_extern_type s = function
   | ExternFuncT dt -> ExternFuncT (subst_def_type s dt)
   | ExternTableT  tt -> ExternTableT  (subst_table_type s tt)
   | ExternTTableT tt -> ExternTTableT (subst_table_type s tt)
   | ExternMemoryT mt -> ExternMemoryT (subst_memory_type s mt)
-  | ExternTMemoryT mt -> ExternTMemoryT (subst_tmemory_type s mt)
+  | ExternTMemoryT mt -> ExternTMemoryT (subst_memory_type s mt)
   | ExternGlobalT gt -> ExternGlobalT (subst_global_type s gt)
   | ExternTGlobalT gt -> ExternTGlobalT (subst_global_type s gt)
 
@@ -600,7 +605,8 @@ let string_of_limits = function
     (match max with None -> "" | Some n -> " " ^ I32.to_string_u n)
 
 let string_of_memory_type = function
-  | MemoryT lim -> string_of_limits lim
+  | MemoryT  lim -> string_of_limits lim
+  | TMemoryT lim -> string_of_limits lim
 
 let string_of_table_type = function
   | TableT (lim, t) -> string_of_limits lim ^ " " ^ string_of_val_type t
@@ -612,15 +618,12 @@ let string_of_local_type = function
   | LocalT (Set, t) -> string_of_val_type t
   | LocalT (Unset, t) -> "(unset " ^ string_of_val_type t ^ ")"
 
-let string_of_tmemory_type = function
-  | TMemoryT lim -> string_of_limits lim
-
 let string_of_extern_type = function
   | ExternFuncT dt -> "func " ^ string_of_def_type dt
   | ExternTableT  tt -> "table " ^ string_of_table_type tt
   | ExternTTableT tt -> "table " ^ string_of_table_type tt
-  | ExternMemoryT mt -> "memory " ^ string_of_memory_type mt
-  | ExternTMemoryT mt -> "tmemory " ^ string_of_tmemory_type mt
+  | ExternMemoryT  mt -> "memory "  ^ string_of_memory_type mt
+  | ExternTMemoryT mt -> "tmemory " ^ string_of_memory_type mt
   | ExternGlobalT gt -> "global " ^ string_of_global_type gt
   | ExternTGlobalT gt -> "tglobal " ^ string_of_global_type gt
 

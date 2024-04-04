@@ -50,5 +50,3 @@ val match_memory_type : context -> memory_type -> memory_type -> bool
 val match_global_type : context -> global_type -> global_type -> bool
 
 val match_extern_type : context -> extern_type -> extern_type -> bool
-
-val match_tmemory_type : context -> tmemory_type -> tmemory_type -> bool

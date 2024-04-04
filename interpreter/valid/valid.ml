@@ -19,8 +19,9 @@ type context =
   types : def_type list;
   funcs : def_type list;
   tables  : table_type  list;
-  memories  : memory_type  list;
-  tmemories : tmemory_type list;
+  memories : memory_type list;
+  memory_nums  : int32 list;
+  tmemory_nums : int32 list;
   globals  : global_type list;
   tglobals : global_type list;
   elems  : val_type list;
@@ -36,7 +37,7 @@ let empty_context =
   { types = [];
     funcs = []; globals = []; tables = []; memories = [];
     elems = []; datas = []; locals = [];
-    tglobals = []; tmemories = [];
+    tglobals = []; memory_nums = []; tmemory_nums = [];
     results = []; labels = [];
     refs = Free.empty;
     in_tfunc = false
@@ -50,11 +51,12 @@ let type_ (c : context) x = lookup "type" c.types x
 let func (c : context) x = lookup "function" c.funcs x
 let table (c : context) x = lookup "table" c.tables x
 let memory (c : context) x = lookup "memory" c.memories x
+let memory_num  (c : context) x = lookup "memory"  c.memory_nums  x
+let tmemory_num (c : context) x = lookup "tmemory" c.tmemory_nums x
 let global (c : context) x = lookup "global" c.globals x
 let elem (c : context) x = lookup "elem segment" c.elems x
 let data (c : context) x = lookup "data segment" c.datas x
 let local (c : context) x = lookup "local" c.locals x
-let tmemory (c : context) x = lookup "tmemory" c.tmemories x
 let tglobal (c : context) x = lookup "tglobal" c.tglobals x
 let label (c : context) x = lookup "label" c.labels x
 
@@ -227,14 +229,21 @@ let check_table_type (c : context) (tt : table_type) at =
   if (val_is_ref_type t) || (val_is_tref_type t) then () else assert false
 
 let check_memory_type (c : context) (mt : memory_type) at =
-  let MemoryT lim = mt in
-  check_limits lim 0x1_0000l at
-    "memory size must be at most 65536 pages (4GiB)"
+  match mt with
+  | MemoryT lim | TMemoryT lim ->
+    check_limits lim 0x1_0000l at
+      "memory size must be at most 65536 pages (4GiB)"
 
-let check_tmemory_type (c : context) (mt : tmemory_type) at =
-  let TMemoryT lim = mt in
-  check_limits lim 0x1_0000l at
-    "tmemory size must be at most 65536 pages (4GiB)"
+let check_memory (c : context) (m : memory) =
+  let {mtype} = m.it in
+  check_memory_type c mtype m.at;
+  match mtype with
+  | MemoryT _ ->
+    {c with memories = c.memories @ [mtype];
+            memory_nums = c.memory_nums @ [Int32.of_int (List.length c.memories)]}
+  | TMemoryT _ ->
+    {c with memories = c.memories @ [mtype];
+            tmemory_nums = c.tmemory_nums @ [Int32.of_int (List.length c.memories)]}
 
 let check_global_type (c : context) (gt : global_type) at =
   let GlobalT (_mut, t, _kind) = gt in
@@ -458,7 +467,8 @@ let check_vec_binop binop at =
   | _ -> ()
 
 let check_memop (c : context) (memop : ('t, 's) memop) ty_size get_sz at =
-  let _mt = memory c (0l @@ at) in
+  let mt = memory c ((memory_num c (0l @@ at)) @@ at) in
+  require (is_memory_type mt) at ("operation requires a memory");
   let size =
     match get_sz memop.pack with
     | None -> ty_size memop.ty
@@ -471,7 +481,8 @@ let check_memop (c : context) (memop : ('t, 's) memop) ty_size get_sz at =
   memop.ty
 
 let check_tmemop (c : context) (memop : ('t, 's) memop) ty_size get_sz at =
-  let _mt = tmemory c (0l @@ at) in
+  let mt = memory c ((tmemory_num c (0l @@ at)) @@ at) in
+  require (is_tmemory_type mt) at ("operation requires a tmemory");
   let size =
     match get_sz memop.pack with
     | None -> ty_size memop.ty
@@ -1026,53 +1037,53 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
 
   | MemorySize ->
     require_no_tfunc c e.at;
-    let _mt = memory c (0l @@ e.at) in
+    let _mt = memory c ((memory_num c (0l @@ e.at)) @@ e.at) in
     [] --> [NumT I32T], []
 
   | TMemorySize ->
     require_tfunc c e.at;
-    let _mt = tmemory c (0l @@ e.at) in
+    let _mt = memory c ((tmemory_num c (0l @@ e.at)) @@ e.at) in
     [] --> [NumT I32T], []
 
   | MemoryGrow ->
     require_no_tfunc c e.at;
-    let _mt = memory c (0l @@ e.at) in
+    let _mt = memory c ((memory_num c (0l @@ e.at)) @@ e.at) in
     [NumT I32T] --> [NumT I32T], []
 
   | TMemoryGrow ->
     require_tfunc c e.at;
-    let _mt = tmemory c (0l @@ e.at) in
+    let _mt = memory c ((tmemory_num c (0l @@ e.at)) @@ e.at) in
     [NumT I32T] --> [NumT I32T], []
 
   | MemoryFill ->
     require_no_tfunc c e.at;
-    let _mt = memory c (0l @@ e.at) in
+    let _mt = memory c ((memory_num c (0l @@ e.at)) @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TMemoryFill ->
     require_tfunc c e.at;
-    let _mt = tmemory c (0l @@ e.at) in
+    let _mt = memory c ((tmemory_num c (0l @@ e.at)) @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | MemoryCopy ->
     require_no_tfunc c e.at;
-    let _mt = memory c (0l @@ e.at) in
+    let _mt = memory c ((memory_num c (0l @@ e.at)) @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TMemoryCopy ->
     require_tfunc c e.at;
-    let _mt = tmemory c (0l @@ e.at) in
+    let _mt = memory c ((tmemory_num c (0l @@ e.at)) @@ e.at) in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | MemoryInit x ->
     require_no_tfunc c e.at;
-    let _mt = memory c (0l @@ e.at) in
+    let _mt = memory c ((memory_num c (0l @@ e.at)) @@ e.at) in
     let () = data_normal c x in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
   | TMemoryInit x ->
     require_tfunc c e.at;
-    let _mt = tmemory c (0l @@ e.at) in
+    let _mt = memory c ((tmemory_num c (0l @@ e.at)) @@ e.at) in
     let () = data_transactional c x in
     [NumT I32T; NumT I32T; NumT I32T] --> [], []
 
@@ -1672,16 +1683,6 @@ let check_table (c : context) (tab : table) : context =
   check_const cc tinit rt;
   {c with tables = c.tables @ [ttype]}
 
-let check_memory (c : context) (mem : memory) : context =
-  let {mtype} = mem.it in
-  check_memory_type c mtype mem.at;
-  {c with memories = c.memories @ [mtype]}
-
-let check_tmemory (c : context) (tmem : tmemory) : context =
-  let {tmtype} = tmem.it in
-  check_tmemory_type c tmtype tmem.at;
-  {c with tmemories = c.tmemories @ [tmtype]}
-
 let check_elem_mode (c : context) (t : val_type) (mode : segment_mode) =
   match mode.it with
   | Passive -> ()
@@ -1717,7 +1718,7 @@ let check_data_mode (c : context) (mode : segment_mode) =
   match mode.it with
   | Passive -> ()
   | Active {index; offset} ->
-    ignore (memory c index);
+    ignore (memory c ((memory_num c index) @@ offset.at));
     check_const c offset (NumT I32T)
   | Declarative -> assert false
 
@@ -1725,7 +1726,7 @@ let check_tdata_mode (c : context) (mode : segment_mode) =
   match mode.it with
   | Passive -> ()
   | Active {index; offset} ->
-    ignore (tmemory c index);
+    ignore (memory c ((tmemory_num c index) @@ offset.at));
     check_const {c with in_tfunc = true} offset (NumT I32T)
   | Declarative -> assert false
 
@@ -1780,10 +1781,12 @@ let check_import (c : context) (im : import) : context =
     {c with tables = c.tables @ [tt]}
   | MemoryImport mt ->
     check_memory_type c mt idesc.at;
-    {c with memories = c.memories @ [mt]}
+    let mnum = Int32.of_int (List.length c.memories) in
+    {c with memories = c.memories @ [mt]; memory_nums = c.memory_nums @ [mnum]}
   | TMemoryImport mt ->
-    check_tmemory_type c mt idesc.at;
-    {c with tmemories = c.tmemories @ [mt]}
+    check_memory_type c mt idesc.at;
+    let mnum = Int32.of_int (List.length c.memories) in
+    {c with memories = c.memories @ [mt]; tmemory_nums = c.tmemory_nums @ [mnum]}
 
 module NameSet = Set.Make(struct type t = Ast.name let compare = compare end)
 
@@ -1795,8 +1798,8 @@ let check_export (c : context) (set : NameSet.t) (ex : export) : NameSet.t =
   | TGlobalExport x -> ignore (tglobal c x)
   | TableExport  x -> ignore (table c x)
   | TTableExport x -> ignore (table c x)
-  | MemoryExport  x -> ignore (memory  c x)
-  | TMemoryExport x -> ignore (tmemory c x)
+  | MemoryExport  x -> ignore (memory c ((memory_num  c x) @@ ex.at))
+  | TMemoryExport x -> ignore (memory c ((tmemory_num c x) @@ ex.at))
   );
   require (not (NameSet.mem name set)) ex.at "duplicate export name";
   NameSet.add name set
@@ -1814,15 +1817,14 @@ let check_module (m : module_) =
     |> check_list check_func m.it.funcs
     |> check_list check_table m.it.tables
     |> check_list check_memory m.it.memories
-    |> check_list check_tmemory m.it.tmemories
     |> check_list check_global m.it.globals
     |> check_list check_tglobal m.it.tglobals
     |> check_list check_elem m.it.elems
     |> check_list check_data m.it.datas
   in
-  require (List.length c.memories <= 1) m.at
+  require (List.length (List.filter (fun m -> is_memory_type  m) c.memories) <= 1) m.at
     "multiple memories are not allowed (yet)";
-  require (List.length c.tmemories <= 1) m.at
+  require (List.length (List.filter (fun m -> is_tmemory_type m) c.memories) <= 1) m.at
     "multiple tmemories are not allowed (yet)";
   List.iter (check_func_body c) m.it.funcs;
   Option.iter (check_start c) m.it.start;

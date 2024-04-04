@@ -373,12 +373,19 @@ let rec_type s =
   | Some i when i = -0x32 land 0x7f -> skip 1 s; RecT (vec sub_type s)
   | _ -> RecT [sub_type s]
 
+let limits1 uN s =
+  let min = uN s in
+  let max = None in
+  {min; max}
+
+let limits2 uN s =
+  let min = uN s in
+  let max = Some (uN s) in
+  {min; max}
 
 let limits uN s =
   let has_max = bool s in
-  let min = uN s in
-  let max = opt uN has_max s in
-  {min; max}
+  if has_max then limits2 uN s else limits1 uN s
 
 let ref_or_tref_type s =
   either [
@@ -392,8 +399,12 @@ let table_type s =
   TableT (lim, t)
 
 let memory_type s =
-  let lim = limits u32 s in
-  MemoryT lim
+  match byte s with
+  | 0x00 -> MemoryT  (limits1 u32 s)
+  | 0x01 -> MemoryT  (limits2 u32 s)
+  | 0x40 -> TMemoryT (limits1 u32 s)
+  | 0x41 -> TMemoryT (limits2 u32 s)
+  | _ -> error s (pos s - 1) "malformed memory type"
 
 let global_mutability_kind s =
   match byte s with
@@ -407,10 +418,6 @@ let global_type s =
   let t = val_type s in
   let mut, kind = global_mutability_kind s in
   GlobalT (mut, t, kind)
-
-let tmemory_type s =
-  let lim = limits u32 s in
-  TMemoryT lim
 
 (* Instructions *)
 
@@ -1306,7 +1313,7 @@ let id s =
 (*  | 13 -> `TImportSection *)
 (*  | 14 -> `TFuncSection *)
 (*  | 15 -> `TTableSection *)
-    | 16 -> `TMemorySection
+(*  | 16 -> `TMemorySection *)
 (*  | 17 -> `TGlobalSection *)
 (*  | 18 -> `TExportSection *)
 (*  | 19 -> `TElemSection *)
@@ -1342,7 +1349,7 @@ let import_desc s =
   | 0x01 -> TableImport (table_type s)
   | 0x02 -> MemoryImport (memory_type s)
   | 0x03 -> GlobalImport (global_type s)
-  | 0x42 -> TMemoryImport (tmemory_type s)
+  | 0x42 -> TMemoryImport (memory_type s)
   | 0x43 -> TGlobalImport (global_type s)
   | _ -> error s (pos s - 1) "malformed import kind"
 
@@ -1398,16 +1405,6 @@ let memory s =
 
 let memory_section s =
   section `MemorySection (vec (at memory)) [] s
-
-
-(* TMemory section *)
-
-let tmemory s =
-  let tmtype = tmemory_type s in
-  {tmtype}
-
-let tmemory_section s =
-  section `TMemorySection (vec (at tmemory)) [] s
 
 
 (* Global section *)
@@ -1667,8 +1664,6 @@ let module_ s =
   iterate custom_section s;
   let memories = memory_section s in
   iterate custom_section s;
-  let tmemories = tmemory_section s in
-  iterate custom_section s;
   let globals' = global_section s in
   let (globals, tglobals) =
     List.partition (fun (glob : Ast.global' Source.phrase) ->
@@ -1696,7 +1691,7 @@ let module_ s =
     s (len s) "data count section required";
   let funcs =
     List.map2 (fun t f -> {f.it with ftype = t} @@ f.at) func_types func_bodies
-  in {types; tables; memories; tmemories; globals; tglobals; funcs;
+  in {types; tables; memories; globals; tglobals; funcs;
       imports; exports; elems; datas; start}
 
 

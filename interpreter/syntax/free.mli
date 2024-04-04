@@ -7,7 +7,6 @@ type t =
   tglobals : Set.t;
   tables  : Set.t;
   memories  : Set.t;
-  tmemories : Set.t;
   funcs  : Set.t;
   elems  : Set.t;
   datas  : Set.t;
@@ -32,7 +31,6 @@ val extern_type : Types.extern_type -> t
 
 val tfunc_type : Types.tfunc_type -> t
 val tglobal_type : Types.global_type -> t
-val tmemory_type : Types.tmemory_type -> t
 
 val str_type  : Types.str_type  -> t
 val tstr_type : Types.tstr_type -> t
@@ -50,7 +48,6 @@ val tglobal : Ast.global -> t
 val func  : Ast.func  -> t
 val table  : Ast.table  -> t
 val memory  : Ast.memory  -> t
-val tmemory : Ast.tmemory -> t
 val elem  : Ast.elem_segment  -> t
 val data  : Ast.data_segment  -> t
 val export  : Ast.export  -> t

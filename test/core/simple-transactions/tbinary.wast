@@ -74,7 +74,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\09\01"                ;; Code section
 
     ;; function 0
@@ -94,7 +94,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\0a\01"                ;; Code section
 
     ;; function 0
@@ -114,7 +114,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\0b\01"                ;; Code section
 
     ;; function 0
@@ -133,7 +133,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\0c\01"                ;; Code section
 
     ;; function 0
@@ -152,7 +152,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\0d\01"                ;; Code section
 
     ;; function 0
@@ -172,7 +172,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\08\01"                ;; Code section
 
     ;; function 0
@@ -191,7 +191,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\08\01"                ;; Code section
 
     ;; function 0
@@ -210,7 +210,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\09\01"                ;; Code section
 
     ;; function 0
@@ -228,7 +228,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\0a\01"                ;; Code section
 
     ;; function 0
@@ -246,7 +246,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\0b\01"                ;; Code section
 
     ;; function 0
@@ -339,7 +339,7 @@
 
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\0f\01"                ;; Code section
 
     ;; function 0
@@ -360,7 +360,7 @@
 
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
     "\0a\08\01"                ;; Code section
 
     ;; function 0
@@ -384,7 +384,7 @@
     "\04\06\01"                ;; Table section with 1 entry
     "\69\70\00\00\00"          ;; no max, minimum 0, funcref
 
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
 
     "\09\09\01"                ;; Element section with one segment
     "\45\69\70\00"             ;; Passive, tfuncref
@@ -410,7 +410,7 @@
     "\04\06\01"                ;; Table section with 1 entry
     "\69\70\00\00\00"          ;; no max, minimum 0, funcref
 
-    "\10\03\01\00\00"          ;; TMemory section
+    "\05\03\01\40\00"          ;; TMemory section
 
     "\09\07\01"                ;; Element section with one segment
     "\45\7f"                   ;; Passive, i32
@@ -435,7 +435,7 @@
   "\04\06\01"                ;; Table section with 1 entry
   "\69\70\00\00\00"          ;; no max, minimum 0, tfuncref
 
-  "\10\03\01\00\00"          ;; TMemory section
+  "\05\03\01\40\00"          ;; TMemory section
 
   "\09\0a\01"                ;; Element section with one segment
   "\45\69\70\00"             ;; Passive, tfuncref
@@ -459,7 +459,7 @@
   "\04\06\01"                ;; Table section with 1 entry
   "\69\70\00\00\00"          ;; no max, minimum 0, tfuncref
 
-  "\10\03\01\00\00"          ;; TMemory section
+  "\05\03\01\40\00"          ;; TMemory section
 
   "\09\0b\01"                ;; Element section with one segment
   "\45\69\70\00"             ;; Passive, tfuncref
@@ -640,15 +640,15 @@
 ;; TMemory count can be zero
 (module binary
     "\00asm" "\01\00\00\00"
-    "\10\01\00"                             ;; tmemory count can be zero
+    "\05\01\00"                             ;; tmemory count can be zero
 )
 
 ;; 1 tmemory declared, 0 given
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\10\01\01"                           ;; tmemory section with inconsistent count (1 declared, 0 given)
-      ;; "\00\00"                           ;; memory 0 (missed)
+      "\05\01\01"                           ;; tmemory section with inconsistent count (1 declared, 0 given)
+      ;; "\40\00"                           ;; memory 0 (missed)
   )
   "unexpected end of section or function"
 )
@@ -657,28 +657,28 @@
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\10\02\01"                           ;; tmemory section with one entry
+      "\05\02\01"                           ;; tmemory section with one entry
       "\02"                                 ;; malformed tmemory limits flag
   )
-  "integer too large"
+  "malformed memory type"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\10\03\01"                           ;; tmemory section with one entry
+      "\05\03\01"                           ;; tmemory section with one entry
       "\02"                                 ;; malformed tmemory limits flag
       "\00"                                 ;; dummy byte
   )
-  "integer too large"
+  "malformed memory type"
 )
 (assert_malformed
   (module binary
       "\00asm" "\01\00\00\00"
-      "\10\05\01"                           ;; tmemory section with one entry
+      "\05\05\01"                           ;; tmemory section with one entry
       "\81\00"                              ;; malformed tmemory limits flag as LEB128
       "\00\00"                              ;; dummy bytes
   )
-  "integer representation too long"
+  "malformed memory type"
 )
 
 ;; Global count can be zero
@@ -830,8 +830,8 @@
 ;; data segment count can be zero
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\03\01"                               ;; tmemory section
-  "\00\01"                                  ;; tmemory 0
+  "\05\03\01"                               ;; tmemory section
+  "\40\01"                                  ;; tmemory 0
   "\0b\01\00"                               ;; data segment count can be zero
 )
 
@@ -839,8 +839,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\03\01"                             ;; tmemory section
-    "\00\01"                                ;; tmemory 0
+    "\05\03\01"                             ;; tmemory section
+    "\40\01"                                ;; tmemory 0
     "\0b\07\02"                             ;; data with inconsistent segment count (2 declared, 1 given)
     "\40\41\00\0b\01\61"                    ;; tdata 0
     ;; "\40\41\01\0b\01\62"                 ;; tdata 1 (missed)
@@ -852,8 +852,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\03\01"                             ;; tmemory section
-    "\00\01"                                ;; tmemory 0
+    "\05\03\01"                             ;; tmemory section
+    "\40\01"                                ;; tmemory 0
     "\0b\0d\01"                             ;; tdata with inconsistent segment count (1 declared, 2 given)
     "\40\41\00\0b\01\61"                    ;; tdata 0
     "\40\41\01\0b\01\62"                    ;; tdata 1 (redundant)
@@ -865,8 +865,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\03\01"                             ;; tmemory section
-    "\00\01"                                ;; tmemory 0
+    "\05\03\01"                             ;; tmemory section
+    "\40\01"                                ;; tmemory 0
     "\0b\0c\01"                             ;; data section
     "\40\41\03\0b"                          ;; tdata segment 0
     "\07"                                   ;; data segment size with inconsistent lengths (7 declared, 6 given)
@@ -879,8 +879,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\03\01"                             ;; tmemory section
-    "\00\01"                                ;; tmemory 0
+    "\05\03\01"                             ;; tmemory section
+    "\40\01"                                ;; tmemory 0
     "\0b\0c\01"                             ;; data section
     "\40\41\00\0b"                          ;; tdata segment 0
     "\05"                                   ;; data segment size with inconsistent lengths (5 declared, 6 given)

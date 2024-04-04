@@ -1,30 +1,30 @@
 ;; Unsigned LEB128 can have non-minimal length
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\04\01"                          ;; TMemory section with 1 entry
-  "\00\82\00"                          ;; no max, minimum 2
+  "\05\04\01"                          ;; TMemory section with 1 entry
+  "\40\82\00"                          ;; no max, minimum 2
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\07\01"                          ;; TMemory section with 1 entry
-  "\00\82\80\80\80\00"                 ;; no max, minimum 2
+  "\05\07\01"                          ;; TMemory section with 1 entry
+  "\40\82\80\80\80\00"                 ;; no max, minimum 2
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\06\01"                          ;; TMemory section with 1 entry
-  "\01\82\00"                          ;; minimum 2
+  "\05\06\01"                          ;; TMemory section with 1 entry
+  "\41\82\00"                          ;; minimum 2
   "\82\00"                             ;; max 2
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\09\01"                          ;; TMemory section with 1 entry
-  "\01\82\00"                          ;; minimum 2
+  "\05\09\01"                          ;; TMemory section with 1 entry
+  "\41\82\00"                          ;; minimum 2
   "\82\80\80\80\00"                    ;; max 2
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\03\01"                          ;; TMemory section with 1 entry
-  "\00\00"                             ;; no max, minimum 0
+  "\05\03\01"                          ;; TMemory section with 1 entry
+  "\40\00"                             ;; no max, minimum 0
   "\0b\07\01"                          ;; TData section with 1 entry
   "\c0\00"                             ;; TMemory index 0, encoded with 2 bytes
   "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
@@ -201,16 +201,16 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\08\01"                          ;; TMemory section with 1 entry
-    "\00\82\80\80\80\80\00"              ;; no max, minimum 2 with one byte too many
+    "\05\08\01"                          ;; TMemory section with 1 entry
+    "\40\82\80\80\80\80\00"              ;; no max, minimum 2 with one byte too many
   )
   "integer representation too long"
 )
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\0a\01"                          ;; TMemory section with 1 entry
-    "\01\82\00"                          ;; minimum 2
+    "\05\0a\01"                          ;; TMemory section with 1 entry
+    "\41\82\00"                          ;; minimum 2
     "\82\80\80\80\80\00"                 ;; max 2 with one byte too many
   )
   "integer representation too long"
@@ -218,8 +218,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\03\01"                          ;; TMemory section with 1 entry
-    "\00\00"                             ;; no max, minimum 0
+    "\05\03\01"                          ;; TMemory section with 1 entry
+    "\40\00"                             ;; no max, minimum 0
     "\0b\0b\01"                          ;; Data section with 1 entry
     "\c0\80\80\80\80\00"                 ;; Memory index 0 with one byte too many
     "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
@@ -368,7 +368,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"              ;; Type section
     "\03\02\01\00"                       ;; Function section
-    "\10\03\01\00\01"                    ;; TMemory section
+    "\05\03\01\40\01"                    ;; TMemory section
     "\0a\11\01"                          ;; Code section
     ;; function 0
     "\0f\01\01"                          ;; local type count
@@ -387,7 +387,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\01"          ;; TMemory section
+    "\05\03\01\40\01"          ;; TMemory section
     "\0a\11\01"                ;; Code section
     ;; function 0
     "\0f\01\01"                ;; local type count
@@ -406,7 +406,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\01"          ;; TMemory section
+    "\05\03\01\40\01"          ;; TMemory section
     "\0a\12\01"                ;; Code section
     ;; function 0
     "\10\01\01"                ;; local type count
@@ -425,7 +425,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"              ;; Type section
     "\03\02\01\00"                       ;; Function section
-    "\10\03\01\00\01"                    ;; TMemory section
+    "\05\03\01\40\01"                    ;; TMemory section
     "\0a\12\01"                          ;; Code section
     ;; function 0
     "\10\01\01"                          ;; local type count
@@ -487,24 +487,24 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\07\01"                          ;; TMemory section with 1 entry
-    "\00\82\80\80\80\70"                 ;; no max, minimum 2 with unused bits set
+    "\05\07\01"                          ;; TMemory section with 1 entry
+    "\40\82\80\80\80\70"                 ;; no max, minimum 2 with unused bits set
   )
   "integer too large"
 )
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\07\01"                          ;; TMemory section with 1 entry
-    "\00\82\80\80\80\40"                 ;; no max, minimum 2 with some unused bits set
+    "\05\07\01"                          ;; TMemory section with 1 entry
+    "\40\82\80\80\80\40"                 ;; no max, minimum 2 with some unused bits set
   )
   "integer too large"
 )
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\09\01"                          ;; TMemory section with 1 entry
-    "\01\82\00"                          ;; minimum 2
+    "\05\09\01"                          ;; TMemory section with 1 entry
+    "\41\82\00"                          ;; minimum 2
     "\82\80\80\80\10"                    ;; max 2 with unused bits set
   )
   "integer too large"
@@ -512,8 +512,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\09\01"                          ;; TMemory section with 1 entry
-    "\01\82\00"                          ;; minimum 2
+    "\05\09\01"                          ;; TMemory section with 1 entry
+    "\41\82\00"                          ;; minimum 2
     "\82\80\80\80\40"                    ;; max 2 with some unused bits set
   )
   "integer too large"
@@ -521,8 +521,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\03\01"                          ;; TMemory section with 1 entry
-    "\00\00"                             ;; no max, minimum 0
+    "\05\03\01"                          ;; TMemory section with 1 entry
+    "\40\00"                             ;; no max, minimum 0
     "\0b\0a\01"                          ;; TData section with 1 entry
     "\c0\80\80\80\10"                    ;; TMemory index 0 with unused bits set
     "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
@@ -672,7 +672,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"           ;; Type section
     "\03\02\01\00"                    ;; Function section
-    "\10\03\01\00\01"                 ;; TMemory section
+    "\05\03\01\40\01"                 ;; TMemory section
     "\0a\10\01"                       ;; Code section
     ;; function 0
     "\0e\01\01"                       ;; local type count
@@ -692,7 +692,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"           ;; Type section
     "\03\02\01\00"                    ;; Function section
-    "\10\03\01\00\01"                 ;; TMemory section
+    "\05\03\01\40\01"                 ;; TMemory section
     "\0a\10\01"                       ;; Code section
     ;; function 0
     "\0e\01\01"                       ;; local type count
@@ -712,7 +712,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\01"          ;; TMemory section
+    "\05\03\01\40\01"          ;; TMemory section
     "\0a\10\01"                ;; Code section
     "\0e\01\01"                ;; local type count
     "\7f"                      ;; i32
@@ -730,7 +730,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\01"          ;; TMemory section
+    "\05\03\01\40\01"          ;; TMemory section
     "\0a\10\01"                ;; Code section
     ;; function 0
     "\0e\01\01"                ;; local type count
@@ -749,7 +749,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\01"          ;; TMemory section
+    "\05\03\01\40\01"          ;; TMemory section
     "\0a\11\01"                ;; Code section
     ;; function 0
     "\0f\01\01"                ;; local type count
@@ -768,7 +768,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
-    "\10\03\01\00\01"          ;; TMemory section
+    "\05\03\01\40\01"          ;; TMemory section
     "\0a\11\01"                ;; Code section
     ;; function 0
     "\0f\01\01"                ;; local type count
@@ -787,7 +787,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"           ;; Type section
     "\03\02\01\00"                    ;; Function section
-    "\10\03\01\00\01"                 ;; TMemory section
+    "\05\03\01\40\01"                 ;; TMemory section
     "\0a\11\01"                       ;; Code section
     ;; function 0
     "\0f\01\01"                       ;; local type count
@@ -807,7 +807,7 @@
     "\00asm" "\01\00\00\00"
     "\01\05\01\69\60\00\00"           ;; Type section
     "\03\02\01\00"                    ;; Function section
-    "\10\03\01\00\01"                 ;; TMemory section
+    "\05\03\01\40\01"                 ;; TMemory section
     "\0a\11\01"                       ;; Code section
     ;; function 0
     "\0f\01\01"                       ;; local type count
@@ -946,16 +946,16 @@
 ;; Data segment tags and memory index can have non-minimal length
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\03\01"                          ;; TMemory section with 1 entry
-  "\00\00"                             ;; no max, minimum 0
+  "\05\03\01"                          ;; TMemory section with 1 entry
+  "\40\00"                             ;; no max, minimum 0
   "\0b\07\01"                          ;; TData section with 1 entry
   "\c0\00"                             ;; Active segment, encoded with 2 bytes
   "\41\00\0b\00"                       ;; (i32.const 0) with contents ""
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\03\01"                          ;; TMemory section with 1 entry
-  "\00\00"                             ;; no max, minimum 0
+  "\05\03\01"                          ;; TMemory section with 1 entry
+  "\40\00"                             ;; no max, minimum 0
   "\0b\08\01"                          ;; TData section with 1 entry
   "\c2\00"                             ;; Active segment, encoded with 2 bytes
   "\00"                                ;; explicit memory index
@@ -963,8 +963,8 @@
 )
 (module binary
   "\00asm" "\01\00\00\00"
-  "\10\03\01"                          ;; TMemory section with 1 entry
-  "\00\00"                             ;; no max, minimum 0
+  "\05\03\01"                          ;; TMemory section with 1 entry
+  "\40\00"                             ;; no max, minimum 0
   "\0b\09\01"                          ;; TData section with 1 entry
   "\c2\00"                             ;; Active segment, encoded with 2 bytes
   "\80\00"                             ;; explicit memory index, encoded with 2 bytes

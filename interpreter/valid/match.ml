@@ -286,19 +286,18 @@ let match_global_type c (GlobalT (mut1, t1, kind1)) (GlobalT (mut2, t2, kind2)) 
 let match_table_type c (TableT (lim1, t1)) (TableT (lim2, t2)) =
   match_limits c lim1 lim2 && match_val_type c t1 t2 && match_val_type c t2 t1
 
-let match_memory_type c (MemoryT lim1) (MemoryT lim2) =
-  match_limits c lim1 lim2
-
-let match_tmemory_type c (TMemoryT lim1) (TMemoryT lim2) =
-  match_limits c lim1 lim2
-
+let match_memory_type c mt1 mt2 =
+  match mt1, mt2 with
+  | MemoryT  lim1, MemoryT  lim2 -> match_limits c lim1 lim2
+  | TMemoryT lim1, TMemoryT lim2 -> match_limits c lim1 lim2
+  | _, _ -> false
 
 let match_extern_type c et1 et2 =
   match et1, et2 with
   | ExternFuncT dt1, ExternFuncT dt2 -> match_def_type c dt1 dt2
   | ExternTableT tt1, ExternTableT tt2 -> match_table_type c tt1 tt2
-  | ExternMemoryT mt1, ExternMemoryT mt2 -> match_memory_type c mt1 mt2
-  | ExternTMemoryT mt1, ExternTMemoryT mt2 -> match_tmemory_type c mt1 mt2
+  | ExternMemoryT  mt1, ExternMemoryT  mt2 -> match_memory_type c mt1 mt2
+  | ExternTMemoryT mt1, ExternTMemoryT mt2 -> match_memory_type c mt1 mt2
   | ExternGlobalT gt1, ExternGlobalT gt2 -> match_global_type c gt1 gt2
   | ExternTGlobalT gt1, ExternTGlobalT gt2 -> match_global_type c gt1 gt2
   | _, _ -> false

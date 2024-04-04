@@ -745,8 +745,11 @@ let table off i tab =
   )
 
 let memory off i mem =
-  let {mtype = MemoryT lim} = mem.it in
-  Node ("memory $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
+  let {mtype} = mem.it in
+  let pfx, lim = (match mtype with
+  | MemoryT  lim -> "memory" , lim
+  | TMemoryT lim -> "tmemory", lim) in  
+  Node (pfx ^ " $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
 
 let is_elem_kind = function
   | (NoNull, FuncHT) -> true
@@ -822,12 +825,6 @@ let data i seg =
     Node ("tdata $" ^ nat i, segment_mode "tmemory" dmode @ break_bytes dinit)
 
 
-(* TTables & TMemories *)
-
-let tmemory off i mem =
-  let {tmtype = TMemoryT lim} = mem.it in
-  Node ("tmemory $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
-
 (* Modules *)
 
 let type_ (ns, i) ty =
@@ -846,7 +843,7 @@ let import_desc fx tx mx gx d =
   | MemoryImport t ->
     incr mx; memory 0 (!mx - 1) ({mtype = t} @@ d.at)
   | TMemoryImport t ->
-    incr mx; tmemory 0 (!mx - 1) ({tmtype = t} @@ d.at)
+    incr mx; memory 0 (!mx - 1) ({mtype = t} @@ d.at)
   | GlobalImport t ->
     incr gx; Node ("global $" ^ nat (!gx - 1), [global_type t])
   | TGlobalImport t ->
@@ -897,8 +894,7 @@ let module_with_var_opt x_opt m =
     List.rev (fst (List.fold_left type_ ([], 0) m.it.types)) @
     imports @
     listi (table !tx) m.it.tables @
-    listi (memory  !mx) m.it.memories  @
-    listi (tmemory !mx) m.it.tmemories @
+    listi (memory !mx) m.it.memories  @
     listi (global !gx) m.it.globals @
     listi (global !gx) m.it.tglobals @
     listi (func_with_index !fx) m.it.funcs @
