@@ -312,6 +312,9 @@ let diff_tref_type (nul1, perm1, ht1) (nul2, perm2, ht2) =
   | Null, NoNull, _          -> (Null  , perm1, ht1)
   | _   , _     , _          -> (NoNull, perm1, ht1)
 
+let drop_txn_permissions = function
+  | TRefT (nul, prm, ht) -> TRefT (nul, TPermNone, ht)
+  | t -> t
 
 (* Stack typing *)
 
@@ -586,10 +589,12 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     let InstrT (ts1, ts2, xs) as it = check_block_type c bt e.at in
     (* transactional items allowed *)
     check_block {c with labels = ts2 :: c.labels; in_tfunc = true} es1 it e.at;
-    let it2 = InstrT (([NumT I32T] @ ts1), ts2, xs) in
+    let ts1' = List.map drop_txn_permissions ts1 in
+    let it2 = InstrT (([NumT I32T] @ ts1'), ts2, xs) in
     (* transactional items not allowed (unless already in tfunc or tblock) *)
     check_block {c with labels = ts2 :: c.labels} es2 it2 e.at;
-    ts1 --> ts2, List.map (fun x -> x @@ e.at) xs
+    let ts2' = List.map drop_txn_permissions ts2 in
+    ts1 --> ts2', List.map (fun x -> x @@ e.at) xs
 
   | TFail ->
     require_tfunc c e.at;
@@ -729,7 +734,8 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | TCall x ->
     (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = as_tfunc_str_type (as_tstr_type (expand_def_type (func c x))) in
-    ts1 --> ts2, []
+    let ts2' = if c.in_tfunc then ts2 else List.map drop_txn_permissions ts2 in
+    ts1 --> ts2', []
 
   | CallRef x ->
     require_no_tfunc c e.at;
@@ -739,7 +745,8 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
   | TCallRef x ->
     (* ok in func and tfunc *)
     let TFuncT (ts1, ts2) = tfunc_type c x in
-    (ts1 @ [TRefT (Null, TPermNone, TIHT (DefHT (type_ c x)))]) --> ts2, []
+    let ts2' = if c.in_tfunc then ts2 else List.map drop_txn_permissions ts2 in
+    (ts1 @ [TRefT (Null, TPermNone, TIHT (DefHT (type_ c x)))]) --> ts2', []
 
   | CallIndirect (x, y) ->
     require_no_tfunc c e.at;
@@ -757,7 +764,8 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     require (match_val_type c.types t (TRefT (Null, TPermNone, TFuncHT))) x.at
       ("type mismatch: instruction requires ttable of tfunction type" ^
        " but ttable has element type " ^ string_of_val_type t);
-    (ts1 @ [NumT I32T]) --> ts2, []
+    let ts2' = if c.in_tfunc then ts2 else List.map drop_txn_permissions ts2 in
+    (ts1 @ [NumT I32T]) --> ts2', []
 
   | ReturnCall x ->
     require_no_tfunc c e.at;

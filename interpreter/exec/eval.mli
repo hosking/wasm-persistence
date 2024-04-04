@@ -1,5 +1,6 @@
 open Value
 open Instance
+open Types
 
 exception Link of Source.region * string
 exception Trap of Source.region * string
@@ -13,6 +14,7 @@ type frame =
 {
   inst : module_inst;
   locals : value option ref list;
+  local_types : val_type list;
 }
 type code = value stack * admin_instr list
 type config =

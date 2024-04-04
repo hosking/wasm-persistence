@@ -65,6 +65,7 @@ type frame =
 {
   inst : module_inst;
   locals : value option ref list;
+  local_types : val_type list;
 }
 
 let get_locals ls =
@@ -101,9 +102,19 @@ type config =
   tid : int;  (* transaction id; 0 means none *)
 }
 
-let frame inst locals = {inst; locals}
+let frame inst locals local_types = {inst; locals; local_types}
+
+let drop_txn_ref lcl ltype =
+  match ltype with
+  | TRefT (nul, prm, ht) when prm != TPermNone ->
+    lcl := default_value ltype
+  | _ -> ()
+
+let drop_txn_refs lcls ltypes =
+  List.iter2 drop_txn_ref lcls ltypes
+
 let config inst vs es tid =
-  {frame = frame inst []; code = vs, es; budget = !Flags.budget; tid = tid}
+  {frame = frame inst [] []; code = vs, es; budget = !Flags.budget; tid = tid}
 
 let plain e = Plain e.it @@ e.at
 
@@ -1911,6 +1922,7 @@ let rec step (c : config) : config =
        ))
 
     | TxnCatch (n, (vs', []), _, es1), vs ->
+      drop_txn_refs c.frame.locals c.frame.local_types;
       vs' @ vs, []
 
     | TxnCatch (n, (vs', {it = Aborting i; at} :: es'), lo, es1), vs ->
@@ -1923,12 +1935,15 @@ let rec step (c : config) : config =
       take n vs0 e.at @ vs, []
 
     | TxnCatch (n, (vs', {it = Breaking (k, vs0); at} :: es'), _, es1), vs ->
+      drop_txn_refs c.frame.locals c.frame.local_types;
       vs, [Breaking (Int32.sub k 1l, vs0) @@ at]
 
     | TxnCatch (n, (vs', {it = Trapping msg; at} :: es'), _, es1), vs ->
+      drop_txn_refs c.frame.locals c.frame.local_types;
       vs, [Trapping msg @@ at]
 
     | TxnCatch (n, (vs', {it = Returning vs0; at} :: es'), _, es1), vs ->
+      drop_txn_refs c.frame.locals c.frame.local_types;
       vs, [Returning vs0 @@ at]
 
     | TxnCatch (n, code', lcls, es1), vs ->
@@ -1984,7 +1999,7 @@ let rec step (c : config) : config =
         let s = subst_of m in
         let ts = List.map (fun loc -> subst_val_type s loc.it.ltype) locals in
         let locs' = List.(rev (map Option.some args) @ map default_value ts) in
-        let frame' = {inst = m; locals = List.map ref locs'} in
+        let frame' = {inst = m; locals = List.map ref locs'; local_types = List.rev (ts1 @ ts)} in
         let instr' = [Label (n2, [], ([], List.map plain body)) @@ func.at] in
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
       | Func.HostFunc (_, f) ->
@@ -2008,7 +2023,7 @@ let rec step (c : config) : config =
         let s = subst_of m in
         let ts = List.map (fun loc -> subst_val_type s loc.it.ltype) locals in
         let locs' = List.(rev (map Option.some args) @ map default_value ts) in
-        let frame' = {inst = m; locals = List.map ref locs'} in
+        let frame' = {inst = m; locals = List.map ref locs'; local_types = List.rev (ts1 @ ts)} in
         let instr' = [Label (n2, [], ([], List.map plain body)) @@ func.at] in
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
       | Func.HostTFunc (_, f) ->
