@@ -251,20 +251,20 @@ struct
     | RecT [st] -> sub_type st
     | RecT sts -> s7 (-0x32); vec sub_type sts
 
+  let limits' uN {min; max} =
+    uN min; opt uN max
+
   let limits uN {min; max} =
-    bool (max <> None); uN min; opt uN max
+    bool (max <> None); limits' uN {min; max}
 
   let table_type = function
-    | TableT (lim, t) -> ref_type t; limits u32 lim
-
-  let ttable_type = function
-    | TTableT (lim, t) -> tref_type t; limits u32 lim
+    | TableT (lim, t) -> val_type t; limits u32 lim
 
   let memory_type = function
-    | MemoryT lim -> limits u32 lim
-
-  let tmemory_type = function
-    | TMemoryT lim -> limits u32 lim
+    | MemoryT  ({min; max = None  } as lim) -> byte 0x00; limits' u32 lim
+    | MemoryT  ({min; max = Some _} as lim) -> byte 0x01; limits' u32 lim
+    | TMemoryT ({min; max = None  } as lim) -> byte 0x40; limits' u32 lim
+    | TMemoryT ({min; max = Some _} as lim) -> byte 0x41; limits' u32 lim
 
   let global_mutability_kind = function
     | Cons, BaseGlobal -> byte 0x00
@@ -1108,12 +1108,11 @@ struct
   let import_desc d =
     match d.it with
     | FuncImport    x -> byte 0x00; var x
-    | TableImport   t -> byte 0x01; table_type   t
-    | MemoryImport  t -> byte 0x02; memory_type  t
-    | GlobalImport  t -> byte 0x03; global_type  t
-    | TTableImport  t -> byte 0x41; ttable_type  t
-    | TMemoryImport t -> byte 0x42; tmemory_type t
-    | TGlobalImport t -> byte 0x43; global_type  t
+    | TableImport   t -> byte 0x01; table_type t
+    | MemoryImport  t -> byte 0x02; memory_type t
+    | GlobalImport  t -> byte 0x03; global_type t
+    | TMemoryImport t -> byte 0x42; memory_type t
+    | TGlobalImport t -> byte 0x43; global_type t
 
   let import im =
     let {module_name; item_name; idesc} = im.it in
@@ -1136,25 +1135,14 @@ struct
   let table tab =
     let {ttype; tinit} = tab.it in
     match ttype, tinit.it with
-    | TableT (_, (_, ht1)), [{it = RefNull ht2; _}] when ht1 = ht2 ->
+    | TableT (_, RefT  (_,    ht1)), [{it = RefNull  ht2; _}] when ht1 = ht2 ->
+      table_type ttype
+    | TableT (_, TRefT (_, _, ht1)), [{it = TRefNull ht2; _}] when ht1 = ht2 ->
       table_type ttype
     | _ -> op 0x40; op 0x00; table_type ttype; const tinit
 
   let table_section tabs =
     section 4 (vec table) tabs (tabs <> [])
-
-
-  (* TTable section *)
-
-  let ttable tab =
-    let {tttype; ttinit} = tab.it in
-    match tttype, ttinit.it with
-    | TTableT (_, (_, _, ht1)), [{it = TRefNull ht2; _}] when ht1 = ht2 ->
-      ttable_type tttype
-    | _ -> op 0x40; op 0x00; ttable_type tttype; const ttinit
-
-  let ttable_section tabs =
-    section 15 (vec ttable) tabs (tabs <> [])
 
 
   (* Memory section *)
@@ -1165,16 +1153,6 @@ struct
 
   let memory_section mems =
     section 5 (vec memory) mems (mems <> [])
-
-
-  (* TMemory section *)
-
-  let tmemory mem =
-    let {tmtype} = mem.it in
-    tmemory_type tmtype
-
-  let tmemory_section mems =
-    section 16 (vec tmemory) mems (mems <> [])
 
 
   (* Global section *)
@@ -1374,9 +1352,7 @@ struct
     import_section m.it.imports;
     func_section m.it.funcs;
     table_section m.it.tables;
-    ttable_section m.it.ttables;
     memory_section m.it.memories;
-    tmemory_section m.it.tmemories;
     global_section (m.it.globals @ m.it.tglobals);
     export_section m.it.exports;
     start_section m.it.start;

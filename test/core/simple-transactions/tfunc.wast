@@ -498,8 +498,8 @@
 
   (type $empty-sig-duplicate (tfunc))
   (type $complex-sig-duplicate (tfunc (param i64 i64 f64 i64 f64 i64 f32 i32)))
-  (ttable tfuncref
-    (telem
+  (table tfuncref
+    (elem
       $complex-sig-3 $empty-sig-2 $complex-sig-1 $complex-sig-3 $empty-sig-1
       $complex-sig-4 $complex-sig-5
     )
@@ -635,7 +635,7 @@
   (module
     (tfunc $f (drop (tref.tfunc $g)))
     (tfunc $g (type 4))
-    (telem declare tfunc $g)
+    (elem declare tfunc $g)
   )
   "unknown type"
 )

@@ -8,7 +8,7 @@
   (tfunc $f (type $ii) (i32.mul (local.get 0) (local.get 0)))
   (tfunc $g (type $ii) (i32.sub (i32.const 0) (local.get 0)))
 
-  (telem declare tfunc $f $g)
+  (elem declare tfunc $f $g)
 
   (tfunc (export "run") (param $x i32) (result i32)
     (local $rf (tref null $ii))
@@ -27,7 +27,7 @@
   (type $ll (tfunc (param i64) (result i64)))
   (type $lll (tfunc (param i64 i64) (result i64)))
 
-  (telem declare tfunc $fac)
+  (elem declare tfunc $fac)
   (tglobal $fac (tref $ll) (tref.tfunc $fac))
 
   (tfunc $fac (export "fac") (type $ll)
@@ -42,7 +42,7 @@
     )
   )
 
-  (telem declare tfunc $fac-acc)
+  (elem declare tfunc $fac-acc)
   (tglobal $fac-acc (tref $lll) (tref.tfunc $fac-acc))
 
   (tfunc $fac-acc (export "fac-acc") (type $lll)
@@ -58,7 +58,7 @@
     )
   )
 
-  (telem declare tfunc $fib)
+  (elem declare tfunc $fib)
   (tglobal $fib (tref $ll) (tref.tfunc $fib))
 
   (tfunc $fib (export "fib") (type $ll)
@@ -73,7 +73,7 @@
     )
   )
 
-  (telem declare tfunc $even $odd)
+  (elem declare tfunc $even $odd)
   (tglobal $even (tref $ll) (tref.tfunc $even))
   (tglobal $odd (tref $ll) (tref.tfunc $odd))
 
@@ -136,7 +136,7 @@
 (assert_trap (tinvoke "unreachable") "unreachable")
 
 (module
-  (telem declare tfunc $f)
+  (elem declare tfunc $f)
   (type $t (tfunc (param i32) (result i32)))
   (tfunc $f (param i32) (result i32) (local.get 0))
 
@@ -149,7 +149,7 @@
 (assert_trap (tinvoke "unreachable") "unreachable")
 
 (module
-  (telem declare tfunc $f)
+  (elem declare tfunc $f)
   (type $t (tfunc (param i32) (result i32)))
   (tfunc $f (param i32) (result i32) (local.get 0))
 
@@ -166,7 +166,7 @@
 
 (assert_invalid
   (module
-    (telem declare tfunc $f)
+    (elem declare tfunc $f)
     (type $t (tfunc (param i32) (result i32)))
     (tfunc $f (param i32) (result i32) (local.get 0))
 
@@ -182,7 +182,7 @@
 
 (assert_invalid
   (module
-    (telem declare tfunc $f)
+    (elem declare tfunc $f)
     (type $t (tfunc (param i32) (result i32)))
     (tfunc $f (param i32) (result i32) (local.get 0))
 

@@ -1,8 +1,8 @@
 (module
-  (ttable $t0 0 texterntref)
-  (ttable $t1 1 texterntref)
-  (ttable $t2 0 2 texterntref)
-  (ttable $t3 3 8 texterntref)
+  (table $t0 0 texterntref)
+  (table $t1 1 texterntref)
+  (table $t2 0 2 texterntref)
+  (table $t3 3 8 texterntref)
 
   (tfunc (export "size-t0") (result i32) ttable.size)
   (tfunc (export "size-t1") (result i32) (ttable.size $t1))
@@ -68,7 +68,7 @@
 
 (assert_invalid
   (module
-    (ttable $t 1 texterntref)
+    (table $t 1 texterntref)
     (tfunc $type-result-i32-vs-empty
       (ttable.size $t)
     )
@@ -77,7 +77,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 1 texterntref)
+    (table $t 1 texterntref)
     (tfunc $type-result-i32-vs-f32 (result f32)
       (ttable.size $t)
     )

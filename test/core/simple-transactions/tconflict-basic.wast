@@ -252,7 +252,6 @@
     (tref.ti31 (local.get $temp))  ;; just to return *something*
   )
 
-
   (tfunc $tglobal_get_then_set_to_generic (param $arg tanyref) (result (;result;) tanyref)
     ;; set of a tglobal: arg is generic (array of i32: addr, len, value)
     (local $temp i32)
@@ -286,7 +285,6 @@
    (titem tref.tfunc $tglobal_get_generic)
    (titem tref.tfunc $tglobal_set_generic)
    (titem tref.tfunc $tglobal_get_then_set_to_generic)
-  )
 
   (func (export "abort_txn")
     (param $tid i32)

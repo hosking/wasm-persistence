@@ -15,11 +15,11 @@
     (tcall $f3 (tref.null $t))
   )
 
-  (ttable $t1 2 tfuncref)
-  (ttable $t2 2 texterntref)
-  (ttable $t3 2 (tref null $t))
-  (telem (ttable $t1) (i32.const 1) tfunc $dummy)
-  (telem (ttable $t3) (i32.const 1) (tref $t) (tref.tfunc $dummy))
+  (table $t1 2 tfuncref)
+  (table $t2 2 texterntref)
+  (table $t3 2 (tref null $t))
+  (elem (table $t1) (i32.const 1) tfunc $dummy)
+  (elem (table $t3) (i32.const 1) (tref $t) (tref.tfunc $dummy))
 
   (tfunc (export "init") (param $r texterntref)
     (ttable.set $t2 (i32.const 1) (local.get $r))

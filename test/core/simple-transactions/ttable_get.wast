@@ -1,7 +1,7 @@
 (module
-  (ttable $t2 2 texterntref)
-  (ttable $t3 3 tfuncref)
-  (telem (ttable $t3) (i32.const 1) tfunc $dummy)
+  (table $t2 2 texterntref)
+  (table $t3 3 tfuncref)
+  (elem (table $t3) (i32.const 1) tfunc $dummy)
   (tfunc $dummy)
 
   (tfunc (export "init") (param $r texterntref)
@@ -40,7 +40,7 @@
 
 (assert_invalid
   (module
-    (ttable $t 10 texterntref)
+    (table $t 10 texterntref)
     (tfunc $type-index-empty-vs-i32 (result texterntref)
       (ttable.get $t)
     )
@@ -49,7 +49,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 10 texterntref)
+    (table $t 10 texterntref)
     (tfunc $type-index-f32-vs-i32 (result texterntref)
       (ttable.get $t (f32.const 1))
     )
@@ -59,7 +59,7 @@
 
 (assert_invalid
   (module
-    (ttable $t 10 texterntref)
+    (table $t 10 texterntref)
     (tfunc $type-result-texterntref-vs-empty
       (ttable.get $t (i32.const 0))
     )
@@ -68,7 +68,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 10 texterntref)
+    (table $t 10 texterntref)
     (tfunc $type-result-texterntref-vs-tfuncref (result tfuncref)
       (ttable.get $t (i32.const 1))
     )
@@ -78,8 +78,8 @@
 
 (assert_invalid
   (module
-    (ttable $t1 1 tfuncref)
-    (ttable $t2 1 texterntref)
+    (table $t1 1 tfuncref)
+    (table $t2 1 texterntref)
     (tfunc $type-result-texterntref-vs-tfuncref-multi (result tfuncref)
       (ttable.get $t2 (i32.const 0))
     )

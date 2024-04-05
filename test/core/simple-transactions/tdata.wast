@@ -300,8 +300,8 @@
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\03\01"                             ;; tmemory section
-    "\00\00"                                ;; tmemory 0
+    "\05\03\01"                             ;; memory section
+    "\40\00"                                ;; tmemory 0
     "\0b\07\01"                             ;; tdata section
     "\42\01\41\00\0b"                       ;; active tdata segment 0 for tmemory 1
     "\00"                                   ;; empty vec(byte)
@@ -309,7 +309,7 @@
   "unknown tmemory 1"
 )
 
-;; Tdata segment with tmemory index 0 (no tmemory section)
+;; Tdata segment with tmemory index 0 (no memory section)
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
@@ -320,7 +320,7 @@
   "unknown tmemory 0"
 )
 
-;; Tdata segment with tmemory index 1 (no tmemory section)
+;; Tdata segment with tmemory index 1 (no memory section)
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
@@ -336,8 +336,8 @@
 (assert_invalid
   (module binary
     "\00asm" "\01\00\00\00"
-    "\10\03\01"                             ;; tmemory section
-    "\00\00"                                ;; tmemory 0
+    "\05\03\01"                             ;; memory section
+    "\40\00"                                ;; tmemory 0
     "\0b\45\01"                             ;; tdata section
     "\42"                                   ;; active segment
     "\01"                                   ;; tmemory index

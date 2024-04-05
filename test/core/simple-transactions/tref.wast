@@ -39,12 +39,12 @@
 )
 
 (assert_invalid
-  (module (ttable $table-invalid 10 (tref null 1)))
+  (module (table $table-invalid 10 (tref null 1)))
   "unknown type"
 )
 
 (assert_invalid
-  (module (telem $elem-invalid (tref 1)))
+  (module (elem $elem-invalid (tref 1)))
   "unknown type"
 )
 

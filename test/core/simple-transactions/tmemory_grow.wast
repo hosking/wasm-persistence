@@ -175,7 +175,7 @@
   )
 
   (type $sig (tfunc (param i32 i32 i32) (result i32)))
-  (ttable tfuncref (telem $f))
+  (table tfuncref (elem $f))
   (tfunc (export "as-tcall_indirect-first") (result i32)
     (tcall_indirect (type $sig)
       (tmemory.grow (i32.const 0)) (i32.const 2) (i32.const 3) (i32.const 0)

@@ -121,7 +121,7 @@ let empty_module_inst =
 let extern_type_of c = function
   | ExternFunc func -> ExternFuncT (Func.type_of func)
   | ExternTable tab -> ExternTableT (Table.type_of tab)
-  | TExternTable tab -> ExternTTableT (Table.ttype_of tab)
+  | TExternTable tab -> ExternTableT (Table.ttype_of tab)
   | ExternMemory mem -> ExternMemoryT (Memory.type_of mem)
   | TExternMemory mem -> ExternTMemoryT (Memory.ttype_of mem)
   | ExternGlobal glob -> ExternGlobalT (Global.type_of glob)

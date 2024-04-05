@@ -12,32 +12,32 @@ let valid_limits {min; max} =
   | Some m -> I32.le_u min m
 
 let alloc (TableT (lim, t) as ty) r =
-  assert Free.((ref_type t).types = Set.empty);
+  assert Free.((ref_type (val_as_ref_type t)).types = Set.empty);
   if not (valid_limits lim) then raise Type;
   {ty; content = create lim.min r}
 
-let talloc (TTableT (lim, t) as tty) r =
-  assert Free.((tref_type t).types = Set.empty);
+let talloc (TableT (lim, t) as ty) r =
+  assert Free.((tref_type (val_as_tref_type t)).types = Set.empty);
   if not (valid_limits lim) then raise Type;
   let ginfo = new_granule_info_array (Int32.to_int lim.min) ttable_gsize in
   let sz_ginfo = new_granule_info () in
-  {tty; tcontent = create lim.min r; ginfo; sz_ginfo}
+  {ty; tcontent = create lim.min r; ginfo; sz_ginfo}
 
 let size tab =
   Lib.Array32.length tab.content
 
-let type_of tab =
+let type_of (tab : table) =
   tab.ty
 
-let ttype_of tab =
-  tab.tty
+let ttype_of (tab : ttable) =
+  tab.ty
 
 let granule_of_ttable tab idx =
   GranuleTable (tab, ttable_gidx idx)
 
 let granule_of_ttable_size tab = GranuleTableSize tab
 
-let grow tab delta r =
+let grow (tab : table) delta r =
   let TableT (lim, t) = tab.ty in
   assert (lim.min = size tab);
   let old_size = lim.min in
@@ -50,8 +50,8 @@ let grow tab delta r =
   tab.ty <- TableT (lim', t);
   tab.content <- after
 
-let tgrow tab delta r tid =
-  let TTableT (lim, t) = tab.tty in
+let tgrow (tab : ttable) delta r tid =
+  let TableT (lim, t) = tab.ty in
   assert (lim.min = tsize tab);
   let old_size = lim.min in
   let new_size = Int32.add old_size delta in
@@ -69,7 +69,7 @@ let tgrow tab delta r tid =
     let tok = mk_cc_token Write gr in
     Txns.add_granule_direct (GranuleTable (tab, (Int32.of_int gidx))) tid tok (Array.get gafter gidx)
   done;
-  tab.tty <- TTableT (lim', t);
+  tab.ty <- TableT (lim', t);
   tab.tcontent <- after;
   tab.ginfo <- gafter
 
@@ -81,15 +81,17 @@ let tload tab i =
   if i < 0l || i >= Lib.Array32.length tab.tcontent then raise Bounds;
   Lib.Array32.get tab.tcontent i
 
-let store tab i r =
+let store (tab : table) i r =
   let TableT (lim, t) = tab.ty in
-  if not (Match.match_ref_type [] (type_of_ref r) t) then raise Type;
+  if not (val_is_ref_type t) then raise Type;
+  if not (Match.match_ref_type [] (type_of_ref r) (val_as_ref_type t)) then raise Type;
   if i < 0l || i >= Lib.Array32.length tab.content then raise Bounds;
   Lib.Array32.set tab.content i r
 
-let tstore tab i r =
-  let TTableT (lim, t) = tab.tty in
-  if not (Match.match_tref_type [] (type_of_tref r) t) then raise Type;
+let tstore (tab : ttable) i r =
+  let TableT (lim, t) = tab.ty in
+  if not (val_is_tref_type t) then raise Type;
+  if not (Match.match_tref_type [] (type_of_tref r) (val_as_tref_type t)) then raise Type;
   if i < 0l || i >= Lib.Array32.length tab.tcontent then raise Bounds;
   Lib.Array32.set tab.tcontent i r
 

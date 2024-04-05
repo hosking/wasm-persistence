@@ -373,21 +373,38 @@ let rec_type s =
   | Some i when i = -0x32 land 0x7f -> skip 1 s; RecT (vec sub_type s)
   | _ -> RecT [sub_type s]
 
+let limits1 uN s =
+  let min = uN s in
+  let max = None in
+  {min; max}
+
+let limits2 uN s =
+  let min = uN s in
+  let max = Some (uN s) in
+  {min; max}
 
 let limits uN s =
   let has_max = bool s in
-  let min = uN s in
-  let max = opt uN has_max s in
-  {min; max}
+  if has_max then limits2 uN s else limits1 uN s
+
+let ref_or_tref_type s =
+  either [
+    (fun s -> RefT  (ref_type  s));
+    (fun s -> TRefT (tref_type s));
+  ] s
 
 let table_type s =
-  let t = ref_type s in
+  let t = ref_or_tref_type s in
   let lim = limits u32 s in
   TableT (lim, t)
 
 let memory_type s =
-  let lim = limits u32 s in
-  MemoryT lim
+  match byte s with
+  | 0x00 -> MemoryT  (limits1 u32 s)
+  | 0x01 -> MemoryT  (limits2 u32 s)
+  | 0x40 -> TMemoryT (limits1 u32 s)
+  | 0x41 -> TMemoryT (limits2 u32 s)
+  | _ -> error s (pos s - 1) "malformed memory type"
 
 let global_mutability_kind s =
   match byte s with
@@ -401,15 +418,6 @@ let global_type s =
   let t = val_type s in
   let mut, kind = global_mutability_kind s in
   GlobalT (mut, t, kind)
-
-let ttable_type s =
-  let t = tref_type s in
-  let lim = limits u32 s in
-  TTableT (lim, t)
-
-let tmemory_type s =
-  let lim = limits u32 s in
-  TMemoryT lim
 
 (* Instructions *)
 
@@ -1304,8 +1312,8 @@ let id s =
     | 12 -> `DataCountSection
 (*  | 13 -> `TImportSection *)
 (*  | 14 -> `TFuncSection *)
-    | 15 -> `TTableSection
-    | 16 -> `TMemorySection
+(*  | 15 -> `TTableSection *)
+(*  | 16 -> `TMemorySection *)
 (*  | 17 -> `TGlobalSection *)
 (*  | 18 -> `TExportSection *)
 (*  | 19 -> `TElemSection *)
@@ -1341,8 +1349,7 @@ let import_desc s =
   | 0x01 -> TableImport (table_type s)
   | 0x02 -> MemoryImport (memory_type s)
   | 0x03 -> GlobalImport (global_type s)
-  | 0x41 -> TTableImport (ttable_type s)
-  | 0x42 -> TMemoryImport (tmemory_type s)
+  | 0x42 -> TMemoryImport (memory_type s)
   | 0x43 -> TGlobalImport (global_type s)
   | _ -> error s (pos s - 1) "malformed import kind"
 
@@ -1375,35 +1382,19 @@ let table s =
     );
     (fun s ->
       let at = region s (pos s) (pos s) in
-      let TableT (_, (_, ht)) as ttype = table_type s in
-      {ttype; tinit = [RefNull ht @@ at] @@ at}
+      let TableT (_, tt) as ttype = table_type s in
+      let tinit = (
+        match tt with
+        | RefT  (_,    ht) -> [RefNull  ht @@ at] @@ at
+        | TRefT (_, _, ht) -> [TRefNull ht @@ at] @@ at
+        | _ -> assert false
+        ) in
+      {ttype; tinit}
     );
   ] s
 
 let table_section s =
   section `TableSection (vec (at table)) [] s
-
-
-(* TTable section *)
-
-let ttable s =
-  either [
-    (fun s ->
-      expect 0x40 s "";
-      zero s;
-      let tttype = ttable_type s in
-      let ttinit = const s in
-      {tttype; ttinit}
-    );
-    (fun s ->
-      let at = region s (pos s) (pos s) in
-      let TTableT (_, (_, _, ht)) as tttype = ttable_type s in
-      {tttype; ttinit = [TRefNull ht @@ at] @@ at}
-    );
-  ] s
-
-let ttable_section s =
-  section `TTableSection (vec (at ttable)) [] s
 
 
 (* Memory section *)
@@ -1414,16 +1405,6 @@ let memory s =
 
 let memory_section s =
   section `MemorySection (vec (at memory)) [] s
-
-
-(* TMemory section *)
-
-let tmemory s =
-  let tmtype = tmemory_type s in
-  {tmtype}
-
-let tmemory_section s =
-  section `TMemorySection (vec (at tmemory)) [] s
 
 
 (* Global section *)
@@ -1681,11 +1662,7 @@ let module_ s =
   iterate custom_section s;
   let tables = table_section s in
   iterate custom_section s;
-  let ttables = ttable_section s in
-  iterate custom_section s;
   let memories = memory_section s in
-  iterate custom_section s;
-  let tmemories = tmemory_section s in
   iterate custom_section s;
   let globals' = global_section s in
   let (globals, tglobals) =
@@ -1714,7 +1691,7 @@ let module_ s =
     s (len s) "data count section required";
   let funcs =
     List.map2 (fun t f -> {f.it with ftype = t} @@ f.at) func_types func_bodies
-  in {types; tables; ttables; memories; tmemories; globals; tglobals; funcs;
+  in {types; tables; memories; globals; tglobals; funcs;
       imports; exports; elems; datas; start}
 
 

@@ -11,17 +11,21 @@ exception MemConflict = MemConflict.Error
 exception Type = Value.Type
 exception Bounds
 
-let alloc (MemoryT lim as ty) =
-  assert Free.((memory_type ty).types = Set.empty);
-  if not (valid_limits lim) then raise Type;
-  {ty; content = create lim.min}
+let alloc = function
+  | MemoryT lim as ty -> (
+    assert Free.((memory_type ty).types = Set.empty);
+    if not (valid_limits lim) then raise Type;
+    {ty; content = create lim.min})
+  | _ -> assert false
 
-let talloc (TMemoryT lim as tty) =
-  assert Free.((tmemory_type tty).types = Set.empty);
-  if not (valid_limits lim) then raise Type;
-  let ginfo = new_granule_info_array ((Int32.to_int lim.min) * (Int64.to_int page_size)) tmemory_gsize in
-  let sz_ginfo = new_granule_info () in
-  {tty; tcontent = create lim.min; ginfo; sz_ginfo}
+let talloc = function
+  | TMemoryT lim as tty -> (
+    assert Free.((memory_type tty).types = Set.empty);
+    if not (valid_limits lim) then raise Type;
+    let ginfo = new_granule_info_array ((Int32.to_int lim.min) * (Int64.to_int page_size)) tmemory_gsize in
+    let sz_ginfo = new_granule_info () in
+    {tty; tcontent = create lim.min; ginfo; sz_ginfo})
+  | _ -> assert false
 
 let bound mem =
   Array1_64.dim mem.content
@@ -36,42 +40,46 @@ let ttype_of mem =
   mem.tty
 
 let grow mem delta =
-  let MemoryT lim = mem.ty in
-  assert (lim.min = size mem);
-  let old_size = lim.min in
-  let new_size = Int32.add old_size delta in
-  if I32.gt_u old_size new_size then raise SizeOverflow else
-  let lim' = {lim with min = new_size} in
-  if not (valid_limits lim') then raise SizeLimit else
-  let after = create new_size in
-  let dim = Array1_64.dim mem.content in
-  Array1.blit (Array1_64.sub mem.content 0L dim) (Array1_64.sub after 0L dim);
-  mem.ty <- MemoryT lim';
-  mem.content <- after
+  match mem.ty with
+  | MemoryT lim -> (
+    assert (lim.min = size mem);
+    let old_size = lim.min in
+    let new_size = Int32.add old_size delta in
+    if I32.gt_u old_size new_size then raise SizeOverflow else
+    let lim' = {lim with min = new_size} in
+    if not (valid_limits lim') then raise SizeLimit else
+    let after = create new_size in
+    let dim = Array1_64.dim mem.content in
+    Array1.blit (Array1_64.sub mem.content 0L dim) (Array1_64.sub after 0L dim);
+    mem.ty <- MemoryT lim';
+    mem.content <- after)
+  | _ -> assert false
 
 let tgrow mem delta tid =
-  let TMemoryT lim = mem.tty in
-  assert (lim.min = tsize mem);
-  let old_size = lim.min in
-  let new_size = Int32.add old_size delta in
-  if I32.gt_u old_size new_size then raise SizeOverflow else
-  let lim' = {lim with min = new_size} in
-  if not (valid_limits lim') then raise SizeLimit else
-  let after = create new_size in
-  let dim = Array1_64.dim mem.tcontent in
-  Array1.blit (Array1_64.sub mem.tcontent 0L dim) (Array1_64.sub after 0L dim);
-  let gafter = new_granule_info_array (Int64.to_int (Array1_64.dim after)) tmemory_gsize in
-  let ngs = Array.length gafter in
-  let gdim = Array.length mem.ginfo in
-  Array.blit mem.ginfo 0 gafter 0 gdim;
-  for gidx = gdim to (ngs - 1) do
-    let gr = Array.get gafter gidx in
-    let tok = mk_cc_token Write gr in
-    Txns.add_granule_direct (GranuleMemory (mem, gidx)) tid tok (Array.get gafter gidx)
-  done;
-  mem.tty <- TMemoryT lim';
-  mem.tcontent <- after;
-  mem.ginfo <- gafter
+  match mem.tty with
+  | TMemoryT lim -> (
+    assert (lim.min = tsize mem);
+    let old_size = lim.min in
+    let new_size = Int32.add old_size delta in
+    if I32.gt_u old_size new_size then raise SizeOverflow else
+    let lim' = {lim with min = new_size} in
+    if not (valid_limits lim') then raise SizeLimit else
+    let after = create new_size in
+    let dim = Array1_64.dim mem.tcontent in
+    Array1.blit (Array1_64.sub mem.tcontent 0L dim) (Array1_64.sub after 0L dim);
+    let gafter = new_granule_info_array (Int64.to_int (Array1_64.dim after)) tmemory_gsize in
+    let ngs = Array.length gafter in
+    let gdim = Array.length mem.ginfo in
+    Array.blit mem.ginfo 0 gafter 0 gdim;
+    for gidx = gdim to (ngs - 1) do
+      let gr = Array.get gafter gidx in
+      let tok = mk_cc_token Write gr in
+      Txns.add_granule_direct (GranuleMemory (mem, gidx)) tid tok (Array.get gafter gidx)
+    done;
+    mem.tty <- TMemoryT lim';
+    mem.tcontent <- after;
+    mem.ginfo <- gafter)
+  | _ -> assert false
 
 let tmemory_ginfo mem idx =
   Array.get mem.ginfo (tmemory_gidx idx)

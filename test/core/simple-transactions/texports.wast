@@ -60,7 +60,7 @@
   "duplicate export name"
 )
 (assert_invalid
-  (module (tfunc) (ttable 0 tfuncref) (export "a" (tfunc 0)) (export "a" (ttable 0)))
+  (module (tfunc) (table 0 tfuncref) (export "a" (tfunc 0)) (export "a" (table 0)))
   "duplicate export name"
 )
 (assert_invalid
@@ -117,7 +117,7 @@
   "duplicate export name"
 )
 (assert_invalid
-  (module (tglobal i32 (i32.const 0)) (ttable 0 tfuncref) (export "a" (tglobal 0)) (export "a" (ttable 0)))
+  (module (tglobal i32 (i32.const 0)) (table 0 tfuncref) (export "a" (tglobal 0)) (export "a" (table 0)))
   "duplicate export name"
 )
 (assert_invalid
@@ -128,55 +128,55 @@
 
 ;; Ttables
 
-(module (ttable 0 tfuncref) (export "a" (ttable 0)))
-(module (ttable 0 tfuncref) (export "a" (ttable 0)) (export "b" (ttable 0)))
-(module (ttable 0 tfuncref) (ttable 0 tfuncref) (export "a" (ttable 0)) (export "b" (ttable 1)))
+(module (table 0 tfuncref) (export "a" (ttable 0)))
+(module (table 0 tfuncref) (export "a" (ttable 0)) (export "b" (ttable 0)))
+(module (table 0 tfuncref) (table 0 tfuncref) (export "a" (ttable 0)) (export "b" (ttable 1)))
 
-(module (ttable (export "a") 0 tfuncref))
-(module (ttable (export "a") 0 1 tfuncref))
-(module (ttable 0 tfuncref) (export "a" (ttable 0)))
-(module (ttable 0 1 tfuncref) (export "a" (ttable 0)))
-(module (ttable $a (export "a") 0 tfuncref))
-(module (ttable $a (export "a") 0 1 tfuncref))
-(module (ttable $a 0 tfuncref) (export "a" (ttable $a)))
-(module (ttable $a 0 1 tfuncref) (export "a" (ttable $a)))
-(module (export "a" (ttable 0)) (ttable 0 tfuncref))
-(module (export "a" (ttable 0)) (ttable 0 1 tfuncref))
-(module (export "a" (ttable $a)) (ttable $a 0 tfuncref))
-(module (export "a" (ttable $a)) (ttable $a 0 1 tfuncref))
+(module (table (export "a") 0 tfuncref))
+(module (table (export "a") 0 1 tfuncref))
+(module (table 0 tfuncref) (export "a" (ttable 0)))
+(module (table 0 1 tfuncref) (export "a" (ttable 0)))
+(module (table $a (export "a") 0 tfuncref))
+(module (table $a (export "a") 0 1 tfuncref))
+(module (table $a 0 tfuncref) (export "a" (ttable $a)))
+(module (table $a 0 1 tfuncref) (export "a" (ttable $a)))
+(module (export "a" (ttable 0)) (table 0 tfuncref))
+(module (export "a" (ttable 0)) (table 0 1 tfuncref))
+(module (export "a" (ttable $a)) (table $a 0 tfuncref))
+(module (export "a" (ttable $a)) (table $a 0 1 tfuncref))
 
 (; TODO: access ttable ;)
 
 (assert_invalid
   (module (export "a" (ttable 0)))
-  "unknown ttable"
+  "unknown table"
 )
 (assert_invalid
-  (module (ttable 0 tfuncref) (export "a" (ttable 1)))
-  "unknown ttable"
+  (module (table 0 tfuncref) (export "a" (ttable 1)))
+  "unknown table"
 )
 (assert_invalid
-  (module  (import "spectest" "ttable" (ttable 10 20 tfuncref)) (export "a" (ttable 1)))
-  "unknown ttable"
+  (module  (import "spectest" "ttable" (table 10 20 tfuncref)) (export "a" (ttable 1)))
+  "unknown table"
 )
 (assert_invalid
-  (module (ttable 0 tfuncref) (export "a" (ttable 0)) (export "a" (ttable 0)))
+  (module (table 0 tfuncref) (export "a" (table 0)) (export "a" (ttable 0)))
   "duplicate export name"
 )
 (assert_invalid
-  (module (ttable 0 tfuncref) (ttable 0 tfuncref) (export "a" (ttable 0)) (export "a" (ttable 1)))
+  (module (table 0 tfuncref) (table 0 tfuncref) (export "a" (ttable 0)) (export "a" (ttable 1)))
   "duplicate export name"
 )
 (assert_invalid
-  (module (ttable 0 tfuncref) (tfunc) (export "a" (ttable 0)) (export "a" (tfunc 0)))
+  (module (table 0 tfuncref) (tfunc) (export "a" (ttable 0)) (export "a" (tfunc 0)))
   "duplicate export name"
 )
 (assert_invalid
-  (module (ttable 0 tfuncref) (tglobal i32 (i32.const 0)) (export "a" (ttable 0)) (export "a" (tglobal 0)))
+  (module (table 0 tfuncref) (tglobal i32 (i32.const 0)) (export "a" (ttable 0)) (export "a" (tglobal 0)))
   "duplicate export name"
 )
 (assert_invalid
-  (module (ttable 0 tfuncref) (tmemory 0) (export "a" (ttable 0)) (export "a" (tmemory 0)))
+  (module (table 0 tfuncref) (tmemory 0) (export "a" (ttable 0)) (export "a" (tmemory 0)))
   "duplicate export name"
 )
 
@@ -233,6 +233,6 @@
   "duplicate export name"
 )
 (assert_invalid
-  (module (tmemory 0) (ttable 0 tfuncref) (export "a" (tmemory 0)) (export "a" (ttable 0)))
+  (module (tmemory 0) (table 0 tfuncref) (export "a" (tmemory 0)) (export "a" (table 0)))
   "duplicate export name"
 )

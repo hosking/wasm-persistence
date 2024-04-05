@@ -155,7 +155,7 @@
 
 (module
   (type $proc (tfunc))
-  (ttable 1 tfuncref)
+  (table 1 tfuncref)
 
   (tfunc
     (block i32.const 0 tcall_indirect)

@@ -741,12 +741,15 @@ let func f =
 let table off i tab =
   let {ttype = TableT (lim, t); tinit} = tab.it in
   Node ("table $" ^ nat (off + i) ^ " " ^ limits nat32 lim,
-    atom ref_type t :: list instr tinit.it
+    atom val_type t :: list instr tinit.it
   )
 
 let memory off i mem =
-  let {mtype = MemoryT lim} = mem.it in
-  Node ("memory $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
+  let {mtype} = mem.it in
+  let pfx, lim = (match mtype with
+  | MemoryT  lim -> "memory" , lim
+  | TMemoryT lim -> "tmemory", lim) in  
+  Node (pfx ^ " $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
 
 let is_elem_kind = function
   | (NoNull, FuncHT) -> true
@@ -804,12 +807,12 @@ let elem i seg =
         atom ref_type et :: list (const "item") einit
     )
   | TRefT et ->
-    Node ("telem $" ^ nat i,
-      segment_mode "ttable" emode @
+    Node ("elem $" ^ nat i,
+      segment_mode "table" emode @
       if is_telem_kind et && List.for_all is_telem_index einit then
         atom telem_kind et :: list telem_index einit
       else
-        atom tref_type et :: list (const "titem") einit
+        atom tref_type et :: list (const "item") einit
     )
   | _ -> assert false
 
@@ -821,18 +824,6 @@ let data i seg =
   | Transactional ->
     Node ("tdata $" ^ nat i, segment_mode "tmemory" dmode @ break_bytes dinit)
 
-
-(* TTables & TMemories *)
-
-let ttable off i tab =
-  let {tttype = TTableT (lim, t); ttinit} = tab.it in
-  Node ("ttable $" ^ nat (off + i) ^ " " ^ limits nat32 lim,
-    atom tref_type t :: list instr ttinit.it
-  )
-
-let tmemory off i mem =
-  let {tmtype = TMemoryT lim} = mem.it in
-  Node ("tmemory $" ^ nat (off + i) ^ " " ^ limits nat32 lim, [])
 
 (* Modules *)
 
@@ -849,12 +840,10 @@ let import_desc fx tx mx gx d =
     incr fx; Node ("func $" ^ nat (!fx - 1), [Node ("type", [atom var x])])
   | TableImport t ->
     incr tx; table 0 (!tx - 1) ({ttype = t; tinit = [] @@ d.at} @@ d.at)
-  | TTableImport t ->
-    incr tx; ttable 0 (!tx - 1) ({tttype = t; ttinit = [] @@ d.at} @@ d.at)
   | MemoryImport t ->
     incr mx; memory 0 (!mx - 1) ({mtype = t} @@ d.at)
   | TMemoryImport t ->
-    incr mx; tmemory 0 (!mx - 1) ({tmtype = t} @@ d.at)
+    incr mx; memory 0 (!mx - 1) ({mtype = t} @@ d.at)
   | GlobalImport t ->
     incr gx; Node ("global $" ^ nat (!gx - 1), [global_type t])
   | TGlobalImport t ->
@@ -904,10 +893,8 @@ let module_with_var_opt x_opt m =
   Node ("module" ^ var_opt x_opt,
     List.rev (fst (List.fold_left type_ ([], 0) m.it.types)) @
     imports @
-    listi (table  !tx) m.it.tables  @
-    listi (ttable !tx) m.it.ttables @
-    listi (memory  !mx) m.it.memories  @
-    listi (tmemory !mx) m.it.tmemories @
+    listi (table !tx) m.it.tables @
+    listi (memory !mx) m.it.memories  @
     listi (global !gx) m.it.globals @
     listi (global !gx) m.it.tglobals @
     listi (func_with_index !fx) m.it.funcs @

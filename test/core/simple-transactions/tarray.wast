@@ -208,7 +208,7 @@
   (type $nvec (tarray (tref null $bvec)))
   (type $avec (tarray (mut tanyref)))
 
-  (telem $e (tref $bvec)
+  (elem $e (tref $bvec)
     (tarray.new $bvec (i32.const 7) (i32.const 3))
     (tarray.new_fixed $bvec 2 (i32.const 1) (i32.const 2))
   )
@@ -288,7 +288,7 @@
     (type $bvec (tarray i8))
     (type $vvec (tarray (tref $bvec)))
 
-    (telem $e (tref $bvec) (tref.null $bvec))
+    (elem $e (tref $bvec) (tref.null $bvec))
 
     (tglobal (tref $vvec)
       (tarray.new_elem $vvec $e (i32.const 0) (i32.const 1))

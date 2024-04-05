@@ -3,9 +3,9 @@
   (type $st (tstruct))
   (type $at (tarray i8))
 
-  (ttable 10 tanyref)
+  (table 10 tanyref)
 
-  (telem declare tfunc $f)
+  (elem declare tfunc $f)
   (tfunc $f)
 
   (tfunc (export "init") (param $x texterntref)

@@ -99,7 +99,7 @@
 (module
   (rec (type $f1 (tfunc)) (type (tstruct)))
   (rec (type $f2 (tfunc)) (type (tstruct)))
-  (ttable tfuncref (telem $f1))
+  (table tfuncref (elem $f1))
   (tfunc $f1 (type $f1))
   (tfunc (export "run") (tcall_indirect (type $f2) (i32.const 0)))
 )
@@ -108,7 +108,7 @@
 (module
   (rec (type $f1 (tfunc)) (type (tstruct)))
   (rec (type (tstruct)) (type $f2 (tfunc)))
-  (ttable tfuncref (telem $f1))
+  (table tfuncref (elem $f1))
   (tfunc $f1 (type $f1))
   (tfunc (export "run") (tcall_indirect (type $f2) (i32.const 0)))
 )
@@ -117,7 +117,7 @@
 (module
   (rec (type $f1 (tfunc)) (type (tstruct)))
   (rec (type $f2 (tfunc)))
-  (ttable tfuncref (telem $f1))
+  (table tfuncref (elem $f1))
   (tfunc $f1 (type $f1))
   (tfunc (export "run") (tcall_indirect (type $f2) (i32.const 0)))
 )

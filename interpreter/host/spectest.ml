@@ -35,11 +35,11 @@ let tglobal (GlobalT (_, t, _) as gt) =
   in TExternGlobal (Global.talloc gt v)
 
 let table =
-  let tt = TableT ({min = 10l; max = Some 20l}, (Null, FuncHT)) in
+  let tt = TableT ({min = 10l; max = Some 20l}, RefT (Null, FuncHT)) in
   ExternTable (Table.alloc tt (NullRef FuncHT))
 
 let ttable =
-  let tt = TTableT ({min = 10l; max = Some 20l}, (Null, TPermNone, TFuncHT)) in
+  let tt = TableT ({min = 10l; max = Some 20l}, TRefT (Null, TPermNone, TFuncHT)) in
   TExternTable (Table.talloc tt (NullTRef TFuncHT))
 
 let memory =

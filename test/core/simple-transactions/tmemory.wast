@@ -53,27 +53,27 @@
 )
 (assert_invalid
   (module (tmemory 65537))
-  "tmemory size must be at most 65536 pages (4GiB)"
+  "memory size must be at most 65536 pages (4GiB)"
 )
 (assert_invalid
   (module (tmemory 2147483648))
-  "tmemory size must be at most 65536 pages (4GiB)"
+  "memory size must be at most 65536 pages (4GiB)"
 )
 (assert_invalid
   (module (tmemory 4294967295))
-  "tmemory size must be at most 65536 pages (4GiB)"
+  "memory size must be at most 65536 pages (4GiB)"
 )
 (assert_invalid
   (module (tmemory 0 65537))
-  "tmemory size must be at most 65536 pages (4GiB)"
+  "memory size must be at most 65536 pages (4GiB)"
 )
 (assert_invalid
   (module (tmemory 0 2147483648))
-  "tmemory size must be at most 65536 pages (4GiB)"
+  "memory size must be at most 65536 pages (4GiB)"
 )
 (assert_invalid
   (module (tmemory 0 4294967295))
-  "tmemory size must be at most 65536 pages (4GiB)"
+  "memory size must be at most 65536 pages (4GiB)"
 )
 
 (assert_malformed
@@ -231,12 +231,12 @@
 (assert_malformed (module quote
   "(tmemory $foo 1)"
   "(tmemory $foo 1)")
-  "duplicate tmemory")
+  "duplicate memory")
 (assert_malformed (module quote
   "(import \"\" \"\" (tmemory $foo 1))"
   "(tmemory $foo 1)")
-  "duplicate tmemory")
+  "duplicate memory")
 (assert_malformed (module quote
   "(import \"\" \"\" (tmemory $foo 1))"
   "(import \"\" \"\" (tmemory $foo 1))")
-  "duplicate tmemory")
+  "duplicate memory")

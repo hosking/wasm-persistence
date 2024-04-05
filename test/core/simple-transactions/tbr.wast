@@ -163,7 +163,7 @@
   )
 
   (type $sig (tfunc (param i32 i32 i32) (result i32)))
-  (ttable tfuncref (telem $f))
+  (table tfuncref (elem $f))
   (tfunc (export "as-tcall_indirect-tfunc") (result i32)
     (block (result i32)
       (tcall_indirect (type $sig)
@@ -558,7 +558,7 @@
   (module
     (tfunc $f (param i32) (result i32) (local.get 0))
     (type $sig (tfunc (param i32) (result i32)))
-    (ttable tfuncref (telem $f))
+    (table tfuncref (elem $f))
     (tfunc $type-arg-empty-in-tcall_indirect
       (block (result i32)
         (tcall_indirect (type $sig)

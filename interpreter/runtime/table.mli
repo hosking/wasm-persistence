@@ -6,10 +6,10 @@ exception Type
 exception Bounds
 exception SizeLimit
 
-val alloc  : table_type  -> ref_  -> table  (* raises Type, OutOfMemory *)
-val talloc : ttable_type -> tref_ -> ttable (* raises Type, OutOfMemory *)
+val alloc  : table_type -> ref_  -> table  (* raises Type, OutOfMemory *)
+val talloc : table_type -> tref_ -> ttable (* raises Type, OutOfMemory *)
 val type_of  : table  -> table_type
-val ttype_of : ttable -> ttable_type
+val ttype_of : ttable -> table_type
 val size  : table  -> size
 val grow  : table  -> size -> ref_  -> unit
   (* raises SizeOverflow, SizeLimit, OutOfMemory *)

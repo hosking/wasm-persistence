@@ -65,6 +65,7 @@ type frame =
 {
   inst : module_inst;
   locals : value option ref list;
+  local_types : val_type list;
 }
 
 let get_locals ls =
@@ -101,9 +102,19 @@ type config =
   tid : int;  (* transaction id; 0 means none *)
 }
 
-let frame inst locals = {inst; locals}
+let frame inst locals local_types = {inst; locals; local_types}
+
+let drop_txn_ref lcl ltype =
+  match ltype with
+  | TRefT (nul, prm, ht) when prm != TPermNone ->
+    lcl := default_value ltype
+  | _ -> ()
+
+let drop_txn_refs lcls ltypes =
+  List.iter2 drop_txn_ref lcls ltypes
+
 let config inst vs es tid =
-  {frame = frame inst []; code = vs, es; budget = !Flags.budget; tid = tid}
+  {frame = frame inst [] []; code = vs, es; budget = !Flags.budget; tid = tid}
 
 let plain e = Plain e.it @@ e.at
 
@@ -1911,6 +1922,7 @@ let rec step (c : config) : config =
        ))
 
     | TxnCatch (n, (vs', []), _, es1), vs ->
+      drop_txn_refs c.frame.locals c.frame.local_types;
       vs' @ vs, []
 
     | TxnCatch (n, (vs', {it = Aborting i; at} :: es'), lo, es1), vs ->
@@ -1923,12 +1935,15 @@ let rec step (c : config) : config =
       take n vs0 e.at @ vs, []
 
     | TxnCatch (n, (vs', {it = Breaking (k, vs0); at} :: es'), _, es1), vs ->
+      drop_txn_refs c.frame.locals c.frame.local_types;
       vs, [Breaking (Int32.sub k 1l, vs0) @@ at]
 
     | TxnCatch (n, (vs', {it = Trapping msg; at} :: es'), _, es1), vs ->
+      drop_txn_refs c.frame.locals c.frame.local_types;
       vs, [Trapping msg @@ at]
 
     | TxnCatch (n, (vs', {it = Returning vs0; at} :: es'), _, es1), vs ->
+      drop_txn_refs c.frame.locals c.frame.local_types;
       vs, [Returning vs0 @@ at]
 
     | TxnCatch (n, code', lcls, es1), vs ->
@@ -1984,7 +1999,7 @@ let rec step (c : config) : config =
         let s = subst_of m in
         let ts = List.map (fun loc -> subst_val_type s loc.it.ltype) locals in
         let locs' = List.(rev (map Option.some args) @ map default_value ts) in
-        let frame' = {inst = m; locals = List.map ref locs'} in
+        let frame' = {inst = m; locals = List.map ref locs'; local_types = List.rev (ts1 @ ts)} in
         let instr' = [Label (n2, [], ([], List.map plain body)) @@ func.at] in
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
       | Func.HostFunc (_, f) ->
@@ -2008,7 +2023,7 @@ let rec step (c : config) : config =
         let s = subst_of m in
         let ts = List.map (fun loc -> subst_val_type s loc.it.ltype) locals in
         let locs' = List.(rev (map Option.some args) @ map default_value ts) in
-        let frame' = {inst = m; locals = List.map ref locs'} in
+        let frame' = {inst = m; locals = List.map ref locs'; local_types = List.rev (ts1 @ ts)} in
         let instr' = [Label (n2, [], ([], List.map plain body)) @@ func.at] in
         vs', [Frame (n2, frame', ([], instr')) @@ e.at]
       | Func.HostTFunc (_, f) ->
@@ -2092,7 +2107,6 @@ let init_import (inst : module_inst) (ex : extern) (im : import) : module_inst =
     match idesc.it with
     | FuncImport x -> ExternFuncT (type_ inst x)
     | TableImport  tt -> ExternTableT  tt
-    | TTableImport tt -> ExternTTableT tt
     | MemoryImport  mt -> ExternMemoryT  mt
     | TMemoryImport mt -> ExternTMemoryT mt
     | GlobalImport  gt -> ExternGlobalT  gt
@@ -2142,37 +2156,38 @@ let init_tglobal (inst : module_inst) (glob : global) : module_inst =
 
 let init_table (inst : module_inst) (tab : table) : module_inst =
   let {ttype; tinit} = tab.it in
-  let tt = subst_table_type (subst_of inst) ttype in
-  let r =
-    match eval_const inst tinit with
-    | Ref r -> r
-    | _ -> Crash.error tinit.at "non-reference table initializer"
-  in
-  let tab = Table.alloc tt r in
-  {inst with tables = inst.tables @ [tab]}
+  let TableT (_lim, rt) as tt = subst_table_type (subst_of inst) ttype in
+  if val_is_ref_type rt then (
+    let r =
+      match eval_const inst tinit with
+      | Ref r -> r
+      | _ -> Crash.error tinit.at "non-reference table initializer"
+    in
+    let tab = Table.alloc tt r in
+    {inst with tables = inst.tables @ [tab]})
+  else inst
 
-let init_ttable (inst : module_inst) (tab : ttable) : module_inst =
-  let {tttype; ttinit} = tab.it in
-  let tt = subst_ttable_type (subst_of inst) tttype in
-  let r =
-    match eval_const inst ttinit with
-    | TRef r -> r
-    | _ -> Crash.error ttinit.at "non-treference table initializer"
-  in
-  let tab = Table.talloc tt r in
-  {inst with ttables = inst.ttables @ [tab]}
+let init_ttable (inst : module_inst) (tab : table) : module_inst =
+  let {ttype; tinit} = tab.it in
+  let TableT (_lim, rt) as tt = subst_table_type (subst_of inst) ttype in
+  if val_is_tref_type rt then (
+    let r =
+      match eval_const inst tinit with
+      | TRef r -> r
+      | _ -> Crash.error tinit.at "non-treference table initializer"
+    in
+    let ttab = Table.talloc tt r in
+    {inst with ttables = inst.ttables @ [ttab]})
+  else inst
 
 let init_memory (inst : module_inst) (mem : memory) : module_inst =
   let {mtype} = mem.it in
   let mt = subst_memory_type (subst_of inst) mtype in
-  let mem = Memory.alloc mt in
-  {inst with memories = inst.memories @ [mem]}
-
-let init_tmemory (inst : module_inst) (mem : tmemory) : module_inst =
-  let {tmtype} = mem.it in
-  let mt = subst_tmemory_type (subst_of inst) tmtype in
-  let mem = Memory.talloc mt in
-  {inst with tmemories = inst.tmemories @ [mem]}
+  match mt with
+  | MemoryT  _ -> let mem = Memory.alloc  mt in
+      {inst with memories  = inst.memories  @ [mem]}
+  | TMemoryT _ -> let mem = Memory.talloc mt in
+      {inst with tmemories = inst.tmemories @ [mem]}
 
 let init_elem (inst : module_inst) (seg : elem_segment) : module_inst =
   let {etype; einit; _} = seg.it in
@@ -2208,7 +2223,6 @@ let init_export (inst : module_inst) (ex : export) : module_inst =
     | TGlobalExport x -> TExternGlobal (tglobal inst x)
   in
   {inst with exports = inst.exports @ [(name, ext)]}
-
 
 let init_func_inst (inst : module_inst) (func : func_inst) =
   match func with
@@ -2307,9 +2321,8 @@ let init (m : module_) (exts : extern list) : module_inst =
     |> init_list init_global m.it.globals
     |> init_list init_tglobal m.it.tglobals
     |> init_list init_table  m.it.tables
-    |> init_list init_ttable m.it.ttables
+    |> init_list init_ttable m.it.tables
     |> init_list init_memory m.it.memories
-    |> init_list init_tmemory m.it.tmemories
     |> init_list init_elem m.it.elems
     |> init_list init_data m.it.datas
     |> init_list init_export m.it.exports

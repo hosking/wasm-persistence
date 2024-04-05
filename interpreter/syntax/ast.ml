@@ -331,23 +331,10 @@ and table' =
   tinit : const;
 }
 
-type ttable = ttable' Source.phrase
-and ttable' =
-{
-  tttype : ttable_type;
-  ttinit : const;
-}
-
 type memory = memory' Source.phrase
 and memory' =
 {
   mtype : memory_type;
-}
-
-type tmemory = tmemory' Source.phrase
-and tmemory' =
-{
-  tmtype : tmemory_type;
 }
 
 type segment_mode = segment_mode' Source.phrase
@@ -402,9 +389,8 @@ type import_desc = import_desc' Source.phrase
 and import_desc' =
   | FuncImport of idx
   | TableImport of table_type
-  | TTableImport of ttable_type
-  | MemoryImport of memory_type
-  | TMemoryImport of tmemory_type
+  | MemoryImport  of memory_type
+  | TMemoryImport of memory_type
   | GlobalImport of global_type
   | TGlobalImport of global_type
 
@@ -428,14 +414,12 @@ and module_' =
   types : type_ list;
   globals  : global list;
   tglobals : global list;
-  tables  : table  list;
-  ttables : ttable list;
-  memories  : memory  list;
-  tmemories : tmemory list;
+  tables : table list;
+  memories : memory list;
   funcs : func list;
-  start  : start  option;
-  elems  : elem_segment  list;
-  datas  : data_segment list;
+  start : start option;
+  elems : elem_segment list;
+  datas : data_segment list;
   imports : import list;
   exports : export list;
 }
@@ -449,9 +433,7 @@ let empty_module =
   globals = [];
   tglobals = [];
   tables = [];
-  ttables = [];
   memories = [];
-  tmemories = [];
   funcs = [];
   start = None;
   elems = [];
@@ -476,8 +458,7 @@ let import_type_of (m : module_) (im : import) : import_type =
     match idesc.it with
     | FuncImport x -> ExternFuncT (Lib.List32.nth dts x.it)
     | TableImport tt -> ExternTableT tt
-    | TTableImport tt -> ExternTTableT tt
-    | MemoryImport mt -> ExternMemoryT mt
+    | MemoryImport  mt -> ExternMemoryT  mt
     | TMemoryImport mt -> ExternTMemoryT mt
     | GlobalImport gt -> ExternGlobalT gt
     | TGlobalImport gt -> ExternTGlobalT gt
@@ -498,13 +479,13 @@ let export_type_of (m : module_) (ex : export) : export_type =
       let tts = tables ets @ List.map (fun t -> t.it.ttype) m.it.tables in
       ExternTableT (Lib.List32.nth tts x.it)
     | TTableExport x ->
-      let tts = ttables ets @ List.map (fun t -> t.it.tttype) m.it.ttables in
+      let tts = tables ets @ List.map (fun t -> t.it.ttype) m.it.tables in
       ExternTTableT (Lib.List32.nth tts x.it)
     | MemoryExport x ->
       let mts = memories ets @ List.map (fun m -> m.it.mtype) m.it.memories in
       ExternMemoryT (Lib.List32.nth mts x.it)
     | TMemoryExport x ->
-      let mts = tmemories ets @ List.map (fun m -> m.it.tmtype) m.it.tmemories in
+      let mts = tmemories ets @ List.map (fun m -> m.it.mtype) m.it.memories in
       ExternTMemoryT (Lib.List32.nth mts x.it)
     | GlobalExport x ->
       let gts = globals ets @ List.map (fun g -> g.it.gtype) m.it.globals in

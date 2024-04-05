@@ -29,10 +29,10 @@ exception MemConflict of Source.region * string
 val page_size : int64
 *)
 
-val alloc  : memory_type  -> memory  (* raises Type, SizeOverflow, OutOfMemory *)
-val talloc : tmemory_type -> tmemory (* raises Type, SizeOverflow, OutOfMemory *)
+val alloc  : memory_type -> memory  (* raises Type, SizeOverflow, OutOfMemory *)
+val talloc : memory_type -> tmemory (* raises Type, SizeOverflow, OutOfMemory *)
 val type_of  : memory  -> memory_type
-val ttype_of : tmemory -> tmemory_type
+val ttype_of : tmemory -> memory_type
 val size  : memory  -> size
 (*
 val tsize : tmemory -> size

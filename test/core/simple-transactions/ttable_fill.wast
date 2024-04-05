@@ -1,5 +1,5 @@
 (module
-  (ttable $t 10 texterntref)
+  (table $t 10 texterntref)
 
   (tfunc (export "fill") (param $i i32) (param $r texterntref) (param $n i32)
     (ttable.fill $t (local.get $i) (local.get $r) (local.get $n))
@@ -73,7 +73,7 @@
 
 (assert_invalid
   (module
-    (ttable $t 10 texterntref)
+    (table $t 10 texterntref)
     (tfunc $type-index-value-length-empty-vs-i32-i32
       (ttable.fill $t)
     )
@@ -82,7 +82,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 10 texterntref)
+    (table $t 10 texterntref)
     (tfunc $type-index-empty-vs-i32
       (ttable.fill $t (tref.null textern) (i32.const 1))
     )
@@ -91,7 +91,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 10 texterntref)
+    (table $t 10 texterntref)
     (tfunc $type-value-empty-vs
       (ttable.fill $t (i32.const 1) (i32.const 1))
     )
@@ -100,7 +100,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 10 texterntref)
+    (table $t 10 texterntref)
     (tfunc $type-length-empty-vs-i32
       (ttable.fill $t (i32.const 1) (tref.null textern))
     )
@@ -109,7 +109,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 0 texterntref)
+    (table $t 0 texterntref)
     (tfunc $type-index-f32-vs-i32
       (ttable.fill $t (f32.const 1) (tref.null textern) (i32.const 1))
     )
@@ -118,7 +118,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 0 tfuncref)
+    (table $t 0 tfuncref)
     (tfunc $type-value-vs-tfuncref (param $r texterntref)
       (ttable.fill $t (i32.const 1) (local.get $r) (i32.const 1))
     )
@@ -127,7 +127,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 0 texterntref)
+    (table $t 0 texterntref)
     (tfunc $type-length-f32-vs-i32
       (ttable.fill $t (i32.const 1) (tref.null textern) (f32.const 1))
     )
@@ -137,8 +137,8 @@
 
 (assert_invalid
   (module
-    (ttable $t1 1 texterntref)
-    (ttable $t2 1 tfuncref)
+    (table $t1 1 texterntref)
+    (table $t2 1 tfuncref)
     (tfunc $type-value-texterntref-vs-tfuncref-multi (param $r texterntref)
       (ttable.fill $t2 (i32.const 0) (local.get $r) (i32.const 1))
     )
@@ -148,7 +148,7 @@
 
 (assert_invalid
   (module
-    (ttable $t 1 texterntref)
+    (table $t 1 texterntref)
     (tfunc $type-result-empty-vs-num (result i32)
       (ttable.fill $t (i32.const 0) (tref.null textern) (i32.const 1))
     )

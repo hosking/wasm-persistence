@@ -4,8 +4,8 @@
   (tdata "foo"))
 
 (module
-  (ttable 3 tfuncref)
-  (telem tfuncref (tref.tfunc 0) (tref.null tfunc) (tref.tfunc 1))
+  (table 3 tfuncref)
+  (elem tfuncref (tref.tfunc 0) (tref.null tfunc) (tref.tfunc 1))
   (tfunc)
   (tfunc))
 
@@ -197,8 +197,8 @@
 
 ;; ttable.init
 (module
-  (ttable 3 tfuncref)
-  (telem tfuncref
+  (table 3 tfuncref)
+  (elem tfuncref
     (tref.tfunc $zero) (tref.tfunc $one) (tref.tfunc $zero) (tref.tfunc $one))
 
   (tfunc $zero (result i32) (i32.const 0))
@@ -242,10 +242,10 @@
 
 ;; telem.drop
 (module
-  (ttable 1 tfuncref)
+  (table 1 tfuncref)
   (tfunc $f)
-  (telem $p tfuncref (tref.tfunc $f))
-  (telem $a (ttable 0) (i32.const 0) tfunc $f)
+  (elem $p tfuncref (tref.tfunc $f))
+  (elem $a (table 0) (i32.const 0) tfunc $f)
 
   (tfunc (export "drop_passive") (telem.drop $p))
   (tfunc (export "init_passive") (param $len i32)
@@ -274,32 +274,32 @@
 (module
   ;; 65 telem segments. 64 is the smallest positive number that is encoded
   ;; differently as a signed LEB.
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref) (telem tfuncref) (telem tfuncref) (telem tfuncref)
-  (telem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref) (elem tfuncref) (elem tfuncref) (elem tfuncref)
+  (elem tfuncref)
   (tfunc (telem.drop 64)))
 
 ;; No ttable is required for the telem.drop instruction.
-(module (telem tfuncref (tref.tfunc 0)) (tfunc (telem.drop 0)))
+(module (elem tfuncref (tref.tfunc 0)) (tfunc (telem.drop 0)))
 
 ;; ttable.copy
 (module
-  (ttable 10 tfuncref)
-  (telem (i32.const 0) $zero $one $two)
+  (table 10 tfuncref)
+  (elem (i32.const 0) tfunc $zero $one $two)
   (tfunc $zero (result i32) (i32.const 0))
   (tfunc $one (result i32) (i32.const 1))
   (tfunc $two (result i32) (i32.const 2))

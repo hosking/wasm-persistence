@@ -6,8 +6,8 @@
   (tfunc (result i32)  ;; index 1
     (i32.const 2)
   )
-  (ttable $tab0 2 2 tfuncref)
-  (telem (ttable $tab0) (i32.const 0) tfunc 0 1)
+  (table $tab0 2 2 tfuncref)
+  (elem (table $tab0) (i32.const 0) tfunc 0 1)
 
   (tmemory 1)
 
@@ -127,7 +127,7 @@
 
   (type $dummy (tfunc (result i32)))
 
-  (ttable $tab1 10 (tref null $dummy))
+  (table $tab1 10 (tref null $dummy))
 
   (tfunc $set-table (param (tref null $dummy) i32)
     (ttable.set $tab1 (local.get 1) (local.get 0))

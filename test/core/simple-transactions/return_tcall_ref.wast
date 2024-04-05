@@ -50,7 +50,7 @@
   (tglobal $f64-f32 (tref $f64-f32) (tref.tfunc $f64-f32))
   (tglobal $i64-f64 (tref $i64-f64) (tref.tfunc $i64-f64))
 
-  (telem declare tfunc
+  (elem declare tfunc
     $const-i32 $const-i64 $const-f32 $const-f64
     $id-i32 $id-i64 $id-f32 $id-f64
     $f32-i32 $i32-i64 $f64-f32 $i64-f64
@@ -107,7 +107,7 @@
 
   (tglobal $fac-acc (tref $i64i64-i64) (tref.tfunc $fac-acc))
 
-  (telem declare tfunc $fac-acc)
+  (elem declare tfunc $fac-acc)
   (tfunc $fac-acc (export "fac-acc") (param i64 i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (local.get 1))
@@ -123,7 +123,7 @@
 
   (tglobal $count (tref $i64-i64) (tref.tfunc $count))
 
-  (telem declare tfunc $count)
+  (elem declare tfunc $count)
   (tfunc $count (export "count") (param i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (local.get 0))
@@ -139,7 +139,7 @@
   (tglobal $even (tref $i64-i64) (tref.tfunc $even))
   (tglobal $odd (tref $i64-i64) (tref.tfunc $odd))
 
-  (telem declare tfunc $even)
+  (elem declare tfunc $even)
   (tfunc $even (export "even") (param i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (i64.const 44))
@@ -151,7 +151,7 @@
       )
     )
   )
-  (telem declare tfunc $odd)
+  (elem declare tfunc $odd)
   (tfunc $odd (export "odd") (param i64) (result i64)
     (if (result i64) (i64.eqz (local.get 0))
       (then (i64.const 99))
@@ -216,7 +216,7 @@
   (type $t2 (tfunc (result (tref null $t))))
   (type $t3 (tfunc (result (tref tfunc))))
   (type $t4 (tfunc (result (tref null tfunc))))
-  (telem declare tfunc $f11 $f22 $f33 $f44)
+  (elem declare tfunc $f11 $f22 $f33 $f44)
   (tfunc $f11 (result (tref $t)) (return_tcall_ref $t1 (tref.tfunc $f11)))
   (tfunc $f21 (result (tref null $t)) (return_tcall_ref $t1 (tref.tfunc $f11)))
   (tfunc $f22 (result (tref null $t)) (return_tcall_ref $t2 (tref.tfunc $f22)))
@@ -232,7 +232,7 @@
   (module
     (type $t (tfunc))
     (type $t2 (tfunc (result (tref null $t))))
-    (telem declare tfunc $f22)
+    (elem declare tfunc $f22)
     (tfunc $f12 (result (tref $t)) (return_tcall_ref $t2 (tref.tfunc $f22)))
     (tfunc $f22 (result (tref null $t)) (return_tcall_ref $t2 (tref.tfunc $f22)))
   )
@@ -243,7 +243,7 @@
   (module
     (type $t (tfunc))
     (type $t3 (tfunc (result (tref tfunc))))
-    (telem declare tfunc $f33)
+    (elem declare tfunc $f33)
     (tfunc $f13 (result (tref $t)) (return_tcall_ref $t3 (tref.tfunc $f33)))
     (tfunc $f33 (result (tref tfunc)) (return_tcall_ref $t3 (tref.tfunc $f33)))
   )
@@ -254,7 +254,7 @@
   (module
     (type $t (tfunc))
     (type $t4 (tfunc (result (tref null tfunc))))
-    (telem declare tfunc $f44)
+    (elem declare tfunc $f44)
     (tfunc $f14 (result (tref $t)) (return_tcall_ref $t4 (tref.tfunc $f44)))
     (tfunc $f44 (result (tref null tfunc)) (return_tcall_ref $t4 (tref.tfunc $f44)))
   )
@@ -265,7 +265,7 @@
   (module
     (type $t (tfunc))
     (type $t3 (tfunc (result (tref tfunc))))
-    (telem declare tfunc $f33)
+    (elem declare tfunc $f33)
     (tfunc $f23 (result (tref null $t)) (return_tcall_ref $t3 (tref.tfunc $f33)))
     (tfunc $f33 (result (tref tfunc)) (return_tcall_ref $t3 (tref.tfunc $f33)))
   )
@@ -276,7 +276,7 @@
   (module
     (type $t (tfunc))
     (type $t4 (tfunc (result (tref null tfunc))))
-    (telem declare tfunc $f44)
+    (elem declare tfunc $f44)
     (tfunc $f24 (result (tref null $t)) (return_tcall_ref $t4 (tref.tfunc $f44)))
     (tfunc $f44 (result (tref null tfunc)) (return_tcall_ref $t4 (tref.tfunc $f44)))
   )
@@ -286,7 +286,7 @@
 (assert_invalid
   (module
     (type $t4 (tfunc (result (tref null tfunc))))
-    (telem declare tfunc $f44)
+    (elem declare tfunc $f44)
     (tfunc $f34 (result (tref tfunc)) (return_tcall_ref $t4 (tref.tfunc $f44)))
     (tfunc $f44 (result (tref null tfunc)) (return_tcall_ref $t4 (tref.tfunc $f44)))
   )
@@ -306,7 +306,7 @@
 (assert_trap (tinvoke "unreachable") "unreachable")
 
 (module
-  (telem declare tfunc $f)
+  (elem declare tfunc $f)
   (type $t (tfunc (param i32) (result i32)))
   (tfunc $f (param i32) (result i32) (local.get 0))
 
@@ -319,7 +319,7 @@
 (assert_trap (tinvoke "unreachable") "unreachable")
 
 (module
-  (telem declare tfunc $f)
+  (elem declare tfunc $f)
   (type $t (tfunc (param i32) (result i32)))
   (tfunc $f (param i32) (result i32) (local.get 0))
 
@@ -335,7 +335,7 @@
 
 (assert_invalid
   (module
-    (telem declare tfunc $f)
+    (elem declare tfunc $f)
     (type $t (tfunc (param i32) (result i32)))
     (tfunc $f (param i32) (result i32) (local.get 0))
 
@@ -351,7 +351,7 @@
 
 (assert_invalid
   (module
-    (telem declare tfunc $f)
+    (elem declare tfunc $f)
     (type $t (tfunc (param i32) (result i32)))
     (tfunc $f (param i32) (result i32) (local.get 0))
 

@@ -92,7 +92,7 @@
 
   (tfunc $f1 (type $t1))
   (tfunc $f2 (type $t2))
-  (ttable tfuncref (telem $f1 $f2))
+  (table tfuncref (elem $f1 $f2))
 
   (tfunc (export "run")
     (tcall_indirect (type $t1) (f32.const 1) (f32.const 2) (i32.const 1))
@@ -115,7 +115,7 @@
   (tfunc $s2 (type $s2))
   (tfunc $f1 (type $t1))
   (tfunc $f2 (type $t2))
-  (ttable tfuncref (telem $f1 $f2 $s1 $s2))
+  (table tfuncref (elem $f1 $f2 $s1 $s2))
 
   (tfunc (export "run")
     (tcall_indirect (type $t1) (tref.tfunc $s1) (i32.const 0))
@@ -139,7 +139,7 @@
 
   (tfunc $f1 (type $t1) (tref.null $t1))
   (tfunc $f2 (type $t2) (tref.null $t2))
-  (ttable tfuncref (telem $f1 $f2))
+  (table tfuncref (elem $f1 $f2))
 
   (tfunc (export "run")
     (block (result (tref null $t1)) (tcall_indirect (type $t1) (i32.const 0)))
@@ -174,7 +174,7 @@
   (tfunc $f1 (type $t1))
   (tfunc $f2 (type $t2))
   (tfunc $f3 (type $t3))
-  (ttable tfuncref (telem $f1 $f2 $f3))
+  (table tfuncref (elem $f1 $f2 $f3))
 
   (tfunc (export "run")
     (tcall_indirect (type $t1) (i32.const 1) (tref.tfunc $f1) (i32.const 0))

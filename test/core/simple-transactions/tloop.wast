@@ -114,7 +114,7 @@
 
   (tfunc $tfunc (param i32 i32) (result i32) (local.get 0))
   (type $check (tfunc (param i32 i32) (result i32)))
-  (ttable tfuncref (telem $tfunc))
+  (table tfuncref (elem $tfunc))
   (tfunc (export "as-tcall_indirect-first") (result i32)
     (block (result i32)
       (tcall_indirect (type $check)

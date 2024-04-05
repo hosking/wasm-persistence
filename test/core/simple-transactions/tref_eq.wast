@@ -7,7 +7,7 @@
   (type $st'-sub1 (sub $st' (tstruct (field i32))))
   (type $st'-sub2 (sub $st' (tstruct (field i32))))
 
-  (ttable 20 (tref null teq))
+  (table 20 (tref null teq))
 
   (tfunc (export "init")
     (ttable.set (i32.const 0) (tref.null teq))

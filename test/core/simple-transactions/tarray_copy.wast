@@ -11,7 +11,7 @@
       (tarray.copy $a $b (local.get $1) (i32.const 0) (local.get $2) (i32.const 0) (i32.const 0))
     )
   )
-  "destination tarray is immutable"
+  "tarray is immutable"
 )
 
 (assert_invalid

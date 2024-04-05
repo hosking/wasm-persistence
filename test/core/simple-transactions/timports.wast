@@ -11,8 +11,8 @@
   (tglobal (export "tglobal-i32") i32 (i32.const 55))
   (tglobal (export "tglobal-f32") f32 (f32.const 44))
   (tglobal (export "tglobal-mut-i64") (mut i64) (i64.const 66))
-  (ttable (export "ttable-10-inf") 10 tfuncref)
-  (ttable (export "ttable-10-20") 10 20 tfuncref)
+  (table (export "ttable-10-inf") 10 tfuncref)
+  (table (export "ttable-10-20") 10 20 tfuncref)
   (tmemory (export "tmemory-2-inf") 2)
   ;; Multiple tmemories are not yet supported
   ;; (tmemory (export "tmemory-2-4") 2 4)
@@ -51,7 +51,7 @@
   (tfunc (import "spectest" "tprint_i32") (type $forward))
   (type $forward (tfunc (param i32)))
 
-  (ttable tfuncref (telem $tprint_i32 $tprint_f64))
+  (table tfuncref (elem $tprint_i32 $tprint_f64))
 
   (tfunc (export "tprint32") (param $i i32)
     (local $x f32)
@@ -337,8 +337,8 @@
 
 (module
   (type (tfunc (result i32)))
-  (import "spectest" "ttable" (ttable $tab 10 20 tfuncref))
-  (telem (ttable $tab) (i32.const 1) tfunc $f $g)
+  (import "spectest" "ttable" (table $tab 10 20 tfuncref))
+  (elem (table $tab) (i32.const 1) tfunc $f $g)
 
   (tfunc (export "tcall") (param i32) (result i32)
     (tcall_indirect $tab (type 0) (local.get 0))
@@ -356,8 +356,8 @@
 
 (module
   (type (tfunc (result i32)))
-  (ttable $tab (import "spectest" "ttable") 10 20 tfuncref)
-  (telem (ttable $tab) (i32.const 1) tfunc $f $g)
+  (table $tab (import "spectest" "ttable") 10 20 tfuncref)
+  (elem (table $tab) (i32.const 1) tfunc $f $g)
 
   (tfunc (export "tcall") (param i32) (result i32)
     (tcall_indirect $tab (type 0) (local.get 0))
@@ -374,81 +374,81 @@
 
 
 (module
-  (import "spectest" "ttable" (ttable 0 tfuncref))
-  (import "spectest" "ttable" (ttable 0 tfuncref))
-  (ttable 10 tfuncref)
-  (ttable 10 tfuncref)
+  (import "spectest" "ttable" (table 0 tfuncref))
+  (import "spectest" "ttable" (table 0 tfuncref))
+  (table 10 tfuncref)
+  (table 10 tfuncref)
 )
 
-(module (import "test" "ttable-10-inf" (ttable 10 tfuncref)))
-(module (import "test" "ttable-10-inf" (ttable 5 tfuncref)))
-(module (import "test" "ttable-10-inf" (ttable 0 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 10 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 5 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 0 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 10 20 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 5 20 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 0 20 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 10 25 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 5 25 tfuncref)))
-(module (import "test" "ttable-10-20" (ttable 0 25 tfuncref)))
-(module (import "spectest" "ttable" (ttable 10 tfuncref)))
-(module (import "spectest" "ttable" (ttable 5 tfuncref)))
-(module (import "spectest" "ttable" (ttable 0 tfuncref)))
-(module (import "spectest" "ttable" (ttable 10 20 tfuncref)))
-(module (import "spectest" "ttable" (ttable 5 20 tfuncref)))
-(module (import "spectest" "ttable" (ttable 0 20 tfuncref)))
-(module (import "spectest" "ttable" (ttable 10 25 tfuncref)))
-(module (import "spectest" "ttable" (ttable 5 25 tfuncref)))
+(module (import "test" "ttable-10-inf" (table 10 tfuncref)))
+(module (import "test" "ttable-10-inf" (table 5 tfuncref)))
+(module (import "test" "ttable-10-inf" (table 0 tfuncref)))
+(module (import "test" "ttable-10-20" (table 10 tfuncref)))
+(module (import "test" "ttable-10-20" (table 5 tfuncref)))
+(module (import "test" "ttable-10-20" (table 0 tfuncref)))
+(module (import "test" "ttable-10-20" (table 10 20 tfuncref)))
+(module (import "test" "ttable-10-20" (table 5 20 tfuncref)))
+(module (import "test" "ttable-10-20" (table 0 20 tfuncref)))
+(module (import "test" "ttable-10-20" (table 10 25 tfuncref)))
+(module (import "test" "ttable-10-20" (table 5 25 tfuncref)))
+(module (import "test" "ttable-10-20" (table 0 25 tfuncref)))
+(module (import "spectest" "ttable" (table 10 tfuncref)))
+(module (import "spectest" "ttable" (table 5 tfuncref)))
+(module (import "spectest" "ttable" (table 0 tfuncref)))
+(module (import "spectest" "ttable" (table 10 20 tfuncref)))
+(module (import "spectest" "ttable" (table 5 20 tfuncref)))
+(module (import "spectest" "ttable" (table 0 20 tfuncref)))
+(module (import "spectest" "ttable" (table 10 25 tfuncref)))
+(module (import "spectest" "ttable" (table 5 25 tfuncref)))
 
 (assert_unlinkable
-  (module (import "test" "unknown" (ttable 10 tfuncref)))
+  (module (import "test" "unknown" (table 10 tfuncref)))
   "unknown import"
 )
 (assert_unlinkable
-  (module (import "spectest" "unknown" (ttable 10 tfuncref)))
+  (module (import "spectest" "unknown" (table 10 tfuncref)))
   "unknown import"
 )
 
 (assert_unlinkable
-  (module (import "test" "ttable-10-inf" (ttable 12 tfuncref)))
+  (module (import "test" "ttable-10-inf" (table 12 tfuncref)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (import "test" "ttable-10-inf" (ttable 10 20 tfuncref)))
+  (module (import "test" "ttable-10-inf" (table 10 20 tfuncref)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (import "test" "ttable-10-20" (ttable 12 20 tfuncref)))
+  (module (import "test" "ttable-10-20" (table 12 20 tfuncref)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (import "test" "ttable-10-20" (ttable 10 18 tfuncref)))
+  (module (import "test" "ttable-10-20" (table 10 18 tfuncref)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (import "spectest" "ttable" (ttable 12 tfuncref)))
+  (module (import "spectest" "ttable" (table 12 tfuncref)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (import "spectest" "ttable" (ttable 10 15 tfuncref)))
+  (module (import "spectest" "ttable" (table 10 15 tfuncref)))
   "incompatible import type"
 )
 
 (assert_unlinkable
-  (module (import "test" "tfunc" (ttable 10 tfuncref)))
+  (module (import "test" "tfunc" (table 10 tfuncref)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (import "test" "tglobal-i32" (ttable 10 tfuncref)))
+  (module (import "test" "tglobal-i32" (table 10 tfuncref)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (import "test" "tmemory-2-inf" (ttable 10 tfuncref)))
+  (module (import "test" "tmemory-2-inf" (table 10 tfuncref)))
   "incompatible import type"
 )
 (assert_unlinkable
-  (module (import "spectest" "tprint_i32" (ttable 10 tfuncref)))
+  (module (import "spectest" "tprint_i32" (table 10 tfuncref)))
   "incompatible import type"
 )
 
@@ -604,7 +604,7 @@
   "import after tfunction"
 )
 (assert_malformed
-  (module quote "(tfunc) (import \"\" \"\" (ttable 0 tfuncref))")
+  (module quote "(tfunc) (import \"\" \"\" (table 0 tfuncref))")
   "import after tfunction"
 )
 (assert_malformed
@@ -621,7 +621,7 @@
   "import after tglobal"
 )
 (assert_malformed
-  (module quote "(tglobal i64 (i64.const 0)) (import \"\" \"\" (ttable 0 tfuncref))")
+  (module quote "(tglobal i64 (i64.const 0)) (import \"\" \"\" (table 0 tfuncref))")
   "import after tglobal"
 )
 (assert_malformed
@@ -630,20 +630,20 @@
 )
 
 (assert_malformed
-  (module quote "(ttable 0 tfuncref) (import \"\" \"\" (tfunc))")
-  "import after ttable"
+  (module quote "(table 0 tfuncref) (import \"\" \"\" (tfunc))")
+  "import after table"
 )
 (assert_malformed
-  (module quote "(ttable 0 tfuncref) (import \"\" \"\" (tglobal i32))")
-  "import after ttable"
+  (module quote "(table 0 tfuncref) (import \"\" \"\" (tglobal i32))")
+  "import after table"
 )
 (assert_malformed
-  (module quote "(ttable 0 tfuncref) (import \"\" \"\" (ttable 0 tfuncref))")
-  "import after ttable"
+  (module quote "(table 0 tfuncref) (import \"\" \"\" (table 0 tfuncref))")
+  "import after table"
 )
 (assert_malformed
-  (module quote "(ttable 0 tfuncref) (import \"\" \"\" (tmemory 0))")
-  "import after ttable"
+  (module quote "(table 0 tfuncref) (import \"\" \"\" (tmemory 0))")
+  "import after table"
 )
 
 (assert_malformed
@@ -655,7 +655,7 @@
   "import after tmemory"
 )
 (assert_malformed
-  (module quote "(tmemory 0) (import \"\" \"\" (ttable 1 3 tfuncref))")
+  (module quote "(tmemory 0) (import \"\" \"\" (table 1 3 tfuncref))")
   "import after tmemory"
 )
 (assert_malformed
@@ -684,7 +684,7 @@
     (import "not wasm" "overloaded" (tglobal i64))
     (import "not wasm" "overloaded" (tglobal f32))
     (import "not wasm" "overloaded" (tglobal f64))
-    (import "not wasm" "overloaded" (ttable 0 tfuncref))
+    (import "not wasm" "overloaded" (table 0 tfuncref))
     (import "not wasm" "overloaded" (tmemory 0))
   )
   "unknown import"

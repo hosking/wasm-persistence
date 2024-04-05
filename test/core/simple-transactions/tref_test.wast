@@ -5,11 +5,11 @@
   (type $st (tstruct))
   (type $at (tarray i8))
 
-  (ttable $ta 10 tanyref)
-  (ttable $tf 10 tfuncref)
-  (ttable $te 10 texterntref)
+  (table $ta 10 tanyref)
+  (table $tf 10 tfuncref)
+  (table $te 10 texterntref)
 
-  (telem declare tfunc $f)
+  (elem declare tfunc $f)
   (tfunc $f)
 
   (tfunc (export "init") (param $x texterntref)
@@ -189,7 +189,7 @@
   (type $t0' (sub $t0 (tstruct)))
   (type $t4 (sub $t0' (tstruct (field i32 i32))))
 
-  (ttable 20 (tref null tstruct))
+  (table 20 (tref null tstruct))
 
   (tfunc $init
     (ttable.set (i32.const 0) (tstruct.new_default $t0))

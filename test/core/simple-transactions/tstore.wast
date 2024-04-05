@@ -365,7 +365,7 @@
     (tmemory 1)
     (tfunc $f (param i32) (result i32) (local.get 0))
     (type $sig (tfunc (param i32) (result i32)))
-    (ttable tfuncref (telem $f))
+    (table tfuncref (elem $f))
     (tfunc $type-address-empty-in-tcall_indirect
       (block (result i32)
         (tcall_indirect (type $sig)
@@ -381,7 +381,7 @@
     (tmemory 1)
     (tfunc $f (param i32) (result i32) (local.get 0))
     (type $sig (tfunc (param i32) (result i32)))
-    (ttable tfuncref (telem $f))
+    (table tfuncref (elem $f))
     (tfunc $type-value-empty-in-tcall_indirect
       (block (result i32)
         (tcall_indirect (type $sig)

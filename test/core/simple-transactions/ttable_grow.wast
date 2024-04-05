@@ -1,5 +1,5 @@
 (module
-  (ttable $t 0 texterntref)
+  (table $t 0 texterntref)
 
   (tfunc (export "get") (param $i i32) (result texterntref) (ttable.get $t (local.get $i)))
   (tfunc (export "set") (param $i i32) (param $r texterntref) (ttable.set $t (local.get $i) (local.get $r)))
@@ -40,8 +40,8 @@
 
 ;; Reject growing to size outside i32 value range
 (module
-  (ttable $t 0x10 tfuncref)
-  (telem declare tfunc $f)
+  (table $t 0x10 tfuncref)
+  (elem declare tfunc $f)
   (tfunc $f (export "grow") (result i32)
     (ttable.grow $t (tref.tfunc $f) (i32.const 0xffff_fff0))
   )
@@ -51,7 +51,7 @@
 
 
 (module
-  (ttable $t 0 texterntref)
+  (table $t 0 texterntref)
   (tfunc (export "grow") (param i32) (result i32)
     (ttable.grow $t (tref.null textern) (local.get 0))
   )
@@ -65,7 +65,7 @@
 
 
 (module
-  (ttable $t 0 10 texterntref)
+  (table $t 0 10 texterntref)
   (tfunc (export "grow") (param i32) (result i32)
     (ttable.grow $t (tref.null textern) (local.get 0))
   )
@@ -82,11 +82,11 @@
 
 
 (module
-  (ttable $t 10 tfuncref)
+  (table $t 10 tfuncref)
   (tfunc (export "grow") (param i32) (result i32)
     (ttable.grow $t (tref.null tfunc) (local.get 0))
   )
-  (telem declare tfunc 1)
+  (elem declare tfunc 1)
   (tfunc (export "check-ttable-null") (param i32 i32) (result tfuncref)
     (local tfuncref)
     (local.set 2 (tref.tfunc 1))
@@ -112,7 +112,7 @@
 
 (assert_invalid
   (module
-    (ttable $t 0 texterntref)
+    (table $t 0 texterntref)
     (tfunc $type-init-size-empty-vs-i32-texterntref (result i32)
       (ttable.grow $t)
     )
@@ -121,7 +121,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 0 texterntref)
+    (table $t 0 texterntref)
     (tfunc $type-size-empty-vs-i32 (result i32)
       (ttable.grow $t (tref.null textern))
     )
@@ -130,7 +130,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 0 texterntref)
+    (table $t 0 texterntref)
     (tfunc $type-init-empty-vs-texterntref (result i32)
       (ttable.grow $t (i32.const 1))
     )
@@ -139,7 +139,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 0 texterntref)
+    (table $t 0 texterntref)
     (tfunc $type-size-f32-vs-i32 (result i32)
       (ttable.grow $t (tref.null textern) (f32.const 1))
     )
@@ -148,7 +148,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 0 tfuncref)
+    (table $t 0 tfuncref)
     (tfunc $type-init-texterntref-vs-tfuncref (param $r texterntref) (result i32)
       (ttable.grow $t (local.get $r) (i32.const 1))
     )
@@ -158,7 +158,7 @@
 
 (assert_invalid
   (module
-    (ttable $t 1 texterntref)
+    (table $t 1 texterntref)
     (tfunc $type-result-i32-vs-empty
       (ttable.grow $t (tref.null textern) (i32.const 0))
     )
@@ -167,7 +167,7 @@
 )
 (assert_invalid
   (module
-    (ttable $t 1 texterntref)
+    (table $t 1 texterntref)
     (tfunc $type-result-i32-vs-f32 (result f32)
       (ttable.grow $t (tref.null textern) (i32.const 0))
     )

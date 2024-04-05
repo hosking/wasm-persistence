@@ -115,7 +115,7 @@
 
   (tfunc $func (param i32 i32) (result i32) (local.get 0))
   (type $check (tfunc (param i32 i32) (result i32)))
-  (ttable tfuncref (telem $func))
+  (table tfuncref (elem $func))
   (tfunc (export "as-tcall_indirect-first") (result i32)
     (block (result i32)
       (tcall_indirect (type $check)
@@ -627,7 +627,7 @@
     (tglobal $x (mut i32) (i32.const 0))
     (tfunc $f (param i32) (result i32) (local.get 0))
     (type $sig (tfunc (param i32) (result i32)))
-    (ttable tfuncref (telem $f))
+    (table tfuncref (elem $f))
     (tfunc $type-tglobal.set-value-empty-in-tcall_indirect
       (block (result i32)
         (tcall_indirect (type $sig)
@@ -656,9 +656,9 @@
   (tglobal $gf tfuncref (tref.tfunc $f))
   (tfunc $f)
 
-  (ttable $t 10 tfuncref (tref.null tfunc))
-  (telem (ttable $t) (tglobal.get $g2) tfuncref (tref.tfunc $f))
-  (telem (ttable $t) (tglobal.get $g3) tfuncref (tglobal.get $gf))
+  (table $t 10 tfuncref (tref.null tfunc))
+  (elem (table $t) (tglobal.get $g2) tfuncref (tref.tfunc $f))
+  (elem (table $t) (tglobal.get $g3) tfuncref (tglobal.get $gf))
 
   (tmemory $m 1)
   (tdata (tglobal.get $g2) "\44\44\44\44")
@@ -690,7 +690,7 @@
 (assert_invalid
   (module
     (tglobal $g tfuncref (tref.null tfunc))
-    (ttable $t 10 tfuncref (tglobal.get $g))
+    (table $t 10 tfuncref (tglobal.get $g))
   )
   "unknown tglobal"
 )

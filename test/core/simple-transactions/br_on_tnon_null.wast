@@ -18,7 +18,7 @@
     )
   )
 
-  (telem tfunc $f)
+  (elem tfunc $f)
   (tfunc $f (result i32) (i32.const 7))
 
   (tfunc (export "nullable-null") (result i32) (tcall $n (tref.null $t)))
@@ -50,7 +50,7 @@
 
 (module
   (type $t (tfunc (param i32) (result i32)))
-  (telem tfunc $f)
+  (elem tfunc $f)
   (tfunc $f (param i32) (result i32) (i32.mul (local.get 0) (local.get 0)))
 
   (tfunc $a (param $n i32) (param $r (tref null $t)) (result i32)

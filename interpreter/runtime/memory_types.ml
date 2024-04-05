@@ -16,7 +16,7 @@ type memory' = (int, int8_unsigned_elt, c_layout) Array1.t
 type memory = {mutable ty : memory_type; mutable content : memory'}
 type t = memory
 
-type tmemory = {mutable tty : tmemory_type; mutable tcontent : memory';
+type tmemory = {mutable tty : memory_type; mutable tcontent : memory';
                 mutable ginfo : granule_info_array; sz_ginfo : granule_info}
 type tt = tmemory
 
@@ -60,7 +60,9 @@ let tmemory_set_granule_data mem gidx data =
               (Array1_64.sub mem.tcontent base dim)
 
 let trestore mem old_size =
-  let TMemoryT lim = mem.tty in
+  let lim = (match mem.tty with
+    | TMemoryT lim -> lim
+    | _ -> assert false) in
   assert (lim.min = tsize mem);
   let curr_size = lim.min in
   (* TODO: use a more sensible error in the line below *)
