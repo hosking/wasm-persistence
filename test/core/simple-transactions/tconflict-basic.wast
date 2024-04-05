@@ -277,14 +277,15 @@
     (tref.ti31 (local.get $temp))  ;; just to the value copied
   )
 
-  (ttable $ttab0 6 tfuncref)
-  (telem (ttable $ttab0) (i32.const 0) tfuncref
-   (titem tref.tfunc $id_func)
-   (titem tref.tfunc $tglobal_get_func)
-   (titem tref.tfunc $tglobal_set_func)
-   (titem tref.tfunc $tglobal_get_generic)
-   (titem tref.tfunc $tglobal_set_generic)
-   (titem tref.tfunc $tglobal_get_then_set_to_generic)
+  (table $ttab0 6 tfuncref)
+  (elem (table $ttab0) (i32.const 0) tfuncref
+   (item tref.tfunc $id_func)
+   (item tref.tfunc $tglobal_get_func)
+   (item tref.tfunc $tglobal_set_func)
+   (item tref.tfunc $tglobal_get_generic)
+   (item tref.tfunc $tglobal_set_generic)
+   (item tref.tfunc $tglobal_get_then_set_to_generic)
+  )
 
   (func (export "abort_txn")
     (param $tid i32)
