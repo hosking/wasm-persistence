@@ -252,13 +252,40 @@
     (tref.ti31 (local.get $temp))  ;; just to return *something*
   )
 
-  (ttable $ttab0 5 tfuncref)
+
+  (tfunc $tglobal_get_then_set_to_generic (param $arg tanyref) (result (;result;) tanyref)
+    ;; set of a tglobal: arg is generic (array of i32: addr, len, value)
+    (local $temp i32)
+    (local $arr (tref read $tai))
+    (local.get $arg)
+    (block $l1 (param tanyref) (result (tref $tai))
+      (br_on_tcast $l1 tanyref (tref $tai))
+      (drop)
+      (tarray.new_fixed $tai 3 (i32.const 0) (i32.const 0) (i32.const -1))
+    )
+    (tref.cast_read)
+    (local.set $arr)
+    (if (tarray.get $tai (local.get $arr) (i32.const 0)) (i32.eqz)
+      (then
+        (tglobal.get $tg2)
+        (local.tee $temp)
+        (tglobal.set $tg))
+      (else
+        (tglobal.get $tg)
+        (local.tee $temp)
+        (tglobal.set $tg2))
+    )
+    (tref.ti31 (local.get $temp))  ;; just to the value copied
+  )
+
+  (ttable $ttab0 6 tfuncref)
   (telem (ttable $ttab0) (i32.const 0) tfuncref
    (titem tref.tfunc $id_func)
    (titem tref.tfunc $tglobal_get_func)
    (titem tref.tfunc $tglobal_set_func)
    (titem tref.tfunc $tglobal_get_generic)
    (titem tref.tfunc $tglobal_set_generic)
+   (titem tref.tfunc $tglobal_get_then_set_to_generic)
   )
 
   (func (export "abort_txn")
@@ -275,6 +302,13 @@
   (tfunc $tset_tglobal (export "tset_tglobal")
     (param $value i32)
     (tglobal.set $tg (local.get $value))
+  )
+
+  (tfunc $tset_tglobal_both (export "tset_tglobal_both")
+    (param $value1 i32)
+    (param $value2 i32)
+    (tglobal.set $tg (local.get $value1))
+    (tglobal.set $tg2 (local.get $value2))
   )
 
   (func (export "get_tid") (result (;tid;) i32)
@@ -977,3 +1011,25 @@
                (i32.const 211) (i32.const 0) (i32.const 0)
                (i32.const 207) (i32.const 0) (i32.const 0)
                (i32.const 418) (i32.const 0))
+
+;; Interleaved access to different tglobals in concurrent transactions
+;; First transaction reads from $tg and writes to $tg2
+;; Second transaction reads from $tg2 and writes to $tg
+
+(assert_return (tinvoke "tset_tglobal_both" (i32.const 100) (i32.const 300)))
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+               ;; Read from $tg2, write to $tg
+               (i32.const 5) (i32.const 0) (i32.const 0) (i32.const 0)
+               ;; Read from $tg, write to $tg2
+               (i32.const 5) (i32.const 1) (i32.const 0) (i32.const 0)
+               (i32.const 1)
+               ;; Final read from $tg to check final value
+               (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 0) )
+             (i32.const 300) (i32.const 0) (i32.const 2)
+             (i32.const 100) (i32.const 0) (i32.const 0)
+             (i32.const 100) (i32.const 0))
+;; results are: fst retval, fst update code, fst c/a code,
+;;              snd retval, snd update code, snd c/a code,
+;;              lst retval, lst failed
+
+      
