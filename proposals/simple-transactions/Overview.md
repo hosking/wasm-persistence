@@ -30,7 +30,9 @@ offers separate tables and memories that operate transactionally.
     same execution context - which would result in anomalies such as rolled
     back transactional changes with some ill-defined set of non-transactional
     changes not rolled back
-* Web assembly engine that support transactional operation can executed
+  - Make operation semantics obvious statically to reduce run-time checks and
+    avoid impact on non-transactional performance
+* Web assembly engine that support transactional operation can execute
   non-transactional modules without changes to the engine or the modules
 * Transactional data and types analogous to non-transactional ones
   - No needless variation
@@ -47,6 +49,36 @@ offers separate tables and memories that operate transactionally.
   is orthogonal to using the garbage collected heap
 * Interoperability with threads proposal
 * Interoperability with exceptions proposal
+
+### Rationale
+
+Here is discussion of the rationale behind some of the requirements:
+
+* *Why have both heaps, both memories, etc.?*
+  - One could have only tranactional data and reinterpret existing types,
+    opcodes, etc., but the engine to load and execute modules would likely
+    not be backward compatible.
+  - The same engine can executed already existing (non-transactional) modules
+    backward compatibly.
+  - A language implementation targeting transactional Web assembly might have
+    use for the non-transactional heap in its run-time.
+  - We expect typical modules to be all (or mostly) transactional or all
+    non-transactional, just as typical modules will use only (or primrily)
+    the linear memory or the garbage collected heap, not both, but supporting
+    both in the same engine means that modules do not have to purely
+    transactional or non-transactional.
+* *Separate heaps, types, etc.* for transactional and non-transactional data:
+  As mentioned above, if these are not cleanly separated the semantics of
+  non-transactional data mutations by transactions become messy.
+  Non-transactional access to transaction data can break transaction
+  semantics.
+* *Using new type and opcode prefixes* allows easier determination of whether
+  transactional semantics are involved.  Our encoding allows previously
+  existing modules to work unmodified.
+* *Flat nesting only:* The main arguments for this are simplicity and
+  efficiency of implementation, and a sense that most transactions will be
+  small and short, making fancier semantics less useful.  This choice could be
+  revisited if there are strong use cases for closed or open nesting.
 
 ### Non-goals of this proposal
 
@@ -75,7 +107,8 @@ offers separate tables and memories that operate transactionally.
 * Adds transactional tables, memories, and globals so that all kinds of
   storage may be accessed transactionally (while preserving non-transactional
   versions of the same)
-* Forbids mutable non-transactional data to be accessed within transactions
+* Forbids mutable non-transactional data to be accessed within transactions,
+  and forbids non-transactional access to mutable transactional data
 * Can detect and respond to failure of a transaction
 
 ### Types
