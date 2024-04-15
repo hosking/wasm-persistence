@@ -1080,13 +1080,13 @@ to change in the future, if desired.
 | 0xPP.3e | `i64.tstore32 $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
 | 0xPP.3f | `tmemory.size $m`               | `$m : tmemory idx` | |
 | 0xPP.40 | `tmemory.grow $m`               | `$m : tmemory idx` | |
-| 0xPP.do | `tref.null ht`   | `ht : heap_type` | from Wasm 2.0 |
-| 0xPP.d1 | `tref.is_null`   |            | from Wasm 2.0 |
-| 0xPP.d2 | `tref.func $f`   | `$f : funcidx` | from Wasm 2.0 |
-| 0xPP.d3 | `tref.eq`        |            |
-| 0xPP.d4 | `tref.as_non_null` |          | from funcref proposal |
-| 0xPP.d5 | `br_on_tnull $l` | `$l : u32` | from funcref proposal |
-| 0xPP.d6 | `br_on_tnon_null $l` | `$l : u32` | from funcref proposal |
+| 0xPP.50 | `tref.null ht`   | `ht : heap_type` | from Wasm 2.0 |
+| 0xPP.51 | `tref.is_null`   |            | from Wasm 2.0 |
+| 0xPP.52 | `tref.func $f`   | `$f : funcidx` | from Wasm 2.0 |
+| 0xPP.53 | `tref.eq`        |            |
+| 0xPP.54 | `tref.as_non_null` |          | from funcref proposal |
+| 0xPP.55 | `br_on_tnull $l` | `$l : u32` | from funcref proposal |
+| 0xPP.56 | `br_on_tnon_null $l` | `$l : u32` | from funcref proposal |
 
 Flag byte encoding for `br_on_tcast(_fail)?`:
 
