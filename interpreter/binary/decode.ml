@@ -909,13 +909,13 @@ let rec instr s =
 
     | 0x3f -> zero s; tmemory_size
     | 0x40 -> zero s; tmemory_grow
-    | 0xd0 -> tref_null (theap_type s)
-    | 0xd1 -> tref_is_null
-    | 0xd2 -> tref_tfunc (at var s)
-    | 0xd3 -> tref_eq
-    | 0xd4 -> tref_as_non_null
-    | 0xd5 -> br_on_tnull (at var s)
-    | 0xd6 -> br_on_tnon_null (at var s)
+    | 0x50 -> tref_null (theap_type s)
+    | 0x51 -> tref_is_null
+    | 0x52 -> tref_tfunc (at var s)
+    | 0x53 -> tref_eq
+    | 0x54 -> tref_as_non_null
+    | 0x55 -> br_on_tnull (at var s)
+    | 0x56 -> br_on_tnon_null (at var s)
     | n -> illegal s pos b
     )
 

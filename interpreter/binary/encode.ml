@@ -331,9 +331,9 @@ struct
     | BrIf x -> op 0x0d; var x
     | BrTable (xs, x) -> op 0x0e; vec var xs; var x
     | BrOnNull  x ->          op 0xd5; var x
-    | BrOnTNull x -> op 0xfa; op 0xd5; var x
+    | BrOnTNull x -> op 0xfa; op 0x55; var x
     | BrOnNonNull  x ->          op 0xd6; var x
-    | BrOnTNonNull x -> op 0xfa; op 0xd6; var x
+    | BrOnTNonNull x -> op 0xfa; op 0x56; var x
     | BrOnCast (x, (nul1, t1), (nul2, t2)) ->
       let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
       op 0xfb; op 0x18; byte flags; var x; heap_type t1; heap_type t2
@@ -575,17 +575,17 @@ struct
     | TDataDrop x -> op 0xfa; op 0xfc; u32 0x09l; var x
 
     | RefNull  t ->          op 0xd0; heap_type  t
-    | TRefNull t -> op 0xfa; op 0xd0; theap_type t
+    | TRefNull t -> op 0xfa; op 0x50; theap_type t
     | RefFunc   x ->          op 0xd2; var x
-    | TRefTFunc x -> op 0xfa; op 0xd2; var x
+    | TRefTFunc x -> op 0xfa; op 0x52; var x
 
     | RefEq  ->          op 0xd3
-    | TRefEq -> op 0xfa; op 0xd3
+    | TRefEq -> op 0xfa; op 0x53
 
     | RefIsNull  ->          op 0xd1
-    | TRefIsNull -> op 0xfa; op 0xd1
+    | TRefIsNull -> op 0xfa; op 0x51
     | RefAsNonNull  ->          op 0xd4
-    | TRefAsNonNull -> op 0xfa; op 0xd4
+    | TRefAsNonNull -> op 0xfa; op 0x54
     | RefTest  (NoNull,    t) ->          op 0xfb; op 0x14; heap_type  t
     | TRefTest (NoNull, _, t) -> op 0xfa; op 0xfb; op 0x14; theap_type t
     | RefTest  (Null,    t) ->          op 0xfb; op 0x15; heap_type  t
