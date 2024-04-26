@@ -347,7 +347,7 @@
     "\41\00"                   ;; zero args
     "\41\00"
     "\41\00"
-    "\fa\fc\08\00\00"          ;; tmemory.init
+    "\fa\88\78\00\00"          ;; tmemory.init
     "\0b"
 
     "\0b\03\01\41\00"          ;; TData section
@@ -365,7 +365,7 @@
 
     ;; function 0
     "\06\00"
-    "\fa\fc\09\00"             ;; Data.drop
+    "\fa\89\78\00"             ;; Data.drop
     "\0b"
 
     "\0b\03\01\41\00"          ;; TData section
