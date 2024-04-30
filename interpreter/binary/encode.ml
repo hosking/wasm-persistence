@@ -119,33 +119,32 @@ struct
     | DefHT _ -> assert false
 
   let heap_type = function
-    | AnyHT -> s7 (-0x12)
-    | EqHT -> s7 (-0x13)
-    | I31HT -> s7 (-0x14)
-    | StructHT -> s7 (-0x15)
-    | ArrayHT -> s7 (-0x16)
-    | NoneHT -> s7 (-0x0f)
-    | FuncHT -> s7 (-0x10)
-    | NoFuncHT -> s7 (-0x0d)
-    | ExternHT -> s7 (-0x11)
+    | AnyHT      -> s7 (-0x12)
+    | EqHT       -> s7 (-0x13)
+    | I31HT      -> s7 (-0x14)
+    | StructHT   -> s7 (-0x15)
+    | ArrayHT    -> s7 (-0x16)
+    | NoneHT     -> s7 (-0x0f)
+    | FuncHT     -> s7 (-0x10)
+    | NoFuncHT   -> s7 (-0x0d)
+    | ExternHT   -> s7 (-0x11)
     | NoExternHT -> s7 (-0x0e)
     | IHT i -> idx_heap_type i
     | BotHT -> assert false
 
   let theap_type t =
-    s7 (-0x17);
     match t with
-    | TAnyHT -> s7 (-0x12)
-    | TEqHT -> s7 (-0x13)
-    | TI31HT -> s7 (-0x14)
-    | TStructHT -> s7 (-0x15)
-    | TArrayHT -> s7 (-0x16)
-    | TNoneHT -> s7 (-0x0f)
-    | TFuncHT -> s7 (-0x10)
-    | TNoFuncHT -> s7 (-0x0d)
-    | TExternHT -> s7 (-0x11)
-    | TNoExternHT -> s7 (-0x0e)
-    | TIHT i -> idx_heap_type i
+    | TAnyHT      -> s32 (-0x112l)
+    | TEqHT       -> s32 (-0x113l)
+    | TI31HT      -> s32 (-0x114l)
+    | TStructHT   -> s32 (-0x115l)
+    | TArrayHT    -> s32 (-0x116l)
+    | TNoneHT     -> s32 (-0x10fl)
+    | TFuncHT     -> s32 (-0x110l)
+    | TNoFuncHT   -> s32 (-0x10dl)
+    | TExternHT   -> s32 (-0x111l)
+    | TNoExternHT -> s32 (-0x10el)
+    | TIHT i -> s7 (-0x17); idx_heap_type i
     | TBotHT -> assert false
 
   let var_heap_type = function
@@ -155,17 +154,17 @@ struct
     | _ -> assert false
 
   let ref_type = function
-    | (Null, AnyHT) -> s7 (-0x12)
-    | (Null, EqHT) -> s7 (-0x13)
-    | (Null, I31HT) -> s7 (-0x14)
-    | (Null, StructHT) -> s7 (-0x15)
-    | (Null, ArrayHT) -> s7 (-0x16)
-    | (Null, NoneHT) -> s7 (-0x0f)
-    | (Null, FuncHT) -> s7 (-0x10)
-    | (Null, NoFuncHT) -> s7 (-0x0d)
-    | (Null, ExternHT) -> s7 (-0x11)
+    | (Null, AnyHT)      -> s7 (-0x12)
+    | (Null, EqHT)       -> s7 (-0x13)
+    | (Null, I31HT)      -> s7 (-0x14)
+    | (Null, StructHT)   -> s7 (-0x15)
+    | (Null, ArrayHT)    -> s7 (-0x16)
+    | (Null, NoneHT)     -> s7 (-0x0f)
+    | (Null, FuncHT)     -> s7 (-0x10)
+    | (Null, NoFuncHT)   -> s7 (-0x0d)
+    | (Null, ExternHT)   -> s7 (-0x11)
     | (Null, NoExternHT) -> s7 (-0x0e)
-    | (Null, t) -> s7 (-0x1d); heap_type t
+    | (Null, t)   -> s7 (-0x1d); heap_type t
     | (NoNull, t) -> s7 (-0x1c); heap_type t
 
   let perm_val = function
@@ -176,20 +175,19 @@ struct
   let tperm p = s7 (perm_val p)
 
   let tref_type t =
-    s7 (-0x17);
     match t with
-    | (Null, p, TAnyHT) -> s7 (-0x12); tperm p
-    | (Null, p, TEqHT) -> s7 (-0x13); tperm p
-    | (Null, p, TI31HT) -> s7 (-0x14); tperm p
-    | (Null, p, TStructHT) -> s7 (-0x15); tperm p
-    | (Null, p, TArrayHT) -> s7 (-0x16); tperm p
-    | (Null, p, TNoneHT) -> s7 (-0x0f); tperm p
-    | (Null, p, TFuncHT) -> s7 (-0x10); tperm p
-    | (Null, p, TNoFuncHT) -> s7 (-0x0d); tperm p
-    | (Null, p, TExternHT) -> s7 (-0x11); tperm p
-    | (Null, p, TNoExternHT) -> s7 (-0x0e); tperm p
-    | (Null, p, t) -> s7 (-0x1d); theap_type t; tperm p
-    | (NoNull, p, t) -> s7 (-0x1c); theap_type t; tperm p
+    | (Null, p, TAnyHT)      -> s32 (-0x112l); tperm p
+    | (Null, p, TEqHT)       -> s32 (-0x113l); tperm p
+    | (Null, p, TI31HT)      -> s32 (-0x114l); tperm p
+    | (Null, p, TStructHT)   -> s32 (-0x115l); tperm p
+    | (Null, p, TArrayHT)    -> s32 (-0x116l); tperm p
+    | (Null, p, TNoneHT)     -> s32 (-0x10fl); tperm p
+    | (Null, p, TFuncHT)     -> s32 (-0x110l); tperm p
+    | (Null, p, TNoFuncHT)   -> s32 (-0x10dl); tperm p
+    | (Null, p, TExternHT)   -> s32 (-0x111l); tperm p
+    | (Null, p, TNoExternHT) -> s32 (-0x10el); tperm p
+    | (Null, p, t)   -> s32 (-0x11dl); theap_type t; tperm p
+    | (NoNull, p, t) -> s32 (-0x11cl); theap_type t; tperm p
 
   let val_type = function
     | NumT t -> num_type t
@@ -230,13 +228,13 @@ struct
 
   let str_type = function
     | DefStructT st -> s7 (-0x21); struct_type st
-    | DefArrayT at -> s7 (-0x22); array_type at
-    | DefFuncT ft -> s7 (-0x20); func_type ft
+    | DefArrayT  at -> s7 (-0x22); array_type at
+    | DefFuncT   ft -> s7 (-0x20); func_type ft
 
   let tstr_type = function
-    | DefTStructT st -> s7 (-0x17); s7 (-0x21); tstruct_type st
-    | DefTArrayT  at -> s7 (-0x17); s7 (-0x22); tarray_type at
-    | DefTFuncT   ft -> s7 (-0x17); s7 (-0x20); tfunc_type ft
+    | DefTStructT st -> s32 (-0x121l); tstruct_type st
+    | DefTArrayT  at -> s32 (-0x122l); tarray_type at
+    | DefTFuncT   ft -> s32 (-0x120l); tfunc_type ft
 
   let all_str_type = function
     | ST  st -> str_type st
@@ -244,7 +242,7 @@ struct
 
   let sub_type = function
     | SubT (Final, [], st) -> all_str_type st
-    | SubT (Final, hts, st) -> s7 (-0x31); vec var_heap_type hts; all_str_type st
+    | SubT (Final  , hts, st) -> s7 (-0x31); vec var_heap_type hts; all_str_type st
     | SubT (NoFinal, hts, st) -> s7 (-0x30); vec var_heap_type hts; all_str_type st
 
   let rec_type = function

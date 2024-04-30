@@ -102,7 +102,9 @@ let rec sN n s =
 
 let u1 s = Int64.to_int (uN 1 s)
 let u32 s = Int64.to_int32 (uN 32 s)
+(*
 let s7 s = Int64.to_int (sN 7 s)
+*)
 let s32 s = Int64.to_int32 (sN 32 s)
 let s33 s = I32_convert.wrap_i64 (sN 33 s)
 let s64 s = sN 64 s
@@ -110,9 +112,9 @@ let f32 s = F32.of_bits (word32 s)
 let f64 s = F64.of_bits (word64 s)
 let v128 s = V128.of_bits (get_string 16 s)
 
-let peek_s7 s =
+let peek_s32 s =
   let p = pos s in
-  let i = s7 s in
+  let i = s32 s in
   reset s p; i
 
 let len32 s =
@@ -173,16 +175,16 @@ let var_type var s =
   | _ -> error s pos "malformed type index"
 
 let num_type s =
-  match s7 s with
-  | -0x01 -> I32T
-  | -0x02 -> I64T
-  | -0x03 -> F32T
-  | -0x04 -> F64T
+  match s32 s with
+  | -0x01l -> I32T
+  | -0x02l -> I64T
+  | -0x03l -> F32T
+  | -0x04l -> F64T
   | _ -> error s (pos s - 1) "malformed number type"
 
 let vec_type s =
-  match s7 s with
-  | -0x05 -> V128T
+  match s32 s with
+  | -0x05l -> V128T
   | _ -> error s (pos s - 1) "malformed vector type"
 
 let heap_type s =
@@ -190,95 +192,69 @@ let heap_type s =
   either [
     (fun s -> IHT (VarHT (var_type s33 s)));
     (fun s ->
-      match s7 s with
-      | -0x0d -> NoFuncHT
-      | -0x0e -> NoExternHT
-      | -0x0f -> NoneHT
-      | -0x10 -> FuncHT
-      | -0x11 -> ExternHT
-      | -0x12 -> AnyHT
-      | -0x13 -> EqHT
-      | -0x14 -> I31HT
-      | -0x15 -> StructHT
-      | -0x16 -> ArrayHT
+      match s32 s with
+      | -0x0dl -> NoFuncHT
+      | -0x0el -> NoExternHT
+      | -0x0fl -> NoneHT
+      | -0x10l -> FuncHT
+      | -0x11l -> ExternHT
+      | -0x12l -> AnyHT
+      | -0x13l -> EqHT
+      | -0x14l -> I31HT
+      | -0x15l -> StructHT
+      | -0x16l -> ArrayHT
       | _ -> error s pos "malformed heap type"
-    )
-  ] s
-
-let theap_type' s =
-  let pos = pos s in
-  either [
-    (fun s -> TIHT (VarHT (var_type s33 s)));
-    (fun s ->
-      match s7 s with
-      | -0x0d -> TNoFuncHT
-      | -0x0e -> TNoExternHT
-      | -0x0f -> TNoneHT
-      | -0x10 -> TFuncHT
-      | -0x11 -> TExternHT
-      | -0x12 -> TAnyHT
-      | -0x13 -> TEqHT
-      | -0x14 -> TI31HT
-      | -0x15 -> TStructHT
-      | -0x16 -> TArrayHT
-      | _ -> error s pos "malformed theap type"
     )
   ] s
 
 let theap_type s =
   let pos = pos s in
-  match s7 s with
-  | -0x17 -> theap_type' s
+  match s32 s with
+  | -0x10dl -> TNoFuncHT
+  | -0x10el -> TNoExternHT
+  | -0x10fl -> TNoneHT
+  | -0x110l -> TFuncHT
+  | -0x111l -> TExternHT
+  | -0x112l -> TAnyHT
+  | -0x113l -> TEqHT
+  | -0x114l -> TI31HT
+  | -0x115l -> TStructHT
+  | -0x116l -> TArrayHT
+  | -0x017l -> TIHT (VarHT (var_type s33 s))
   | _ -> error s pos "malformed theap type"
-
-(*
-let all_heap_type s =
-  let pos = pos s in
-  either [
-    (fun s -> VarHT (var_type s33 s));
-    (fun s -> HT  (heap_type  s));
-    (fun s -> THT (theap_type s))
-  ] s
-*)
 
 let ref_type s =
   let pos = pos s in
-  match s7 s with
-  | -0x0d -> (Null, NoFuncHT)
-  | -0x0e -> (Null, NoExternHT)
-  | -0x0f -> (Null, NoneHT)
-  | -0x10 -> (Null, FuncHT)
-  | -0x11 -> (Null, ExternHT)
-  | -0x12 -> (Null, AnyHT)
-  | -0x13 -> (Null, EqHT)
-  | -0x14 -> (Null, I31HT)
-  | -0x15 -> (Null, StructHT)
-  | -0x16 -> (Null, ArrayHT)
-  | -0x1c -> (NoNull, heap_type s)
-  | -0x1d -> (Null, heap_type s)
+  match s32 s with
+  | -0x0dl -> (Null, NoFuncHT)
+  | -0x0el -> (Null, NoExternHT)
+  | -0x0fl -> (Null, NoneHT)
+  | -0x10l -> (Null, FuncHT)
+  | -0x11l -> (Null, ExternHT)
+  | -0x12l -> (Null, AnyHT)
+  | -0x13l -> (Null, EqHT)
+  | -0x14l -> (Null, I31HT)
+  | -0x15l -> (Null, StructHT)
+  | -0x16l -> (Null, ArrayHT)
+  | -0x1cl -> (NoNull, heap_type s)
+  | -0x1dl -> (Null, heap_type s)
   | _ -> error s pos "malformed reference type"
-
-let tref_type' s =
-  let pos = pos s in
-  match s7 s with
-  | -0x0d -> let p = tperm s in (Null, p, TNoFuncHT)
-  | -0x0e -> let p = tperm s in (Null, p, TNoExternHT)
-  | -0x0f -> let p = tperm s in (Null, p, TNoneHT)
-  | -0x10 -> let p = tperm s in (Null, p, TFuncHT)
-  | -0x11 -> let p = tperm s in (Null, p, TExternHT)
-  | -0x12 -> let p = tperm s in (Null, p, TAnyHT)
-  | -0x13 -> let p = tperm s in (Null, p, TEqHT)
-  | -0x14 -> let p = tperm s in (Null, p, TI31HT)
-  | -0x15 -> let p = tperm s in (Null, p, TStructHT)
-  | -0x16 -> let p = tperm s in (Null, p, TArrayHT)
-  | -0x1c -> let t = theap_type s in let p = tperm s in (NoNull, p, t)
-  | -0x1d -> let t = theap_type s in let p = tperm s in (Null  , p, t)
-  | _ -> error s pos "malformed treference type"
 
 let tref_type s =
   let pos = pos s in
-  match s7 s with
-  | -0x17 -> tref_type' s
+  match s32 s with
+  | -0x10dl -> let p = tperm s in (Null, p, TNoFuncHT)
+  | -0x10el -> let p = tperm s in (Null, p, TNoExternHT)
+  | -0x10fl -> let p = tperm s in (Null, p, TNoneHT)
+  | -0x110l -> let p = tperm s in (Null, p, TFuncHT)
+  | -0x111l -> let p = tperm s in (Null, p, TExternHT)
+  | -0x112l -> let p = tperm s in (Null, p, TAnyHT)
+  | -0x113l -> let p = tperm s in (Null, p, TEqHT)
+  | -0x114l -> let p = tperm s in (Null, p, TI31HT)
+  | -0x115l -> let p = tperm s in (Null, p, TStructHT)
+  | -0x116l -> let p = tperm s in (Null, p, TArrayHT)
+  | -0x11cl -> let t = theap_type s in let p = tperm s in (NoNull, p, t)
+  | -0x11dl -> let t = theap_type s in let p = tperm s in (Null  , p, t)
   | _ -> error s pos "malformed treference type"
 
 let val_type s =
@@ -293,9 +269,9 @@ let result_type s = vec val_type s
 
 let pack_type s =
   let pos = pos s in
-  match s7 s with
-  | -0x08 -> Pack.Pack8
-  | -0x09 -> Pack.Pack16
+  match s32 s with
+  | -0x08l -> Pack.Pack8
+  | -0x09l -> Pack.Pack16
   | _ -> error s pos "malformed storage type"
 
 let storage_type s =
@@ -321,10 +297,10 @@ let func_type s =
   FuncT (ts1, ts2)
 
 let str_type s =
-  match s7 s with
-  | -0x20 -> DefFuncT (func_type s)
-  | -0x21 -> DefStructT (struct_type s)
-  | -0x22 -> DefArrayT (array_type s)
+  match s32 s with
+  | -0x20l -> DefFuncT (func_type s)
+  | -0x21l -> DefStructT (struct_type s)
+  | -0x22l -> DefArrayT (array_type s)
   | _ -> error s (pos s - 1) "malformed definition type"
 
 let tstruct_type s =
@@ -338,22 +314,17 @@ let tfunc_type s =
   let ts2 = result_type s in
   TFuncT (ts1, ts2)
 
-let tstr_type' s =
-  match s7 s with
-  | -0x20 -> DefTFuncT (tfunc_type s)
-  | -0x21 -> DefTStructT (tstruct_type s)
-  | -0x22 -> DefTArrayT (tarray_type s)
-  | _ -> error s (pos s - 1) "malformed tdefinition type"
-
 let tstr_type s =
-  match s7 s with
-  | -0x17 -> tstr_type' s
+  match s32 s with
+  | -0x120l -> DefTFuncT (tfunc_type s)
+  | -0x121l -> DefTStructT (tstruct_type s)
+  | -0x122l -> DefTArrayT (tarray_type s)
   | _ -> error s (pos s - 1) "malformed tdefinition type"
 
 let all_str_type s =
-  match peek_s7 s with
-    | -0x20 | -0x21 | -0x22 -> ST  (str_type  s)
-    | -0x17                 -> TST (tstr_type s)
+  match peek_s32 s with
+    | -0x020l | -0x021l | -0x022l -> ST  (str_type  s)
+    | -0x120l | -0x121l | -0x122l -> TST (tstr_type s)
     | _ -> error s (pos s - 1) "malformed all_str_type"
 
 let sub_type s =
