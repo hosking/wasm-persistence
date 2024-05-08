@@ -347,7 +347,7 @@
     "\41\00"                   ;; zero args
     "\41\00"
     "\41\00"
-    "\fa\fc\08\00\00"          ;; tmemory.init
+    "\fa\88\78\00\00"          ;; tmemory.init
     "\0b"
 
     "\0b\03\01\41\00"          ;; TData section
@@ -365,7 +365,7 @@
 
     ;; function 0
     "\06\00"
-    "\fa\fc\09\00"             ;; Data.drop
+    "\fa\89\78\00"             ;; Data.drop
     "\0b"
 
     "\0b\03\01\41\00"          ;; TData section
@@ -415,7 +415,7 @@
     "\09\07\01"                ;; Element section with one segment
     "\45\7f"                   ;; Passive, i32
     "\01"                      ;; 1 telement
-    "\fa\d2\00\0b"             ;; tref.func, index 0, end
+    "\fa\52\00\0b"             ;; tref.func, index 0, end
 
     "\0a\04\01"                ;; Code section
 
@@ -440,7 +440,7 @@
   "\09\0a\01"                ;; Element section with one segment
   "\45\69\70\00"             ;; Passive, tfuncref
   "\01"                      ;; 1 telement
-  "\fa\d2\00\0b"             ;; tref.func, index 0, end
+  "\fa\52\00\0b"             ;; tref.func, index 0, end
 
   "\0a\04\01"                ;; Code section
 
@@ -464,7 +464,7 @@
   "\09\0b\01"                ;; Element section with one segment
   "\45\69\70\00"             ;; Passive, tfuncref
   "\01"                      ;; 1 telement
-  "\fa\d0\69\70\0b"          ;; tref.null, end
+  "\fa\50\69\70\0b"          ;; tref.null, end
 
   "\0a\04\01"                ;; Code section
 
@@ -980,7 +980,7 @@
   "\0a\08\01"                ;; Code section: 1 function
   ;; function 0
   "\06\00"                   ;; Function size and local type count
-  "\fa\d0\69\6e\0b"          ;; tref.null, end
+  "\fa\50\69\6e\0b"          ;; tref.null, end
 )
 
 ;; TFunction with TRef result, TPermRead
@@ -993,7 +993,7 @@
   "\0a\08\01"                ;; Code section: 1 function
   ;; function 0
   "\06\00"                   ;; Function size and local type count
-  "\fa\d0\69\6e\0b"          ;; tref.null, end
+  "\fa\50\69\6e\0b"          ;; tref.null, end
 )
 
 ;; TFunction with TRef result, TPermWrite
@@ -1006,7 +1006,7 @@
   "\0a\08\01"                ;; Code section: 1 function
   ;; function 0
   "\06\00"                   ;; Function size and local type count
-  "\fa\d0\69\6e\0b"          ;; tref.null, end
+  "\fa\50\69\6e\0b"          ;; tref.null, end
 )
 
 ;; TFunction with TRef result, TPermNone with too long encoding
@@ -1020,7 +1020,7 @@
     "\0a\08\01"                ;; Code section: 1 function
     ;; function 0
     "\06\00"                   ;; Function size and local type count
-    "\fa\d0\69\6e\0b"          ;; tref.null, end
+    "\fa\50\69\6e\0b"          ;; tref.null, end
   )
   "malformed permission"
 )
@@ -1036,7 +1036,7 @@
     "\0a\08\01"                ;; Code section: 1 function
     ;; function 0
     "\06\00"                   ;; Function size and local type count
-    "\fa\d0\69\6e\0b"          ;; tref.null, end
+    "\fa\50\69\6e\0b"          ;; tref.null, end
   )
   "malformed permission"
 )

@@ -20,7 +20,9 @@ this proposal.
 
 Arguably, this proposal could be simpler still if it left out `ttable`/`telem`
 or `tmemory`/`tdata` or both.  We included them because they do not really
-complicate matters much, only add more "stuff".
+complicate matters much, only add more "stuff", and they might enable a wider
+range of applications and language implementations to exploit the transaction
+facility.
 
 ## Language
 
@@ -286,7 +288,7 @@ The subtyping rules for composite types are only invoked during validation of a 
   - `var <storagetype> <: var <storagetype>`
   - Note: mutable fields are *not* subtypes of immutable ones, so `const` really means constant, not read-only
 
-* Transactional storage types inherent subtyping from transactional value types; packed types must be equivalent
+* Transactional storage types inherit subtyping from transactional value types; packed types must be equivalent
   - `<packedtype> <: <packedtype>`
 
 ### Runtime
@@ -299,7 +301,8 @@ The subtyping rules for composite types are only invoked during validation of a 
 #### Values
 
 * Reference values of aggregate transactional type have an associated runtime type,
-  namely the RTT value implictly produced upon creation.
+  namely the RTT value implictly produced upon creation.  Note that the
+  permissions of `tref` types are not part of the run-time value.
 
 ### Instructions
 
@@ -310,18 +313,19 @@ not to require a further case analysis on types when analyzing or executing
 these instructions.
 
 Certain instructions may be executed only within the body of a
-transactional function (`tfunc`) or transactional body (`tbody`).
+transactional function (`tfunc`) or transactional block (`tblock`).
 They are: instructions that may add to the read or write set of a
 transaction, i.e., that access mutable data during a transaction, and
 `tfail` (which causes a transaction to fail).  Note that `tcall` and
 related call instructions *are* allowed in non-transactional code, and
 will start a new transaction.
 
-Likewise, certain instruction are *not* allowed in a `tfunc` or `tbody`,
+Likewise, certain instruction are *not* allowed in a `tfunc` or `tblock`,
 namely ones that may access mutable *non-transactional* state.  These rules
 serve to keep transactional state manipulation separate from non-transactional
 state manipulation.  However, *values* may be passed around and stored,
-including `ref` and `tref` values.
+including `ref` and `tref` values.  They may also be cast, except that
+`tref.cast_read` and `tref.cast_write` are allowed only within transactions.
 
 #### Transactions and Conflict Detection
 
@@ -329,22 +333,22 @@ When transactions may execute concurrently, the system needs to protect
 against non-serializable executions.  To define serializability, each
 transactional instruction definition indicates which items (fields of
 `tstruct` and `tarray` objects in the transactional heap, indices into
-transactional tables, byte ranges of transactional memories, and transactional
-global variables) must be included in a transaction's read and write sets as a
-result of executing the instruction.  Execution *may* add more items to a read
-or write set to simplify conflict detection and reduce the amount of
-information needed for it.  The design assumes that `tstruct` and `tarray`
-objects are tracked as a whole, not at the field level, so that `tref` with
-adequate permission may be used to access its target object without further
-checks.  Transactional tables and memories may be tracked on a granule basis.
-Global variables are most likely tracked individually, but the spec does not
-require that.
+transactional tables, table sizes, byte ranges of transactional memories,
+memory sizes, and transactional global variables) must be included in a
+transaction's read and write sets as a result of executing the instruction.
+Execution *may* add to a read or write set more items than strictly necessary to simplify conflict
+detection and reduce the amount of information needed for it.  The design
+assumes that `tstruct` and `tarray` objects are tracked as a whole, not at the
+field level, so that a `tref` with adequate permission may be used to access its
+target object without further checks.  Transactional tables and memories may
+be tracked on a granule basis.  Global variables are most likely tracked
+individually (rather than in groups), but the spec does not require that.
 
 Local variables do not require tracking for conflicts, since they are
 not visible outside of their thread.
 
 A thread is *running a transaction* if the thread's execution is within a
-`tfunc`, and the transaction is also said to be *running*.  If two
+`tfunc` or `tblock`, and the transaction is also said to be *running*.  If two
 running transactions' read and write sets are such that the write set of one
 has a non-empty intersection with the read or write set of the other, they are
 said to *conflict*.  When two transactions conflict, at least one of them must
@@ -361,21 +365,60 @@ Transactional tail calls are considered part of the original transaction.
 #### Transaction Atomicity
 
 If a transaction succeeds then its effects become visible.  If a transaction
-fails, its effects are discarded.  Furthermore, it is the intent of conflict
+fails, its effects are discarded, except that newly created transactional heap
+objects' state is retained.  Furthermore, it is the intent of conflict
 detection that no successful transaction observe an effect of an unsuccessful
-one.
+one (other than perhaps a newly created object that "escapes" the unsuccessful
+transaction via its thread's local variables).
 
 #### Transactions and Exceptions
 
-The simple transactions model provides for exception that cause the
-transaction to fail and ones that allow it to succeed.  An exception that
-causes failure may not convey any value other than its tag (i.e., which
-exception it is).  Thus a failing exception might possibly be implemented
-using failure of a hardware transactional memory transaction.
+The simple transactions model provides for exceptions that cause the
+transaction to fail and ones that allow it to succeed.  An exception that can
+arise from hardware transactional memory may convey only an `i32` value, while
+a more general exception may convey any values, as with an ordinary exception.
 
 An exception that allows a transaction to succeed may convey any legal values
 and from the standpoint of the transaction mechanism is no different from
-successfully returning from a `tfunc`.
+successfully returning from a `tfunc` or exiting a `tblock`.
+
+While the integration of transactions with exceptions has not yet been
+undertaken in detail, we envision the following:
+
+* `tblock` is reorganized to use `catch` clauses instead of an optional
+  `else`.
+* If an exception's tag type is a `function` type, the exception is one that
+  allows the transaction to succeed.  It simply causes a different flow of
+  control.  The transaction attempts to commit at the point that control flows
+  out of the scope of the transaction.
+* If an exception's tag type is a `tfunction` type, the exception is one that
+  causes the transaction to fail.  It also causes a different flow of
+  control.  If a value passed as part of the exception is a `tref`, then if
+  the `tref` refers to an object created by the transaction, it will have the
+  object's state as of the point at which the exception is thrown; if the
+  `tref` refers to a previously existing object, the object's state will be as
+  it was before the transaction (i.e., it will be rolled back, if necessary).
+* If failure is the result of an internal condition, such as transaction
+  conflict, a distinguished exception tag is used, which includes one
+  argument, an `i32`.  We suggest using exception tag 0xffffffff (even though
+  it requires many bytes in binary representation); another approach would be
+  to add special `catch` and `throw` variants.
+* `tfail` could be replaced by throwing the distinguished exception tag.
+
+An alternative to using `tfunction` vs `function` exception tag types to
+distinguish succeeding from failing exceptions is to introduce `tthrow` and
+`tthrow_ref` instructions to throw failing exceptions, while `throw` and
+`throw_ref` throw succeeding ones.  Internally thrown exceptions will always
+be failing exceptions since their purpose is to induce failure.
+
+Explicitly thrown exceptions may be caught internally to a transaction, and
+this may be suppressed, transformed, or rethrown, as desired.  If they are
+caught outside the transaction, then the transaction fails.
+
+Implicitly thrown exception may not be caught internally to a transaction,
+i.e., they propagate from the transaction boundary (the search for a catcher
+begins there, not from the point at which the exception is thrown, which is
+not visible to the code).
 
 #### Equality
 
@@ -593,12 +636,16 @@ Casts work for both abstract and concrete types. In the latter case, they test i
   - `tref.cast_read : [tref n none rt] -> [tref n read rt]`
   - adds the referenced transactional object to the transaction's read set if
     the reference is not null
+  - no effect if the incoming permission is read
+  - no effect if the incoming permission is write; in that case, the outgoing
+    permission is also write
 
 * `tref.cast_write <treftype>` tries to convert a tranactional reference's
   permissions to include `write` within the current transaction
   - `tref.cast_write : [tref n none/read rt] -> [tref n write rt]`
   - adds the referenced transactional object to the transaction's write set if
     the reference is not null
+  - no effect if the incoming permission is already write
 
 * `tbr_on_cast <labelidx> <treftype> <treftype>` branches if a transactional
   reference has a given type
@@ -610,7 +657,8 @@ Casts work for both abstract and concrete types. In the latter case, they test i
   - if `rt2` contains `null`, branches on null, otherwise does not
   - since permissions exist only in types, not in the references themselves,
     the permissions of `rt2` should always be included in the permissions of
-    `rt1` or else the cast will always fail
+    `rt1` or else the cast will always fail; i.e., this instruction cannot be
+    used to test whether an object is already in a read or write set
   - since a reference is a value, not a possibly mutable field, this
     instruction is not involved in read or write sets
 
@@ -621,7 +669,8 @@ Casts work for both abstract and concrete types. In the latter case, they test i
     - and `rt2 <: rt1`
   - since permissions exist only in types, not in the references themselves,
     the permissions of `rt2` should always be included in the permissions of
-    `rt1` or else the cast will always fail
+    `rt1` or else the cast will always fail; i.e., this instruction cannot be
+    used to test whether an object is alread in a read or write set
   - passes operand along with branch, plus possible extra args
   - if `rt2` contains `null`, does not branch on null, otherwise does
   - since a reference is a value, not a possibly mutable field, this
@@ -632,7 +681,7 @@ where:
   - `(tref null1? ht1)\(tref ht2)      = (tref null1? ht1)`
 
 * `tref.is_null` is equivalent to `tref.test null ht`, where `ht` is the
-  suitable bottom type (`none`, `nofunc`, or `noextern`)
+  suitable bottom type (`none`, `tnofunc`, or `tnoextern`)
 
 * `tbr_on_null` is equivalent to `tbr_on_cast null ht`, where `ht` is the
   suitable bottom type, except that it does not forward the null value
@@ -665,6 +714,10 @@ concurrency control.  Hence, there is no need for something like
 "transactional local variables".  If a transactional *block* encounters a
 failure, its locals' values are restored to what they were when the block was
 entered.  This allows implementation via hardware transactional memory.
+
+On transaction success, any locals of `tref` type with permissions other than
+`none` have their value set to null.  This prevents "leaking" any `tref` with
+non-`none` permissions from inside the transaction.
 
 #### Tables
 
@@ -748,21 +801,25 @@ cause a transaction to fail explicitly.
 
 * *instr* ::= ... | `tcall <tfuncidx>`
   - Analogous to `call`, this calls a `tfunc`, in a new transaction if the
-    thread is not already running a transaction.
+    thread is not already running a transaction.  An ordinary `call` may call
+    only an ordinary function.
 
 * *instr* ::= ... | `tcall_indirect <typeidx> <tableidx>`
   - Transactional version of `call_indirect`, extending it as `tcall` extends `call`.
 
-* *instr* ::= | `return_tcall <funcidx>`, the tail-call version of `tcall`
+* *instr* ::= | `return_tcall <funcidx>`, the tail-call version of `tcall`;
+  the tail call is part of the same transaction.
 
-* *instr* ::= | `return_tcall_indirect <tableidx> <typeidx>`, the tail-call version of `tcall_indirect`
+* *instr* ::= | `return_tcall_indirect <tableidx> <typeidx>`, the tail-call
+  version of `tcall_indirect`; the tail call is part of the same transaction.
 
 * *instr* ::= ... | `tcall_ref <typeidx>` calls a `tfunction` through a reference
   - `tcall_ref $t : [t1* (tref null $t)] -> [t2*]`
      - iff `$t = [t1*] -> [t2*]`
   - traps on `null`
 
-* *instr* ::= ... | `return_tcall_ref` tail-calls a `tfunction` through a reference
+* *instr* ::= ... | `return_tcall_ref` tail-calls a `tfunction` through a
+  reference; the tail call is part of the same transaction.
   - `return_tcall_ref $t : [t1* (tref null $t)] -> [t2*]`
      - iff `$t = [t1*] -> [t2*]`
      - and `t2* <: C.result`
@@ -773,27 +830,30 @@ cause a transaction to fail explicitly.
     is conveyed to the `else` handler, if there is one.  At least the six low
     order bits of the value will be available to the handler.
 
-* *instr* ::= ... | `throw_fail <idx>` | `throw_fail_ref`
-  - These act analogously to `throw` and `throw_ref` but cause the current
-    transaction to fail instead of succeed.  [Currently unimplemented in the
-    interpreter since this was built from the gc proposal, which does not
-    include exceptions.]
+* *instr* ::= ... | `throw <idx>` | `throw_ref`
+  - These existing instructions are extended to allow an index (or exception
+    reference) to an exception of `tfunction` type.  This indicates an
+    exception that should cause the current transaction to fail instead of
+    succeed.  [Currently unimplemented in the interpreter since this was built
+    from the gc proposal, which does not include exceptions.]
 
-* *instr* ::= ... | `tbody <blocktype> instrs [else instrs] end`
-  - A `tbody` starts a new transaction if the running thread is not already in
+* *instr* ::= ... | `tblock <blocktype> instrs [else instrs] end`
+  - A `tblock` starts a new transaction if the running thread is not already in
     one.  If it does start a new transaction, and there is then a transaction abort:
     * Control transfers to the `else` clause with an `i32` failure code on the
-      stack (see `tfail`).
+      stack (see `tfail`).  The arguments to the `tblock` will have been popped
+      from the stack before `i32` is pushed.
     * The values of local variables are restored to what they were when
       entering the `tblock`.
   - The `else` block must finish with values of the expected return types on
     the stack.
-  - If the `tbody` is exited early via a branch or return, and the `tbody`
+  - If the `tblock` is exited early via a branch or return, and the `tblock`
     started a new transaction, an attempt is made to commit the transaction.
     If that fails, control transfers to the `else` handler.
   - If there is no explicit `else` handler, the textual form will supply a
     handler consisting of `drop`.  That will validate only if the `tblock`
     does not return anything.
+  - TODO: rework this to use `catch` handlers
 
 * *instr* ::= ... | `ttry <blocktype> instrs [else instrs] end`
   - A `ttry` is similar to a `tblock` but it does *not* start a new
@@ -804,6 +864,7 @@ cause a transaction to fail explicitly.
   - If there is no explicit `else` handler, the textual form will supply a
     handler consisting of `drop`.  That will validate only if the `ttry` does
     not return anything.
+  - TODO: rework this to use `catch` handlers
 
 #### Constant Expressions
 
@@ -981,7 +1042,7 @@ to change in the future, if desired.
 
 | Opcode  | Instruction     | Parameters | Note |
 | ------- | --------------- | ---------- | ---- |
-| 0xPP.02 | `tbody $bt`     | `$bt : blocktype` | |
+| 0xPP.02 | `tblock $bt`    | `$bt : blocktype` | |
 | 0xPP.04 | `ttry $bt`      | `$bt : blocktype` | |
 | 0xPP.0f | `tfail`         | | |
 | 0xPP.10 | `tcall $f`                      | `$f : tfunc idx`  | |
@@ -1019,13 +1080,13 @@ to change in the future, if desired.
 | 0xPP.3e | `i64.tstore32 $a $o`            | `$a : u32 alignment, $o: u32 offset` | |
 | 0xPP.3f | `tmemory.size $m`               | `$m : tmemory idx` | |
 | 0xPP.40 | `tmemory.grow $m`               | `$m : tmemory idx` | |
-| 0xPP.do | `tref.null ht`   | `ht : heap_type` | from Wasm 2.0 |
-| 0xPP.d1 | `tref.is_null`   |            | from Wasm 2.0 |
-| 0xPP.d2 | `tref.func $f`   | `$f : funcidx` | from Wasm 2.0 |
-| 0xPP.d3 | `tref.eq`        |            |
-| 0xPP.d4 | `tref.as_non_null` |          | from funcref proposal |
-| 0xPP.d5 | `br_on_tnull $l` | `$l : u32` | from funcref proposal |
-| 0xPP.d6 | `br_on_tnon_null $l` | `$l : u32` | from funcref proposal |
+| 0xPP.50 | `tref.null ht`   | `ht : heap_type` | from Wasm 2.0 |
+| 0xPP.51 | `tref.is_null`   |            | from Wasm 2.0 |
+| 0xPP.52 | `tref.func $f`   | `$f : funcidx` | from Wasm 2.0 |
+| 0xPP.53 | `tref.eq`        |            |
+| 0xPP.54 | `tref.as_non_null` |          | from funcref proposal |
+| 0xPP.55 | `br_on_tnull $l` | `$l : u32` | from funcref proposal |
+| 0xPP.56 | `br_on_tnon_null $l` | `$l : u32` | from funcref proposal |
 
 Flag byte encoding for `br_on_tcast(_fail)?`:
 
@@ -1034,6 +1095,108 @@ Flag byte encoding for `br_on_tcast(_fail)?`:
 | 0   | null1 present |
 | 1   | null2 present |
 
+### Encoding transaction entities in module sections
+
+* *Types:* No special indication is needed since transactional types already
+  have a distinct encoding.
+
+* *Imports:* Import descriptions are extended as indicated in this table:
+
+| Byte | Meaning                     |
+| ---- | --------------------------- |
+| 0x00 | FuncImport <idx>            |
+| 0x01 | TableImport <table-type>    |
+| 0x02 | MemoryImport <memory-type>  |
+| 0x03 | GlobalImport <global-type>  |
+| 0x42 | TMemoryImport <memory-type> |
+| 0x43 | TGlobalImport <global-type> |
+
+  - `table` vs `ttable` is distinguished according to whether the type of the
+    entries in the table is a `ref` type (for a `table`) or `tref` type for a
+    `ttable`)
+  - `memory` vs `tmemory` could be distinguished from the _memory-type_, but
+    marking the different kinds in the import was convenient
+  - `global` vs `tglobal` likewise could be distinguished from the
+    _global-type_
+
+* *Functions:* No special indication is needed since transactional functions
+  are distinguished by having `tfunc` types.
+
+* *Tables:* As in imports, `table` vs `ttable` is distinguished according to
+    whether the type of the entries in the table is a `ref` type (for a
+    `table`) or `tref` type for a `ttable`)
+
+* *Memories:* Memory types are extended as indicated in this table:
+
+| Byte | Meaning                         |
+| ---- | ------------------------------- |
+| 0x00 | `memory` with lower bound only  |
+| 0x01 | `memory` with both bounds       |
+| 0x40 | `tmemory` with lower bound only |
+| 0x41 | `tmemory` with both bounds      |
+
+* *Globals:* The mutability byte is extended as follows:
+
+| Byte | Meaning            |
+| ---- | ------------------ |
+| 0x00 | constant `global`  |
+| 0x01 | mutable `global    |
+| 0x40 | constant `tglobal` |
+| 0x41 | mutable `tglobal`  |
+
+* *Exports:*
+
+* *Exports:* export descriptions are extended as indicated in this table:
+
+| Byte | Meaning             |
+| ---- | ------------------- |
+| 0x00 | FuncExport <idx>    |
+| 0x01 | TableExport <idx>   |
+| 0x02 | MemoryExport <idx>  |
+| 0x03 | GlobalExport <idx>  |
+| 0x41 | TTableExport <idx>  |
+| 0x42 | TMemoryExport <idx> |
+| 0x43 | TGlobalExport <idx> |
+
+* *Start function:*  This may be a `tfunction`, in which case it is run as a
+  transaction.
+
+* *Elems:* Element kinds are extended as indicated in this table:
+
+| Byte | `elem`? | Kind                      | Type      | Indices/Values  |
+| ---- | ------- | ------------------------- | --------- | --------------- |
+| 0x00 | `elem`  | active(table 0, offset)   | `nofunc`  | index vector    |
+| 0x01 | `elem`  | passive                   | `nofunc`  | index vector    |
+| 0x02 | `elem`  | active(table idx, offset) | `nofunc`  | index vector    |
+| 0x03 | `elem`  | declarative               | `nofunc`  | index vector    |
+| 0x04 | `elem`  | active(table 0, offset)   | `nofunc`  | constant vector |
+| 0x05 | `elem`  | passive                   | type      | constant vector |
+| 0x06 | `elem`  | active(table idx, offset) | type      | constant vector |
+| 0x07 | `elem`  | declarative               | type      | constant vector |
+| 0x40 | `telem` | active(table 0, offset)   | `tnofunc` | index vector    |
+| 0x41 | `telem` | passive                   | `tnofunc` | index vector    |
+| 0x42 | `telem` | active(table idx, offset) | `tnofunc` | index vector    |
+| 0x43 | `telem` | declarative               | `tnofunc` | index vector    |
+| 0x44 | `telem` | active(table 0, offset)   | `tnofunc` | constant vector |
+| 0x45 | `telem` | passive                   | type      | constant vector |
+| 0x46 | `telem` | active(table idx, offset) | type      | constant vector |
+| 0x47 | `telem` | declarative               | type      | constant vector |
+
+* *Data count:* No special indication is needed.
+
+* *Code:* No special indication is needed since transactional functions are
+  distinguished by having `tfunc` types.
+
+* *Data:* Data modes are extended as indicated in this table:
+
+| Byte | `data`? | Kind                       | Data  |
+| ---- | ------- | -------------------------- | ----- |
+| 0x00 | `data`  | active(memory 0, offset)   | bytes |
+| 0x01 | `data`  | passive                    | bytes |
+| 0x02 | `data`  | active(memory idx, offset) | bytes |
+| 0x40 | `tdata` | active(memory 0, offset)   | bytes |
+| 0x41 | `tdata` | passive                    | bytes |
+| 0x42 | `tdata` | active(memory idx, offset) | bytes |
 
 ## Appendix: Formal Rules for Types
 
