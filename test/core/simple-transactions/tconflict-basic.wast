@@ -2,6 +2,9 @@
 
   (type $tai (tarray i32))
   (type $gen_tfunc (tfunc (param tanyref) (result tanyref)))
+  (type $tstr (tstruct (field (mut i32))))
+  (type $tarr (tarray (mut i32)))
+
 
   (func $print_i32 (import "spectest" "print_i32") (param $val i32))
   (func $current_tid (import "spectest" "current_tid") (result (;tid;) i32))
@@ -180,6 +183,12 @@
   (tglobal $tg  (mut i32) (i32.const 10))
   (tglobal $tg2 (mut i32) (i32.const 20))
 
+  (tglobal $ts1 (tref $tstr) (tstruct.new $tstr (i32.const 10)))
+  (tglobal $ts2 (tref $tstr) (tstruct.new $tstr (i32.const 20)))
+
+  (tglobal $ta1 (tref $tarr) (tarray.new_fixed $tarr 1 (i32.const 10)))
+  (tglobal $ta2 (tref $tarr) (tarray.new_fixed $tarr 1 (i32.const 20)))
+
   (tfunc $id_func (param $arg tanyref) (result (;result;) tanyref)
     ;; identity function
     (local.get $arg)
@@ -277,7 +286,54 @@
     (tref.ti31 (local.get $temp))  ;; just to the value copied
   )
 
-  (table $ttab0 6 tfuncref)
+  (tfunc $tstruct_read_func (param $arg tanyref) (result (;result;) tanyref)
+    (local $arr (tref read $tai))
+    (local.get $arg)
+    (block $l1 (param tanyref) (result (tref $tai))
+      (br_on_tcast $l1 tanyref (tref $tai))
+      (drop)
+      (tarray.new_fixed $tai 3 (i32.const 0) (i32.const 0) (i32.const -1))
+    )
+    (tref.cast_read)
+    (local.set $arr)
+    (if (result (tref $tstr))
+        (tarray.get $tai (local.get $arr) (i32.const 0)) (i32.eqz)
+      (then
+        (tglobal.get $ts1))
+      (else
+        (tglobal.get $ts2))
+    )
+    (tref.cast_read)
+    (tstruct.get $tstr 0)
+    (tref.ti31)
+  )
+
+  (tfunc $tstruct_write_func (param $arg tanyref) (result (;result;) tanyref)
+    (local $arr (tref read $tai))
+    (local $str (tref write $tstr))
+    (local.get $arg)
+    (block $l1 (param tanyref) (result (tref $tai))
+      (br_on_tcast $l1 tanyref (tref $tai))
+      (drop)
+      (tarray.new_fixed $tai 3 (i32.const 0) (i32.const 0) (i32.const -1))
+    )
+    (tref.cast_read)
+    (local.set $arr)
+    (if (result (tref $tstr))
+        (tarray.get $tai (local.get $arr) (i32.const 0)) (i32.eqz)
+      (then
+        (tglobal.get $ts1))
+      (else
+        (tglobal.get $ts2))
+    )
+    (tref.cast_write)
+    (local.tee $str)
+    (tarray.get $tai (local.get $arr) (i32.const 2))
+    (tstruct.set $tstr 0)
+    (tref.ti31 (tstruct.get $tstr 0 (local.get $str)))
+  )
+
+  (table $ttab0 8 tfuncref)
   (elem (table $ttab0) (i32.const 0) tfuncref
    (item tref.tfunc $id_func)
    (item tref.tfunc $tglobal_get_func)
@@ -285,6 +341,8 @@
    (item tref.tfunc $tglobal_get_generic)
    (item tref.tfunc $tglobal_set_generic)
    (item tref.tfunc $tglobal_get_then_set_to_generic)
+   (item tref.tfunc $tstruct_read_func)
+   (item tref.tfunc $tstruct_write_func)
   )
 
   (func (export "abort_txn")
@@ -1031,4 +1089,274 @@
 ;;              snd retval, snd update code, snd c/a code,
 ;;              lst retval, lst failed
 
-      
+(assert_return (tinvoke "tset_tglobal_both" (i32.const 100) (i32.const 300)))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+               ;; Read from $tg2, write to $tg
+               (i32.const 5) (i32.const 0) (i32.const 0) (i32.const 0)
+               ;; Read from $tg, write to $tg2
+               (i32.const 5) (i32.const 1) (i32.const 0) (i32.const 0)
+               (i32.const 1)
+               ;; Final read from $tg to check final value
+               (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 0) )
+             (i32.const 300) (i32.const 0) (i32.const 0)
+             ;; return null  Aborted      Not found, aborted       
+             (i32.const -1) (i32.const 1) (i32.const 2)
+             (i32.const 300) (i32.const 0))
+
+(assert_return (tinvoke "tset_tglobal_both" (i32.const 100) (i32.const 300)))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+               ;; Read from $tg2, write to $tg
+               (i32.const 5) (i32.const 0) (i32.const 0) (i32.const 0)
+               ;; Read from $tg, write to $tg2
+               (i32.const 5) (i32.const 1) (i32.const 0) (i32.const 0)
+               (i32.const 1)
+               ;; Final read from $tg to check final value
+               (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 0) )
+             (i32.const 300) (i32.const 0) (i32.const 0)
+             ;; return null  Aborted      Not found, aborted       
+             (i32.const -1) (i32.const 1) (i32.const 2)
+             (i32.const 300) (i32.const 0))
+
+(assert_return (tinvoke "tset_tglobal_both" (i32.const 100) (i32.const 300)))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+               ;; Read from $tg2, write to $tg
+               (i32.const 5) (i32.const 0) (i32.const 0) (i32.const 0)
+               ;; Read from $tg, write to $tg2
+               (i32.const 5) (i32.const 1) (i32.const 0) (i32.const 0)
+               (i32.const 0)
+               ;; Final read from $tg to check final value
+               (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 0) )
+             (i32.const 300) (i32.const 0) (i32.const 0)
+             ;; return null  Aborted      Not found, aborted       
+             (i32.const -1) (i32.const 1) (i32.const 2)
+             (i32.const 300) (i32.const 0))
+
+(assert_return (tinvoke "tset_tglobal_both" (i32.const 100) (i32.const 300)))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+               ;; Read from $tg2, write to $tg
+               (i32.const 5) (i32.const 0) (i32.const 0) (i32.const 0)
+               ;; Read from $tg, write to $tg2
+               (i32.const 5) (i32.const 1) (i32.const 0) (i32.const 0)
+               (i32.const 0)
+               ;; Final read from $tg to check final value
+               (i32.const 3) (i32.const 0) (i32.const 0) (i32.const 0) )
+             (i32.const 300) (i32.const 0) (i32.const 0)
+             ;; return null  Aborted      Not found, aborted       
+             (i32.const -1) (i32.const 1) (i32.const 2)
+             (i32.const 300) (i32.const 0))
+    
+;; ==============================================================================
+;; TStructs tests
+;; ==============================================================================
+;;
+;; conflict test, same tstruct, read/read (i.e., no conflicts)
+
+;; args are: fst get lo tid, fn idx for fst, start addr for fst, len for fst, value for fst,
+;;                           fn idx for snd, start addr for snd, len for snd, value for snd, commit snd
+;;                           fn idx for lst, start addr for lst, len for lst, value for lst
+;; results are: fst retval, fst update code, fst c/a code,
+;;              snd retval, snd update code, snd c/a code,
+;;              lst retval, lst failed
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 10) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 10) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 10) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 10) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0))
+
+;; conflict test, same tstruct, read/write
+
+;; args are: fst get lo tid, fn idx for fst, start addr for fst, len for fst, value for fst,
+;;                           fn idx for snd, start addr for snd, len for snd, value for snd, commit snd
+;;                           fn idx for lst, start addr for lst, len for lst, value for lst
+;; results are: fst retval, fst update code, fst c/a code,
+;;              snd retval, snd update code, snd c/a code,
+;;              lst retval, lst failed
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 11)
+                 (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 10) (i32.const 0) (i32.const 1)
+               (i32.const 11) (i32.const 0) (i32.const 0)
+               (i32.const 10) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 11)
+                 (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 10) (i32.const 0) (i32.const 1)
+               (i32.const 11) (i32.const 0) (i32.const 0)
+               (i32.const 11) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 11)
+                 (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 11) (i32.const 0) (i32.const 1)
+               (i32.const 11) (i32.const 0) (i32.const 0)
+               (i32.const 11) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 11)
+                 (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 11) (i32.const 0) (i32.const 1)
+               (i32.const 11) (i32.const 0) (i32.const 0)
+               (i32.const 11) (i32.const 0))
+
+;; conflict test, same tstruct, write/read
+
+;; args are: fst get lo tid, fn idx for fst, start addr for fst, len for fst, value for fst,
+;;                           fn idx for snd, start addr for snd, len for snd, value for snd, commit snd
+;;                           fn idx for lst, start addr for lst, len for lst, value for lst
+;; results are: fst retval, fst update code, fst c/a code,
+;;              snd retval, snd update code, snd c/a code,
+;;              lst retval, lst failed
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 11)
+                 (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 0) (i32.const 0) (i32.const 2)
+               (i32.const 11) (i32.const 0) (i32.const 0)
+               (i32.const 11) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 11)
+                 (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 0) (i32.const 0) (i32.const 2)
+               (i32.const 11) (i32.const 0) (i32.const 0)
+               (i32.const 11) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 11)
+                 (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 0) (i32.const 0) (i32.const 0)
+               (i32.const -1) (i32.const 1) (i32.const 2)
+               (i32.const 0) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 11)
+                 (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 0) (i32.const 0) (i32.const 0)
+               (i32.const -1) (i32.const 1) (i32.const 2)
+               (i32.const 0) (i32.const 0))
+
+;; conflict test, same tstruct, write/write
+
+;; args are: fst get lo tid, fn idx for fst, start addr for fst, len for fst, value for fst,
+;;                           fn idx for snd, start addr for snd, len for snd, value for snd, commit snd
+;;                           fn idx for lst, start addr for lst, len for lst, value for lst
+;; results are: fst retval, fst update code, fst c/a code,
+;;              snd retval, snd update code, snd c/a code,
+;;              lst retval, lst failed
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 11)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 12)
+                 (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 11) (i32.const 0) (i32.const 2)
+               (i32.const 12) (i32.const 0) (i32.const 0)
+               (i32.const 0) (i32.const 0)) ;; ?
+(assert_return (invoke "general_conflict_test" (i32.const 0)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 11)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 12)
+                 (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 11) (i32.const 0) (i32.const 2)
+               (i32.const 12) (i32.const 0) (i32.const 0)
+               (i32.const 12) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 11)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 12)
+                 (i32.const 0)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 11) (i32.const 0) (i32.const 0)
+               (i32.const -1) (i32.const 1) (i32.const 2)
+               (i32.const 11) (i32.const 0))
+(assert_return (invoke "general_conflict_test" (i32.const 1)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 11)
+                 ;; tstruct_write
+                 (i32.const 7) (i32.const 0) (i32.const 0) (i32.const 12)
+                 (i32.const 1)
+                 ;; tstruct_read
+                 (i32.const 6) (i32.const 0) (i32.const 0) (i32.const 0) )
+               (i32.const 11) (i32.const 0) (i32.const 0)
+               (i32.const -1) (i32.const 1) (i32.const 2)
+               (i32.const 11) (i32.const 0))
