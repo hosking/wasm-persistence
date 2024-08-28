@@ -1225,7 +1225,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     ts --> [TRefT (NoNull, TPermWrite, TIHT (DefHT (type_ c x)))], []
 
   | StructGet (x, y, exto) ->
-    require_no_tfunc c e.at;
+    require_no_tfunc c e.at;  (* TODO: Allow if field is immutable *)
     let StructT fts = struct_type c x in
     require (y.it < Lib.List32.length fts) y.at
       ("unknown field " ^ I32.to_string_u y.it);
@@ -1236,7 +1236,7 @@ let rec check_instr (c : context) (e : instr) (s : infer_result_type) : infer_in
     [RefT (Null, IHT (DefHT (type_ c x)))] --> [t], []
 
   | TStructGet (x, y, exto) ->
-    require_tfunc c e.at;
+    require_tfunc c e.at;  (* TODO: Allow if field is immutable *)
     let TStructT fts = tstruct_type c x in
     require (y.it < Lib.List32.length fts) y.at
       ("unknown field " ^ I32.to_string_u y.it);

@@ -170,6 +170,9 @@ let run_as_tid _ otid args =
     (* not well-formed: bad arguments *)
     [Num (I32 3l); TRef (NullTRef TAnyHT)]
 
+let get_tmemory_granule_size _ _ =
+  [Num (I32 (Int32.of_int !Flags.tmemory_granule))]
+
 let lookup name t =
   match Utf8.encode name, t with
   | "print", _ -> func print (FuncT ([], []))
@@ -195,6 +198,8 @@ let lookup name t =
                                                     TRefT (Null, TPermNone, TAnyHT)],
                                                    [NumT I32T;
                                                     TRefT (Null, TPermNone, TAnyHT)]))
+  | "memory-granule_size", _ -> func get_tmemory_granule_size (FuncT ([], [NumT I32T]))
+
   | "tprint", _ -> tfunc print (TFuncT ([], []))
   | "tprint_i32", _ -> tfunc print (TFuncT ([NumT I32T], []))
   | "tprint_i64", _ -> tfunc print (TFuncT ([NumT I64T], []))
@@ -218,4 +223,5 @@ let lookup name t =
                                                        TRefT (Null, TPermNone, TAnyHT)],
                                                       [NumT I32T;
                                                        TRefT (Null, TPermNone, TAnyHT)]))
+  | "tmemory-granule_size", _ ->tfunc get_tmemory_granule_size (TFuncT ([], [NumT I32T]))
   | _ -> raise Not_found
