@@ -1073,9 +1073,9 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01"                     ;; Type section id
-    "\05"                     ;; Type section length
+    "\09"                     ;; Type section length
     "\01"                     ;; Types vector length
-    "\e0\7f"                  ;; Malformed functype, -0x20 in signed LEB128 encoding
+    "\e0\ff\ff\ff\ff\7f"      ;; Malformed functype, -0x20 in signed LEB128 encoding
     "\00\00"
   )
   "integer representation too long"

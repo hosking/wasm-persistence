@@ -1566,7 +1566,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                                ;; type   section
-  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\e0\7d\00\01\7b"                          ;; type 0 (tfunc)
   "\03\02\01\00"                             ;; tfunc   section
   "\07\0f\01\0b"                             ;; texport section
   "\70\61\72\73\65\5f\69\38\78\31\36\00\00"  ;; texport name (parse_i8x16)
@@ -1583,7 +1583,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                                ;; type   section
-  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\e0\7d\00\01\7b"                          ;; type 0 (tfunc)
   "\03\02\01\00"                             ;; tfunc   section
   "\07\0f\01\0b"                             ;; texport section
   "\70\61\72\73\65\5f\69\31\36\78\38\00\00"  ;; texport name (parse_i16x8)
@@ -1600,7 +1600,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                                ;; type   section
-  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\e0\7d\00\01\7b"                          ;; type 0 (tfunc)
   "\03\02\01\00"                             ;; tfunc   section
   "\07\0f\01\0b"                             ;; texport section
   "\70\61\72\73\65\5f\69\33\32\78\34\00\00"  ;; texport name (parse_i32x4)
@@ -1617,7 +1617,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                                ;; type   section
-  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\e0\7d\00\01\7b"                          ;; type 0 (tfunc)
   "\03\02\01\00"                             ;; tfunc   section
   "\07\0f\01\0b"                             ;; texport section
   "\70\61\72\73\65\5f\69\36\34\78\32\00\00"  ;; texport name (parse_i64x2)
@@ -1634,7 +1634,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                                ;; type   section
-  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\e0\7d\00\01\7b"                          ;; type 0 (tfunc)
   "\03\02\01\00"                             ;; tfunc   section
   "\07\0f\01\0b"                             ;; texport section
   "\70\61\72\73\65\5f\66\33\32\78\34\00\00"  ;; texport name (parse_f32x4)
@@ -1651,7 +1651,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                                ;; type   section
-  "\69\60\00\01\7b"                          ;; type 0 (tfunc)
+  "\e0\7d\00\01\7b"                          ;; type 0 (tfunc)
   "\03\02\01\00"                             ;; tfunc   section
   "\07\0f\01\0b"                             ;; texport section
   "\70\61\72\73\65\5f\66\36\34\78\32\00\00"  ;; texport name (parse_f64x2)

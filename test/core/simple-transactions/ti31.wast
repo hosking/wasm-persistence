@@ -14,7 +14,7 @@
     (ti31.get_u (tref.null ti31))
   )
   (tfunc (export "get_s-null") (result i32)
-    (ti31.get_u (tref.null ti31))
+    (ti31.get_s (tref.null ti31))
   )
 
   (tglobal $i (tref ti31) (tref.ti31 (i32.const 2)))

@@ -32,7 +32,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\04\06\01"                          ;; Table section with 1 entry
-  "\69\70\00\00\00"                    ;; no max, minimum 0, tfuncref
+  "\f0\7d\00\00\00"                    ;; no max, minimum 0, tfuncref
   "\09\09\01"                          ;; Element section with 1 entry
   "\42"                                ;; TElement with explicit table index
   "\80\00"                             ;; Table index 0, encoded with 2 bytes
@@ -41,7 +41,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\09\01"                          ;; type section
-  "\69\60"                             ;; tfunc type
+  "\e0\7d"                             ;; tfunc type
   "\82\00"                             ;; num params 2, encoded with 2 bytes
   "\7f\7e"                             ;; param type
   "\01"                                ;; num results
@@ -50,7 +50,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\09\01"                          ;; type section
-  "\69\60"                             ;; tfunc type
+  "\e0\7d"                             ;; tfunc type
   "\02"                                ;; num params
   "\7f\7e"                             ;; param type
   "\81\00"                             ;; num results 1, encoded with 2 bytes
@@ -59,7 +59,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                          ;; type section
-  "\69\60\01\7f\00"                    ;; tfunction type
+  "\e0\7d\01\7f\00"                    ;; tfunction type
   "\02\18\01"                          ;; import section
   "\88\00"                             ;; module name length 8, encoded with 2 bytes
   "\73\70\65\63\74\65\73\74"           ;; module name
@@ -71,7 +71,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                          ;; type section
-  "\69\60\01\7f\00"                    ;; tfunction type
+  "\e0\7d\01\7f\00"                    ;; tfunction type
   "\02\18\01"                          ;; import section
   "\08"                                ;; module name length
   "\73\70\65\63\74\65\73\74"           ;; module name
@@ -83,7 +83,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                          ;; type section
-  "\69\60\01\7f\00"                    ;; tfunction type
+  "\e0\7d\01\7f\00"                    ;; tfunction type
   "\02\18\01"                          ;; import section
   "\08"                                ;; module name length
   "\73\70\65\63\74\65\73\74"           ;; module name
@@ -95,7 +95,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\05\01"                          ;; type section
-  "\69\60\00\00"                       ;; tfunction type
+  "\e0\7d\00\00"                       ;; tfunction type
   "\03\03\01"                          ;; function section
   "\80\00"                             ;; function 0 signature index, encoded with 2 bytes
   "\0a\04\01"                          ;; code section
@@ -104,7 +104,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\05\01"                          ;; type section
-  "\69\60\00\00"                       ;; tfunc type
+  "\e0\7d\00\00"                       ;; tfunc type
   "\03\02\01\00"                       ;; function section
   "\07\07\01"                          ;; export section
   "\82\00"                             ;; string length 2, encoded with 2 bytes
@@ -117,7 +117,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\05\01"                          ;; type section
-  "\69\60\00\00"                       ;; tfunc type
+  "\e0\7d\00\00"                       ;; tfunc type
   "\03\02\01\00"                       ;; function section
   "\07\07\01"                          ;; export section
   "\02"                                ;; string length 2
@@ -130,7 +130,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\05\01"                          ;; type section
-  "\69\60\00\00"                       ;; tfunc type
+  "\e0\7d\00\00"                       ;; tfunc type
   "\03\02\01\00"                       ;; function section
   "\0a"                                ;; code section
   "\05"                                ;; section size
@@ -230,7 +230,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\04\06\01"                          ;; Table section with 1 entry
-    "\69\70\00\00\00"                    ;; no max, minimum 0, funcref
+    "\f0\7d\00\00\00"                    ;; no max, minimum 0, funcref
     "\09\0b\01"                          ;; TElement section with 1 entry
     "\c0\80\80\80\80\00"                 ;; Table index 0 with one byte too many
     "\41\00\0b\00"                       ;; (i32.const 0) with no elements
@@ -241,7 +241,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\0d\01"                          ;; type section
-    "\69\60"                             ;; tfunc type
+    "\e0\7d"                             ;; tfunc type
     "\82\80\80\80\80\00"                 ;; num params 2 with one byte too many
     "\7f\7e"                             ;; param type
     "\01"                                ;; num result
@@ -253,7 +253,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\0d\01"                          ;; type section
-    "\69\60"                             ;; func type
+    "\e0\7d"                             ;; func type
     "\02"                                ;; num params
     "\7f\7e"                             ;; param type
     "\81\80\80\80\80\00"                 ;; num result 1 with one byte too many
@@ -265,7 +265,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\06\01"                          ;; type section
-    "\69\60\01\7f\00"                    ;; function type
+    "\e0\7d\01\7f\00"                    ;; function type
     "\02\1b\01"                          ;; import section
     "\88\80\80\80\80\00"                 ;; module name length 8 with one byte too many
     "\73\70\65\63\74\65\73\74"           ;; module name
@@ -280,7 +280,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\06\01"                          ;; type section
-    "\69\60\01\7f\00"                    ;; tfunction type
+    "\e0\7d\01\7f\00"                    ;; tfunction type
     "\02\1b\01"                          ;; import section
     "\08"                                ;; module name length
     "\73\70\65\63\74\65\73\74"           ;; module name
@@ -295,7 +295,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\06\01"                          ;; type section
-    "\69\60\01\7f\00"                    ;; tfunction type
+    "\e0\7d\01\7f\00"                    ;; tfunction type
     "\02\1b\01"                          ;; import section
     "\08"                                ;; module name length
     "\73\70\65\63\74\65\73\74"           ;; module name
@@ -310,7 +310,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; tfunction type
+    "\e0\7d\00\00"                       ;; tfunction type
     "\03\03\01"                          ;; function section
     "\80\80\80\80\80\00"                 ;; function 0 signature index with one byte too many
     "\0a\04\01"                          ;; code section
@@ -322,7 +322,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; tfunc type
+    "\e0\7d\00\00"                       ;; tfunc type
     "\03\02\01\00"                       ;; function section
     "\07\0b\01"                          ;; export section
     "\82\80\80\80\80\00"                 ;; string length 2 with one byte too many
@@ -338,7 +338,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; tfunc type
+    "\e0\7d\00\00"                       ;; tfunc type
     "\03\02\01\00"                       ;; function section
     "\07\0b\01"                          ;; export section
     "\02"                                ;; string length 2
@@ -354,7 +354,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; tfunc type
+    "\e0\7d\00\00"                       ;; tfunc type
     "\03\02\01\00"                       ;; function section
     "\0a"                                ;; code section
     "\05"                                ;; section size
@@ -366,7 +366,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"              ;; Type section
+    "\01\05\01\e0\7d\00\00"              ;; Type section
     "\03\02\01\00"                       ;; Function section
     "\05\03\01\40\01"                    ;; TMemory section
     "\0a\11\01"                          ;; Code section
@@ -385,7 +385,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\01"          ;; TMemory section
     "\0a\11\01"                ;; Code section
@@ -404,7 +404,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\01"          ;; TMemory section
     "\0a\12\01"                ;; Code section
@@ -423,7 +423,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"              ;; Type section
+    "\01\05\01\e0\7d\00\00"              ;; Type section
     "\03\02\01\00"                       ;; Function section
     "\05\03\01\40\01"                    ;; TMemory section
     "\0a\12\01"                          ;; Code section
@@ -533,7 +533,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\04\06\01"                          ;; Table section with 1 entry
-    "\69\70\00\00\00"                    ;; no max, minimum 0, tfuncref
+    "\f0\7d\00\00\00"                    ;; no max, minimum 0, tfuncref
     "\09\0a\01"                          ;; TElement section with 1 entry
     "\c0\80\80\80\10"                    ;; Table index 0 with unused bits set
     "\41\00\0b\00"                       ;; (i32.const 0) with no elements
@@ -544,7 +544,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\0c\01"                          ;; type section
-    "\69\60"                             ;; tfunc type
+    "\e0\7d"                             ;; tfunc type
     "\82\80\80\80\10"                    ;; num params 2 with unused bits set
     "\7f\7e"                             ;; param type
     "\01"                                ;; num result
@@ -556,7 +556,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\0c\01"                          ;; type section
-    "\69\60"                             ;; tfunc type
+    "\e0\7d"                             ;; tfunc type
     "\02"                                ;; num params
     "\7f\7e"                             ;; param type
     "\81\80\80\80\40"                    ;; num result 1 with unused bits set
@@ -568,7 +568,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\06\01"                          ;; type section
-    "\69\60\01\7f\00"                    ;; tfunction type
+    "\e0\7d\01\7f\00"                    ;; tfunction type
     "\02\1a\01"                          ;; import section
     "\88\80\80\80\10"                    ;; module name length 8 with unused bits set
     "\73\70\65\63\74\65\73\74"           ;; module name
@@ -583,7 +583,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\06\01"                          ;; type section
-    "\69\60\01\7f\00"                    ;; tfunction type
+    "\e0\7d\01\7f\00"                    ;; tfunction type
     "\02\1a\01"                          ;; import section
     "\08"                                ;; module name length
     "\73\70\65\63\74\65\73\74"           ;; module name
@@ -598,7 +598,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\06\01"                          ;; type section
-  "\69\60\01\7f\00"                    ;; tfunction type
+  "\e0\7d\01\7f\00"                    ;; tfunction type
   "\02\1a\01"                          ;; import section
   "\08"                                ;; module name length
   "\73\70\65\63\74\65\73\74"           ;; module name
@@ -613,7 +613,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; tfunction type
+    "\e0\7d\00\00"                       ;; tfunction type
     "\03\06\01"                          ;; function section
     "\80\80\80\80\10"                    ;; function 0 signature index with unused bits set
     "\0a\04\01"                          ;; code section
@@ -626,7 +626,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; tfunc type
+    "\e0\7d\00\00"                       ;; tfunc type
     "\03\02\01\00"                       ;; function section
     "\07\0a\01"                          ;; export section
     "\82\80\80\80\10"                    ;; string length 2 with unused bits set
@@ -642,7 +642,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; tfunc type
+    "\e0\7d\00\00"                       ;; tfunc type
     "\03\02\01\00"                       ;; function section
     "\07\0a\01"                          ;; export section
     "\02"                                ;; string length 2
@@ -658,7 +658,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; tfunc type
+    "\e0\7d\00\00"                       ;; tfunc type
     "\03\02\01\00"                       ;; function section
     "\0a"                                ;; code section
     "\08"                                ;; section size
@@ -670,7 +670,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"           ;; Type section
+    "\01\05\01\e0\7d\00\00"           ;; Type section
     "\03\02\01\00"                    ;; Function section
     "\05\03\01\40\01"                 ;; TMemory section
     "\0a\10\01"                       ;; Code section
@@ -690,7 +690,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"           ;; Type section
+    "\01\05\01\e0\7d\00\00"           ;; Type section
     "\03\02\01\00"                    ;; Function section
     "\05\03\01\40\01"                 ;; TMemory section
     "\0a\10\01"                       ;; Code section
@@ -710,7 +710,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\01"          ;; TMemory section
     "\0a\10\01"                ;; Code section
@@ -728,7 +728,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\01"          ;; TMemory section
     "\0a\10\01"                ;; Code section
@@ -747,7 +747,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\01"          ;; TMemory section
     "\0a\11\01"                ;; Code section
@@ -766,7 +766,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\01"          ;; TMemory section
     "\0a\11\01"                ;; Code section
@@ -785,7 +785,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"           ;; Type section
+    "\01\05\01\e0\7d\00\00"           ;; Type section
     "\03\02\01\00"                    ;; Function section
     "\05\03\01\40\01"                 ;; TMemory section
     "\0a\11\01"                       ;; Code section
@@ -805,7 +805,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"           ;; Type section
+    "\01\05\01\e0\7d\00\00"           ;; Type section
     "\03\02\01\00"                    ;; Function section
     "\05\03\01\40\01"                 ;; TMemory section
     "\0a\11\01"                       ;; Code section
@@ -909,7 +909,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\05\01"                          ;; type section
-  "\69\60\00\00"                       ;; empty tfunction type
+  "\e0\7d\00\00"                       ;; empty tfunction type
   "\03\02\01"                          ;; function section
   "\00"                                ;; function 0, type 0
   "\0a\1b\01\19"                       ;; code section
@@ -930,7 +930,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                          ;; type section
-    "\69\60\00\00"                       ;; empty tfunction type
+    "\e0\7d\00\00"                       ;; empty tfunction type
     "\03\02\01"                          ;; function section
     "\00"                                ;; function 0, type 0
     "\0a\0d\01\0b"                       ;; code section
@@ -975,7 +975,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\04\06\01"                          ;; Table section with 1 entry
-  "\69\70\00\00\00"                    ;; no max, minimum 0, tfuncref
+  "\f0\7d\00\00\00"                    ;; no max, minimum 0, tfuncref
   "\09\07\01"                          ;; TElement section with 1 entry
   "\c0\00"                             ;; Active segment
   "\41\00\0b\00"                       ;; (i32.const 0) with no elements
@@ -983,7 +983,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\04\06\01"                          ;; Table section with 1 entry
-  "\69\70\00\00\00"                    ;; no max, minimum 0, funcref
+  "\f0\7d\00\00\00"                    ;; no max, minimum 0, funcref
   "\09\09\01"                          ;; TElement section with 1 entry
   "\42"                                ;; Active segment
   "\80\00"                             ;; explicit table index, encoded with 2 bytes
@@ -992,7 +992,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\04\06\01"                          ;; Table section with 1 entry
-  "\69\70\00\00\00"                    ;; no max, minimum 0, funcref
+  "\f0\7d\00\00\00"                    ;; no max, minimum 0, funcref
   "\09\09\01"                          ;; TElement section with 1 entry
   "\c2\00"                             ;; Active segment, encoded with 2 bytes
   "\00"                                ;; explicit table index
@@ -1001,7 +1001,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\04\06\01"                          ;; Table section with 1 entry
-  "\69\70\00\00\00"                    ;; no max, minimum 0, funcref
+  "\f0\7d\00\00\00"                    ;; no max, minimum 0, funcref
   "\09\0a\01"                          ;; TElement section with 1 entry
   "\c2\00"                             ;; Active segment, encoded with 2 bytes
   "\80\00"                             ;; explicit table index, encoded with 2 bytes
@@ -1013,9 +1013,9 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01"                     ;; Type section id
-    "\06"                     ;; Type section length
+    "\08"                     ;; Type section length
     "\01"                     ;; Types vector length
-    "\69\e0\7f"               ;; Malformed tfunctype, -0x20 in signed LEB128 encoding
+    "\e0\fd\ff\ff\ff"         ;; Malformed tfunctype, -0x120 in signed LEB128 encoding
     "\00\00"
   )
   "integer representation too long"
