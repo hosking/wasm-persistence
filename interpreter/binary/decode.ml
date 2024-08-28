@@ -209,19 +209,23 @@ let heap_type s =
 
 let theap_type s =
   let pos = pos s in
-  match s32 s with
-  | -0x10dl -> TNoFuncHT
-  | -0x10el -> TNoExternHT
-  | -0x10fl -> TNoneHT
-  | -0x110l -> TFuncHT
-  | -0x111l -> TExternHT
-  | -0x112l -> TAnyHT
-  | -0x113l -> TEqHT
-  | -0x114l -> TI31HT
-  | -0x115l -> TStructHT
-  | -0x116l -> TArrayHT
-  | -0x017l -> TIHT (VarHT (var_type s33 s))
-  | _ -> error s pos "malformed theap type"
+  either [
+    (fun s -> TIHT (VarHT (var_type s33 s)));
+    (fun s ->
+      match s32 s with
+      | -0x10dl -> TNoFuncHT
+      | -0x10el -> TNoExternHT
+      | -0x10fl -> TNoneHT
+      | -0x110l -> TFuncHT
+      | -0x111l -> TExternHT
+      | -0x112l -> TAnyHT
+      | -0x113l -> TEqHT
+      | -0x114l -> TI31HT
+      | -0x115l -> TStructHT
+      | -0x116l -> TArrayHT
+      | _ -> error s pos "malformed theap type"
+    )
+  ] s
 
 let ref_type s =
   let pos = pos s in
@@ -774,113 +778,114 @@ let rec instr s =
     | 0x55l -> br_on_tnull (at var s)
     | 0x56l -> br_on_tnon_null (at var s)
 
-    (* 0x3b00 added to 0xfb opcodes *)
-    | 0x3b00l -> tstruct_new (at var s)
-    | 0x3b01l -> tstruct_new_default (at var s)
-    | 0x3b02l -> let x = at var s in let y = at var s in tstruct_get x y
-    | 0x3b03l -> let x = at var s in let y = at var s in tstruct_get_s x y
-    | 0x3b04l -> let x = at var s in let y = at var s in tstruct_get_u x y
-    | 0x3b05l -> let x = at var s in let y = at var s in tstruct_set x y
-    | 0x3b06l -> tarray_new (at var s)
-    | 0x3b07l -> tarray_new_default (at var s)
-    | 0x3b08l -> let x = at var s in let n = u32 s in tarray_new_fixed x n
-    | 0x3b09l -> let x = at var s in let y = at var s in tarray_new_data x y
-    | 0x3b0al -> let x = at var s in let y = at var s in tarray_new_elem x y
-    | 0x3b0bl -> tarray_get (at var s)
-    | 0x3b0cl -> tarray_get_s (at var s)
-    | 0x3b0dl -> tarray_get_u (at var s)
-    | 0x3b0el -> tarray_set (at var s)
-    | 0x3b0fl -> tarray_len
-    | 0x3b10l -> tarray_fill (at var s)
-    | 0x3b11l -> let x = at var s in let y = at var s in tarray_copy x y
-    | 0x3b12l -> let x = at var s in let y = at var s in tarray_init_data x y
-    | 0x3b13l -> let x = at var s in let y = at var s in tarray_init_elem x y
-    | 0x3b14l -> tref_test (NoNull, TPermNone, theap_type s)
-    | 0x3b15l -> tref_test (Null  , TPermNone, theap_type s)
-    | 0x3b16l -> tref_cast (NoNull, TPermNone, theap_type s)
-    | 0x3b17l -> tref_cast (Null  , TPermNone, theap_type s)
-    | 0x3b18l | 0x3b19l as opcode ->
+    (* 0x7b suffixed to 0xfb opcodes *)
+    | 0x007bl -> tstruct_new (at var s)  (* special case since 007b is not allowed*)
+    | 0x017bl -> tstruct_new_default (at var s)
+    | 0x027bl -> let x = at var s in let y = at var s in tstruct_get x y
+    | 0x037bl -> let x = at var s in let y = at var s in tstruct_get_s x y
+    | 0x047bl -> let x = at var s in let y = at var s in tstruct_get_u x y
+    | 0x057bl -> let x = at var s in let y = at var s in tstruct_set x y
+    | 0x067bl -> tarray_new (at var s)
+    | 0x077bl -> tarray_new_default (at var s)
+    | 0x087bl -> let x = at var s in let n = u32 s in tarray_new_fixed x n
+    | 0x097bl -> let x = at var s in let y = at var s in tarray_new_data x y
+    | 0x0a7bl -> let x = at var s in let y = at var s in tarray_new_elem x y
+    | 0x0b7bl -> tarray_get (at var s)
+    | 0x0c7bl -> tarray_get_s (at var s)
+    | 0x0d7bl -> tarray_get_u (at var s)
+    | 0x0e7bl -> tarray_set (at var s)
+    | 0x0f7bl -> tarray_len
+    | 0x107bl -> tarray_fill (at var s)
+    | 0x117bl -> let x = at var s in let y = at var s in tarray_copy x y
+    | 0x127bl -> let x = at var s in let y = at var s in tarray_init_data x y
+    | 0x137bl -> let x = at var s in let y = at var s in tarray_init_elem x y
+    | 0x147bl -> tref_test (NoNull, TPermNone, theap_type s)
+    | 0x157bl -> tref_test (Null  , TPermNone, theap_type s)
+    | 0x167bl -> tref_cast (NoNull, TPermNone, theap_type s)
+    | 0x177bl -> tref_cast (Null  , TPermNone, theap_type s)
+    | 0x187bl | 0x197bl as opcode ->
       let flags = byte s in
       require (flags land 0xfc = 0) s (pos + 2) "malformed br_on_tcast flags";
       let x = at var s in
       let rt1 = ((if bit 0 flags then Null else NoNull), TPermNone, theap_type s) in
       let rt2 = ((if bit 1 flags then Null else NoNull), TPermNone, theap_type s) in
-      (if opcode = 0x3b18l then br_on_tcast else br_on_tcast_fail) x rt1 rt2
-    | 0x3b1al -> tany_convert_textern
-    | 0x3b1bl -> textern_convert_tany
-    | 0x3b1cl -> tref_ti31
-    | 0x3b1dl -> ti31_get_s
-    | 0x3b1el -> ti31_get_u
-    | 0x3b1fl -> tref_cast_read
-    | 0x3b20l -> tref_cast_write
+      (if opcode = 0x187bl then br_on_tcast else br_on_tcast_fail) x rt1 rt2
+    | 0x1a7bl -> tany_convert_textern
+    | 0x1b7bl -> textern_convert_tany
+    | 0x1c7bl -> tref_ti31
+    | 0x1d7bl -> ti31_get_s
+    | 0x1e7bl -> ti31_get_u
+    | 0x1f7bl -> tref_cast_read
+    | 0x207bl -> tref_cast_write
 
-    (* 0x3c00 added to 0xfc opcodes *)
-    | 0x3c08l ->
+    (* 0x7c suffixed to 0xfc opcodes *)
+    | 0x087cl ->
       let x = at var s in
       zero s; tmemory_init x
-    | 0x3c09l -> tdata_drop (at var s)
-    | 0x3c0al -> zero s; zero s; tmemory_copy
-    | 0x3c0bl -> zero s; tmemory_fill
-    | 0x3c0cl ->
+    | 0x097cl -> tdata_drop (at var s)
+    | 0x0a7cl -> zero s; zero s; tmemory_copy
+    | 0x0b7cl -> zero s; tmemory_fill
+    | 0x0c7cl ->
       let y = at var s in
       let x = at var s in
       ttable_init x y
-    | 0x3c0dl -> telem_drop (at var s)
-    | 0x3c0el ->
+    | 0x0d7cl -> telem_drop (at var s)
+    | 0x0e7cl ->
       let x = at var s in
       let y = at var s in
       ttable_copy x y
-    | 0x3c0fl -> ttable_grow (at var s)
-    | 0x3c10l -> ttable_size (at var s)
-    | 0x3c11l -> ttable_fill (at var s)
+    | 0x0f7cl -> ttable_grow (at var s)
+    | 0x107cl -> ttable_size (at var s)
+    | 0x117cl -> ttable_fill (at var s)
 
-    (* 0x3d00 added to 0xfd opcodes *)
-    | 0x3d00l -> let a, o = memop s in v128_tload a o
-    | 0x3d01l -> let a, o = memop s in v128_tload8x8_s a o
-    | 0x3d02l -> let a, o = memop s in v128_tload8x8_u a o
-    | 0x3d03l -> let a, o = memop s in v128_tload16x4_s a o
-    | 0x3d04l -> let a, o = memop s in v128_tload16x4_u a o
-    | 0x3d05l -> let a, o = memop s in v128_tload32x2_s a o
-    | 0x3d06l -> let a, o = memop s in v128_tload32x2_u a o
-    | 0x3d07l -> let a, o = memop s in v128_tload8_splat a o
-    | 0x3d08l -> let a, o = memop s in v128_tload16_splat a o
-    | 0x3d09l -> let a, o = memop s in v128_tload32_splat a o
-    | 0x3d0al -> let a, o = memop s in v128_tload64_splat a o
-    | 0x3d0bl -> let a, o = memop s in v128_tstore a o
-    | 0x3d54l ->
+    (* 0x7d suffixed to 0xfd opcodes *)
+    (* some are done as 0x1NNN instead of 0x5NNN to avoid using 3 bytes *)
+    | 0x007dl -> let a, o = memop s in v128_tload a o  (* 007d is not allowed *)
+    | 0x017dl -> let a, o = memop s in v128_tload8x8_s a o
+    | 0x027dl -> let a, o = memop s in v128_tload8x8_u a o
+    | 0x037dl -> let a, o = memop s in v128_tload16x4_s a o
+    | 0x047dl -> let a, o = memop s in v128_tload16x4_u a o
+    | 0x057dl -> let a, o = memop s in v128_tload32x2_s a o
+    | 0x067dl -> let a, o = memop s in v128_tload32x2_u a o
+    | 0x077dl -> let a, o = memop s in v128_tload8_splat a o
+    | 0x087dl -> let a, o = memop s in v128_tload16_splat a o
+    | 0x097dl -> let a, o = memop s in v128_tload32_splat a o
+    | 0x0a7dl -> let a, o = memop s in v128_tload64_splat a o
+    | 0x0b7dl -> let a, o = memop s in v128_tstore a o
+    | 0x147dl ->
       let a, o = memop s in
       let lane = byte s in
       v128_tload8_lane a o lane
-    | 0x3d55l ->
+    | 0x157dl ->
       let a, o = memop s in
       let lane = byte s in
       v128_tload16_lane a o lane
-    | 0x3d56l ->
+    | 0x167dl ->
       let a, o = memop s in
       let lane = byte s in
       v128_tload32_lane a o lane
-    | 0x3d57l ->
+    | 0x177dl ->
       let a, o = memop s in
       let lane = byte s in
       v128_tload64_lane a o lane
-    | 0x3d58l ->
+    | 0x187dl ->
       let a, o = memop s in
       let lane = byte s in
       v128_tstore8_lane a o lane
-    | 0x3d59l ->
+    | 0x197dl ->
       let a, o = memop s in
       let lane = byte s in
       v128_tstore16_lane a o lane
-    | 0x3d5al ->
+    | 0x1a7dl ->
       let a, o = memop s in
       let lane = byte s in
       v128_tstore32_lane a o lane
-    | 0x3d5bl ->
+    | 0x1b7dl ->
       let a, o = memop s in
       let lane = byte s in
       v128_tstore64_lane a o lane
-    | 0x3d5cl -> let a, o = memop s in v128_tload32_zero a o
-    | 0x3d5dl -> let a, o = memop s in v128_tload64_zero a o
+    | 0x1c7dl -> let a, o = memop s in v128_tload32_zero a o
+    | 0x1d7dl -> let a, o = memop s in v128_tload64_zero a o
 
     | n -> illegal2 s pos b n
     )

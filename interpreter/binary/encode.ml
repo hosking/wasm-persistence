@@ -132,8 +132,7 @@ struct
     | IHT i -> idx_heap_type i
     | BotHT -> assert false
 
-  let theap_type t =
-    match t with
+  let theap_type = function
     | TAnyHT      -> s32 (-0x112l)
     | TEqHT       -> s32 (-0x113l)
     | TI31HT      -> s32 (-0x114l)
@@ -144,7 +143,7 @@ struct
     | TNoFuncHT   -> s32 (-0x10dl)
     | TExternHT   -> s32 (-0x111l)
     | TNoExternHT -> s32 (-0x10el)
-    | TIHT i -> s7 (-0x17); idx_heap_type i
+    | TIHT i -> idx_heap_type i
     | TBotHT -> assert false
 
   let var_heap_type = function
@@ -285,7 +284,18 @@ struct
   let op n = byte n
   let op2 n1 n2 = byte n1; byte n2
   let vecop n = op 0xfd; u32 n
-  let txnop prefix n = op 0xfa; u32 (Int32.of_int (((prefix land 0x3f) lsl 8) lor n))
+  let txnop prefix other = (
+    assert (if prefix = 0 then other < 128 else other < 64);
+    assert (prefix < 256);
+    op 0xfa;
+    if prefix = 0 then
+      op other
+    else if (other = 0) && (prefix < 128) then
+      op prefix
+    else (
+      op (prefix lor 128);
+      op ((other lsl 1) + (prefix lsr 7)))
+    )
   let end_ () = op 0x0b
 
   let memop {align; offset; _} = u32 (Int32.of_int align); u32 offset
@@ -339,13 +349,13 @@ struct
       op 0xfb; op 0x18; byte flags; var x; heap_type t1; heap_type t2
     | BrOnTCast (x, (nul1, _, t1), (nul2, _, t2)) ->
       let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
-      txnop 0xfb 0x18; byte flags; var x; theap_type t1; theap_type t2
+      txnop 0x7b 0x18; byte flags; var x; theap_type t1; theap_type t2
     | BrOnCastFail (x, (nul1, t1), (nul2, t2)) ->
       let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
       op 0xfb; op 0x19; byte flags; var x; heap_type t1; heap_type t2
     | BrOnTCastFail (x, (nul1, _, t1), (nul2, _, t2)) ->
       let flags = bit 0 (nul1 = Null) + bit 1 (nul2 = Null) in
-      txnop 0xfb 0x19; byte flags; var x; theap_type t1; theap_type t2
+      txnop 0x7b 0x19; byte flags; var x; theap_type t1; theap_type t2
     | Return -> op 0x0f
     | Call  x ->         op 0x10; var x
     | TCall x -> txnop 0x00 0x10; var x
@@ -377,17 +387,17 @@ struct
     | TableSet  x ->         op 0x26; var x
     | TTableSet x -> txnop 0x00 0x26; var x
     | TableSize  x ->   op2 0xfc 0x10; var x
-    | TTableSize x -> txnop 0xfc 0x10 ; var x
+    | TTableSize x -> txnop 0x7c 0x10 ; var x
     | TableGrow  x ->   op2 0xfc 0x0f; var x
-    | TTableGrow x -> txnop 0xfc 0x0f ; var x
+    | TTableGrow x -> txnop 0x7c 0x0f ; var x
     | TableFill  x ->   op2 0xfc 0x11; var x
-    | TTableFill x -> txnop 0xfc 0x11 ; var x
+    | TTableFill x -> txnop 0x7c 0x11 ; var x
     | TableCopy  (x, y) ->   op2 0xfc 0x0e; var x; var y
-    | TTableCopy (x, y) -> txnop 0xfc 0x0e ; var x; var y
+    | TTableCopy (x, y) -> txnop 0x7c 0x0e ; var x; var y
     | TableInit  (x, y) ->   op2 0xfc 0x0c; var y; var x
-    | TTableInit (x, y) -> txnop 0xfc 0x0c ; var y; var x
+    | TTableInit (x, y) -> txnop 0x7c 0x0c ; var y; var x
     | ElemDrop  x ->   op2 0xfc 0x0d; var x
-    | TElemDrop x -> txnop 0xfc 0x0d ; var x
+    | TElemDrop x -> txnop 0x7c 0x0d ; var x
 
     | Load ({ty = I32T; pack = None; _} as mo) -> op 0x28; memop mo
     | Load ({ty = I64T; pack = None; _} as mo) -> op 0x29; memop mo
@@ -493,31 +503,31 @@ struct
       error e.at "illegal instruction v128.loadNxM_<ext>"
 
     | TVecLoad ({ty = V128T; pack = None; _} as mo) ->
-      txnop 0xfd 0x00; memop mo
+      txnop 0x7d 0x00; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack8x8, SX)); _} as mo) ->
-      txnop 0xfd 0x01; memop mo
+      txnop 0x7d 0x01; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack8x8, ZX)); _} as mo) ->
-      txnop 0xfd 0x02; memop mo
+      txnop 0x7d 0x02; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack16x4, SX)); _} as mo) ->
-      txnop 0xfd 0x03; memop mo
+      txnop 0x7d 0x03; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack16x4, ZX)); _} as mo) ->
-      txnop 0xfd 0x04; memop mo
+      txnop 0x7d 0x04; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack32x2, SX)); _} as mo) ->
-      txnop 0xfd 0x05; memop mo
+      txnop 0x7d 0x05; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtLane (Pack32x2, ZX)); _} as mo) ->
-      txnop 0xfd 0x06; memop mo
+      txnop 0x7d 0x06; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack8, ExtSplat); _} as mo) ->
-      txnop 0xfd 0x07; memop mo
+      txnop 0x7d 0x07; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack16, ExtSplat); _} as mo) ->
-      txnop 0xfd 0x08; memop mo
+      txnop 0x7d 0x08; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack32, ExtSplat); _} as mo) ->
-      txnop 0xfd 0x09; memop mo
+      txnop 0x7d 0x09; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtSplat); _} as mo) ->
-      txnop 0xfd 0x0a; memop mo
+      txnop 0x7d 0x0a; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack32, ExtZero); _} as mo) ->
-      txnop 0xfd 0x5c; memop mo
+      txnop 0x7d 0x1c; memop mo
     | TVecLoad ({ty = V128T; pack = Some (Pack64, ExtZero); _} as mo) ->
-      txnop 0xfd 0x5d; memop mo
+      txnop 0x7d 0x1d; memop mo
     | TVecLoad _ ->
       error e.at "illegal instruction v128.tloadNxM_<ext>"
 
@@ -531,17 +541,17 @@ struct
       vecop 0x57l; memop mo; byte i
 
     | TVecLoadLane ({ty = V128T; pack = Pack8; _} as mo, i) ->
-      txnop 0xfd 0x54; memop mo; byte i
+      txnop 0x7d 0x14; memop mo; byte i
     | TVecLoadLane ({ty = V128T; pack = Pack16; _} as mo, i) ->
-      txnop 0xfd 0x55; memop mo; byte i
+      txnop 0x7d 0x15; memop mo; byte i
     | TVecLoadLane ({ty = V128T; pack = Pack32; _} as mo, i) ->
-      txnop 0xfd 0x56; memop mo; byte i
+      txnop 0x7d 0x16; memop mo; byte i
     | TVecLoadLane ({ty = V128T; pack = Pack64; _} as mo, i) ->
-      txnop 0xfd 0x57; memop mo; byte i
+      txnop 0x7d 0x17; memop mo; byte i
 
     | VecStore  ({ty = V128T; _} as mo) -> vecop      0x0bl; memop mo
 
-    | TVecStore ({ty = V128T; _} as mo) -> txnop 0xfd 0x0b ; memop mo
+    | TVecStore ({ty = V128T; _} as mo) -> txnop 0x7d 0x0b ; memop mo
 
     | VecStoreLane ({ty = V128T; pack = Pack8; _} as mo, i) ->
       vecop 0x58l; memop mo; byte i
@@ -553,26 +563,26 @@ struct
       vecop 0x5bl; memop mo; byte i
 
     | TVecStoreLane ({ty = V128T; pack = Pack8; _} as mo, i) ->
-      txnop 0xfd 0x58; memop mo; byte i
+      txnop 0x7d 0x18; memop mo; byte i
     | TVecStoreLane ({ty = V128T; pack = Pack16; _} as mo, i) ->
-      txnop 0xfd 0x59; memop mo; byte i
+      txnop 0x7d 0x19; memop mo; byte i
     | TVecStoreLane ({ty = V128T; pack = Pack32; _} as mo, i) ->
-      txnop 0xfd 0x5a; memop mo; byte i
+      txnop 0x7d 0x1a; memop mo; byte i
     | TVecStoreLane ({ty = V128T; pack = Pack64; _} as mo, i) ->
-      txnop 0xfd 0x5b; memop mo; byte i
+      txnop 0x7d 0x1b; memop mo; byte i
 
     | MemorySize  ->         op 0x3f; byte 0x00
     | TMemorySize -> txnop 0x00 0x3f; byte 0x00
     | MemoryGrow  ->         op 0x40; byte 0x00
     | TMemoryGrow -> txnop 0x00 0x40; byte 0x00
     | MemoryFill  ->   op2 0xfc 0x0b; byte 0x00
-    | TMemoryFill -> txnop 0xfc 0x0b; byte 0x00
+    | TMemoryFill -> txnop 0x7c 0x0b; byte 0x00
     | MemoryCopy  ->   op2 0xfc 0x0a; byte 0x00; byte 0x00
-    | TMemoryCopy -> txnop 0xfc 0x0a; byte 0x00; byte 0x00
+    | TMemoryCopy -> txnop 0x7c 0x0a; byte 0x00; byte 0x00
     | MemoryInit  x ->   op2 0xfc 0x08; var x; byte 0x00
-    | TMemoryInit x -> txnop 0xfc 0x08; var x; byte 0x00
+    | TMemoryInit x -> txnop 0x7c 0x08; var x; byte 0x00
     | DataDrop  x ->   op2 0xfc 0x09; var x
-    | TDataDrop x -> txnop 0xfc 0x09; var x
+    | TDataDrop x -> txnop 0x7c 0x09; var x
 
     | RefNull  t ->         op 0xd0; heap_type  t
     | TRefNull t -> txnop 0x00 0x50; theap_type t
@@ -587,69 +597,69 @@ struct
     | RefAsNonNull  ->         op 0xd4
     | TRefAsNonNull -> txnop 0x00 0x54
     | RefTest  (NoNull,    t) ->   op2 0xfb 0x14; heap_type  t
-    | TRefTest (NoNull, _, t) -> txnop 0xfb 0x14; theap_type t
+    | TRefTest (NoNull, _, t) -> txnop 0x7b 0x14; theap_type t
     | RefTest  (Null,    t) ->   op2 0xfb 0x15; heap_type  t
-    | TRefTest (Null, _, t) -> txnop 0xfb 0x15; theap_type t
+    | TRefTest (Null, _, t) -> txnop 0x7b 0x15; theap_type t
     | RefCast  (NoNull,    t) ->   op2 0xfb 0x16; heap_type  t
-    | TRefCast (NoNull, _, t) -> txnop 0xfb 0x16; theap_type t
+    | TRefCast (NoNull, _, t) -> txnop 0x7b 0x16; theap_type t
     | RefCast  (Null,    t) ->   op2 0xfb 0x17; heap_type  t
-    | TRefCast (Null, _, t) -> txnop 0xfb 0x17; theap_type t
-    | TRefCastRead  -> txnop 0xfb 0x1f
-    | TRefCastWrite -> txnop 0xfb 0x20
+    | TRefCast (Null, _, t) -> txnop 0x7b 0x17; theap_type t
+    | TRefCastRead  -> txnop 0x7b 0x1f
+    | TRefCastWrite -> txnop 0x7b 0x20
 
     | RefI31   ->   op2 0xfb 0x1c
-    | TRefTI31 -> txnop 0xfb 0x1c
+    | TRefTI31 -> txnop 0x7b 0x1c
     | I31Get  SX ->   op2 0xfb 0x1d
-    | TI31Get SX -> txnop 0xfb 0x1d
+    | TI31Get SX -> txnop 0x7b 0x1d
     | I31Get  ZX ->   op2 0xfb 0x1e
-    | TI31Get ZX -> txnop 0xfb 0x1e
+    | TI31Get ZX -> txnop 0x7b 0x1e
 
     | StructNew  (x, Explicit) ->   op2 0xfb 0x00; var x
-    | TStructNew (x, Explicit) -> txnop 0xfb 0x00; var x
+    | TStructNew (x, Explicit) -> txnop 0x7b 0x00; var x
     | StructNew  (x, Implicit) ->   op2 0xfb 0x01; var x
-    | TStructNew (x, Implicit) -> txnop 0xfb 0x01; var x
+    | TStructNew (x, Implicit) -> txnop 0x7b 0x01; var x
     | StructGet  (x, y, None) ->   op2 0xfb 0x02; var x; var y
-    | TStructGet (x, y, None) -> txnop 0xfb 0x02; var x; var y
+    | TStructGet (x, y, None) -> txnop 0x7b 0x02; var x; var y
     | StructGet  (x, y, Some SX) ->   op2 0xfb 0x03; var x; var y
-    | TStructGet (x, y, Some SX) -> txnop 0xfb 0x03; var x; var y
+    | TStructGet (x, y, Some SX) -> txnop 0x7b 0x03; var x; var y
     | StructGet  (x, y, Some ZX) ->   op2 0xfb 0x04; var x; var y
-    | TStructGet (x, y, Some ZX) -> txnop 0xfb 0x04; var x; var y
+    | TStructGet (x, y, Some ZX) -> txnop 0x7b 0x04; var x; var y
     | StructSet  (x, y) ->   op2 0xfb 0x05; var x; var y
-    | TStructSet (x, y) -> txnop 0xfb 0x05; var x; var y
+    | TStructSet (x, y) -> txnop 0x7b 0x05; var x; var y
 
     | ArrayNew  (x, Explicit) ->   op2 0xfb 0x06; var x
-    | TArrayNew (x, Explicit) -> txnop 0xfb 0x06; var x
+    | TArrayNew (x, Explicit) -> txnop 0x7b 0x06; var x
     | ArrayNew  (x, Implicit) ->   op2 0xfb 0x07; var x
-    | TArrayNew (x, Implicit) -> txnop 0xfb 0x07; var x
+    | TArrayNew (x, Implicit) -> txnop 0x7b 0x07; var x
     | ArrayNewFixed  (x, n) ->   op2 0xfb 0x08; var x; u32 n
-    | TArrayNewFixed (x, n) -> txnop 0xfb 0x08; var x; u32 n
+    | TArrayNewFixed (x, n) -> txnop 0x7b 0x08; var x; u32 n
     | ArrayNewElem  (x, y) ->   op2 0xfb 0x0a; var x; var y
-    | TArrayNewElem (x, y) -> txnop 0xfb 0x0a; var x; var y
+    | TArrayNewElem (x, y) -> txnop 0x7b 0x0a; var x; var y
     | ArrayNewData  (x, y) ->   op2 0xfb 0x09; var x; var y
-    | TArrayNewData (x, y) -> txnop 0xfb 0x09; var x; var y
+    | TArrayNewData (x, y) -> txnop 0x7b 0x09; var x; var y
     | ArrayGet  (x, None) ->   op2 0xfb 0x0b; var x
-    | TArrayGet (x, None) -> txnop 0xfb 0x0b; var x
+    | TArrayGet (x, None) -> txnop 0x7b 0x0b; var x
     | ArrayGet  (x, Some SX) ->   op2 0xfb 0x0c; var x
-    | TArrayGet (x, Some SX) -> txnop 0xfb 0x0c; var x
+    | TArrayGet (x, Some SX) -> txnop 0x7b 0x0c; var x
     | ArrayGet  (x, Some ZX) ->   op2 0xfb 0x0d; var x
-    | TArrayGet (x, Some ZX) -> txnop 0xfb 0x0d; var x
+    | TArrayGet (x, Some ZX) -> txnop 0x7b 0x0d; var x
     | ArraySet  x ->   op2 0xfb 0x0e; var x
-    | TArraySet x -> txnop 0xfb 0x0e; var x
+    | TArraySet x -> txnop 0x7b 0x0e; var x
     | ArrayLen  ->   op2 0xfb 0x0f
-    | TArrayLen -> txnop 0xfb 0x0f
+    | TArrayLen -> txnop 0x7b 0x0f
     | ArrayFill  x ->   op2 0xfb 0x10; var x
-    | TArrayFill x -> txnop 0xfb 0x10; var x
+    | TArrayFill x -> txnop 0x7b 0x10; var x
     | ArrayCopy  (x, y) ->   op2 0xfb 0x11; var x; var y
-    | TArrayCopy (x, y) -> txnop 0xfb 0x11; var x; var y
+    | TArrayCopy (x, y) -> txnop 0x7b 0x11; var x; var y
     | ArrayInitData  (x, y) ->   op2 0xfb 0x12; var x; var y
-    | TArrayInitData (x, y) -> txnop 0xfb 0x12; var x; var y
+    | TArrayInitData (x, y) -> txnop 0x7b 0x12; var x; var y
     | ArrayInitElem  (x, y) ->   op2 0xfb 0x13; var x; var y
-    | TArrayInitElem (x, y) -> txnop 0xfb 0x13; var x; var y
+    | TArrayInitElem (x, y) -> txnop 0x7b 0x13; var x; var y
 
     | ExternConvert  Internalize ->   op2 0xfb 0x1a
-    | TExternConvert Internalize -> txnop 0xfb 0x1a
+    | TExternConvert Internalize -> txnop 0x7b 0x1a
     | ExternConvert  Externalize ->   op2 0xfb 0x1b
-    | TExternConvert Externalize -> txnop 0xfb 0x1b
+    | TExternConvert Externalize -> txnop 0x7b 0x1b
 
     | Const {it = I32 c; _} -> op 0x41; s32 c
     | Const {it = I64 c; _} -> op 0x42; s64 c

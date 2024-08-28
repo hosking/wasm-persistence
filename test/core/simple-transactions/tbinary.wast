@@ -2,7 +2,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section: 1 type
+    "\01\05\01\e0\7d\00\00"    ;; Type section: 1 type
     "\03\03\02\00\00"          ;; Function section: 2 functions
     "\0a\0c\02"                ;; Code section: 2 functions
     ;; function 0
@@ -23,7 +23,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section: 1 type
+    "\01\05\01\e0\7d\00\00"    ;; Type section: 1 type
     "\03\02\01\00"             ;; Function section: 1 function
     "\0a\06\01"                ;; Code section: 1 function
     ;; function 0
@@ -39,7 +39,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section: 1 type
+    "\01\05\01\e0\7d\00\00"    ;; Type section: 1 type
     "\03\02\01\00"             ;; Function section: 1 function
     "\0a\06\01"                ;; Code section: 1 function
     ;; function 0
@@ -59,7 +59,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section: 1 type
+    "\01\05\01\e0\7d\00\00"    ;; Type section: 1 type
     "\03\02\01\00"             ;; Function section: 1 function
     "\06\06\01\7f\00\00\41\00" ;; Global section: 1 entry with missing end marker
     ;; Missing end marker here
@@ -72,7 +72,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\09\01"                ;; Code section
@@ -92,7 +92,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\0a\01"                ;; Code section
@@ -112,7 +112,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\0b\01"                ;; Code section
@@ -131,7 +131,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\0c\01"                ;; Code section
@@ -150,7 +150,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\0d\01"                ;; Code section
@@ -170,7 +170,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\08\01"                ;; Code section
@@ -189,7 +189,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\08\01"                ;; Code section
@@ -208,7 +208,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\09\01"                ;; Code section
@@ -226,7 +226,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\0a\01"                ;; Code section
@@ -244,7 +244,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\0b\01"                ;; Code section
@@ -263,7 +263,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"  ;; Type section
+    "\01\05\01\e0\7d\00\00"  ;; Type section
     "\03\03\02\00\00"        ;; Function section with 2 functions
   )
   "function and code section have inconsistent lengths"
@@ -282,7 +282,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"  ;; Type section
+    "\01\05\01\e0\7d\00\00"  ;; Type section
     "\03\03\02\00\00"        ;; Function section with 2 functions
     "\0a\04\01\02\00\0b"     ;; Code section with 1 empty function
   )
@@ -293,7 +293,7 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\05\01\69\60\00\00"        ;; Type section
+    "\01\05\01\e0\7d\00\00"        ;; Type section
     "\03\02\01\00"                 ;; Function section with 1 function
     "\0a\07\02\02\00\0b\02\00\0b"  ;; Code section with 2 empty functions
   )
@@ -337,7 +337,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
 
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\0f\01"                ;; Code section
@@ -347,7 +347,7 @@
     "\41\00"                   ;; zero args
     "\41\00"
     "\41\00"
-    "\fa\88\78\00\00"          ;; tmemory.init
+    "\fa\fc\10\00\00"          ;; tmemory.init
     "\0b"
 
     "\0b\03\01\41\00"          ;; TData section
@@ -358,14 +358,14 @@
   (module binary
     "\00asm" "\01\00\00\00"
 
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
     "\03\02\01\00"             ;; Function section
     "\05\03\01\40\00"          ;; TMemory section
     "\0a\08\01"                ;; Code section
 
     ;; function 0
     "\06\00"
-    "\fa\89\78\00"             ;; Data.drop
+    "\fa\fc\12\00"             ;; Data.drop
     "\0b"
 
     "\0b\03\01\41\00"          ;; TData section
@@ -377,17 +377,17 @@
   (module binary
     "\00asm" "\01\00\00\00"
 
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
 
     "\03\02\01\00"             ;; Function section
 
     "\04\06\01"                ;; Table section with 1 entry
-    "\69\70\00\00\00"          ;; no max, minimum 0, funcref
+    "\f0\7d\00\00\00"          ;; no max, minimum 0, funcref
 
     "\05\03\01\40\00"          ;; TMemory section
 
     "\09\09\01"                ;; Element section with one segment
-    "\45\69\70\00"             ;; Passive, tfuncref
+    "\45\f0\7d\00"             ;; Passive, tfuncref
     "\01"                      ;; 1 telement
     "\f3\00\0b"                ;; bad opcode, index 0, end
 
@@ -403,12 +403,12 @@
   (module binary
     "\00asm" "\01\00\00\00"
 
-    "\01\05\01\69\60\00\00"    ;; Type section
+    "\01\05\01\e0\7d\00\00"    ;; Type section
 
     "\03\02\01\00"             ;; Function section
 
     "\04\06\01"                ;; Table section with 1 entry
-    "\69\70\00\00\00"          ;; no max, minimum 0, funcref
+    "\f0\7d\00\00\00"          ;; no max, minimum 0, funcref
 
     "\05\03\01\40\00"          ;; TMemory section
 
@@ -428,17 +428,17 @@
 (module binary
   "\00asm" "\01\00\00\00"
 
-  "\01\05\01\69\60\00\00"    ;; Type section
+  "\01\05\01\e0\7d\00\00"    ;; Type section
 
   "\03\02\01\00"             ;; Function section
 
   "\04\06\01"                ;; Table section with 1 entry
-  "\69\70\00\00\00"          ;; no max, minimum 0, tfuncref
+  "\f0\7d\00\00\00"          ;; no max, minimum 0, tfuncref
 
   "\05\03\01\40\00"          ;; TMemory section
 
   "\09\0a\01"                ;; Element section with one segment
-  "\45\69\70\00"             ;; Passive, tfuncref
+  "\45\f0\7d\00"             ;; Passive, tfuncref
   "\01"                      ;; 1 telement
   "\fa\52\00\0b"             ;; tref.func, index 0, end
 
@@ -452,19 +452,19 @@
 (module binary
   "\00asm" "\01\00\00\00"
 
-  "\01\05\01\69\60\00\00"    ;; Type section
+  "\01\05\01\e0\7d\00\00"    ;; Type section
 
   "\03\02\01\00"             ;; Function section
 
   "\04\06\01"                ;; Table section with 1 entry
-  "\69\70\00\00\00"          ;; no max, minimum 0, tfuncref
+  "\f0\7d\00\00\00"          ;; no max, minimum 0, tfuncref
 
   "\05\03\01\40\00"          ;; TMemory section
 
   "\09\0b\01"                ;; Element section with one segment
-  "\45\69\70\00"             ;; Passive, tfuncref
+  "\45\f0\7d\00"             ;; Passive, tfuncref
   "\01"                      ;; 1 telement
-  "\fa\50\69\70\0b"          ;; tref.null, end
+  "\fa\50\f0\7d\0b"          ;; tref.null, end
 
   "\0a\04\01"                ;; Code section
 
@@ -477,7 +477,7 @@
 (module binary
     "\00asm" "\01\00\00\00"
     "\01\06\01"                             ;; type section
-    "\69\60\01\7f\00"                       ;; type 0
+    "\e0\7d\01\7f\00"                       ;; type 0
     "\02\01\00"                             ;; import count can be zero
 )
 
@@ -551,7 +551,7 @@
   (module binary
       "\00asm" "\01\00\00\00"
       "\01\06\01"                           ;; type section
-      "\69\60\01\7f\00"                     ;; type 0
+      "\e0\7d\01\7f\00"                     ;; type 0
       "\02\16\02"                           ;; import section with inconsistent count (2 declared, 1 given)
       ;; 1st import
       "\08"                                 ;; string length
@@ -570,8 +570,8 @@
   (module binary
       "\00asm" "\01\00\00\00"
       "\01\0b\02"                           ;; type section
-      "\69\60\01\7f\00"                     ;; type 0
-      "\69\60\01\7d\00"                     ;; type 1
+      "\e0\7d\01\7f\00"                     ;; type 0
+      "\e0\7d\01\7d\00"                     ;; type 1
       "\02\2b\01"                           ;; import section with inconsistent count (1 declared, 2 given)
       ;; 1st import
       "\08"                                 ;; string length
@@ -611,7 +611,7 @@
   (module binary
       "\00asm" "\01\00\00\00"
       "\04\05\01"                           ;; table section with one entry
-      "\69\70\00"                           ;; tanyfunc
+      "\f0\7d\00"                           ;; tanyfunc
       "\02"                                 ;; malformed table limits flag
   )
   "integer too large"
@@ -620,7 +620,7 @@
   (module binary
       "\00asm" "\01\00\00\00"
       "\04\06\01"                           ;; table section with one entry
-      "\69\70\00"                           ;; tanyfunc
+      "\f0\7d\00"                           ;; tanyfunc
       "\02"                                 ;; malformed table limits flag
       "\00"                                 ;; dummy byte
   )
@@ -630,7 +630,7 @@
   (module binary
       "\00asm" "\01\00\00\00"
       "\04\08\01"                           ;; table section with one entry
-      "\69\70\00"                           ;; tanyfunc
+      "\f0\7d\00"                           ;; tanyfunc
       "\81\00"                              ;; malformed table limits flag as LEB128
       "\00\00"                              ;; dummy bytes
   )
@@ -713,7 +713,7 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\05\01"                               ;; type section
-  "\69\60\00\00"                            ;; type 0
+  "\e0\7d\00\00"                            ;; type 0
   "\03\03\02\00\00"                         ;; func section
   "\07\01\00"                               ;; export count can be zero
   "\0a\07\02"                               ;; code section
@@ -726,7 +726,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                             ;; type section
-    "\69\60\00\00"                          ;; type 0
+    "\e0\7d\00\00"                          ;; type 0
     "\03\03\02\00\00"                       ;; func section
     "\07\06\02"                             ;; export section with inconsistent count (2 declared, 1 given)
     "\02"                                   ;; export 0
@@ -747,7 +747,7 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                             ;; type section
-    "\69\60\00\00"                          ;; type 0
+    "\e0\7d\00\00"                          ;; type 0
     "\03\03\02\00\00"                       ;; func section
     "\07\0b\01"                             ;; export section with inconsistent count (1 declared, 2 given)
     "\02"                                   ;; export 0
@@ -767,10 +767,10 @@
 (module binary
   "\00asm" "\01\00\00\00"
   "\01\05\01"                               ;; type section
-  "\69\60\00\00"                            ;; type 0
+  "\e0\7d\00\00"                            ;; type 0
   "\03\02\01\00"                            ;; func section
   "\04\06\01"                               ;; table section
-  "\69\70\00\00\01"                         ;; table 0
+  "\f0\7d\00\00\01"                         ;; table 0
   "\09\01\00"                               ;; elem segment count can be zero
   "\0a\04\01"                               ;; code section
   "\02\00\0b"                               ;; tfunction body
@@ -781,10 +781,10 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                             ;; type section
-    "\69\60\00\00"                          ;; type 0
+    "\e0\7d\00\00"                          ;; type 0
     "\03\02\01\00"                          ;; func section
     "\04\06\01"                             ;; table section
-    "\69\70\00\00\01"                       ;; table 0
+    "\f0\7d\00\00\01"                       ;; table 0
     "\09\07\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
     "\40\41\00\0b\01\00"                    ;; telem 0
     ;; "\40\41\00\0b\01\00"                 ;; elem 1 (missed)
@@ -797,10 +797,10 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                             ;; type section
-    "\69\60\00\00"                          ;; type 0
+    "\e0\7d\00\00"                          ;; type 0
     "\03\02\01\00"                          ;; func section
     "\04\06\01"                             ;; table section
-    "\69\70\00\00\01"                       ;; table 0
+    "\f0\7d\00\00\01"                       ;; table 0
     "\09\0a\02"                             ;; telem with inconsistent segment count (2 declared, 1 given)
     "\40\41\00\0b\01\00"                    ;; telem 0
     "\40\41\00"                             ;; telem 1 (partial)
@@ -814,10 +814,10 @@
   (module binary
     "\00asm" "\01\00\00\00"
     "\01\05\01"                             ;; type section
-    "\69\60\00\00"                          ;; type 0
+    "\e0\7d\00\00"                          ;; type 0
     "\03\02\01\00"                          ;; func section
     "\04\06\01"                             ;; table section
-    "\69\70\00\00\01"                       ;; table 0
+    "\f0\7d\00\00\01"                       ;; table 0
     "\09\0d\01"                             ;; telem with inconsistent segment count (1 declared, 2 given)
     "\40\41\00\0b\01\00"                    ;; telem 0
     "\40\41\00\0b\01\00"                    ;; telem 1 (redundant)
@@ -892,8 +892,8 @@
 ;; TFunction with TRef argument, TPermNone
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
-  "\01\69\6e\00"             ;; 1 parameter TRefT to TAnyHT, TPermNone
+  "\01\08\01\e0\7d"          ;; Type section, 1 tfunction type
+  "\01\f2\7d\00"             ;; 1 parameter TRefT to TAnyHT, TPermNone
   "\00"                      ;; no result
   "\03\02\01\00"             ;; Function section: 1 function
   "\0a\07\01"                ;; Code section: 1 function
@@ -907,8 +907,8 @@
 ;; TFunction with TRef argument, TPermRead
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
-  "\01\69\6e\01"             ;; 1 parameter TRefT to TAnyHT, TPermRead
+  "\01\08\01\e0\7d"          ;; Type section, 1 tfunction type
+  "\01\f2\7d\01"             ;; 1 parameter TRefT to TAnyHT, TPermRead
   "\00"                      ;; no result
   "\03\02\01\00"             ;; Function section: 1 function
   "\0a\07\01"                ;; Code section: 1 function
@@ -922,8 +922,8 @@
 ;; TFunction with TRef argument, TPermWrite
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
-  "\01\69\6e\02"             ;; 1 parameter TRefT to TAnyHT, TPermWrite
+  "\01\08\01\e0\7d"          ;; Type section, 1 tfunction type
+  "\01\f2\7d\02"             ;; 1 parameter TRefT to TAnyHT, TPermWrite
   "\00"                      ;; no result
   "\03\02\01\00"             ;; Function section: 1 function
   "\0a\07\01"                ;; Code section: 1 function
@@ -938,8 +938,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\09\01\69\60"          ;; Type section, 1 tfunction type
-    "\01\69\6e\80\00"          ;; 1 parameter TRefT to TAnyHT, TPermNone (too long)
+    "\01\09\01\e0\7d"          ;; Type section, 1 tfunction type
+    "\01\f2\7d\80\00"          ;; 1 parameter TRefT to TAnyHT, TPermNone (too long)
     "\00"                      ;; no result
     "\03\02\01\00"             ;; Function section: 1 function
     "\0a\07\01"                ;; Code section: 1 function
@@ -956,8 +956,8 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\08\01\69\60"          ;; Type section, 1 tfunction type
-    "\01\69\6e\03"             ;; 1 parameter TRefT to TAnyHT, bad permission value
+    "\01\08\01\e0\7d"          ;; Type section, 1 tfunction type
+    "\01\f2\7d\03"             ;; 1 parameter TRefT to TAnyHT, bad permission value
     "\00"                      ;; no result
     "\03\02\01\00"             ;; Function section: 1 function
     "\0a\07\01"                ;; Code section: 1 function
@@ -973,54 +973,54 @@
 ;; TFunction with TRef result, TPermNone
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\01\08\01\e0\7d"          ;; Type section, 1 tfunction type
   "\00"                      ;; no parameters
-  "\01\69\6e\00"             ;; 1 result: TRefT to TAnyHT, TPermNone
+  "\01\f2\7d\00"             ;; 1 result: TRefT to TAnyHT, TPermNone
   "\03\02\01\00"             ;; Function section: 1 function
   "\0a\08\01"                ;; Code section: 1 function
   ;; function 0
   "\06\00"                   ;; Function size and local type count
-  "\fa\50\69\6e\0b"          ;; tref.null, end
+  "\fa\50\f2\7d\0b"          ;; tref.null, end
 )
 
 ;; TFunction with TRef result, TPermRead
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\01\08\01\e0\7d"          ;; Type section, 1 tfunction type
   "\00"                      ;; no parameters
-  "\01\69\6e\01"             ;; 1 result: TRefT to TAnyHT, TPermRead
+  "\01\f2\7d\01"             ;; 1 result: TRefT to TAnyHT, TPermRead
   "\03\02\01\00"             ;; Function section: 1 function
   "\0a\08\01"                ;; Code section: 1 function
   ;; function 0
   "\06\00"                   ;; Function size and local type count
-  "\fa\50\69\6e\0b"          ;; tref.null, end
+  "\fa\50\f2\7d\0b"          ;; tref.null, end
 )
 
 ;; TFunction with TRef result, TPermWrite
 (module binary
   "\00asm" "\01\00\00\00"
-  "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+  "\01\08\01\e0\7d"          ;; Type section, 1 tfunction type
   "\00"                      ;; no parameters
-  "\01\69\6e\02"             ;; 1 result: TRefT to TAnyHT, TPermWrite
+  "\01\f2\7d\02"             ;; 1 result: TRefT to TAnyHT, TPermWrite
   "\03\02\01\00"             ;; Function section: 1 function
   "\0a\08\01"                ;; Code section: 1 function
   ;; function 0
   "\06\00"                   ;; Function size and local type count
-  "\fa\50\69\6e\0b"          ;; tref.null, end
+  "\fa\50\f2\7d\0b"          ;; tref.null, end
 )
 
 ;; TFunction with TRef result, TPermNone with too long encoding
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\09\01\69\60"          ;; Type section, 1 tfunction type
+    "\01\09\01\e0\7d"          ;; Type section, 1 tfunction type
     "\00"                      ;; no parameters
-    "\01\69\6e\80\00"          ;; 1 result: TRefT to TAnyHT, TPermNone (too long)
+    "\01\f2\7d\80\00"          ;; 1 result: TRefT to TAnyHT, TPermNone (too long)
     "\03\02\01\00"             ;; Function section: 1 function
     "\0a\08\01"                ;; Code section: 1 function
     ;; function 0
     "\06\00"                   ;; Function size and local type count
-    "\fa\50\69\6e\0b"          ;; tref.null, end
+    "\fa\50\f2\7d\0b"          ;; tref.null, end
   )
   "malformed permission"
 )
@@ -1029,14 +1029,14 @@
 (assert_malformed
   (module binary
     "\00asm" "\01\00\00\00"
-    "\01\08\01\69\60"          ;; Type section, 1 tfunction type
+    "\01\08\01\e0\7d"          ;; Type section, 1 tfunction type
     "\00"                      ;; no parameters
-    "\01\69\6e\03"             ;; 1 result: TRefT to TAnyHT, bad permission
+    "\01\f2\7d\03"             ;; 1 result: TRefT to TAnyHT, bad permission
     "\03\02\01\00"             ;; Function section: 1 function
     "\0a\08\01"                ;; Code section: 1 function
     ;; function 0
     "\06\00"                   ;; Function size and local type count
-    "\fa\50\69\6e\0b"          ;; tref.null, end
+    "\fa\50\f2\7d\0b"          ;; tref.null, end
   )
   "malformed permission"
 )
