@@ -42,6 +42,10 @@ let ttable =
   let tt = TableT ({min = 10l; max = Some 20l}, TRefT (Null, TPermNone, TFuncHT)) in
   TExternTable (Table.talloc tt (NullTRef TFuncHT))
 
+let ttable_granule_size _ _ =
+  let g = !Flags.ttable_granule in
+  [Num (I32 (Int32.of_int g))]
+
 let memory =
   let mt = MemoryT {min = 1l; max = Some 2l} in
   ExternMemory (Memory.alloc mt)
@@ -49,6 +53,10 @@ let memory =
 let tmemory =
   let mt = TMemoryT {min = 1l; max = Some 2l} in
   TExternMemory (Memory.talloc mt)
+
+let tmemory_granule_size _ _ =
+  let g = !Flags.tmemory_granule in
+  [Num (I32 (Int32.of_int g))]
 
 let func f ft =
   let dt = DefT (RecT [SubT (Final, [], ST (DefFuncT ft))], 0l) in
@@ -207,7 +215,11 @@ let lookup name t =
   | "tglobal_f32", _ -> tglobal (GlobalT (Cons, NumT F32T, TxnGlobal))
   | "tglobal_f64", _ -> tglobal (GlobalT (Cons, NumT F64T, TxnGlobal))
   | "ttable", _ -> ttable
+  | "ttable_granule_size", _ -> func ttable_granule_size (FuncT ([], [NumT I32T]))
+  | "tttable_granule_size", _ -> tfunc ttable_granule_size (TFuncT ([], [NumT I32T]))
   | "tmemory", _ -> tmemory
+  | "tmemory_granule_size", _ -> func tmemory_granule_size (FuncT ([], [NumT I32T]))
+  | "ttmemory_granule_size", _ -> tfunc tmemory_granule_size (TFuncT ([], [NumT I32T]))
   | "tnext_lo_tid", _ -> tfunc next_lo_tid (TFuncT ([], [NumT I32T]))
   | "tnext_hi_tid", _ -> tfunc next_hi_tid (TFuncT ([], [NumT I32T]))
   | "tcommit_txn", _ -> tfunc host_commit_txn (TFuncT ([NumT I32T], [NumT I32T]))
