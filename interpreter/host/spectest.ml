@@ -198,7 +198,7 @@ let lookup name t =
                                                     TRefT (Null, TPermNone, TAnyHT)],
                                                    [NumT I32T;
                                                     TRefT (Null, TPermNone, TAnyHT)]))
-  | "memory-granule_size", _ -> func get_tmemory_granule_size (FuncT ([], [NumT I32T]))
+  | "memory_granule_size", _ -> func get_tmemory_granule_size (FuncT ([], [NumT I32T]))
 
   | "tprint", _ -> tfunc print (TFuncT ([], []))
   | "tprint_i32", _ -> tfunc print (TFuncT ([NumT I32T], []))
@@ -223,5 +223,5 @@ let lookup name t =
                                                        TRefT (Null, TPermNone, TAnyHT)],
                                                       [NumT I32T;
                                                        TRefT (Null, TPermNone, TAnyHT)]))
-  | "tmemory-granule_size", _ ->tfunc get_tmemory_granule_size (TFuncT ([], [NumT I32T]))
+  | "tmemory_granule_size", _ ->tfunc get_tmemory_granule_size (TFuncT ([], [NumT I32T]))
   | _ -> raise Not_found
